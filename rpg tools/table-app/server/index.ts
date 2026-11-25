@@ -14,6 +14,13 @@ import { Table } from "./table.ts";
 // The GM runs on the Claude login of this PC, never on a paid API key.
 delete process.env.ANTHROPIC_API_KEY;
 
+// The SDK warns that our tool list auto-approves before its permission callback; the pre-tool
+// hook in permissions.ts is the real gate, so that one warning is noise in the launcher window.
+process.removeAllListeners("warning");
+process.on("warning", (w) => {
+  if ((w as NodeJS.ErrnoException).code !== "CLAUDE_SDK_CAN_USE_TOOL_SHADOWED") console.warn(`${w.name}: ${w.message}`);
+});
+
 const FIRST_SAGA = "The Dreamwine of Urceb";
 const migrated = migrateLegacy(PROJECT_ROOT, FIRST_SAGA);
 if (migrated) console.log(`Moved the original campaign into "${migrated}".`);
