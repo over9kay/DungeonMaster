@@ -5,3 +5,4 @@ trials/out
 speech/.venv
 speech/voices/*.onnx
 speech/__pycache__
+cloudflare.env
