@@ -1,0 +1,113 @@
+import type { CampaignInfo, ChatItem, Lane, Party, RoundEntry, ServerMsg } from "../shared/protocol.ts";
+
+export interface UiState {
+  screen: "connecting" | "setup" | "table";
+  campaigns: CampaignInfo[];
+  sendImmediately: boolean;
+  setupError: string | null;
+  saga: string;
+  lanes: Lane[];
+  chat: ChatItem[];
+  party: Party | null;
+  busy: boolean;
+  /** laneId -> text typed so far this round */
+  round: Record<number, string>;
+  /** laneId whose character sheet is open */
+  openSheet: number | null;
+}
+
+export const initialState: UiState = {
+  screen: "connecting",
+  campaigns: [],
+  sendImmediately: false,
+  setupError: null,
+  saga: "",
+  lanes: [],
+  chat: [],
+  party: null,
+  busy: false,
+  round: {},
+  openSheet: null,
+};
+
+function upsertGm(chat: ChatItem[], id: string, change: (old: string) => string, done: boolean): ChatItem[] {
+  const index = chat.findIndex((c) => c.kind === "gm" && c.id === id);
+  if (index === -1) return [...chat, { kind: "gm", id, text: change(""), done }];
+  const old = chat[index] as Extract<ChatItem, { kind: "gm" }>;
+  const next = [...chat];
+  next[index] = { ...old, text: change(old.text), done };
+  return next;
+}
+
+export function applyServer(state: UiState, msg: ServerMsg): UiState {
+  switch (msg.type) {
+    case "campaigns":
+      return {
+        ...initialState,
+        screen: "setup",
+        campaigns: msg.campaigns,
+        sendImmediately: msg.settings.sendImmediately,
+      };
+    case "evening":
+      return {
+        ...state,
+        screen: "table",
+        setupError: null,
+        saga: msg.saga,
+        lanes: msg.lanes,
+        chat: msg.chat,
+        party: msg.party,
+        busy: msg.busy,
+      };
+    case "gmDelta":
+      return { ...state, chat: upsertGm(state.chat, msg.id, (old) => old + msg.text, false) };
+    case "gmDone":
+      return { ...state, chat: upsertGm(state.chat, msg.id, () => msg.text, true) };
+    case "busy":
+      return { ...state, busy: msg.busy };
+    case "party":
+      return { ...state, party: msg.party, lanes: msg.lanes };
+    case "notice":
+      if (state.screen !== "table") {
+        return msg.item.kind === "notice" ? { ...state, setupError: msg.item.text } : state;
+      }
+      if (state.chat.some((c) => c.id === msg.item.id)) return state;
+      return { ...state, chat: [...state.chat, msg.item] };
+  }
+}
+
+export function setRoundText(state: UiState, laneId: number, text: string): UiState {
+  return { ...state, round: { ...state.round, [laneId]: text } };
+}
+
+/** What would be sent to the GM now: non-empty lanes only, in lane order. */
+export function roundEntries(state: UiState): RoundEntry[] {
+  return state.lanes
+    .map((lane) => ({ laneId: lane.id, label: lane.label, text: (state.round[lane.id] ?? "").trim() }))
+    .filter((e) => e.text.length > 0);
+}
+
+export function canSend(state: UiState): boolean {
+  return !state.busy && roundEntries(state).length > 0;
+}
+
+export function afterSend(state: UiState): UiState {
+  return { ...state, round: {} };
+}
+
+/** Empties the lanes whose text was sent. Text a player has changed since is kept. */
+export function clearSent(state: UiState, sent: RoundEntry[]): UiState {
+  const round = { ...state.round };
+  for (const entry of sent) {
+    if ((round[entry.laneId] ?? "").trim() === entry.text) round[entry.laneId] = "";
+  }
+  return { ...state, round };
+}
+
+export function openSheet(state: UiState, laneId: number): UiState {
+  return { ...state, openSheet: laneId };
+}
+
+export function closeSheet(state: UiState): UiState {
+  return { ...state, openSheet: null };
+}

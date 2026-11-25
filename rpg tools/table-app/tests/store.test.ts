@@ -4,6 +4,7 @@ import {
   afterSend,
   applyServer,
   canSend,
+  clearSent,
   closeSheet,
   initialState,
   openSheet,
@@ -93,6 +94,18 @@ test("canSend is false while busy or with an empty round", () => {
 
 test("afterSend clears the round", () => {
   expect(afterSend(setRoundText(tableState, 1, "go")).round).toEqual({});
+});
+
+test("clearSent removes only the text that was actually sent", () => {
+  let s = setRoundText(tableState, 1, "I swing.");
+  s = setRoundText(s, 2, "I duck");
+  const sent = [{ laneId: 1, label: "Bear", text: "I swing." }];
+  expect(clearSent(s, sent).round).toEqual({ 1: "", 2: "I duck" });
+});
+
+test("clearSent keeps text a player went on typing after the round was sent", () => {
+  const s = setRoundText(tableState, 2, "I duck and then roll away");
+  expect(clearSent(s, [{ laneId: 2, label: "Wolf", text: "I duck" }]).round[2]).toBe("I duck and then roll away");
 });
 
 test("a notice message appends any kind of chat item", () => {

@@ -1,0 +1,44 @@
+import { render } from "preact";
+import { useEffect, useMemo, useState } from "preact/hooks";
+import type { ClientMsg } from "../shared/protocol.ts";
+import { SetupScreen } from "./components/SetupScreen.tsx";
+import { SheetModal } from "./components/SheetModal.tsx";
+import { TableScreen } from "./components/TableScreen.tsx";
+import { connect } from "./socket.ts";
+import { applyServer, initialState, type UiState } from "./store.ts";
+import "./styles.css";
+
+function App() {
+  const [state, setState] = useState<UiState>(initialState);
+  const [online, setOnline] = useState(false);
+  const socket = useMemo(
+    () => connect((msg) => setState((s) => applyServer(s, msg)), setOnline),
+    [],
+  );
+  const send = (msg: ClientMsg) => socket.send(msg);
+
+  useEffect(() => {
+    document.title = state.saga ? `${state.saga} – The Lemuria Table` : "The Lemuria Table";
+  }, [state.saga]);
+
+  return (
+    <>
+      {!online && state.screen !== "connecting" && (
+        <div class="offline" role="status">
+          Lost contact with the Table. Is the black window still open? Trying again…
+        </div>
+      )}
+      {state.screen === "connecting" && (
+        <div class="connecting">
+          <h1>The Lemuria Table</h1>
+          <p>Lighting the torches…</p>
+        </div>
+      )}
+      {state.screen === "setup" && <SetupScreen state={state} send={send} />}
+      {state.screen === "table" && <TableScreen state={state} setState={setState} send={send} />}
+      {state.screen === "table" && state.openSheet !== null && <SheetModal state={state} setState={setState} />}
+    </>
+  );
+}
+
+render(<App />, document.getElementById("app")!);

@@ -1,0 +1,237 @@
+import DOMPurify from "dompurify";
+import { marked } from "marked";
+import { useEffect, useMemo, useRef, useState } from "preact/hooks";
+import type { ChatItem, ClientMsg, Lane } from "../../shared/protocol.ts";
+import { heroForLane } from "../sheet.ts";
+import { canSend, clearSent, openSheet, roundEntries, setRoundText, type UiState } from "../store.ts";
+
+type SetState = (update: (s: UiState) => UiState) => void;
+interface Props {
+  state: UiState;
+  setState: SetState;
+  send: (msg: ClientMsg) => boolean;
+}
+
+function renderMarkdown(text: string): string {
+  return DOMPurify.sanitize(marked.parse(text, { async: false, breaks: true, gfm: true }) as string);
+}
+
+function GmMessage({ item }: { item: Extract<ChatItem, { kind: "gm" }> }) {
+  const html = useMemo(() => renderMarkdown(item.text), [item.text]);
+  return (
+    <article class={`msg msg-gm ${item.done ? "" : "is-writing"}`}>
+      <div class="msg-who">GM</div>
+      <div class="msg-body prose" dangerouslySetInnerHTML={{ __html: html }} />
+    </article>
+  );
+}
+
+function Chat({ state }: { state: UiState }) {
+  const box = useRef<HTMLDivElement>(null);
+  const stick = useRef(true);
+  const lastItem = state.chat.at(-1);
+  const thinking = state.busy && !(lastItem?.kind === "gm" && !lastItem.done);
+
+  // Follow the newest text unless the players scrolled up to re-read something.
+  useEffect(() => {
+    const el = box.current;
+    if (el && stick.current) el.scrollTop = el.scrollHeight;
+  });
+
+  return (
+    <div
+      class="chat"
+      ref={box}
+      onScroll={() => {
+        const el = box.current!;
+        stick.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80;
+      }}
+    >
+      {state.chat.length === 0 && !state.busy && <p class="chat-empty">The table is set. Say what your heroes do.</p>}
+      {state.chat.map((item) => {
+        if (item.kind === "gm") return <GmMessage item={item} key={item.id} />;
+        if (item.kind === "players") {
+          return (
+            <article class="msg msg-players" key={item.id}>
+              {item.entries.map((e) => (
+                <p key={e.laneId}>
+                  <span class="msg-who">{e.label}</span> {e.text}
+                </p>
+              ))}
+            </article>
+          );
+        }
+        return (
+          <p class={`msg msg-notice is-${item.level}`} key={item.id} role={item.level === "error" ? "alert" : "status"}>
+            {item.text}
+          </p>
+        );
+      })}
+      {thinking && (
+        <p class="thinking" role="status">
+          The GM is thinking<span class="dots" aria-hidden="true" />
+        </p>
+      )}
+    </div>
+  );
+}
+
+function LaneBox({ lane, index, state, setState, onEnter }: { lane: Lane; index: number; state: UiState; setState: SetState; onEnter: (index: number) => void }) {
+  const hero = heroForLane(lane, state.party);
+  const stat = (s: { current: number; max: number } | null | undefined) => (s ? `${s.current}/${s.max}` : "–");
+  const hurt = hero?.lifeblood ? hero.lifeblood.current / Math.max(1, hero.lifeblood.max) : 1;
+  return (
+    <section class="lane">
+      <header class="lane-head">
+        <span class="lane-key" title="Talk key (comes with speech)">{lane.id}</span>
+        <h3>{lane.label}</h3>
+        <button type="button" class="btn btn-small" onClick={() => setState((s) => openSheet(s, lane.id))}>
+          Sheet
+        </button>
+      </header>
+      <div class="lane-stats">
+        <span class={`stat ${hurt <= 0.34 ? "is-low" : ""}`} title="Lifeblood">
+          <b>LB</b> {stat(hero?.lifeblood)}
+        </span>
+        <span class="stat" title="Hero Points">
+          <b>HP</b> {stat(hero?.heroPoints)}
+        </span>
+      </div>
+      <textarea
+        class="lane-input"
+        data-lane-index={index}
+        rows={2}
+        value={state.round[lane.id] ?? ""}
+        placeholder={`What does ${lane.label} do?`}
+        aria-label={`What does ${lane.label} do?`}
+        onInput={(e) => {
+          const text = (e.target as HTMLTextAreaElement).value;
+          setState((s) => setRoundText(s, lane.id, text));
+        }}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" && !e.shiftKey && !e.ctrlKey && !e.isComposing) {
+            e.preventDefault();
+            onEnter(index);
+          }
+        }}
+      />
+    </section>
+  );
+}
+
+export function TableScreen({ state, setState, send }: Props) {
+  const sendButton = useRef<HTMLButtonElement>(null);
+  const [leaving, setLeaving] = useState(false);
+  // Always the newest state, so a key pressed right after typing never sends an older round.
+  const latest = useRef(state);
+  latest.current = state;
+
+  const sendRound = (only?: number) => {
+    const now = latest.current;
+    if (now.busy) return;
+    const entries = roundEntries(now);
+    const chosen = only === undefined ? entries : entries.filter((e) => e.laneId === only);
+    if (chosen.length === 0) return;
+    if (!send({ type: "sendRound", entries: chosen })) return;
+    setState((s) => clearSent(s, chosen));
+  };
+
+  // Enter in a lane: pass the keyboard on to the next player, and finally to the Send button.
+  const onLaneEnter = (index: number) => {
+    const now = latest.current;
+    if (now.sendImmediately) return sendRound(now.lanes[index].id);
+    const next = document.querySelector<HTMLTextAreaElement>(`[data-lane-index="${index + 1}"]`);
+    if (next) next.focus();
+    else sendButton.current?.focus();
+  };
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Enter" && e.ctrlKey) {
+        e.preventDefault();
+        sendRound();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  return (
+    <div class="table">
+      <header class="topbar">
+        <div class="brand">The Lemuria Table</div>
+        <h1 class="saga-title">{state.saga}</h1>
+        <div class="topbar-actions">
+          <button type="button" class="btn btn-small" disabled title="Coming with speech">
+            Mic: off
+          </button>
+          <button type="button" class="btn btn-small" disabled title="Coming with speech">
+            GM voice: off
+          </button>
+          {leaving ? (
+            <>
+              <span class="leave-note">Saved. You can resume later.</span>
+              <button type="button" class="btn btn-small btn-primary" onClick={() => send({ type: "endEvening" })}>
+                Yes, leave
+              </button>
+              <button type="button" class="btn btn-small" onClick={() => setLeaving(false)}>
+                Stay
+              </button>
+            </>
+          ) : (
+            <button type="button" class="btn btn-small" onClick={() => setLeaving(true)}>
+              Leave table
+            </button>
+          )}
+        </div>
+      </header>
+
+      <Chat state={state} />
+
+      <aside class="side">
+        <h2>Map &amp; pictures</h2>
+        <div class="side-empty">
+          <p>No map or picture yet.</p>
+          <p class="hint">They will appear here once pictures and maps are built.</p>
+        </div>
+      </aside>
+
+      <section class="round" aria-label="This round">
+        <h2>This round</h2>
+        <div class="round-entries">
+          {state.lanes.map((lane) => {
+            const text = (state.round[lane.id] ?? "").trim();
+            return (
+              <p class={text ? "" : "is-empty"} key={lane.id}>
+                <b>{lane.label}:</b> {text || "nothing yet"}
+              </p>
+            );
+          })}
+        </div>
+        <div class="round-actions">
+          {state.busy && (
+            <button type="button" class="btn btn-small" onClick={() => send({ type: "stopGm" })}>
+              Stop
+            </button>
+          )}
+          <button
+            type="button"
+            class="btn btn-primary"
+            ref={sendButton}
+            disabled={!canSend(state)}
+            title="Ctrl+Enter"
+            onClick={() => sendRound()}
+          >
+            {state.busy ? "The GM is answering…" : "Send to GM"}
+          </button>
+        </div>
+      </section>
+
+      <section class="lanes" style={{ "--lane-count": state.lanes.length } as any}>
+        {state.lanes.map((lane, index) => (
+          <LaneBox lane={lane} index={index} state={state} setState={setState} onEnter={onLaneEnter} key={lane.id} />
+        ))}
+      </section>
+    </div>
+  );
+}
