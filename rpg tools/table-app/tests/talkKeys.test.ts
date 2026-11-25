@@ -8,6 +8,7 @@ const key = (code: string, over: Partial<KeyInfo> = {}): KeyInfo => ({
   alt: false,
   meta: false,
   targetTag: "BODY",
+  targetType: "",
   targetEditable: false,
   ...over,
 });
@@ -35,6 +36,13 @@ test("typing in a text box is never a talk key", () => {
     expect(laneForKeyDown(key("Digit1", { targetTag }), ctx)).toBeNull();
   }
   expect(laneForKeyDown(key("Digit1", { targetEditable: true }), ctx)).toBeNull();
+});
+
+test("the speed slider keeping the focus does not block the talk keys", () => {
+  expect(laneForKeyDown(key("Digit2", { targetTag: "INPUT", targetType: "range" }), ctx)).toBe(2);
+  expect(laneForKeyDown(key("Digit2", { targetTag: "INPUT", targetType: "checkbox" }), ctx)).toBe(2);
+  expect(laneForKeyDown(key("Digit2", { targetTag: "INPUT", targetType: "text" }), ctx)).toBeNull();
+  expect(laneForKeyDown(key("Digit2", { targetTag: "INPUT", targetType: "number" }), ctx)).toBeNull();
 });
 
 test("a button that still has the focus (e.g. Send to GM) does not block the talk keys", () => {

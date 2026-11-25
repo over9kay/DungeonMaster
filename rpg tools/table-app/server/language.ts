@@ -2,8 +2,9 @@ export type Lang = "de" | "en";
 
 const words = (list: string) => new Set(list.split(" "));
 
+// Words that are also ordinary English (die, den, hat, war, was, in, an) are left out on purpose.
 const GERMAN = words(
-  "der die das und ist nicht ein eine einen einem ich du er sie wir ihr euch mit auf für von zu den dem des im sich auch noch nur wie was aber oder dann über unter tut vom zum zur hat sind war wird kein keine schon hier dort nach bei aus durch gegen ohne um wenn weil dass",
+  "der das und ist nicht ein eine einen einem einer eines ich du er sie wir ihr euch ihn ihm ihre seine mit auf für von zu dem des im sich auch noch nur wie aber oder dann über unter hinter zwischen tut vom zum zur sind wird kein keine schon hier dort nach bei aus durch gegen ohne um wenn weil dass doch mehr sehr wieder",
 );
 const ENGLISH = words(
   "the and is not a an i you he she we they with on for of to in it that this but or then what from have has are was his her your do does did at by as be been were will there here no into out up down their its if when while",

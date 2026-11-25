@@ -12,7 +12,6 @@ export function speakableLine(line: string): string | null {
   let t = line.trim();
   if (!t) return null;
   if (isFenceMarker(t)) return null;
-  if (t.startsWith("|")) return null;
   if (/^([-*_])(\s*\1){2,}$/.test(t)) return null;
 
   // Leading block marks: headings, quotes, list bullets and numbers (possibly nested, e.g. "> - ").
@@ -20,6 +19,13 @@ export function speakableLine(line: string): string | null {
     before = t;
     t = t.replace(/^(#{1,6}\s+|>\s*|[-*+]\s+|\d+[.)]\s+)/, "");
   }
+
+  // Table rows, with or without the leading bar.
+  if (t.startsWith("|") || (t.match(/\s\|(\s|$)/g)?.length ?? 0) >= 2) return null;
+  // A code span that never closes (a reply stopped mid-roll): say nothing rather than half a roll.
+  const ticks = t.match(/`/g)?.length ?? 0;
+  if (ticks % 2 === 1) return null;
+  if (isMechanics(t)) return null;
 
   t = t
     .replace(/`[^`]*`/g, " ") // code spans: dice and status values are shown, not read
@@ -33,7 +39,21 @@ export function speakableLine(line: string): string | null {
     .replace(/\s+([.,;:!?…])/g, "$1")
     .trim();
 
+  // What is left of a roll line after its code is removed ("→ hit, 5 damage.") is not narration.
+  if (ticks > 0 && t.split(" ").filter((w) => /\p{L}/u.test(w)).length < 4) return null;
   return /[\p{L}\p{N}]/u.test(t) ? t : null;
+}
+
+/** Roll and status lines the GM wrote as plain text instead of code. */
+function isMechanics(text: string): boolean {
+  const t = text.replace(/[*_`]/g, "");
+  // A dice expression with a result: "2d6 = 9", "d6H (2,5) = 5".
+  if (/\bd\d+[HL]?\b[^.!?]*=/i.test(t)) return true;
+  // A total with an outcome arrow: "= 12 → success".
+  if (/=\s*-?\d+\s*→/.test(t)) return true;
+  // Status values: "13/15". Two of them, or one next to a status word, make a status line.
+  const ratios = t.match(/\b\d+\s*\/\s*\d+\b/g)?.length ?? 0;
+  return ratios >= 2 || (ratios === 1 && /\b(lifeblood|hero points?|LB|HP)\b/i.test(t));
 }
 
 /** Cuts a piece that is too long for one breath at a comma or semicolon, else at a space. */
@@ -65,9 +85,14 @@ export function splitSentences(text: string): string[] {
     const next = clean[end] ?? "";
     // "he screams" after a quoted exclamation continues the sentence.
     if (/\p{Ll}/u.test(next)) continue;
-    // An initial such as "J." is not the end of a sentence.
     const before = clean.slice(start, m.index);
-    if (m[0].startsWith(".") && /(^|\s)\p{Lu}$/u.test(before)) continue;
+    if (/^\.\s+$/.test(m[0])) {
+      // An initial or one-letter abbreviation ("J.", "z. B."), a common abbreviation ("Nr.", "Dr."),
+      // or a German ordinal ("am 3. Tag") is not the end of a sentence.
+      if (/(^|[\s(])\p{L}$/u.test(before)) continue;
+      if (/(^|[\s(])(Nr|Dr|Mr|Mrs|Ms|St|Prof|bzw|ca|vgl|No|vs)$/i.test(before)) continue;
+      if (/(^|[\s(])\d{1,2}$/.test(before) && /\p{Lu}/u.test(next)) continue;
+    }
     pieces.push(clean.slice(start, end).trim());
     start = end;
   }

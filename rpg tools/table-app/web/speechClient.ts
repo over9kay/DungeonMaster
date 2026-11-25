@@ -15,15 +15,25 @@ export class VoicePlayer {
   constructor(onEnded: (seq: number) => void) {
     this.onEnded = onEnded;
     this.audio.preservesPitch = true;
-    const finished = () => {
-      const seq = this.currentSeq;
-      if (seq === null) return;
-      this.currentSeq = null;
-      this.forget(seq);
-      this.onEnded(seq);
-    };
-    this.audio.addEventListener("ended", finished);
-    this.audio.addEventListener("error", finished);
+    this.audio.addEventListener("ended", () => this.finished());
+    this.audio.addEventListener("error", () => this.finished());
+  }
+
+  /** The current sentence is over: it ended, failed, or the browser refused to play it. */
+  private finished(): void {
+    const seq = this.currentSeq;
+    if (seq === null) return;
+    this.currentSeq = null;
+    this.forget(seq);
+    this.onEnded(seq);
+  }
+
+  /** Plays, and treats a refusal (e.g. the browser blocking sound) as the end of the sentence,
+   *  so a backlog can never build up and be spoken later. */
+  private play(seq: number): void {
+    void this.audio.play().catch(() => {
+      if (this.currentSeq === seq && !this.held) this.finished();
+    });
   }
 
   /** Call after every change of the voice state or the speed. */
@@ -51,21 +61,17 @@ export class VoicePlayer {
       return;
     }
     if (this.held) this.audio.pause();
-    else if (this.audio.paused && this.audio.src) void this.audio.play().catch(() => {});
+    else if (this.audio.paused && this.audio.src) this.play(playing.seq);
   }
 
   private async begin(seq: number): Promise<void> {
     const url = await this.cache.get(seq);
     if (this.currentSeq !== seq) return;
-    if (!url) {
-      // No audio for this sentence: skip it rather than stall the rest.
-      this.currentSeq = null;
-      this.forget(seq);
-      return this.onEnded(seq);
-    }
+    // No audio for this sentence: skip it rather than stall the rest.
+    if (!url) return this.finished();
     this.audio.src = url;
     this.audio.playbackRate = this.speed;
-    if (!this.held) await this.audio.play().catch(() => {});
+    if (!this.held) this.play(seq);
   }
 
   private load(say: Say): void {
@@ -99,16 +105,20 @@ export class Recorder {
   /** False when the browser did not get the microphone. */
   async start(): Promise<boolean> {
     try {
+      // A microphone that was unplugged or whose permission was withdrawn leaves a dead stream behind.
+      if (this.stream && !this.stream.getAudioTracks().some((t) => t.readyState === "live")) this.release();
       this.stream ??= await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+      this.chunks = [];
+      const recorder = new MediaRecorder(this.stream);
+      recorder.addEventListener("dataavailable", (e) => this.chunks.push(e.data));
+      recorder.start();
+      this.recorder = recorder;
+      this.startedAt = performance.now();
+      return true;
     } catch {
+      this.recorder = null;
       return false;
     }
-    this.chunks = [];
-    this.recorder = new MediaRecorder(this.stream);
-    this.recorder.addEventListener("dataavailable", (e) => this.chunks.push(e.data));
-    this.recorder.start();
-    this.startedAt = performance.now();
-    return true;
   }
 
   /** Ends the recording and returns it with its length in seconds; null when nothing was recording. */
@@ -136,6 +146,7 @@ export async function transcribe(blob: Blob, laneId: number): Promise<string> {
     method: "POST",
     headers: { "Content-Type": blob.type || "audio/webm" },
     body: blob,
+    signal: AbortSignal.timeout(45_000),
   });
   if (!res.ok) throw new Error("speech unavailable");
   const body = (await res.json()) as { text?: unknown };

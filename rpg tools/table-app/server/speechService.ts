@@ -16,6 +16,7 @@ const HEALTH_EVERY_MS = 1000;
 const RESTART_AFTER_MS = 5000;
 const MAX_STARTS = 3;
 const MAX_HINTS = 300;
+const REQUEST_TIMEOUT_MS = 30_000;
 
 const REASON = {
   off: "Speech is not installed on this PC.",
@@ -105,7 +106,8 @@ export class SpeechService extends EventEmitter<{ status: [status: SpeechStatus,
   private async request(route: string, init: RequestInit): Promise<Response> {
     let res: Response;
     try {
-      res = await this.deps.fetch(this.base + route, init);
+      // A service that hangs instead of crashing must not hold a lane on "Working it out…" forever.
+      res = await this.deps.fetch(this.base + route, { ...init, signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) });
     } catch {
       throw new Error("speech failed");
     }

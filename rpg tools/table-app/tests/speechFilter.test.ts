@@ -21,6 +21,34 @@ test("tables, rules and fences are not spoken", () => {
   }
 });
 
+test("mechanics written without code marks are not spoken either", () => {
+  expect(speakableLine("Bear – Lifeblood 13/15, Hero Points 3 · Wolf – Lifeblood 11/11, Hero Points 2")).toBeNull();
+  expect(speakableLine("Wolf – Sneak: 2d6 = 9 +2 agility +1 thief = 12 → success.")).toBeNull();
+  expect(speakableLine("**Round 2** · Bear 13/15 · Wolf 11/11 · Foes: 1 house man")).toBeNull();
+  expect(speakableLine("Damage: d6H (2,5) = 5 +3 = 8")).toBeNull();
+});
+
+test("narration that merely mentions dice or numbers is still spoken", () => {
+  expect(speakableLine("Bear: roll 2d6 for the attack.")).toBe("Bear: roll 2d6 for the attack.");
+  expect(speakableLine("He owes you 300 gold pieces and 2 horses.")).toBe("He owes you 300 gold pieces and 2 horses.");
+});
+
+test("the leftover of a roll line is not spoken", () => {
+  expect(speakableLine("`Bear – Attack: 2d6 = 10 +3 = 13` → hit, 5 damage.")).toBeNull();
+  expect(speakableLine("`Wolf 11/11` and holding.")).toBeNull();
+});
+
+test("a code span that was never closed silences the whole line", () => {
+  expect(speakableLine("`Bear – Attack: 2d6 = 10")).toBeNull();
+  expect(speakableLine("He swings. `Bear – Att")).toBeNull();
+});
+
+test("tables are not spoken, with or without a leading bar, quoted or not", () => {
+  expect(speakableLine("> | Bear | 13/15 |")).toBeNull();
+  expect(speakableLine("Bear | 13/15 | 3")).toBeNull();
+  expect(speakableLine("- | a | b |")).toBeNull();
+});
+
 test("markdown marks are removed", () => {
   expect(speakableLine("## The wine cellars of the **House of Nine Bones**")).toBe("The wine cellars of the House of Nine Bones");
   expect(speakableLine("- *Izzara* hisses a _Malakutian_ word.")).toBe("Izzara hisses a Malakutian word.");
@@ -61,6 +89,13 @@ test("a closing quote stays with its sentence", () => {
 
 test("numbers and initials do not split", () => {
   expect(splitSentences("He owes 3.5 talents to J. R. Vhorza of Urceb.")).toEqual(["He owes 3.5 talents to J. R. Vhorza of Urceb."]);
+});
+
+test("German abbreviations and ordinals do not split a sentence", () => {
+  expect(splitSentences("Der Händler verkauft z. B. Schwerter und Äxte.")).toEqual(["Der Händler verkauft z. B. Schwerter und Äxte."]);
+  expect(splitSentences("Er öffnet Tür Nr. 3 und geht hinein.")).toEqual(["Er öffnet Tür Nr. 3 und geht hinein."]);
+  expect(splitSentences("Ihr erreicht die Stadt am 3. Tag der Reise.")).toEqual(["Ihr erreicht die Stadt am 3. Tag der Reise."]);
+  expect(splitSentences("Dr. Vhorza Kesh waits for you downstairs.")).toEqual(["Dr. Vhorza Kesh waits for you downstairs."]);
 });
 
 test("very short pieces join the next sentence", () => {

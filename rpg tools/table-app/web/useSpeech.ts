@@ -61,8 +61,19 @@ export function useSpeech(state: UiState, setState: SetState, send: (msg: Client
   /** The talk in progress, from key down until its text has arrived. */
   const talk = useRef<{ laneId: number; recording: boolean; released: boolean; timer: number } | null>(null);
 
+  // Only one browser tab reads aloud, otherwise two tabs would speak every sentence together.
+  // The lock is held for as long as this tab lives; when it closes, another tab takes over.
+  const [speaker, setSpeaker] = useState(() => !("locks" in navigator));
+  useEffect(() => {
+    if (!("locks" in navigator)) return;
+    void navigator.locks.request("lemuria-table-voice", () => {
+      setSpeaker(true);
+      return new Promise<void>(() => {});
+    });
+  }, []);
+
   // The voice is on only while it is wanted and speech works; it comes back by itself.
-  useEffect(() => setVoice((v) => setEnabled(v, voiceWanted && ready)), [voiceWanted, ready]);
+  useEffect(() => setVoice((v) => setEnabled(v, voiceWanted && ready && speaker)), [voiceWanted, ready, speaker]);
   useEffect(() => player.sync(voice, speed), [voice, speed]);
   // Nobody at a table: silence, and let go of the microphone.
   useEffect(() => {
@@ -85,8 +96,9 @@ export function useSpeech(state: UiState, setState: SetState, send: (msg: Client
     const t = talk.current;
     if (!t || t.released) return;
     t.released = true;
-    // Released before the microphone was ready: startTalk finishes up when it gets there.
-    if (!t.recording) return;
+    // Let go before the microphone was ready (or while the browser was still asking for
+    // permission): call the attempt off now, so no lane can stay on "Listening…".
+    if (!t.recording) return finishTalk();
     const result = await recorder.stop();
     if (!result || result.seconds < MIN_SECONDS) return finishTalk("Hold the key while you speak.");
     setState((s) => setTalk(s, { laneId: t.laneId, phase: "working" }));
@@ -116,17 +128,16 @@ export function useSpeech(state: UiState, setState: SetState, send: (msg: Client
     setVoice((v) => setHeld(v, true));
     setState((s) => setTalkNote(setTalk(s, { laneId, phase: "listening" }), null));
     const ok = await recorder.start();
-    if (talk.current !== t) return;
+    if (talk.current !== t) {
+      // The attempt was called off while the microphone was starting: discard what just began.
+      if (ok) void recorder.stop();
+      return;
+    }
     if (!ok) {
       setMicOn(false);
       return finishTalk("The browser did not get the microphone. Allow it in the address bar, then switch the Mic on again.");
     }
     t.recording = true;
-    if (t.released) {
-      // The key was let go while the microphone was still starting.
-      t.released = false;
-      return void stopTalk();
-    }
     t.timer = window.setTimeout(() => void stopTalk(), MAX_SECONDS * 1000);
   };
 
@@ -148,6 +159,7 @@ export function useSpeech(state: UiState, setState: SetState, send: (msg: Client
           alt: e.altKey,
           meta: e.metaKey,
           targetTag: target?.tagName ?? "BODY",
+          targetType: target instanceof HTMLInputElement ? target.type : "",
           targetEditable: target?.isContentEditable ?? false,
         },
         { micOn: latest.current.micOn, laneIds: latest.current.state.lanes.map((l) => l.id), activeLane: talk.current?.laneId ?? null },

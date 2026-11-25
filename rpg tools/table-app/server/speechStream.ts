@@ -50,7 +50,10 @@ export class SpeechStream {
     const consumed = this.consumed;
     this.consumed = 0;
     if (isFenceMarker(line)) {
-      this.inFence = !this.inFence;
+      // A block opened and closed on one line ("```Bear 13/15```") is skipped without changing state.
+      const rest = line.trim().slice(3);
+      const closedOnSameLine = /\S/.test(rest) && /(```|~~~)\s*$/.test(rest);
+      if (!closedOnSameLine) this.inFence = !this.inFence;
       return [];
     }
     if (this.inFence) return [];

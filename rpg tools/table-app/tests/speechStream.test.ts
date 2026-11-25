@@ -57,6 +57,25 @@ test("fenced blocks and tables are skipped", () => {
   expect(texts(out)).toEqual(["Before it all.", "After it all."]);
 });
 
+test("a code block written on one line does not swallow the narration after it", () => {
+  const s = new SpeechStream();
+  const out = [...s.push("Before it all.\n```Bear 13/15```\nAfter it all.\n"), ...s.end()];
+  expect(texts(out)).toEqual(["Before it all.", "After it all."]);
+});
+
+test("a reply stopped in the middle of a roll line speaks none of the roll", () => {
+  const s = new SpeechStream();
+  const out = [...s.push("He swings hard.\n`Bear – Attack: 2d6 = 10 "), ...s.end()];
+  expect(texts(out)).toEqual(["He swings hard."]);
+});
+
+test("English words that look German do not switch the voice", () => {
+  expect(detectLanguage("Bear's hat falls into the dust.", "en")).toBe("en");
+  expect(detectLanguage("War drums sound again.", "en")).toBe("en");
+  expect(detectLanguage("You will die in that den.", "en")).toBe("en");
+  expect(detectLanguage("Die Trommeln schlagen wieder.", "en")).toBe("de");
+});
+
 test("a fence left open at the end speaks nothing more", () => {
   const s = new SpeechStream();
   expect(texts([...s.push("Before it all.\n```\nBear 13/15"), ...s.end()])).toEqual(["Before it all."]);

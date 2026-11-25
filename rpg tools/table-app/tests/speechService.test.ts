@@ -161,6 +161,17 @@ test("a ready service that crashes later gets its three tries again", async () =
   expect(t.procs).toHaveLength(4);
 });
 
+test("every request to the service carries a time limit", async () => {
+  const t = setup();
+  await ready(t);
+  await t.service.speak("Hallo", "de");
+  await t.service.transcribe(new Uint8Array(2000), "audio/webm", []);
+  for (const route of ["/speak", "/transcribe"]) {
+    const req = t.requests.find((r) => r.url.endsWith(route))!;
+    expect(req.init!.signal).toBeInstanceOf(AbortSignal);
+  }
+});
+
 test("a failing answer rejects with speech failed", async () => {
   const t = setup();
   await ready(t);

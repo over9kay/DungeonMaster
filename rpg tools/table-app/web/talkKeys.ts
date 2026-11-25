@@ -7,12 +7,21 @@ export interface KeyInfo {
   alt: boolean;
   meta: boolean;
   targetTag: string;
+  /** The `type` of an input element, "" for anything else. */
+  targetType: string;
   targetEditable: boolean;
 }
 
-// A digit typed here must stay a digit. Buttons are not in the list: digits do nothing on them,
-// and the focus rests on "Send to GM" after every round.
-const TYPING_TAGS = new Set(["INPUT", "TEXTAREA", "SELECT"]);
+// A digit typed into these must stay a digit. Buttons, sliders and checkboxes are not typing:
+// digits do nothing there, and the focus rests on them after every click.
+const NOT_TYPED_INTO = new Set(["range", "checkbox", "radio", "button", "submit", "reset", "color", "file", "image"]);
+
+function isTyping(key: KeyInfo): boolean {
+  if (key.targetEditable) return true;
+  const tag = key.targetTag.toUpperCase();
+  if (tag === "TEXTAREA" || tag === "SELECT") return true;
+  return tag === "INPUT" && !NOT_TYPED_INTO.has(key.targetType.toLowerCase());
+}
 
 /** "Digit3" or "Numpad3" -> 3. Only 1 to 6 are lanes. */
 export function laneOfCode(code: string): number | null {
@@ -27,7 +36,7 @@ export function laneForKeyDown(
 ): number | null {
   if (!ctx.micOn || ctx.activeLane !== null) return null;
   if (key.repeat || key.ctrl || key.alt || key.meta) return null;
-  if (key.targetEditable || TYPING_TAGS.has(key.targetTag.toUpperCase())) return null;
+  if (isTyping(key)) return null;
   const lane = laneOfCode(key.code);
   return lane !== null && ctx.laneIds.includes(lane) ? lane : null;
 }
