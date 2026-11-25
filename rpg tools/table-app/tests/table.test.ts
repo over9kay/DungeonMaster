@@ -339,6 +339,77 @@ test("two rounds sent at once reach the GM only once", async () => {
   expect(snap.type === "evening" && snap.chat.filter((c) => c.kind === "players")).toHaveLength(1);
 });
 
+const says = () => sent.filter((m) => m.type === "say") as Extract<ServerMsg, { type: "say" }>[];
+
+test("GM narration is broadcast as sentences to speak, mechanics are not", async () => {
+  const table = makeTable();
+  await table.handle(start());
+  const gm = gms[0];
+  gm.emit("delta", "g1", "The lantern falls down. ");
+  gm.emit("delta", "g1", "\n`Bear – Attack: 10 → hit.`\n");
+  gm.emit("delta", "g1", "The guard drops hard.");
+  gm.emit("done", "g1", "The lantern falls down. \n`Bear – Attack: 10 → hit.`\nThe guard drops hard.");
+  expect(says().map((s) => s.text)).toEqual(["The lantern falls down.", "The guard drops hard."]);
+  expect(says().map((s) => s.seq)).toEqual([1, 2]);
+  expect(says().every((s) => s.gmId === "g1" && s.lang === "en")).toBe(true);
+});
+
+test("a reply that arrives only as a finished message is still spoken once", async () => {
+  const table = makeTable();
+  await table.handle(start());
+  gms[0].emit("done", "g2", "Der Keller ist dunkel.");
+  expect(says()).toHaveLength(1);
+  expect(says()[0]).toMatchObject({ gmId: "g2", text: "Der Keller ist dunkel.", lang: "de" });
+});
+
+test("language carries over to the next reply's first short sentence", async () => {
+  const table = makeTable();
+  await table.handle(start());
+  gms[0].emit("done", "g2", "Der Keller ist dunkel und kalt.");
+  gms[0].emit("done", "g3", "Izzara wartet!");
+  expect(says().at(-1)).toMatchObject({ text: "Izzara wartet!", lang: "de", seq: 2 });
+});
+
+test("say messages are not part of the snapshot", async () => {
+  const table = makeTable();
+  await table.handle(start());
+  gms[0].emit("done", "g2", "The cellar is dark and cold.");
+  const snap = JSON.stringify(table.snapshot());
+  expect(snap).not.toContain('"say"');
+  expect(snap).not.toContain("seq");
+});
+
+test("a new evening starts counting spoken sentences again without reusing an old stream", async () => {
+  const table = makeTable();
+  await table.handle(start());
+  gms[0].emit("delta", "g1", "An unfinished sentence that never");
+  await table.handle({ type: "endEvening" });
+  await table.handle(start());
+  gms[1].emit("done", "g1", "A fresh start for everyone.");
+  expect(says().at(-1)).toMatchObject({ text: "A fresh start for everyone.", seq: 1 });
+});
+
+test("speech status is broadcast and included in snapshots", async () => {
+  const table = makeTable();
+  await table.handle({ type: "hello" });
+  expect(last("campaigns")!.speech).toEqual({ status: "off", reason: "Speech is not installed on this PC." });
+  table.setSpeech({ status: "ready", reason: "" });
+  expect(last("speech")).toEqual({ type: "speech", speech: { status: "ready", reason: "" } });
+  await table.handle({ type: "hello" });
+  expect(last("campaigns")!.speech.status).toBe("ready");
+  await table.handle(start());
+  expect(last("evening")!.speech.status).toBe("ready");
+});
+
+test("speech hints list heroes, companions and the saga", async () => {
+  const table = makeTable();
+  expect(table.speechHints()).toEqual([]);
+  await table.handle(start());
+  const hints = table.speechHints();
+  for (const name of ["Bear", "Wolf", "Izzara", SAGA]) expect(hints).toContain(name);
+  expect(new Set(hints).size).toBe(hints.length);
+});
+
 test("the chosen model is handed to the GM", async () => {
   const table = makeTable({ model: "claude-haiku-5-5", sendImmediately: false });
   await table.handle(start());

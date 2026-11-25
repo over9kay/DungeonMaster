@@ -47,7 +47,8 @@ test("a roll line arriving in pieces is never spoken, not even partly", () => {
 test("a line that starts as narration and turns out to hold code is held until its end", () => {
   const s = new SpeechStream();
   expect(texts(s.push("Roll it now please. Add `+3"))).toEqual([]);
-  expect(texts(s.push(" melee` to it.\n"))).toEqual(["Roll it now please.", "Add to it."]);
+  // "Add to it." is too short to stand alone, so it joins the sentence before it.
+  expect(texts(s.push(" melee` to it.\n"))).toEqual(["Roll it now please. Add to it."]);
 });
 
 test("fenced blocks and tables are skipped", () => {
