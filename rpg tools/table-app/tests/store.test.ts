@@ -1,0 +1,132 @@
+import { expect, test } from "vitest";
+import type { ServerMsg } from "../shared/protocol.ts";
+import {
+  afterSend,
+  applyServer,
+  canSend,
+  closeSheet,
+  initialState,
+  openSheet,
+  roundEntries,
+  setRoundText,
+  type UiState,
+} from "../web/store.ts";
+
+const lanes = [
+  { id: 1, label: "Bear", heroName: "Bear", playerName: null },
+  { id: 2, label: "Wolf", heroName: "Wolf", playerName: null },
+  { id: 3, label: "Anna", heroName: null, playerName: "Anna" },
+];
+const party = { tableRules: "", heroes: [], companions: [] };
+const evening: ServerMsg = { type: "evening", folder: "Saga", saga: "Saga", lanes, chat: [], party, busy: false };
+const tableState: UiState = applyServer(initialState, evening);
+
+test("starts on the connecting screen", () => {
+  expect(initialState.screen).toBe("connecting");
+});
+
+test("campaigns message shows the setup screen with settings", () => {
+  const s = applyServer(tableState, {
+    type: "campaigns",
+    campaigns: [{ folder: "Saga", saga: "Saga", heroes: ["Bear"], hasSavedEvening: true }],
+    settings: { sendImmediately: true },
+  });
+  expect(s.screen).toBe("setup");
+  expect(s.campaigns).toHaveLength(1);
+  expect(s.sendImmediately).toBe(true);
+  expect(s.chat).toEqual([]);
+  expect(s.round).toEqual({});
+});
+
+test("evening message shows the table", () => {
+  expect(tableState.screen).toBe("table");
+  expect(tableState.saga).toBe("Saga");
+  expect(tableState.lanes).toEqual(lanes);
+});
+
+test("deltas build one GM message and gmDone finishes it", () => {
+  let s = applyServer(tableState, { type: "gmDelta", id: "g1", text: "The cellar " });
+  s = applyServer(s, { type: "gmDelta", id: "g1", text: "smells." });
+  expect(s.chat.at(-1)).toEqual({ kind: "gm", id: "g1", text: "The cellar smells.", done: false });
+  s = applyServer(s, { type: "gmDone", id: "g1", text: "The cellar smells." });
+  expect(s.chat.filter((c) => c.kind === "gm")).toHaveLength(1);
+  expect(s.chat.at(-1)).toEqual({ kind: "gm", id: "g1", text: "The cellar smells.", done: true });
+});
+
+test("gmDone without earlier deltas still adds the message", () => {
+  const s = applyServer(tableState, { type: "gmDone", id: "g9", text: "Hello." });
+  expect(s.chat).toEqual([{ kind: "gm", id: "g9", text: "Hello.", done: true }]);
+});
+
+test("reducers do not change the state they were given", () => {
+  const before = JSON.stringify(tableState);
+  applyServer(tableState, { type: "gmDelta", id: "g1", text: "x" });
+  setRoundText(tableState, 1, "x");
+  expect(JSON.stringify(tableState)).toBe(before);
+});
+
+test("evening replaces the chat but keeps what players were typing", () => {
+  let s = setRoundText(tableState, 1, "half typed");
+  s = applyServer(s, { ...evening, chat: [{ kind: "gm", id: "g1", text: "Hi", done: true }], busy: true } as ServerMsg);
+  expect(s.round).toEqual({ 1: "half typed" });
+  expect(s.chat).toHaveLength(1);
+  expect(s.busy).toBe(true);
+});
+
+test("roundEntries skips blank lanes, keeps lane order and uses lane labels", () => {
+  let s = setRoundText(tableState, 3, "c");
+  s = setRoundText(s, 1, "   ");
+  s = setRoundText(s, 2, " b ");
+  expect(roundEntries(s)).toEqual([
+    { laneId: 2, label: "Wolf", text: "b" },
+    { laneId: 3, label: "Anna", text: "c" },
+  ]);
+});
+
+test("canSend is false while busy or with an empty round", () => {
+  expect(canSend(tableState)).toBe(false);
+  const typed = setRoundText(tableState, 1, "go");
+  expect(canSend(typed)).toBe(true);
+  expect(canSend(applyServer(typed, { type: "busy", busy: true }))).toBe(false);
+  expect(canSend(setRoundText(tableState, 1, "  "))).toBe(false);
+});
+
+test("afterSend clears the round", () => {
+  expect(afterSend(setRoundText(tableState, 1, "go")).round).toEqual({});
+});
+
+test("a notice message appends any kind of chat item", () => {
+  let s = applyServer(tableState, {
+    type: "notice",
+    item: { kind: "players", id: "p1", entries: [{ laneId: 1, label: "Bear", text: "hi" }] },
+  });
+  s = applyServer(s, { type: "notice", item: { kind: "notice", id: "n1", level: "error", text: "Oops" } });
+  expect(s.chat.map((c) => c.kind)).toEqual(["players", "notice"]);
+});
+
+test("a notice on the setup screen is kept as the setup error", () => {
+  const setup = applyServer(initialState, { type: "campaigns", campaigns: [], settings: { sendImmediately: false } });
+  const s = applyServer(setup, { type: "notice", item: { kind: "notice", id: "n1", level: "error", text: "Too many" } });
+  expect(s.setupError).toBe("Too many");
+  expect(s.chat).toEqual([]);
+});
+
+test("the same chat item is never added twice", () => {
+  const msg: ServerMsg = { type: "notice", item: { kind: "notice", id: "n1", level: "info", text: "Once" } };
+  expect(applyServer(applyServer(tableState, msg), msg).chat).toHaveLength(1);
+});
+
+test("party message replaces party and lanes", () => {
+  const s = applyServer(tableState, {
+    type: "party",
+    party: { ...party, tableRules: "new" },
+    lanes: [{ id: 1, label: "Krongar", heroName: "Krongar", playerName: "Anna" }],
+  });
+  expect(s.party?.tableRules).toBe("new");
+  expect(s.lanes[0].label).toBe("Krongar");
+});
+
+test("openSheet and closeSheet toggle the lane id", () => {
+  expect(openSheet(tableState, 2).openSheet).toBe(2);
+  expect(closeSheet(openSheet(tableState, 2)).openSheet).toBeNull();
+});
