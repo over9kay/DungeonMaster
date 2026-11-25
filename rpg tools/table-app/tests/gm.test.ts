@@ -213,7 +213,9 @@ test("options carry the constraints", async () => {
   expect(o.settings).toEqual({ disableAllHooks: true });
   expect(o.includePartialMessages).toBe(true);
   expect(Object.keys(o.mcpServers)).toEqual(["table"]);
+  expect(o.strictMcpConfig).toBe(true);
   expect(typeof o.canUseTool).toBe("function");
+  expect(typeof o.hooks.PreToolUse[0].hooks[0]).toBe("function");
   expect("model" in o).toBe(false);
 });
 

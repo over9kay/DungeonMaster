@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { ALLOWED_TOOLS, isPathAllowed, makeCanUseTool } from "../server/permissions.ts";
+import { ALLOWED_TOOLS, isPathAllowed, makeCanUseTool, makePreToolUseHook } from "../server/permissions.ts";
 
 const ROOT = "C:\\AIProjects\\BarbariansOfLemuria";
 const SK = "C:\\Users\\Admin\\.claude\\skills";
@@ -52,6 +52,20 @@ test("canUseTool checks the path of file tools", async () => {
   expect(await can("Write", { file_path: "C:\\Windows\\x.txt", content: "x" }, opts)).toMatchObject({ behavior: "deny" });
   expect(await can("Read", { file_path: ROOT + "\\rpg tools\\table-app\\server\\gm.ts" }, opts)).toMatchObject({ behavior: "deny" });
   expect(await can("Grep", { pattern: "x", path: "C:\\Users" }, opts)).toMatchObject({ behavior: "deny" });
+});
+
+test("the pre-tool hook denies with a reason and allows explicitly", async () => {
+  const hook = makePreToolUseHook(ROOT, SK);
+  const call = (tool_name: string, tool_input: Record<string, unknown>) =>
+    hook({ hook_event_name: "PreToolUse", tool_name, tool_input } as any, undefined, opts);
+  expect(await call("Read", { file_path: ROOT + "\\rpg tools\\table-app\\settings.json" })).toEqual({
+    hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: "deny", permissionDecisionReason: "Not available at the table." },
+  });
+  expect(await call("Bash", { command: "dir" })).toMatchObject({ hookSpecificOutput: { permissionDecision: "deny" } });
+  expect(await call("Write", { file_path: ROOT + "\\Saga\\party.md", content: "x" })).toEqual({
+    hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: "allow" },
+  });
+  expect(await call("mcp__table__roll_dice", { count: 2, sides: 6 })).toMatchObject({ hookSpecificOutput: { permissionDecision: "allow" } });
 });
 
 test("search tools without a path search the project root and are allowed", async () => {

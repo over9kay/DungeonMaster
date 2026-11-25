@@ -1,5 +1,5 @@
 import path from "node:path";
-import type { CanUseTool } from "@anthropic-ai/claude-agent-sdk";
+import type { CanUseTool, HookCallback } from "@anthropic-ai/claude-agent-sdk";
 
 /** Built-in tools the GM may use. */
 export const BUILTIN_TOOLS = ["Skill", "Read", "Write", "Edit", "Glob", "Grep"];
@@ -25,15 +25,36 @@ export function isPathAllowed(toolName: string, filePath: string, projectRoot: s
   return false;
 }
 
-/** Permission callback for the Agent SDK: only the allowed tools, and file tools only inside the project. */
+/** The one decision: only the allowed tools, and file tools only inside the project. */
+function isCallAllowed(toolName: string, input: Record<string, unknown>, projectRoot: string, skillsDir: string): boolean {
+  if (!ALLOWED_TOOLS.includes(toolName)) return false;
+  if (READ_TOOLS.has(toolName) || WRITE_TOOLS.has(toolName)) {
+    const given = input.file_path ?? input.path;
+    const target = typeof given === "string" && given.length > 0 ? given : projectRoot;
+    return isPathAllowed(toolName, target, projectRoot, skillsDir);
+  }
+  return true;
+}
+
+/** Permission callback for the Agent SDK. Only consulted for calls nothing else has decided. */
 export function makeCanUseTool(projectRoot: string, skillsDir: string): CanUseTool {
-  return async (toolName, input) => {
-    if (!ALLOWED_TOOLS.includes(toolName)) return { behavior: "deny", message: DENIED };
-    if (READ_TOOLS.has(toolName) || WRITE_TOOLS.has(toolName)) {
-      const given = input.file_path ?? input.path;
-      const target = typeof given === "string" && given.length > 0 ? given : projectRoot;
-      if (!isPathAllowed(toolName, target, projectRoot, skillsDir)) return { behavior: "deny", message: DENIED };
-    }
-    return { behavior: "allow", updatedInput: input };
+  return async (toolName, input) =>
+    isCallAllowed(toolName, input, projectRoot, skillsDir)
+      ? { behavior: "allow", updatedInput: input }
+      : { behavior: "deny", message: DENIED };
+}
+
+/**
+ * PreToolUse hook: the real gate. It runs before every tool call, including ones that
+ * allowedTools would auto-approve without asking canUseTool.
+ */
+export function makePreToolUseHook(projectRoot: string, skillsDir: string): HookCallback {
+  return async (input) => {
+    const call = input as { tool_name?: string; tool_input?: unknown };
+    const toolInput = (call.tool_input && typeof call.tool_input === "object" ? call.tool_input : {}) as Record<string, unknown>;
+    const allowed = isCallAllowed(String(call.tool_name ?? ""), toolInput, projectRoot, skillsDir);
+    return allowed
+      ? { hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: "allow" } }
+      : { hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: "deny", permissionDecisionReason: DENIED } };
   };
 }

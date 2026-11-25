@@ -1,0 +1,135 @@
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { beforeEach, expect, test } from "vitest";
+import { EveningStore } from "../server/eveningStore.ts";
+import type { ChatItem, Lane } from "../shared/protocol.ts";
+
+let dir: string;
+const now = () => new Date(2026, 10, 28, 19, 30); // 28 Nov 2026, 19:30 local time
+const later = () => new Date(2026, 10, 29, 20, 5);
+const lanes: Lane[] = [
+  { id: 1, label: "Bear", heroName: "Bear", playerName: null },
+  { id: 2, label: "Wolf", heroName: "Wolf", playerName: null },
+];
+const players: ChatItem = {
+  kind: "players",
+  id: "p1",
+  entries: [
+    { laneId: 1, label: "Bear", text: "I kick it in." },
+    { laneId: 2, label: "Wolf", text: "I listen." },
+  ],
+};
+
+beforeEach(() => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "table-evening-"));
+  dir = path.join(root, "The Dreamwine of Urceb");
+  fs.mkdirSync(dir);
+});
+
+const transcript = (store: EveningStore) => fs.readFileSync(path.join(dir, store.state!.transcriptFile), "utf8");
+
+test("begin creates a dated transcript with a header", () => {
+  const store = new EveningStore(dir, now);
+  const state = store.begin(lanes, null);
+  expect(state.transcriptFile).toBe("transcripts/2026-11-28-1930.md");
+  expect(transcript(store).startsWith("# The Dreamwine of Urceb – evening of 28 November 2026\n")).toBe(true);
+  expect(state.chat).toEqual([]);
+  expect(state.sessionId).toBeNull();
+});
+
+test("players and finished GM items reach the transcript in order, each once", () => {
+  const store = new EveningStore(dir, now);
+  store.begin(lanes, null);
+  store.append(players);
+  store.upsertGm("g1", "Half", false);
+  store.upsertGm("g1", "Half a reply.", true);
+  const text = transcript(store);
+  expect(text).toContain("**Bear:** I kick it in.\n**Wolf:** I listen.");
+  expect(text).toContain("**GM:**\nHalf a reply.");
+  expect(text.indexOf("**Bear:**")).toBeLessThan(text.indexOf("**GM:**"));
+  expect(text.split("Half a reply.").length - 1).toBe(1);
+  expect(text).not.toContain("**GM:**\nHalf\n");
+});
+
+test("a GM item finished twice is written once", () => {
+  const store = new EveningStore(dir, now);
+  store.begin(lanes, null);
+  store.upsertGm("g1", "Done.", true);
+  store.upsertGm("g1", "Done.", true);
+  expect(transcript(store).split("Done.").length - 1).toBe(1);
+  expect(store.state!.chat).toHaveLength(1);
+});
+
+test("notices are quoted in the transcript", () => {
+  const store = new EveningStore(dir, now);
+  store.begin(lanes, null);
+  store.append({ kind: "notice", id: "n1", level: "error", text: "The GM could not answer: overloaded" });
+  expect(transcript(store)).toContain("> The GM could not answer: overloaded");
+});
+
+test("state survives a restart, including an unfinished GM item", () => {
+  const a = new EveningStore(dir, now);
+  a.begin(lanes, null);
+  a.setSession("s1");
+  a.append(players);
+  a.upsertGm("g1", "Half a sen", false);
+
+  const b = new EveningStore(dir, now);
+  const loaded = b.load();
+  expect(loaded).toEqual(a.state);
+  expect(loaded!.sessionId).toBe("s1");
+  expect(loaded!.lanes).toEqual(lanes);
+  expect(loaded!.chat).toEqual([players, { kind: "gm", id: "g1", text: "Half a sen", done: false }]);
+});
+
+test("begin with keep continues the chat and session but starts a new transcript file", () => {
+  const a = new EveningStore(dir, now);
+  a.begin(lanes, null);
+  a.setSession("s1");
+  a.append(players);
+
+  const b = new EveningStore(dir, later);
+  const state = b.begin(lanes, b.load());
+  expect(state.chat).toEqual([players]);
+  expect(state.sessionId).toBe("s1");
+  expect(state.transcriptFile).toBe("transcripts/2026-11-29-2005.md");
+  expect(fs.existsSync(path.join(dir, "transcripts", "2026-11-28-1930.md"))).toBe(true);
+});
+
+test("an unfinished GM item is closed when the evening is resumed", () => {
+  const a = new EveningStore(dir, now);
+  a.begin(lanes, null);
+  a.upsertGm("g1", "Half a sen", false);
+  const b = new EveningStore(dir, later);
+  const state = b.begin(lanes, b.load());
+  expect(state.chat).toEqual([{ kind: "gm", id: "g1", text: "Half a sen", done: true }]);
+});
+
+test("two evenings started in the same minute get different transcript files", () => {
+  const a = new EveningStore(dir, now);
+  const first = a.begin(lanes, null).transcriptFile;
+  const b = new EveningStore(dir, now);
+  const second = b.begin(lanes, null).transcriptFile;
+  expect(second).not.toBe(first);
+  expect(fs.readFileSync(path.join(dir, first), "utf8")).toContain("# The Dreamwine of Urceb");
+});
+
+test("load returns null when nothing was saved", () => {
+  expect(new EveningStore(dir, now).load()).toBeNull();
+});
+
+test("a corrupt state file is set aside, not deleted", () => {
+  fs.writeFileSync(path.join(dir, "table-state.json"), "{oops");
+  expect(new EveningStore(dir, now).load()).toBeNull();
+  const names = fs.readdirSync(dir);
+  expect(names.some((n) => /^table-state\.broken-.*\.json$/.test(n))).toBe(true);
+  expect(names).not.toContain("table-state.json");
+});
+
+test("setLanes is saved", () => {
+  const a = new EveningStore(dir, now);
+  a.begin(lanes, null);
+  a.setLanes([{ id: 1, label: "Krongar", heroName: "Krongar", playerName: "Anna" }]);
+  expect(new EveningStore(dir, now).load()!.lanes[0].label).toBe("Krongar");
+});
