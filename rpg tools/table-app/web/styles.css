@@ -203,6 +203,11 @@ button.lane-key:hover:not(:disabled) { border-color: var(--bronze); color: var(-
 .sheet-other dd { margin: 0; }
 .sheet-raw { font-family: var(--mono); font-size: 0.8rem; white-space: pre-wrap; background: #f6ecd6; border: 1px solid #a8926a; border-radius: 4px; padding: 0.8rem; margin-top: 1rem; }
 
+/* The top bar got busier with speech: give the saga's name the room. */
+@media (max-width: 75rem) {
+  .brand { display: none; }
+  .saga-title { text-align: left; }
+}
 @media (max-width: 60rem) {
   .table { grid-template-columns: minmax(0, 1fr); grid-template-areas: "top" "chat" "round" "lanes"; }
   .side { display: none; }

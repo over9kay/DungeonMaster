@@ -24,8 +24,33 @@ one screen and one keyboard.
 5. **Stop** interrupts a GM reply (it can take up to ten seconds to react).
 6. **Leave table** goes back to the start screen. The evening stays saved.
 
-The *Mic* and *GM voice* buttons and the *Map & pictures* panel are placeholders until
-speech, pictures and maps are built.
+The *Map & pictures* panel is a placeholder until pictures and maps are built.
+
+## Speech
+
+Speech runs entirely on this PC; nothing is sent anywhere and no audio is saved. It needs
+about half a minute after starting the Table to warm up; until then the buttons are greyed
+out and say why. If speech ever fails, you can always keep playing by typing.
+
+- **Mic** (top bar): switch it on, then each player **holds their number key (1–6)** while
+  speaking and lets go when done. The words land in that player's box, where they can be
+  corrected before sending. The little number on each lane is also a hold-to-talk button
+  for the mouse. German and English both work.
+- **Number keys and typing:** while you are typing in a text box the number keys type
+  numbers. Press **Esc** to leave the box, and they are talk keys again.
+- **GM voice** (top bar): the GM reads its narration and what characters say aloud, in
+  German or English to match the text. Dice lines, status lines and tables are shown but
+  not read.
+- **Speed slider** (next to GM voice): changes how fast the GM speaks, immediately.
+- **Interrupting:** holding a talk key pauses the GM; it carries on when you let go.
+- The first time you talk, the browser asks for permission to use the microphone. Allow it.
+- Use one browser tab for the Table. A second tab would read the GM aloud a second time.
+
+Voices are in `rpg tools\table-app\speech\voices` (German `de_DE-karlsson-low`, English
+`en_GB-alan-medium`). To reinstall the speech software, delete `speech\.venv` and run, in
+`rpg tools\table-app\speech`:
+`"%LOCALAPPDATA%\Programs\Python\Python312\python.exe" -m venv .venv` and then
+`.venv\Scripts\python.exe -m pip install -r requirements.txt`.
 
 ## Where things are
 
