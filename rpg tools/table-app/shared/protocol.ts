@@ -1,0 +1,85 @@
+// Types shared by the server and the browser window.
+
+export interface Stat {
+  current: number;
+  max: number;
+}
+
+export interface Hero {
+  /** Short name, e.g. "Bear" (heading text before " of ", or the whole heading). */
+  name: string;
+  /** Full heading without the player note, e.g. "Bear of Valgard". */
+  title: string;
+  /** From "(player: X)" in the heading. */
+  player: string | null;
+  /** "Attributes" -> "Strength 3 Agility 1 ..." */
+  fields: Record<string, string>;
+  lifeblood: Stat | null;
+  heroPoints: Stat | null;
+  /** The block's original markdown. */
+  raw: string;
+}
+
+export interface Party {
+  tableRules: string;
+  heroes: Hero[];
+  companions: { title: string; raw: string }[];
+}
+
+export interface Lane {
+  id: number;
+  label: string;
+  heroName: string | null;
+  playerName: string | null;
+}
+
+export interface CampaignInfo {
+  folder: string;
+  saga: string;
+  heroes: string[];
+  hasSavedEvening: boolean;
+}
+
+export interface RoundEntry {
+  laneId: number;
+  label: string;
+  text: string;
+}
+
+export type ChatItem =
+  | { kind: "gm"; id: string; text: string; done: boolean }
+  | { kind: "players"; id: string; entries: RoundEntry[] }
+  | { kind: "notice"; id: string; level: "info" | "error"; text: string };
+
+export type ClientMsg =
+  | { type: "hello" }
+  | {
+      type: "startEvening";
+      folder: string | null;
+      newSaga: string | null;
+      copyHeroesFrom: string | null;
+      heroes: string[];
+      newPlayers: string[];
+      resume: boolean;
+    }
+  | { type: "sendRound"; entries: RoundEntry[] }
+  | { type: "stopGm" }
+  | { type: "endEvening" };
+
+export type ServerMsg =
+  | { type: "campaigns"; campaigns: CampaignInfo[]; settings: { sendImmediately: boolean } }
+  | {
+      type: "evening";
+      folder: string;
+      saga: string;
+      lanes: Lane[];
+      chat: ChatItem[];
+      party: Party;
+      busy: boolean;
+    }
+  | { type: "gmDelta"; id: string; text: string }
+  | { type: "gmDone"; id: string; text: string }
+  | { type: "busy"; busy: boolean }
+  | { type: "party"; party: Party; lanes: Lane[] }
+  /** "Append this chat item", whatever its kind. */
+  | { type: "notice"; item: ChatItem };

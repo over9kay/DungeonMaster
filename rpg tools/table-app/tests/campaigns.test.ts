@@ -1,0 +1,96 @@
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { beforeEach, expect, test } from "vitest";
+import {
+  createCampaign,
+  listCampaigns,
+  migrateLegacy,
+  safeFolderName,
+  uniqueFolderName,
+} from "../server/campaigns.ts";
+
+let root: string;
+beforeEach(() => {
+  root = fs.mkdtempSync(path.join(os.tmpdir(), "table-campaigns-"));
+});
+
+test("safeFolderName strips forbidden characters and trailing dots", () => {
+  expect(safeFolderName('Blood: The "Red" Jewel?')).toBe("Blood The Red Jewel");
+  expect(safeFolderName("Ends with dots... ")).toBe("Ends with dots");
+  expect(safeFolderName("???")).toBe("Untitled Saga");
+});
+
+test("uniqueFolderName adds a counter on a case-insensitive clash", () => {
+  fs.mkdirSync(path.join(root, "The Dreamwine of Urceb"));
+  expect(uniqueFolderName(root, "the dreamwine of urceb")).toBe("the dreamwine of urceb (2)");
+});
+
+test("uniqueFolderName keeps counting past (2)", () => {
+  fs.mkdirSync(path.join(root, "Saga"));
+  fs.mkdirSync(path.join(root, "Saga (2)"));
+  expect(uniqueFolderName(root, "Saga")).toBe("Saga (3)");
+});
+
+test("listCampaigns finds only folders with party.md and skips rpg tools", () => {
+  fs.mkdirSync(path.join(root, "Real Saga"));
+  fs.writeFileSync(path.join(root, "Real Saga", "party.md"), "# Party\n\n## Bear of Valgard\n");
+  fs.mkdirSync(path.join(root, "Just A Folder"));
+  fs.mkdirSync(path.join(root, "rpg tools"));
+  fs.writeFileSync(path.join(root, "rpg tools", "party.md"), "# Party\n");
+  const list = listCampaigns(root);
+  expect(list).toHaveLength(1);
+  expect(list[0]).toEqual({ folder: "Real Saga", saga: "Real Saga", heroes: ["Bear"], hasSavedEvening: false });
+});
+
+test("listCampaigns reports a saved evening", () => {
+  fs.mkdirSync(path.join(root, "Saga"));
+  fs.writeFileSync(path.join(root, "Saga", "party.md"), "# Party\n");
+  fs.writeFileSync(path.join(root, "Saga", "table-state.json"), "{}");
+  expect(listCampaigns(root)[0].hasSavedEvening).toBe(true);
+});
+
+test("createCampaign creates party.md, pictures and transcripts", () => {
+  const folder = createCampaign(root, "New Saga", null);
+  expect(folder).toBe("New Saga");
+  expect(fs.readFileSync(path.join(root, folder, "party.md"), "utf8")).toBe("# Party\n");
+  expect(fs.existsSync(path.join(root, folder, "pictures"))).toBe(true);
+  expect(fs.existsSync(path.join(root, folder, "transcripts"))).toBe(true);
+});
+
+test("createCampaign copies heroes when asked", () => {
+  const old = createCampaign(root, "Old", null);
+  fs.writeFileSync(path.join(root, old, "party.md"), "# Party\n\n## Wolf of Valgard\n");
+  const fresh = createCampaign(root, "Fresh", old);
+  expect(fs.readFileSync(path.join(root, fresh, "party.md"), "utf8")).toBe("# Party\n\n## Wolf of Valgard\n");
+});
+
+test("createCampaign never reuses an existing folder", () => {
+  createCampaign(root, "Twice", null);
+  expect(createCampaign(root, "Twice", null)).toBe("Twice (2)");
+});
+
+test("migrateLegacy moves campaign/ and the session transcript, deletes nothing", () => {
+  fs.mkdirSync(path.join(root, "campaign"));
+  fs.writeFileSync(path.join(root, "campaign", "party.md"), "PARTY");
+  fs.writeFileSync(path.join(root, "campaign", "chronicle.md"), "CHRONICLE");
+  fs.writeFileSync(path.join(root, "campaign", "gm-notes-SPOILERS.md"), "SECRETS");
+  fs.writeFileSync(path.join(root, "session-01-transcript.md"), "TRANSCRIPT");
+
+  const folder = migrateLegacy(root, "The Dreamwine of Urceb");
+
+  expect(folder).toBe("The Dreamwine of Urceb");
+  const dir = path.join(root, "The Dreamwine of Urceb");
+  expect(fs.readFileSync(path.join(dir, "party.md"), "utf8")).toBe("PARTY");
+  expect(fs.readFileSync(path.join(dir, "chronicle.md"), "utf8")).toBe("CHRONICLE");
+  expect(fs.readFileSync(path.join(dir, "gm-notes-SPOILERS.md"), "utf8")).toBe("SECRETS");
+  expect(fs.readFileSync(path.join(dir, "transcripts", "session-01-transcript.md"), "utf8")).toBe("TRANSCRIPT");
+  expect(fs.existsSync(path.join(dir, "pictures"))).toBe(true);
+  expect(fs.existsSync(path.join(root, "campaign"))).toBe(false);
+  expect(fs.existsSync(path.join(root, "session-01-transcript.md"))).toBe(false);
+});
+
+test("migrateLegacy returns null when there is no campaign/party.md", () => {
+  expect(migrateLegacy(root, "X")).toBeNull();
+  expect(fs.readdirSync(root)).toEqual([]);
+});
