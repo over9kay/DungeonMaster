@@ -1,5 +1,6 @@
 import { render } from "preact";
-import { useEffect, useMemo, useState } from "preact/hooks";
+import { useEffect, useMemo, useRef, useState } from "preact/hooks";
+import { useSpeech, type Speech } from "./useSpeech.ts";
 import type { ClientMsg } from "../shared/protocol.ts";
 import { SetupScreen } from "./components/SetupScreen.tsx";
 import { SheetModal } from "./components/SheetModal.tsx";
@@ -11,11 +12,18 @@ import "./styles.css";
 function App() {
   const [state, setState] = useState<UiState>(initialState);
   const [online, setOnline] = useState(false);
+  const speechRef = useRef<Speech | null>(null);
   const socket = useMemo(
-    () => connect((msg) => setState((s) => applyServer(s, msg)), setOnline),
+    () =>
+      connect((msg) => {
+        setState((s) => applyServer(s, msg));
+        speechRef.current?.onServer(msg);
+      }, setOnline),
     [],
   );
   const send = (msg: ClientMsg) => socket.send(msg);
+  const speech = useSpeech(state, setState, send);
+  speechRef.current = speech;
 
   useEffect(() => {
     document.title = state.saga ? `${state.saga} – The Lemuria Table` : "The Lemuria Table";
@@ -35,7 +43,7 @@ function App() {
         </div>
       )}
       {state.screen === "setup" && <SetupScreen state={state} send={send} />}
-      {state.screen === "table" && <TableScreen state={state} setState={setState} send={send} />}
+      {state.screen === "table" && <TableScreen state={state} setState={setState} send={send} speech={speech} />}
       {state.screen === "table" && state.openSheet !== null && <SheetModal state={state} setState={setState} />}
     </>
   );

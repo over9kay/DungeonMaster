@@ -1,6 +1,8 @@
 import { randomUUID } from "node:crypto";
 import path from "node:path";
-import type { ChatItem, ClientMsg, Lane, Party, ServerMsg } from "../shared/protocol.ts";
+import type { ChatItem, ClientMsg, Lane, Party, ServerMsg, SpeechInfo } from "../shared/protocol.ts";
+import type { Lang } from "./language.ts";
+import { SpeechStream, type Utterance } from "./speechStream.ts";
 import { createCampaign, listCampaigns } from "./campaigns.ts";
 import { EveningStore } from "./eveningStore.ts";
 import type { GmOptions, GmSession } from "./gm.ts";
@@ -28,15 +30,40 @@ interface Evening {
   gm: GmSession;
   /** Text so far of GM messages that are still being written. */
   partial: Map<string, string>;
+  /** One sentence stream per GM message that is still being written. */
+  streams: Map<string, SpeechStream>;
+  /** Language of the last sentence spoken this evening. */
+  lang: Lang;
+  /** Counts the sentences spoken this evening. */
+  saySeq: number;
 }
 
 /** Reacts to what the browser sends and keeps the one running evening. */
 export class Table {
   private evening: Evening | null = null;
   private readonly deps: TableDeps;
+  private speech: SpeechInfo = { status: "off", reason: "Speech is not installed on this PC." };
 
   constructor(deps: TableDeps) {
     this.deps = deps;
+  }
+
+  setSpeech(info: SpeechInfo): void {
+    this.speech = { status: info.status, reason: info.reason };
+    this.deps.broadcast({ type: "speech", speech: this.speech });
+  }
+
+  /** Names the speech recogniser should know how to spell. */
+  speechHints(): string[] {
+    const e = this.evening;
+    if (!e) return [];
+    const names = [
+      ...e.lanes.map((l) => l.label),
+      ...e.party.heroes.map((h) => h.name),
+      ...e.party.companions.map((c) => c.title.replace(/^companion\s*:\s*/i, "").split(" of ")[0].trim()),
+      e.folder,
+    ];
+    return [...new Set(names.filter((n) => n.length > 0))];
   }
 
   get campaignDir(): string | null {
@@ -50,6 +77,7 @@ export class Table {
         type: "campaigns",
         campaigns: listCampaigns(this.deps.root),
         settings: { sendImmediately: this.deps.settings.sendImmediately },
+        speech: this.speech,
       };
     }
     return {
@@ -60,6 +88,7 @@ export class Table {
       chat: e.store.state?.chat ?? [],
       party: e.party,
       busy: e.gm.busy,
+      speech: this.speech,
     };
   }
 
@@ -163,7 +192,7 @@ export class Table {
       this.endEvening();
       const store = new EveningStore(dir, this.deps.now);
       store.begin(lanes, saved);
-      evening = { folder, dir, lanes, party, store, gm, partial: new Map() };
+      evening = { folder, dir, lanes, party, store, gm, partial: new Map(), streams: new Map(), lang: "en", saySeq: 0 };
     } catch (err) {
       console.error("Could not start the evening:", err);
       return this.refuse("The evening could not be started. Look at the black window for details and try again.");
@@ -178,16 +207,34 @@ export class Table {
 
   private wireGm(e: Evening): void {
     const { broadcast } = this.deps;
+    const say = (gmId: string, utterances: Utterance[]) => {
+      for (const u of utterances) {
+        e.lang = u.lang;
+        broadcast({ type: "say", gmId, seq: ++e.saySeq, text: u.text, lang: u.lang });
+      }
+    };
+    const streamFor = (id: string) => {
+      let stream = e.streams.get(id);
+      if (!stream) e.streams.set(id, (stream = new SpeechStream(e.lang)));
+      return stream;
+    };
     e.gm.on("delta", (id, text) => {
       const full = (e.partial.get(id) ?? "") + text;
       e.partial.set(id, full);
       e.store.upsertGm(id, full, false);
       broadcast({ type: "gmDelta", id, text });
+      say(id, streamFor(id).push(text));
     });
     e.gm.on("done", (id, text) => {
+      // A message that never streamed is fed to the voice whole; otherwise only its tail is left.
+      const streamed = e.streams.has(id);
+      const stream = streamFor(id);
+      const rest = streamed ? stream.end() : [...stream.push(text), ...stream.end()];
+      e.streams.delete(id);
       e.partial.delete(id);
       e.store.upsertGm(id, text, true);
       broadcast({ type: "gmDone", id, text });
+      say(id, rest);
     });
     e.gm.on("busy", (busy) => broadcast({ type: "busy", busy }));
     e.gm.on("session", (id) => e.store.setSession(id));

@@ -4,12 +4,14 @@ import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { ChatItem, ClientMsg, Lane } from "../../shared/protocol.ts";
 import { heroForLane } from "../sheet.ts";
 import { canSend, clearSent, openSheet, roundEntries, setRoundText, type UiState } from "../store.ts";
+import type { Speech } from "../useSpeech.ts";
 
 type SetState = (update: (s: UiState) => UiState) => void;
 interface Props {
   state: UiState;
   setState: SetState;
   send: (msg: ClientMsg) => boolean;
+  speech: Speech;
 }
 
 function renderMarkdown(text: string): string {
@@ -76,14 +78,31 @@ function Chat({ state }: { state: UiState }) {
   );
 }
 
-function LaneBox({ lane, index, state, setState, onEnter }: { lane: Lane; index: number; state: UiState; setState: SetState; onEnter: (index: number) => void }) {
+function LaneBox({ lane, index, state, setState, onEnter, speech }: { lane: Lane; index: number; state: UiState; setState: SetState; onEnter: (index: number) => void; speech: Speech }) {
   const hero = heroForLane(lane, state.party);
+  const talking = state.talk?.laneId === lane.id ? state.talk.phase : null;
+  const note = state.talkNote?.laneId === lane.id ? state.talkNote.text : null;
   const stat = (s: { current: number; max: number } | null | undefined) => (s ? `${s.current}/${s.max}` : "–");
   const hurt = hero?.lifeblood ? hero.lifeblood.current / Math.max(1, hero.lifeblood.max) : 1;
   return (
-    <section class="lane">
+    <section class={`lane ${talking ? "is-talking" : ""}`}>
       <header class="lane-head">
-        <span class="lane-key" title="Talk key (comes with speech)">{lane.id}</span>
+        <button
+          type="button"
+          class="lane-key"
+          disabled={!speech.micOn}
+          title={speech.micOn ? `Hold to talk (or hold the ${lane.id} key)` : "Switch the Mic on to talk"}
+          aria-label={`Hold to talk as ${lane.label}`}
+          onPointerDown={(e) => {
+            e.preventDefault();
+            (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+            speech.startTalk(lane.id);
+          }}
+          onPointerUp={() => speech.stopTalk()}
+          onPointerCancel={() => speech.stopTalk()}
+        >
+          {lane.id}
+        </button>
         <h3>{lane.label}</h3>
         <button type="button" class="btn btn-small" onClick={() => setState((s) => openSheet(s, lane.id))}>
           Sheet
@@ -95,6 +114,9 @@ function LaneBox({ lane, index, state, setState, onEnter }: { lane: Lane; index:
         </span>
         <span class="stat" title="Hero Points">
           <b>HP</b> {stat(hero?.heroPoints)}
+        </span>
+        <span class={`talk-state ${talking ? "is-live" : ""}`} role="status">
+          {talking === "listening" ? "Listening…" : talking === "working" ? "Working it out…" : (note ?? "")}
         </span>
       </div>
       <textarea
@@ -109,6 +131,8 @@ function LaneBox({ lane, index, state, setState, onEnter }: { lane: Lane; index:
           setState((s) => setRoundText(s, lane.id, text));
         }}
         onKeyDown={(e) => {
+          // Esc hands the keyboard back to the table, so the number keys are talk keys again.
+          if (e.key === "Escape") return (e.target as HTMLTextAreaElement).blur();
           if (e.key === "Enter" && !e.shiftKey && !e.ctrlKey && !e.isComposing) {
             e.preventDefault();
             onEnter(index);
@@ -119,7 +143,7 @@ function LaneBox({ lane, index, state, setState, onEnter }: { lane: Lane; index:
   );
 }
 
-export function TableScreen({ state, setState, send }: Props) {
+export function TableScreen({ state, setState, send, speech }: Props) {
   const sendButton = useRef<HTMLButtonElement>(null);
   const [leaving, setLeaving] = useState(false);
   // Always the newest state, so a key pressed right after typing never sends an older round.
@@ -162,12 +186,41 @@ export function TableScreen({ state, setState, send }: Props) {
         <div class="brand">The Lemuria Table</div>
         <h1 class="saga-title">{state.saga}</h1>
         <div class="topbar-actions">
-          <button type="button" class="btn btn-small" disabled title="Coming with speech">
-            Mic: off
+          <button
+            type="button"
+            class={`btn btn-small btn-toggle ${speech.micOn ? "is-on" : ""}`}
+            disabled={!speech.ready}
+            aria-pressed={speech.micOn}
+            title={speech.ready ? "Players talk by holding their number key" : speech.reason}
+            onClick={() => speech.setMicOn(!speech.micOn)}
+          >
+            Mic: {speech.micOn ? "on" : "off"}
           </button>
-          <button type="button" class="btn btn-small" disabled title="Coming with speech">
-            GM voice: off
+          <button
+            type="button"
+            class={`btn btn-small btn-toggle ${speech.voiceOn ? "is-on" : ""}`}
+            disabled={!speech.ready}
+            aria-pressed={speech.voiceOn}
+            title={speech.ready ? "The GM reads the story aloud" : speech.reason}
+            onClick={() => speech.setVoiceOn(!speech.voiceOn)}
+          >
+            GM voice: {speech.voiceOn ? "on" : "off"}
           </button>
+          {speech.voiceOn && (
+            <label class="speed" title="How fast the GM speaks">
+              <input
+                type="range"
+                min="0.7"
+                max="1.4"
+                step="0.05"
+                value={speech.speed}
+                aria-label="GM voice speed"
+                onInput={(e) => speech.setSpeed(Number((e.target as HTMLInputElement).value))}
+              />
+              <span>{speech.speed.toFixed(2).replace(/0$/, "")}×</span>
+            </label>
+          )}
+          {!speech.ready && state.speech.status !== "off" && <span class="leave-note">{speech.reason}</span>}
           {leaving ? (
             <>
               <span class="leave-note">Saved. You can resume later.</span>
@@ -229,8 +282,9 @@ export function TableScreen({ state, setState, send }: Props) {
 
       <section class="lanes" style={{ "--lane-count": state.lanes.length } as any}>
         {state.lanes.map((lane, index) => (
-          <LaneBox lane={lane} index={index} state={state} setState={setState} onEnter={onLaneEnter} key={lane.id} />
+          <LaneBox lane={lane} index={index} state={state} setState={setState} onEnter={onLaneEnter} speech={speech} key={lane.id} />
         ))}
+        {speech.micOn && <p class="talk-hint">Hold your number key to talk. Press Esc first if you were typing.</p>}
       </section>
     </div>
   );

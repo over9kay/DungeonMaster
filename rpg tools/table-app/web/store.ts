@@ -1,4 +1,4 @@
-import type { CampaignInfo, ChatItem, Lane, Party, RoundEntry, ServerMsg } from "../shared/protocol.ts";
+import type { CampaignInfo, ChatItem, Lane, Party, RoundEntry, ServerMsg, SpeechInfo } from "../shared/protocol.ts";
 
 export interface UiState {
   screen: "connecting" | "setup" | "table";
@@ -16,6 +16,11 @@ export interface UiState {
   round: Record<number, string>;
   /** laneId whose character sheet is open */
   openSheet: number | null;
+  speech: SpeechInfo;
+  /** The lane that is talking or whose words are being worked out. */
+  talk: { laneId: number; phase: "listening" | "working" } | null;
+  /** A short message under one lane, e.g. "Nothing understood." */
+  talkNote: { laneId: number; text: string } | null;
 }
 
 export const initialState: UiState = {
@@ -31,6 +36,9 @@ export const initialState: UiState = {
   busy: false,
   round: {},
   openSheet: null,
+  speech: { status: "off", reason: "" },
+  talk: null,
+  talkNote: null,
 };
 
 function upsertGm(chat: ChatItem[], id: string, change: (old: string) => string, done: boolean): ChatItem[] {
@@ -50,6 +58,7 @@ export function applyServer(state: UiState, msg: ServerMsg): UiState {
         screen: "setup",
         campaigns: msg.campaigns,
         sendImmediately: msg.settings.sendImmediately,
+        speech: msg.speech,
       };
     case "evening":
       return {
@@ -61,6 +70,7 @@ export function applyServer(state: UiState, msg: ServerMsg): UiState {
         chat: msg.chat,
         party: msg.party,
         busy: msg.busy,
+        speech: msg.speech,
       };
     case "gmDelta":
       return { ...state, chat: upsertGm(state.chat, msg.id, (old) => old + msg.text, false) };
@@ -68,6 +78,11 @@ export function applyServer(state: UiState, msg: ServerMsg): UiState {
       return { ...state, chat: upsertGm(state.chat, msg.id, () => msg.text, true) };
     case "busy":
       return { ...state, busy: msg.busy };
+    case "speech":
+      return { ...state, speech: msg.speech };
+    case "say":
+      // Spoken by the voice player, not part of what is shown.
+      return state;
     case "party":
       return { ...state, party: msg.party, lanes: msg.lanes };
     case "notice":
@@ -105,6 +120,22 @@ export function clearSent(state: UiState, sent: RoundEntry[]): UiState {
     if ((round[entry.laneId] ?? "").trim() === entry.text) round[entry.laneId] = "";
   }
   return { ...state, round };
+}
+
+/** Adds recognised speech to a lane, after whatever is already there. */
+export function appendSpoken(state: UiState, laneId: number, text: string): UiState {
+  const spoken = text.trim();
+  if (!spoken) return state;
+  const existing = (state.round[laneId] ?? "").trim();
+  return setRoundText(state, laneId, existing ? `${existing} ${spoken}` : spoken);
+}
+
+export function setTalk(state: UiState, talk: UiState["talk"]): UiState {
+  return { ...state, talk };
+}
+
+export function setTalkNote(state: UiState, talkNote: UiState["talkNote"]): UiState {
+  return { ...state, talkNote };
 }
 
 export function openSheet(state: UiState, laneId: number): UiState {

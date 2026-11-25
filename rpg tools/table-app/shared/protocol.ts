@@ -66,8 +66,14 @@ export type ClientMsg =
   | { type: "stopGm" }
   | { type: "endEvening" };
 
+/** Whether speech (talking and the GM's voice) can be used right now, and if not, why. */
+export interface SpeechInfo {
+  status: "off" | "loading" | "ready" | "failed";
+  reason: string;
+}
+
 export type ServerMsg =
-  | { type: "campaigns"; campaigns: CampaignInfo[]; settings: { sendImmediately: boolean } }
+  | { type: "campaigns"; campaigns: CampaignInfo[]; settings: { sendImmediately: boolean }; speech: SpeechInfo }
   | {
       type: "evening";
       folder: string;
@@ -76,7 +82,11 @@ export type ServerMsg =
       chat: ChatItem[];
       party: Party;
       busy: boolean;
+      speech: SpeechInfo;
     }
+  | { type: "speech"; speech: SpeechInfo }
+  /** One sentence of GM narration to read aloud. Broadcast live only, never stored or replayed. */
+  | { type: "say"; gmId: string; seq: number; text: string; lang: "de" | "en" }
   | { type: "gmDelta"; id: string; text: string }
   | { type: "gmDone"; id: string; text: string }
   | { type: "busy"; busy: boolean }

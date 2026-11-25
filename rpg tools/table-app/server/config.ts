@@ -9,6 +9,8 @@ export const PROJECT_ROOT = path.resolve(APP, "..", "..");
 export const SKILLS_DIR = path.join(os.homedir(), ".claude", "skills");
 export const GM_SKILL = "barbarians-of-lemuria-dungeon-master";
 export const PORT = 4747;
+export const SPEECH_PORT = 4749;
+export const SPEECH_DIR = path.join(APP, "speech");
 /** Folder under PROJECT_ROOT that is never a campaign and never visible to the GM. */
 export const TOOLS_FOLDER = "rpg tools";
 

@@ -6,7 +6,8 @@ import express from "express";
 import { WebSocket, WebSocketServer } from "ws";
 import type { ClientMsg, ServerMsg } from "../shared/protocol.ts";
 import { migrateLegacy } from "./campaigns.ts";
-import { APP, PORT, PROJECT_ROOT, SKILLS_DIR, loadSettings } from "./config.ts";
+import { APP, PORT, PROJECT_ROOT, SKILLS_DIR, SPEECH_DIR, SPEECH_PORT, loadSettings } from "./config.ts";
+import { SpeechService } from "./speechService.ts";
 import { GmSession } from "./gm.ts";
 import { isLocalHost, isLocalOrigin } from "./origin.ts";
 import { Table } from "./table.ts";
@@ -42,6 +43,52 @@ app.use((req, res, next) => {
   if (!isLocalHost(req.headers.host, PORT)) return void res.status(403).end();
   next();
 });
+// ---- speech: a local Python service, reached only through this server ----
+const speech = new SpeechService({ dir: SPEECH_DIR, port: SPEECH_PORT });
+speech.on("status", (status, reason) => {
+  console.log(status === "ready" ? "Speech is ready." : `Speech: ${reason}`);
+  table.setSpeech({ status, reason });
+});
+speech.start();
+table.setSpeech({ status: speech.status, reason: speech.reason });
+const stopSpeech = () => speech.stop();
+process.on("exit", stopSpeech);
+for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"] as const) {
+  process.on(signal, () => {
+    stopSpeech();
+    process.exit(0);
+  });
+}
+
+const api = express.Router();
+api.use((req, res, next) => {
+  // Only the Table's own page may use speech.
+  if (!isLocalOrigin(req.headers.origin, PORT)) return void res.status(403).json({ error: "local only" });
+  next();
+});
+api.post("/speak", express.json({ limit: "10kb" }), async (req, res) => {
+  const text = typeof req.body?.text === "string" ? req.body.text.trim().slice(0, 600) : "";
+  const lang = req.body?.lang;
+  if (!text || (lang !== "de" && lang !== "en")) return void res.status(400).json({ error: "bad request" });
+  try {
+    const wav = await speech.speak(text, lang);
+    res.type("audio/wav").send(Buffer.from(wav));
+  } catch {
+    res.status(503).json({ error: speech.reason || "Speech is not available right now." });
+  }
+});
+api.post("/transcribe", express.raw({ type: () => true, limit: "5mb" }), async (req, res) => {
+  const body = req.body;
+  if (!Buffer.isBuffer(body) || body.length === 0) return void res.status(400).json({ error: "bad request" });
+  try {
+    const result = await speech.transcribe(body, String(req.headers["content-type"] ?? "audio/webm"), table.speechHints());
+    res.json({ text: result.text });
+  } catch {
+    res.status(503).json({ error: speech.reason || "Speech is not available right now." });
+  }
+});
+app.use("/api", api);
+
 const dist = path.join(APP, "dist");
 app.use(express.static(dist));
 app.get("/", (_req, res) => {

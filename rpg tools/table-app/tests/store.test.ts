@@ -2,7 +2,10 @@ import { expect, test } from "vitest";
 import type { ServerMsg } from "../shared/protocol.ts";
 import {
   afterSend,
+  appendSpoken,
   applyServer,
+  setTalk,
+  setTalkNote,
   canSend,
   clearSent,
   closeSheet,
@@ -19,7 +22,7 @@ const lanes = [
   { id: 3, label: "Anna", heroName: null, playerName: "Anna" },
 ];
 const party = { tableRules: "", heroes: [], companions: [] };
-const evening: ServerMsg = { type: "evening", folder: "Saga", saga: "Saga", lanes, chat: [], party, busy: false };
+const evening: ServerMsg = { type: "evening", folder: "Saga", saga: "Saga", lanes, chat: [], party, busy: false, speech: { status: "ready", reason: "" } };
 const tableState: UiState = applyServer(initialState, evening);
 
 test("starts on the connecting screen", () => {
@@ -31,7 +34,9 @@ test("campaigns message shows the setup screen with settings", () => {
     type: "campaigns",
     campaigns: [{ folder: "Saga", saga: "Saga", heroes: ["Bear"], hasSavedEvening: true }],
     settings: { sendImmediately: true },
+    speech: { status: "loading", reason: "Speech is warming up…" },
   });
+  expect(s.speech.status).toBe("loading");
   expect(s.screen).toBe("setup");
   expect(s.campaigns).toHaveLength(1);
   expect(s.sendImmediately).toBe(true);
@@ -108,6 +113,32 @@ test("clearSent keeps text a player went on typing after the round was sent", ()
   expect(clearSent(s, [{ laneId: 2, label: "Wolf", text: "I duck" }]).round[2]).toBe("I duck and then roll away");
 });
 
+test("spoken text is added to what the lane already holds", () => {
+  let s = setRoundText(tableState, 1, "I duck");
+  s = appendSpoken(s, 1, " and roll away. ");
+  expect(s.round[1]).toBe("I duck and roll away.");
+  expect(appendSpoken(tableState, 2, "Ich lausche.").round[2]).toBe("Ich lausche.");
+  expect(appendSpoken(tableState, 2, "   ").round[2] ?? "").toBe("");
+});
+
+test("talk state and lane notes can be set and cleared", () => {
+  let s = setTalk(tableState, { laneId: 2, phase: "listening" });
+  expect(s.talk).toEqual({ laneId: 2, phase: "listening" });
+  s = setTalkNote(setTalk(s, null), { laneId: 2, text: "Nothing understood. Try again." });
+  expect(s.talk).toBeNull();
+  expect(s.talkNote?.text).toBe("Nothing understood. Try again.");
+  expect(setTalkNote(s, null).talkNote).toBeNull();
+});
+
+test("a speech message updates the speech status", () => {
+  const s = applyServer(tableState, { type: "speech", speech: { status: "failed", reason: "Speech stopped working." } });
+  expect(s.speech).toEqual({ status: "failed", reason: "Speech stopped working." });
+});
+
+test("a say message changes nothing on screen", () => {
+  expect(applyServer(tableState, { type: "say", gmId: "g1", seq: 1, text: "Hi there.", lang: "en" })).toBe(tableState);
+});
+
 test("a notice message appends any kind of chat item", () => {
   let s = applyServer(tableState, {
     type: "notice",
@@ -118,7 +149,7 @@ test("a notice message appends any kind of chat item", () => {
 });
 
 test("a notice on the setup screen is kept as the setup error", () => {
-  const setup = applyServer(initialState, { type: "campaigns", campaigns: [], settings: { sendImmediately: false } });
+  const setup = applyServer(initialState, { type: "campaigns", campaigns: [], settings: { sendImmediately: false }, speech: { status: "off", reason: "" } });
   const s = applyServer(setup, { type: "notice", item: { kind: "notice", id: "n1", level: "error", text: "Too many" } });
   expect(s.setupError).toBe("Too many");
   expect(s.setupErrorId).toBe("n1");

@@ -78,7 +78,19 @@ def _load() -> None:
         os._exit(1)
 
 
+def _exit_with_parent() -> None:
+    """The Table keeps our stdin open as a pipe. When it stops, the pipe closes and so do we."""
+    import os
+
+    try:
+        sys.stdin.buffer.read()
+    finally:
+        os._exit(0)
+
+
 if __name__ == "__main__":
+    if "--exit-with-parent" in sys.argv:
+        threading.Thread(target=_exit_with_parent, daemon=True).start()
     threading.Thread(target=_load, daemon=True).start()
     try:
         uvicorn.run(app, host="127.0.0.1", port=PORT, log_level="warning")
