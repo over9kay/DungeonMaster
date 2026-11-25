@@ -293,6 +293,52 @@ test("new saga can copy the heroes over", async () => {
   expect(fs.readFileSync(path.join(root, "Second Saga", "party.md"), "utf8")).toBe(fixture);
 });
 
+test("a start that fails is refused plainly and leaves no half-started evening", async () => {
+  const table = new Table({
+    root,
+    skillsDir: "C:\\skills",
+    settings: { model: null, sendImmediately: false },
+    makeGm: () => {
+      throw new Error("engine missing");
+    },
+    broadcast: (msg) => sent.push(structuredClone(msg)),
+  });
+  await table.handle(start());
+  expect(last("notice")!.item).toMatchObject({ kind: "notice", level: "error" });
+  expect(table.snapshot().type).toBe("campaigns");
+  expect(table.campaignDir).toBeNull();
+});
+
+test("a failed start does not end the evening that is already running", async () => {
+  const table = makeTable();
+  await table.handle(start());
+  await table.handle(start({ folder: "No Such Saga" }));
+  expect(table.snapshot().type).toBe("evening");
+  expect(gms[0].stopped).toBe(0);
+});
+
+test("two rounds sent at once reach the GM only once", async () => {
+  const table = makeTable();
+  await table.handle(start());
+  const gm = gms[0];
+  let release!: () => void;
+  gm.send = async (prompt: string) => {
+    gm.sent.push(prompt);
+    gm.busy = true;
+    await new Promise<void>((r) => (release = r));
+    gm.busy = false;
+  };
+  const round: ClientMsg = { type: "sendRound", entries: [{ laneId: 1, label: "Bear", text: "once" }] };
+  const first = table.handle(round);
+  const second = table.handle(round);
+  await second;
+  release();
+  await first;
+  expect(gm.sent.filter((p) => p === "Bear: once")).toHaveLength(1);
+  const snap = table.snapshot();
+  expect(snap.type === "evening" && snap.chat.filter((c) => c.kind === "players")).toHaveLength(1);
+});
+
 test("the chosen model is handed to the GM", async () => {
   const table = makeTable({ model: "claude-haiku-5-5", sendImmediately: false });
   await table.handle(start());

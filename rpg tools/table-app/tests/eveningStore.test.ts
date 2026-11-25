@@ -68,19 +68,56 @@ test("notices are quoted in the transcript", () => {
   expect(transcript(store)).toContain("> The GM could not answer: overloaded");
 });
 
-test("state survives a restart, including an unfinished GM item", () => {
+test("state survives a restart", () => {
   const a = new EveningStore(dir, now);
   a.begin(lanes, null);
   a.setSession("s1");
   a.append(players);
-  a.upsertGm("g1", "Half a sen", false);
+  a.upsertGm("g1", "A whole reply.", true);
 
   const b = new EveningStore(dir, now);
   const loaded = b.load();
   expect(loaded).toEqual(a.state);
   expect(loaded!.sessionId).toBe("s1");
   expect(loaded!.lanes).toEqual(lanes);
-  expect(loaded!.chat).toEqual([players, { kind: "gm", id: "g1", text: "Half a sen", done: false }]);
+  expect(loaded!.chat).toEqual([players, { kind: "gm", id: "g1", text: "A whole reply.", done: true }]);
+});
+
+test("a half-written GM item is kept in memory without touching the disk on every word", () => {
+  const a = new EveningStore(dir, now);
+  a.begin(lanes, null);
+  const file = path.join(dir, "table-state.json");
+  const before = fs.readFileSync(file, "utf8");
+  a.upsertGm("g1", "Half a sen", false);
+  expect(a.state!.chat).toEqual([{ kind: "gm", id: "g1", text: "Half a sen", done: false }]);
+  expect(fs.readFileSync(file, "utf8")).toBe(before);
+  a.flush();
+  expect(new EveningStore(dir, now).load()!.chat).toEqual([{ kind: "gm", id: "g1", text: "Half a sen", done: false }]);
+});
+
+test("a failed save does not throw", () => {
+  const a = new EveningStore(dir, now);
+  a.begin(lanes, null);
+  // Make saving impossible: the temporary file's name is taken by a folder.
+  fs.mkdirSync(path.join(dir, "table-state.json.tmp"));
+  expect(() => a.append(players)).not.toThrow();
+  expect(() => a.upsertGm("g1", "Done.", true)).not.toThrow();
+  expect(a.state!.chat).toHaveLength(2);
+});
+
+test("starting fresh sets the previous saved evening aside instead of overwriting it", () => {
+  const a = new EveningStore(dir, now);
+  a.begin(lanes, null);
+  a.setSession("s1");
+  a.append(players);
+
+  const b = new EveningStore(dir, later);
+  const state = b.begin(lanes, null);
+  expect(state.sessionId).toBeNull();
+  expect(state.chat).toEqual([]);
+  const kept = fs.readdirSync(dir).filter((n) => /^table-state\.previous-.*\.json$/.test(n));
+  expect(kept).toHaveLength(1);
+  expect(JSON.parse(fs.readFileSync(path.join(dir, kept[0]), "utf8")).sessionId).toBe("s1");
 });
 
 test("begin with keep continues the chat and session but starts a new transcript file", () => {
@@ -101,6 +138,7 @@ test("an unfinished GM item is closed when the evening is resumed", () => {
   const a = new EveningStore(dir, now);
   a.begin(lanes, null);
   a.upsertGm("g1", "Half a sen", false);
+  a.flush();
   const b = new EveningStore(dir, later);
   const state = b.begin(lanes, b.load());
   expect(state.chat).toEqual([{ kind: "gm", id: "g1", text: "Half a sen", done: true }]);

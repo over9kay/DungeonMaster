@@ -121,7 +121,11 @@ test("a notice on the setup screen is kept as the setup error", () => {
   const setup = applyServer(initialState, { type: "campaigns", campaigns: [], settings: { sendImmediately: false } });
   const s = applyServer(setup, { type: "notice", item: { kind: "notice", id: "n1", level: "error", text: "Too many" } });
   expect(s.setupError).toBe("Too many");
+  expect(s.setupErrorId).toBe("n1");
   expect(s.chat).toEqual([]);
+  // The same refusal again is a new event, so the start button can be re-enabled.
+  const again = applyServer(s, { type: "notice", item: { kind: "notice", id: "n2", level: "error", text: "Too many" } });
+  expect(again.setupErrorId).toBe("n2");
 });
 
 test("the same chat item is never added twice", () => {

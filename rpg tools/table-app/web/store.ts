@@ -5,6 +5,8 @@ export interface UiState {
   campaigns: CampaignInfo[];
   sendImmediately: boolean;
   setupError: string | null;
+  /** Changes with every refusal, even when the text is the same. */
+  setupErrorId: string | null;
   saga: string;
   lanes: Lane[];
   chat: ChatItem[];
@@ -21,6 +23,7 @@ export const initialState: UiState = {
   campaigns: [],
   sendImmediately: false,
   setupError: null,
+  setupErrorId: null,
   saga: "",
   lanes: [],
   chat: [],
@@ -69,7 +72,7 @@ export function applyServer(state: UiState, msg: ServerMsg): UiState {
       return { ...state, party: msg.party, lanes: msg.lanes };
     case "notice":
       if (state.screen !== "table") {
-        return msg.item.kind === "notice" ? { ...state, setupError: msg.item.text } : state;
+        return msg.item.kind === "notice" ? { ...state, setupError: msg.item.text, setupErrorId: msg.item.id } : state;
       }
       if (state.chat.some((c) => c.id === msg.item.id)) return state;
       return { ...state, chat: [...state.chat, msg.item] };

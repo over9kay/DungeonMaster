@@ -16,7 +16,7 @@ export function SetupScreen({ state, send }: { state: UiState; send: (msg: Clien
   const [starting, setStarting] = useState(false);
 
   // A refusal from the server re-enables the button.
-  useEffect(() => setStarting(false), [state.setupError]);
+  useEffect(() => setStarting(false), [state.setupErrorId]);
 
   const isNew = choice === NEW;
   const current = campaigns.find((c) => c.folder === (isNew ? copyFrom : choice));

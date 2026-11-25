@@ -96,8 +96,11 @@ export class Table {
 
   private endEvening(): void {
     if (!this.evening) return;
+    this.evening.store.flush();
     this.evening.gm.stop();
     this.evening.gm.removeAllListeners();
+    // A stopped GM still reports an error event after its listeners are gone; never let that throw.
+    this.evening.gm.on("error", () => {});
     this.evening = null;
   }
 
@@ -132,35 +135,42 @@ export class Table {
       if (total > MAX_LANES) return this.refuse(`The table seats at most ${MAX_LANES} players.`);
     }
 
-    this.endEvening();
+    let evening: Evening;
+    try {
+      const folder = isNewSaga ? createCampaign(root, msg.newSaga!, msg.copyHeroesFrom) : msg.folder!;
+      const dir = path.join(root, folder);
+      const party = readParty(dir);
 
-    const folder = isNewSaga ? createCampaign(root, msg.newSaga!, msg.copyHeroesFrom) : msg.folder!;
-    const dir = path.join(root, folder);
-    const party = readParty(dir);
+      let lanes: Lane[];
+      if (saved) {
+        lanes = matchLanes(saved.lanes, party);
+      } else {
+        const heroes = party.heroes.filter((h) => msg.heroes.includes(h.name));
+        lanes = [
+          ...heroes.map((h) => ({ label: h.name, heroName: h.name, playerName: h.player })),
+          ...newPlayers.map((p) => ({ label: p, heroName: null, playerName: p })),
+        ].map((lane, i) => ({ id: i + 1, ...lane }));
+      }
 
-    let lanes: Lane[];
-    if (saved) {
-      lanes = matchLanes(saved.lanes, party);
-    } else {
-      const heroes = party.heroes.filter((h) => msg.heroes.includes(h.name));
-      lanes = [
-        ...heroes.map((h) => ({ label: h.name, heroName: h.name, playerName: h.player })),
-        ...newPlayers.map((p) => ({ label: p, heroName: null, playerName: p })),
-      ].map((lane, i) => ({ id: i + 1, ...lane }));
+      const gm = this.deps.makeGm({
+        projectRoot: root,
+        skillsDir: this.deps.skillsDir,
+        tableNote: buildTableNote({ campaignFolder: folder, lanes }),
+        sessionId: saved?.sessionId ?? undefined,
+        model: this.deps.settings.model,
+      });
+      // Only now, with everything in hand, does the running evening give way to the new one.
+      this.endEvening();
+      const store = new EveningStore(dir, this.deps.now);
+      store.begin(lanes, saved);
+      evening = { folder, dir, lanes, party, store, gm, partial: new Map() };
+    } catch (err) {
+      console.error("Could not start the evening:", err);
+      return this.refuse("The evening could not be started. Look at the black window for details and try again.");
     }
-
-    const store = new EveningStore(dir, this.deps.now);
-    const state = store.begin(lanes, saved);
-    const gm = this.deps.makeGm({
-      projectRoot: root,
-      skillsDir: this.deps.skillsDir,
-      tableNote: buildTableNote({ campaignFolder: folder, lanes }),
-      sessionId: state.sessionId ?? undefined,
-      model: this.deps.settings.model,
-    });
-    const evening: Evening = { folder, dir, lanes, party, store, gm, partial: new Map() };
     this.evening = evening;
     this.wireGm(evening);
+    const lanes = evening.lanes;
 
     this.deps.broadcast(this.snapshot());
     await this.sendToGm(evening, openingPrompt({ resume: saved !== null, lanes, isNewSaga }));

@@ -1,3 +1,6 @@
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
 import { expect, test } from "vitest";
 import { ALLOWED_TOOLS, isPathAllowed, makeCanUseTool, makePreToolUseHook } from "../server/permissions.ts";
 
@@ -52,6 +55,7 @@ test("canUseTool checks the path of file tools", async () => {
   expect(await can("Write", { file_path: "C:\\Windows\\x.txt", content: "x" }, opts)).toMatchObject({ behavior: "deny" });
   expect(await can("Read", { file_path: ROOT + "\\rpg tools\\table-app\\server\\gm.ts" }, opts)).toMatchObject({ behavior: "deny" });
   expect(await can("Grep", { pattern: "x", path: "C:\\Users" }, opts)).toMatchObject({ behavior: "deny" });
+  expect(await can("Read", {}, opts)).toMatchObject({ behavior: "deny" });
 });
 
 test("the pre-tool hook denies with a reason and allows explicitly", async () => {
@@ -68,7 +72,52 @@ test("the pre-tool hook denies with a reason and allows explicitly", async () =>
   expect(await call("mcp__table__roll_dice", { count: 2, sides: 6 })).toMatchObject({ hookSpecificOutput: { permissionDecision: "allow" } });
 });
 
-test("search tools without a path search the project root and are allowed", async () => {
+test("search tools must name a folder below the project root, so they can never sweep rpg tools", async () => {
   const can = makeCanUseTool(ROOT, SK);
-  expect(await can("Glob", { pattern: "**/*.md" }, opts)).toMatchObject({ behavior: "allow" });
+  expect(await can("Glob", { pattern: "**/*.md" }, opts)).toMatchObject({ behavior: "deny" });
+  expect(await can("Grep", { pattern: "secret" }, opts)).toMatchObject({ behavior: "deny" });
+  expect(await can("Grep", { pattern: "secret", path: ROOT }, opts)).toMatchObject({ behavior: "deny" });
+  expect(await can("Glob", { pattern: "*.md", path: ROOT + "\\The Dreamwine of Urceb" }, opts)).toMatchObject({ behavior: "allow" });
+  expect(await can("Grep", { pattern: "Task Roll", path: SK + "\\barbarians-of-lemuria-dungeon-master" }, opts)).toMatchObject({ behavior: "allow" });
+});
+
+test("search patterns cannot climb out of the named folder", async () => {
+  const can = makeCanUseTool(ROOT, SK);
+  const saga = ROOT + "\\Saga";
+  expect(await can("Glob", { pattern: "../rpg tools/**", path: saga }, opts)).toMatchObject({ behavior: "deny" });
+  expect(await can("Glob", { pattern: "C:/Users/**", path: saga }, opts)).toMatchObject({ behavior: "deny" });
+  expect(await can("Grep", { pattern: "x", glob: "..\\rpg tools\\*", path: saga }, opts)).toMatchObject({ behavior: "deny" });
+  expect(await can("Grep", { pattern: "a..b", path: saga }, opts)).toMatchObject({ behavior: "allow" });
+});
+
+test("reading a single file at the project root is still allowed", async () => {
+  const can = makeCanUseTool(ROOT, SK);
+  expect(await can("Read", { file_path: ROOT + "\\rulebook.pdf" }, opts)).toMatchObject({ behavior: "allow" });
+});
+
+test("Windows short names cannot sneak into the app's folder", () => {
+  expect(isPathAllowed("Write", ROOT + "\\RPGTOO~1\\table-app\\settings.json", ROOT, SK)).toBe(false);
+  expect(isPathAllowed("Read", ROOT + "\\RPGTOO~1\\docs\\x.md", ROOT, SK)).toBe(false);
+  expect(isPathAllowed("Read", "C:\\AIPROJ~1\\BARBAR~1\\rpg tools\\x", ROOT, SK)).toBe(false);
+});
+
+test("the project's .claude folder is off limits", () => {
+  expect(isPathAllowed("Write", ROOT + "\\.claude\\settings.json", ROOT, SK)).toBe(false);
+  expect(isPathAllowed("Read", ROOT + "\\.claude\\launch.json", ROOT, SK)).toBe(false);
+});
+
+test("network and device paths are off limits", () => {
+  expect(isPathAllowed("Read", "\\\\server\\share\\x.md", ROOT, SK)).toBe(false);
+  expect(isPathAllowed("Read", "\\\\?\\C:\\AIProjects\\BarbariansOfLemuria\\rpg tools\\x", ROOT, SK)).toBe(false);
+});
+
+test("a folder link inside a campaign cannot lead into the app's folder", () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "table-guard-"));
+  fs.mkdirSync(path.join(root, "rpg tools"));
+  fs.writeFileSync(path.join(root, "rpg tools", "secret.txt"), "x");
+  fs.mkdirSync(path.join(root, "Saga"));
+  fs.symlinkSync(path.join(root, "rpg tools"), path.join(root, "Saga", "link"), "junction");
+  expect(isPathAllowed("Read", path.join(root, "Saga", "link", "secret.txt"), root, SK)).toBe(false);
+  expect(isPathAllowed("Write", path.join(root, "Saga", "link", "new.txt"), root, SK)).toBe(false);
+  expect(isPathAllowed("Write", path.join(root, "Saga", "party.md"), root, SK)).toBe(true);
 });

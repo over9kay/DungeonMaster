@@ -26,6 +26,22 @@ test("uniqueFolderName adds a counter on a case-insensitive clash", () => {
   expect(uniqueFolderName(root, "the dreamwine of urceb")).toBe("the dreamwine of urceb (2)");
 });
 
+test("names Windows reserves for devices are made safe", () => {
+  expect(safeFolderName("CON")).toBe("CON Saga");
+  expect(safeFolderName("nul")).toBe("nul Saga");
+  expect(safeFolderName("COM1")).toBe("COM1 Saga");
+  expect(safeFolderName("Conan")).toBe("Conan");
+});
+
+test("very long names are shortened", () => {
+  expect(safeFolderName("x".repeat(300)).length).toBeLessThanOrEqual(80);
+});
+
+test("a saga is never named campaign or rpg tools", () => {
+  expect(uniqueFolderName(root, "campaign")).toBe("campaign (2)");
+  expect(uniqueFolderName(root, "Rpg Tools")).toBe("Rpg Tools (2)");
+});
+
 test("uniqueFolderName keeps counting past (2)", () => {
   fs.mkdirSync(path.join(root, "Saga"));
   fs.mkdirSync(path.join(root, "Saga (2)"));

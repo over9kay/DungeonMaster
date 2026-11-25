@@ -12,15 +12,20 @@ export function safeFolderName(saga: string): string {
     .replace(/[:?*"<>|/\\]/g, " ")
     .replace(/[\u0000-\u001f]/g, " ")
     .replace(/\s+/g, " ")
+    .slice(0, 80)
     .replace(/[. ]+$/g, "")
     .trim();
-  return cleaned || "Untitled Saga";
+  if (!cleaned) return "Untitled Saga";
+  // Windows keeps these names (with or without an extension) for devices.
+  if (/^(con|prn|aux|nul|com\d|lpt\d)(\..*)?$/i.test(cleaned)) return `${cleaned} Saga`;
+  return cleaned;
 }
 
 /** A safe folder name that does not clash (ignoring case) with anything already in root. */
 export function uniqueFolderName(root: string, saga: string): string {
   const base = safeFolderName(saga);
-  const taken = new Set(fs.readdirSync(root).map((n) => n.toLowerCase()));
+  // "campaign" is the old layout's folder (moved away on start) and the tools folder is never a saga.
+  const taken = new Set(["campaign", TOOLS_FOLDER, ...fs.readdirSync(root).map((n) => n.toLowerCase())]);
   if (!taken.has(base.toLowerCase())) return base;
   for (let n = 2; ; n++) {
     const candidate = `${base} (${n})`;

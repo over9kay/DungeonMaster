@@ -197,6 +197,63 @@ test("a thrown error is reported once and leaves the session usable", async () =
   expect(gm.busy).toBe(false);
   expect(gm.sessionId).toBe("s1");
   expect(calls).toHaveLength(1);
+  await gm.send("again");
+  expect(calls).toHaveLength(2);
+  expect(calls[1].options.resume).toBe("s1");
+});
+
+test("a listener that throws cannot leave the GM stuck on busy", async () => {
+  const { fn, calls } = fake([
+    [initMsg("s1"), textDelta("Hi"), assistantMsg([{ type: "text", text: "Hi" }]), resultOk()],
+    [initMsg("s1"), resultOk()],
+  ]);
+  const gm = new GmSession({ ...base, queryFn: fn });
+  const busy: boolean[] = [];
+  gm.on("busy", (b) => busy.push(b));
+  gm.on("delta", () => {
+    throw new Error("disk full");
+  });
+  gm.on("done", () => {
+    throw new Error("disk full");
+  });
+  gm.on("error", () => {
+    throw new Error("disk full");
+  });
+  await gm.send("x");
+  expect(gm.busy).toBe(false);
+  expect(busy.at(-1)).toBe(false);
+  await gm.send("y");
+  expect(calls).toHaveLength(2);
+});
+
+test("refuses to run when the engine reports a paid API key", async () => {
+  const paidInit = { ...initMsg("s1"), apiKeySource: "ANTHROPIC_API_KEY" };
+  let signal!: AbortSignal;
+  const fn = ((params: Call) => {
+    signal = params.options.abortController.signal;
+    return (async function* () {
+      yield paidInit;
+      yield textDelta("This would cost money");
+      yield resultOk();
+    })();
+  }) as unknown as QueryFn;
+  const gm = new GmSession({ ...base, queryFn: fn });
+  const seen = record(gm);
+  await gm.send("x");
+  expect(signal.aborted).toBe(true);
+  expect(seen.deltas).toEqual([]);
+  expect(seen.errors).toEqual([
+    "The Table stopped because Claude would have run on a paid API key instead of this PC's Claude login. Nothing was sent.",
+  ]);
+});
+
+test("the subscription login is accepted", async () => {
+  const { fn } = fake([[{ ...initMsg("s1"), apiKeySource: "none" }, textDelta("Hi"), resultOk()]]);
+  const gm = new GmSession({ ...base, queryFn: fn });
+  const seen = record(gm);
+  await gm.send("x");
+  expect(seen.errors).toEqual([]);
+  expect(seen.deltas).toEqual(["Hi"]);
 });
 
 test("options carry the constraints", async () => {

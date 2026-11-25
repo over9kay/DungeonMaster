@@ -28,6 +28,8 @@ export interface GmOptions {
 
 const GM_SKILL = "barbarians-of-lemuria-dungeon-master";
 const LIMIT_SENTENCE = "The Claude usage limit is reached. Everything is saved; continue when the limit resets.";
+const PAID_KEY_SENTENCE =
+  "The Table stopped because Claude would have run on a paid API key instead of this PC's Claude login. Nothing was sent.";
 const LIMIT_PATTERN = /usage limit|rate limit|limit reached|hit your limit|limit will reset/i;
 const SDK_ERROR_PREFIX = /^Claude Code returned an error result:\s*/i;
 
@@ -57,25 +59,34 @@ export class GmSession extends EventEmitter<GmEvents> {
     this.abort?.abort();
   }
 
+  /** Emits an event; a listener that throws (e.g. a failed save) must never break the GM. */
+  private fire<K extends keyof GmEvents>(event: K, ...args: GmEvents[K]): void {
+    try {
+      (this.emit as (event: K, ...args: GmEvents[K]) => boolean)(event, ...args);
+    } catch (e) {
+      console.error(`table listener for "${event}" failed:`, e);
+    }
+  }
+
   async send(prompt: string): Promise<void> {
     if (this.running) throw new Error("busy");
     this.running = true;
-    this.emit("busy", true);
+    this.fire("busy", true);
 
     const abort = new AbortController();
     this.abort = abort;
     let currentId: string | null = null;
     let currentText = "";
     let limitHit = false;
+    let paidKey = false;
     let failure: string | null = null;
 
     const finishCurrent = (text?: string) => {
       const full = text ?? currentText;
-      if (currentId !== null || full.length > 0) {
-        this.emit("done", currentId ?? randomUUID(), full);
-      }
+      const id = currentId;
       currentId = null;
       currentText = "";
+      if (id !== null || full.length > 0) this.fire("done", id ?? randomUUID(), full);
     };
 
     try {
@@ -99,16 +110,22 @@ export class GmSession extends EventEmitter<GmEvents> {
 
       const stream = this.queryFn({ prompt, options } as Parameters<QueryFn>[0]) as AsyncIterable<any>;
       for await (const m of stream) {
+        // The Table is free to run: it must be on this PC's Claude login, never a billed API key.
+        if (m?.type === "system" && m.subtype === "init" && typeof m.apiKeySource === "string" && m.apiKeySource !== "none") {
+          paidKey = true;
+          abort.abort();
+          break;
+        }
         if (typeof m?.session_id === "string" && m.session_id !== this.sessionId) {
           this.sessionId = m.session_id;
-          this.emit("session", m.session_id);
+          this.fire("session", m.session_id);
         }
         if (m?.type === "stream_event") {
           const ev = m.event;
           if (ev?.type === "content_block_delta" && ev.delta?.type === "text_delta" && typeof ev.delta.text === "string") {
             currentId ??= randomUUID();
             currentText += ev.delta.text;
-            this.emit("delta", currentId, ev.delta.text);
+            this.fire("delta", currentId, ev.delta.text);
           }
         } else if (m?.type === "assistant") {
           const blocks: any[] = Array.isArray(m.message?.content) ? m.message.content : [];
@@ -130,13 +147,18 @@ export class GmSession extends EventEmitter<GmEvents> {
         failure = thrown || failure || "unknown error";
       }
     } finally {
-      finishCurrent();
-      if (failure !== null && !abort.signal.aborted) {
-        this.emit("error", limitHit || LIMIT_PATTERN.test(failure) ? LIMIT_SENTENCE : `The GM could not answer: ${failure}`);
+      try {
+        finishCurrent();
+        if (paidKey) {
+          this.fire("error", PAID_KEY_SENTENCE);
+        } else if (failure !== null && !abort.signal.aborted) {
+          this.fire("error", limitHit || LIMIT_PATTERN.test(failure) ? LIMIT_SENTENCE : `The GM could not answer: ${failure}`);
+        }
+      } finally {
+        this.abort = null;
+        this.running = false;
+        this.fire("busy", false);
       }
-      this.abort = null;
-      this.running = false;
-      this.emit("busy", false);
     }
   }
 }

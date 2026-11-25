@@ -1,3 +1,4 @@
+import fs from "node:fs";
 import path from "node:path";
 import type { CanUseTool, HookCallback } from "@anthropic-ai/claude-agent-sdk";
 
@@ -6,42 +7,98 @@ export const BUILTIN_TOOLS = ["Skill", "Read", "Write", "Edit", "Glob", "Grep"];
 /** Everything the GM may use: the built-ins plus the table's own dice. */
 export const ALLOWED_TOOLS = [...BUILTIN_TOOLS, "mcp__table__roll_dice"];
 
-const TOOLS_FOLDER = "rpg tools";
-const READ_TOOLS = new Set(["Read", "Glob", "Grep"]);
+/** Folders directly under the project root that the GM may never touch. */
+const PRIVATE_FOLDERS = ["rpg tools", ".claude"];
+const FILE_TOOLS = new Set(["Read", "Write", "Edit"]);
+const SEARCH_TOOLS = new Set(["Glob", "Grep"]);
 const WRITE_TOOLS = new Set(["Write", "Edit"]);
 const DENIED = "Not available at the table.";
+const SEARCH_NEEDS_FOLDER =
+  "Not available at the table. Search inside one folder: pass `path` set to the campaign folder (or the skill's folder), and keep the pattern inside it.";
+
+const win = path.win32;
 
 /** True when child is the same folder as parent or somewhere inside it (case-insensitive, Windows rules). */
 function isInside(child: string, parent: string): boolean {
-  const rel = path.win32.relative(parent.toLowerCase(), child.toLowerCase());
-  return rel === "" || (!rel.startsWith("..") && !path.win32.isAbsolute(rel));
+  const rel = win.relative(parent.toLowerCase(), child.toLowerCase());
+  return rel === "" || (!rel.startsWith("..") && !win.isAbsolute(rel));
+}
+
+/**
+ * The path as the disk really knows it: links, junctions and 8.3 short names resolved for the
+ * part that exists, with the not-yet-existing rest appended.
+ */
+function canonical(p: string): string {
+  let existing = p;
+  const rest: string[] = [];
+  for (;;) {
+    try {
+      return win.join(fs.realpathSync.native(existing), ...rest);
+    } catch {
+      const parent = win.dirname(existing);
+      if (parent === existing) return p;
+      rest.unshift(win.basename(existing));
+      existing = parent;
+    }
+  }
+}
+
+function insideProject(p: string, root: string): boolean {
+  if (!isInside(p, root)) return false;
+  if (PRIVATE_FOLDERS.some((name) => isInside(p, win.join(root, name)))) return false;
+  // An 8.3 short name (RPGTOO~1) is another spelling of a folder; never trust one.
+  return !win.relative(root, p).split(/[\\/]/).some((segment) => /~\d/.test(segment));
 }
 
 export function isPathAllowed(toolName: string, filePath: string, projectRoot: string, skillsDir: string): boolean {
-  const resolved = path.win32.resolve(projectRoot, filePath);
-  const inProject = isInside(resolved, projectRoot) && !isInside(resolved, path.win32.join(projectRoot, TOOLS_FOLDER));
+  // No network shares or device paths.
+  if (/^[\\/]{2}/.test(filePath)) return false;
+  const resolved = win.resolve(projectRoot, filePath);
+  const real = canonical(resolved);
+  // Both the path as written and the path as the disk resolves it must be allowed.
+  const inProject = insideProject(resolved, projectRoot) && insideProject(real, canonical(projectRoot));
   if (WRITE_TOOLS.has(toolName)) return inProject;
-  if (READ_TOOLS.has(toolName)) return inProject || isInside(resolved, skillsDir);
+  if (toolName === "Read" || SEARCH_TOOLS.has(toolName)) {
+    return inProject || (isInside(resolved, skillsDir) && isInside(real, canonical(skillsDir)));
+  }
   return false;
 }
 
-/** The one decision: only the allowed tools, and file tools only inside the project. */
-function isCallAllowed(toolName: string, input: Record<string, unknown>, projectRoot: string, skillsDir: string): boolean {
-  if (!ALLOWED_TOOLS.includes(toolName)) return false;
-  if (READ_TOOLS.has(toolName) || WRITE_TOOLS.has(toolName)) {
-    const given = input.file_path ?? input.path;
-    const target = typeof given === "string" && given.length > 0 ? given : projectRoot;
-    return isPathAllowed(toolName, target, projectRoot, skillsDir);
+/** A file pattern that stays inside the folder it is applied to. */
+function isContainedPattern(pattern: unknown): boolean {
+  if (pattern === undefined || pattern === null) return true;
+  if (typeof pattern !== "string") return false;
+  return !pattern.includes("..") && !pattern.includes("~") && !/^([a-zA-Z]:|[\\/])/.test(pattern.trim());
+}
+
+/** The one decision. Returns null when the call may go ahead, otherwise the reason it may not. */
+function denyReason(toolName: string, input: Record<string, unknown>, projectRoot: string, skillsDir: string): string | null {
+  if (!ALLOWED_TOOLS.includes(toolName)) return DENIED;
+  if (FILE_TOOLS.has(toolName)) {
+    const target = input.file_path;
+    if (typeof target !== "string" || target.length === 0) return DENIED;
+    return isPathAllowed(toolName, target, projectRoot, skillsDir) ? null : DENIED;
   }
-  return true;
+  if (SEARCH_TOOLS.has(toolName)) {
+    // A search from the project root would sweep the private folders too, so a folder must be named.
+    const target = input.path;
+    if (typeof target !== "string" || target.length === 0) return SEARCH_NEEDS_FOLDER;
+    if (!isPathAllowed(toolName, target, projectRoot, skillsDir)) return DENIED;
+    if (win.relative(canonical(projectRoot).toLowerCase(), canonical(win.resolve(projectRoot, target)).toLowerCase()) === "") {
+      return SEARCH_NEEDS_FOLDER;
+    }
+    const filePattern = toolName === "Glob" ? input.pattern : input.glob;
+    return isContainedPattern(filePattern) ? null : SEARCH_NEEDS_FOLDER;
+  }
+  return null;
 }
 
 /** Permission callback for the Agent SDK. Only consulted for calls nothing else has decided. */
 export function makeCanUseTool(projectRoot: string, skillsDir: string): CanUseTool {
-  return async (toolName, input) =>
-    isCallAllowed(toolName, input, projectRoot, skillsDir)
-      ? { behavior: "allow", updatedInput: input }
-      : { behavior: "deny", message: DENIED };
+  return async (toolName, input) => {
+    const reason = denyReason(toolName, input, projectRoot, skillsDir);
+    return reason === null ? { behavior: "allow", updatedInput: input } : { behavior: "deny", message: reason };
+  };
 }
 
 /**
@@ -52,9 +109,9 @@ export function makePreToolUseHook(projectRoot: string, skillsDir: string): Hook
   return async (input) => {
     const call = input as { tool_name?: string; tool_input?: unknown };
     const toolInput = (call.tool_input && typeof call.tool_input === "object" ? call.tool_input : {}) as Record<string, unknown>;
-    const allowed = isCallAllowed(String(call.tool_name ?? ""), toolInput, projectRoot, skillsDir);
-    return allowed
+    const reason = denyReason(String(call.tool_name ?? ""), toolInput, projectRoot, skillsDir);
+    return reason === null
       ? { hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: "allow" } }
-      : { hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: "deny", permissionDecisionReason: DENIED } };
+      : { hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: "deny", permissionDecisionReason: reason } };
   };
 }

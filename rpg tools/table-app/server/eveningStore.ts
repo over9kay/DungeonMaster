@@ -63,6 +63,19 @@ export class EveningStore {
       `# ${saga} – evening of ${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}\n`,
     );
 
+    // Starting fresh must not destroy the last evening: set its saved state aside.
+    const stateFile = path.join(this.campaignDir, STATE_FILE);
+    if (!keep && fs.existsSync(stateFile)) {
+      const stamp = d.toISOString().replace(/[:.]/g, "-");
+      let aside = `table-state.previous-${stamp}.json`;
+      for (let n = 2; fs.existsSync(path.join(this.campaignDir, aside)); n++) aside = `table-state.previous-${stamp}-${n}.json`;
+      try {
+        fs.renameSync(stateFile, path.join(this.campaignDir, aside));
+      } catch (e) {
+        console.error("Could not set the previous evening aside:", e);
+      }
+    }
+
     const chat: ChatItem[] = (keep?.chat ?? []).map((item) => (item.kind === "gm" && !item.done ? { ...item, done: true } : item));
     this.written.clear();
     for (const item of chat) if (item.kind === "gm") this.written.add(item.id);
@@ -96,15 +109,24 @@ export class EveningStore {
     this.writeTranscript(item);
   }
 
-  /** Creates or updates the GM item with this id. The transcript gets it once, when it is done. */
+  /**
+   * Creates or updates the GM item with this id. While it is being written it only lives in
+   * memory (no disk write per word); it is saved, and written to the transcript once, when done.
+   */
   upsertGm(id: string, text: string, done: boolean): void {
     if (!this.state) return;
     const existing = this.state.chat.find((c) => c.kind === "gm" && c.id === id);
     const item: ChatItem = { kind: "gm", id, text, done };
     if (existing) Object.assign(existing, item);
     else this.state.chat.push(item);
+    if (!done) return;
     this.save();
-    if (done) this.writeTranscript(item);
+    this.writeTranscript(item);
+  }
+
+  /** Saves the state now, including a half-written GM item. */
+  flush(): void {
+    if (this.state) this.save();
   }
 
   private writeTranscript(item: ChatItem): void {
@@ -119,13 +141,22 @@ export class EveningStore {
     } else {
       block = `> ${item.text}`;
     }
-    fs.appendFileSync(path.join(this.campaignDir, this.state.transcriptFile), `\n${block}\n`);
+    try {
+      fs.appendFileSync(path.join(this.campaignDir, this.state.transcriptFile), `\n${block}\n`);
+    } catch (e) {
+      console.error("Could not write the transcript:", e);
+    }
   }
 
+  /** Never throws: a failed save must not interrupt the game. The next save tries again. */
   private save(): void {
     const file = path.join(this.campaignDir, STATE_FILE);
     const tmp = `${file}.tmp`;
-    fs.writeFileSync(tmp, JSON.stringify(this.state, null, 2));
-    fs.renameSync(tmp, file);
+    try {
+      fs.writeFileSync(tmp, JSON.stringify(this.state, null, 2));
+      fs.renameSync(tmp, file);
+    } catch (e) {
+      console.error("Could not save the evening:", e);
+    }
   }
 }
