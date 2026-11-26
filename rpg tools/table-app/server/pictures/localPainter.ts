@@ -14,11 +14,11 @@ export interface LocalDeps {
 }
 
 const defaultDeps: LocalDeps = {
-  // stdin stays a pipe on purpose: the service exits when it closes, i.e. when the Table stops.
+  // The service is told this process's id and ends itself when this process ends.
   spawn: (command, args, cwd) =>
     nodeSpawn(command, args, {
       cwd,
-      stdio: ["pipe", "ignore", "ignore"],
+      stdio: "ignore",
       windowsHide: true,
       env: { ...process.env, PYTHONIOENCODING: "utf-8", HF_HUB_DISABLE_SYMLINKS_WARNING: "1", HF_HUB_DISABLE_PROGRESS_BARS: "1" },
     }),
@@ -102,7 +102,7 @@ export class LocalPainter {
   private async start(): Promise<void> {
     let proc: ReturnType<LocalDeps["spawn"]>;
     try {
-      proc = this.deps.spawn(this.python, ["service.py", "--exit-with-parent"], this.dir);
+      proc = this.deps.spawn(this.python, ["service.py", "--parent-pid", String(process.pid)], this.dir);
     } catch {
       throw new PictureError(MESSAGE.noStart);
     }

@@ -50,7 +50,7 @@ test("the service is started only when the first picture is asked for, and then 
   expect(t.spawns).toHaveLength(0);
   expect(Buffer.compare(await t.painter.generate(req()), jpeg)).toBe(0);
   expect(t.spawns).toHaveLength(1);
-  expect(t.spawns[0]).toMatchObject({ command: "C:\\app\\pictures-local\\.venv\\Scripts\\python.exe", args: ["service.py", "--exit-with-parent"], cwd: "C:\\app\\pictures-local" });
+  expect(t.spawns[0]).toMatchObject({ command: "C:\\app\\pictures-local\\.venv\\Scripts\\python.exe", args: ["service.py", "--parent-pid", String(process.pid)], cwd: "C:\\app\\pictures-local" });
   expect(t.sleeps()).toBe(2);
   await t.painter.generate(req());
   expect(t.spawns).toHaveLength(1);

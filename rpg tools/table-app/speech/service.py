@@ -78,19 +78,35 @@ def _load() -> None:
         os._exit(1)
 
 
-def _exit_with_parent() -> None:
-    """The Table keeps our stdin open as a pipe. When it stops, the pipe closes and so do we."""
+def _exit_with_parent(pid: int) -> None:
+    """Ends this service when the Table's own process ends, so nothing is left running.
+
+    It waits on the Table's process itself. (Reading our stdin until it closes also works, but
+    on Windows a blocked read on stdin can freeze later imports in other threads.)
+    """
+    import ctypes
     import os
 
+    SYNCHRONIZE = 0x00100000
+    handle = ctypes.windll.kernel32.OpenProcess(SYNCHRONIZE, False, pid)
+    if not handle:
+        return  # cannot watch it: keep serving
+    ctypes.windll.kernel32.WaitForSingleObject(handle, 0xFFFFFFFF)
+    os._exit(0)
+
+
+def _parent_pid() -> int | None:
+    if "--parent-pid" not in sys.argv:
+        return None
     try:
-        sys.stdin.buffer.read()
-    finally:
-        os._exit(0)
+        return int(sys.argv[sys.argv.index("--parent-pid") + 1])
+    except (IndexError, ValueError):
+        return None
 
 
 if __name__ == "__main__":
-    if "--exit-with-parent" in sys.argv:
-        threading.Thread(target=_exit_with_parent, daemon=True).start()
+    if _parent_pid() is not None:
+        threading.Thread(target=_exit_with_parent, args=(_parent_pid(),), daemon=True).start()
     threading.Thread(target=_load, daemon=True).start()
     try:
         uvicorn.run(app, host="127.0.0.1", port=PORT, log_level="warning")

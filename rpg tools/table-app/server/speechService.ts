@@ -27,11 +27,11 @@ const REASON = {
 
 const defaultDeps: SpeechDeps = {
   spawn: (command, args, cwd) =>
-    // stdin stays a pipe on purpose: the service exits when that pipe closes, i.e. when the
-    // Table stops for any reason, so no speech process is ever left behind.
+    // The service is told this process's id and ends itself when this process ends, so no
+    // speech process is ever left behind.
     nodeSpawn(command, args, {
       cwd,
-      stdio: ["pipe", "ignore", "ignore"],
+      stdio: "ignore",
       windowsHide: true,
       env: { ...process.env, PYTHONIOENCODING: "utf-8", HF_HUB_DISABLE_SYMLINKS_WARNING: "1" },
     }),
@@ -131,7 +131,7 @@ export class SpeechService extends EventEmitter<{ status: [status: SpeechStatus,
     this.set("loading", REASON.loading);
     let proc: ReturnType<SpeechDeps["spawn"]>;
     try {
-      proc = this.deps.spawn(python, ["service.py", "--exit-with-parent"], this.dir);
+      proc = this.deps.spawn(python, ["service.py", "--parent-pid", String(process.pid)], this.dir);
     } catch {
       return this.onExit(generation, python);
     }

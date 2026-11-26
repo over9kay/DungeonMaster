@@ -1,4 +1,5 @@
 {
   "model": null,
-  "sendImmediately": false
+  "sendImmediately": false,
+  "pictures": "local"
 }
