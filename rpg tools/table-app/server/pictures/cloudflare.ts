@@ -34,11 +34,16 @@ export interface PictureRequest {
   height: number;
   /** Reference pictures (JPEG bytes), e.g. hero portraits. */
   references: Buffer[];
+  /** "fine": the bigger model that follows the description more closely, at about 14 times the cost. */
+  quality?: "normal" | "fine";
 }
 
 // The one model on Cloudflare's free tier that is cheap enough (about 100 Neurons a picture),
 // accepts reference pictures and did not refuse pulp prompts in the trial.
 const MODEL = "@cf/black-forest-labs/flux-2-klein-4b";
+// Its bigger sister: clearly more faithful to the prompt, about 1,400 Neurons a picture
+// (some six a day on the free tier), so only for the few pictures that matter most.
+const FINE_MODEL = "@cf/black-forest-labs/flux-2-klein-9b";
 const TIMEOUT_MS = 90_000;
 
 const MESSAGE = {
@@ -78,7 +83,7 @@ export class CloudflarePainter {
 
     let res: Response;
     try {
-      res = await this.fetch(`https://api.cloudflare.com/client/v4/accounts/${key.accountId}/ai/run/${MODEL}`, {
+      res = await this.fetch(`https://api.cloudflare.com/client/v4/accounts/${key.accountId}/ai/run/${req.quality === "fine" ? FINE_MODEL : MODEL}`, {
         method: "POST",
         headers: { Authorization: `Bearer ${key.token}` },
         body: form,

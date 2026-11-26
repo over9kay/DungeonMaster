@@ -56,6 +56,9 @@ function mapReport(map: MapData, warnings: string[]): string {
 /** A GM that paints in a loop must not use up the day's free allowance. */
 const MAX_PICTURES_PER_TURN = 3;
 const MAX_PICTURES_PER_EVENING = 40;
+/** A fine picture costs about fourteen normal ones. */
+const MAX_FINE_PER_EVENING = 4;
+const FINE_USED_UP = `This evening's ${MAX_FINE_PER_EVENING} fine pictures are used up, so this one is a normal picture.`;
 
 type StartMsg = Extract<ClientMsg, { type: "startEvening" }>;
 const MAX_LANES = 6;
@@ -79,6 +82,7 @@ interface Evening {
   painting: Promise<unknown>;
   picturesThisTurn: number;
   picturesThisEvening: number;
+  finePicturesThisEvening: number;
   /** The map that update_map changes: its chat item, its file and its data. */
   map: { itemId: string; file: string; data: MapData; caption: string } | null;
   /** Grows with every redraw, so the browser fetches the new drawing. */
@@ -338,7 +342,7 @@ export class Table {
       this.endEvening();
       const store = new EveningStore(dir, this.deps.now);
       store.begin(lanes, saved);
-      evening = { folder, dir, lanes, party, store, gm, partial: new Map(), streams: new Map(), lang: "en", saySeq: 0, painting: Promise.resolve(), picturesThisTurn: 0, picturesThisEvening: 0, map: null, mapVersion: 0, mapsThisTurn: 0 };
+      evening = { folder, dir, lanes, party, store, gm, partial: new Map(), streams: new Map(), lang: "en", saySeq: 0, painting: Promise.resolve(), picturesThisTurn: 0, picturesThisEvening: 0, finePicturesThisEvening: 0, map: null, mapVersion: 0, mapsThisTurn: 0 };
       evening.map = this.restoreMap(evening);
       holder.evening = evening;
     } catch (err) {
@@ -400,7 +404,7 @@ export class Table {
   /** Paints one picture, saves it in the campaign and shows it. Never throws. */
   private async makePicture(
     e: Evening,
-    spec: { prompt: string; localPrompt?: string; references: string[]; width: number; height: number; file: string; caption: string; unique: boolean },
+    spec: { prompt: string; localPrompt?: string; references: string[]; width: number; height: number; file: string; caption: string; unique: boolean; fine?: boolean },
   ): Promise<PictureOutcome> {
     // The evening's budget protects the free daily allowance; pictures made on this PC are not counted.
     const metered = this.deps.painter?.metered?.() ?? true;
@@ -412,6 +416,13 @@ export class Table {
     }
     e.picturesThisTurn++;
     if (metered) e.picturesThisEvening++;
+    // Fine pictures are few; past the evening's share a normal one is painted and the players are told.
+    let fine = spec.fine === true && metered;
+    if (fine && e.finePicturesThisEvening >= MAX_FINE_PER_EVENING) {
+      fine = false;
+      this.appendItem(e, { kind: "notice", id: randomUUID(), level: "info", text: FINE_USED_UP });
+    }
+    if (fine) e.finePicturesThisEvening++;
     try {
       const references: Buffer[] = [];
       for (const rel of spec.references) {
@@ -427,6 +438,7 @@ export class Table {
         width: spec.width,
         height: spec.height,
         references,
+        ...(fine ? { quality: "fine" as const } : {}),
       });
       if (this.evening !== e) return { ok: false, message: PAINT_FAILED };
       const note = this.deps.painter!.takeNote?.() ?? null;
@@ -441,6 +453,14 @@ export class Table {
       const target = path.join(e.dir, rel);
       fs.mkdirSync(path.dirname(target), { recursive: true });
       fs.writeFileSync(target, bytes);
+      // What was asked for is kept next to the picture, so a picture that missed can be looked into.
+      try {
+        const lines = [`Caption: ${spec.caption}`, `Quality asked for: ${fine ? "fine" : "normal"}`, note ? `Note: ${note}` : "", "", "Prompt:", spec.prompt];
+        if (spec.localPrompt) lines.push("", "Short prompt (used only when this PC painted it):", spec.localPrompt);
+        fs.writeFileSync(target.replace(/\.[^.\\/]+$/, ".prompt.txt"), lines.filter((l, i) => l !== "" || i > 2).join("\n") + "\n");
+      } catch (err) {
+        console.error("could not save the picture's prompt:", err);
+      }
 
       // A portrait is repainted into the same file: the stamp makes the browser fetch the new one.
       const url = `/${rel.split("/").map(encodeURIComponent).join("/")}${spec.unique ? "" : `?v=${Date.now()}`}`;
@@ -457,9 +477,13 @@ export class Table {
   private paint(e: Evening, args: PaintArgs): Promise<PictureOutcome> {
     const caption = args.caption.replace(/\s+/g, " ").trim().slice(0, 80) || "Picture";
     const party = readParty(e.dir).heroes.map((h) => h.name);
-    const { prompt, localPrompt, references } = buildPrompt(readLooks(e.dir), args.description, args.heroes ?? [], party);
+    const { prompt, localPrompt, references } = buildPrompt(readLooks(e.dir), args.description, args.heroes ?? [], party, {
+      ownLight: args.ownLight === true,
+      // Portraits steer the whole picture towards posed figures, so they are used for close-ups only.
+      portraits: args.closeUp !== false,
+    });
     const at = (this.deps.now ?? (() => new Date()))();
-    return this.makePicture(e, { prompt, localPrompt, references, ...sizeFor(args.shape), file: pictureFileName(caption, at), caption, unique: true });
+    return this.makePicture(e, { prompt, localPrompt, references, ...sizeFor(args.shape), file: pictureFileName(caption, at), caption, unique: true, fine: args.quality === "fine" });
   }
 
   private async describeHero(e: Evening, args: DescribeHeroArgs): Promise<PictureOutcome> {

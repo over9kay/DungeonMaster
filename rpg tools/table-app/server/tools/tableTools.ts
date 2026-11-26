@@ -1,5 +1,6 @@
 import { createSdkMcpServer, tool } from "@anthropic-ai/claude-agent-sdk";
 import { z } from "zod";
+import { composeScene } from "../pictures/prompt.ts";
 import { DOOR_KINDS, FEATURE_KINDS, FIGURES, SIDES, TERRAINS, TOKEN_KINDS } from "../../shared/map.ts";
 import { rollDiceTool } from "./dice.ts";
 
@@ -8,6 +9,11 @@ export interface PaintArgs {
   caption: string;
   heroes: string[];
   shape?: "square" | "wide" | "tall";
+  /** The description says how the scene is lit. */
+  ownLight?: boolean;
+  /** False: the heroes are painted from their written looks, without their portraits. */
+  closeUp?: boolean;
+  quality?: "normal" | "fine";
 }
 export interface DescribeHeroArgs {
   hero: string;
@@ -40,17 +46,49 @@ export function makeTableToolServer(hooks: PictureHooks) {
         "paint",
         "Paints an illustration and shows it to the players in the chat: a scene, a place, a creature, a character, gear. " +
           "Use it when the players ask for a picture, and at most once in a while on your own for a big moment; there is a daily allowance. " +
-          "It takes about 15 seconds. Describe what is SEEN in plain visual terms (who, where, light, mood, composition); the art style is added for you. " +
+          "It takes about 15 seconds. The painter is simple-minded: it paints the first few things it reads and loses the rest, so give it the scene in pieces, each one short and concrete. " +
+          "Write only what the eye would SEE at this one moment: things, people, positions, colours. No story, no names of places, no feelings, no sounds, nothing that happened before or will happen next, and nothing that is NOT there. " +
+          "Three or four important things are plenty; leave out the rest. The art style is added for you. " +
           "You may use the heroes' names: their stored looks are filled in for them. Describe everyone else by looks. " +
+          "When the players say a picture missed, paint it again with the missed thing moved into `subject` and less around it. " +
           "Writing inside pictures comes out garbled, so never ask for labels, signs or text in the picture; put names in the caption or your reply instead. " +
           "Do not use it for maps or floor plans that must be accurate.",
         {
-          description: z.string().min(10).max(1500).describe("What the picture shows, in visual terms."),
+          subject: z
+            .string()
+            .min(10)
+            .max(320)
+            .describe("The main thing in the picture and what it is doing, in one sentence, most important first. E.g. 'A giant green serpent rears out of a square pool, towering over Bear, who raises his shield.'"),
+          setting: z.string().max(260).optional().describe("Where it is: the kind of place and its two or three most telling features. E.g. 'A stone temple hall with two pillars and an altar with candles at the back.'"),
+          others: z.string().max(260).optional().describe("Anyone or anything else that must be seen, by looks and position. E.g. 'Two guards in bronze helmets lie on the floor at the left.'"),
+          view: z.string().max(140).optional().describe("From where it is seen and how close. E.g. 'Seen from behind the hero, wide view' or 'Close-up of the face'."),
+          light: z.string().max(140).optional().describe("Time of day and what lights the scene. E.g. 'Cold moonlight through a hole in the roof', 'Bright noon sun', 'One torch'."),
+          mood: z.string().max(100).optional().describe("One or two words. E.g. 'tense', 'triumphant'."),
+          close_up: z
+            .boolean()
+            .optional()
+            .describe("true when a hero is the main subject and seen close (a portrait, a duel up close): their stored portrait is then used for the face. Leave false for wider scenes, where it would get in the way."),
+          quality: z
+            .enum(["normal", "fine"])
+            .optional()
+            .describe("fine uses a better painter that follows the scene more closely, but only four are possible in an evening. Use it when the players ask for a fine, important or better picture, or for the one great moment of the evening. Otherwise leave it out."),
           caption: z.string().min(1).max(80).describe("Short caption shown under the picture, in the players' language."),
           heroes: z.array(z.string()).max(6).optional().describe("Names of the heroes who appear in the picture."),
           shape: z.enum(["wide", "square", "tall"]).optional().describe("wide for scenes (default), square for portraits and objects, tall for towers and full figures."),
         },
-        async (args) => answer(await paint({ ...args, heroes: args.heroes ?? [] }), "The picture is painted and the players see it now."),
+        async (args) =>
+          answer(
+            await paint({
+              description: composeScene(args),
+              caption: args.caption,
+              heroes: args.heroes ?? [],
+              shape: args.shape,
+              ownLight: Boolean(args.light?.trim()),
+              closeUp: args.close_up === true,
+              quality: args.quality,
+            }),
+            "The picture is painted and the players see it now.",
+          ),
       ),
     );
   }

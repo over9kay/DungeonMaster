@@ -4,7 +4,7 @@ import path from "node:path";
 import { beforeEach, expect, test } from "vitest";
 import { CloudflarePainter, PictureError, readKey } from "../server/pictures/cloudflare.ts";
 import { DEFAULT_STYLE, readLooks, setHeroLook, type Looks } from "../server/pictures/looks.ts";
-import { buildPrompt, pictureFileName, sizeFor } from "../server/pictures/prompt.ts";
+import { buildPrompt, composeScene, pictureFileName, sizeFor, styleWithoutLight } from "../server/pictures/prompt.ts";
 import { portraitFile } from "../server/pictures/files.ts";
 
 const looks: Looks = {
@@ -278,4 +278,49 @@ test("a network failure is an error in plain words", async () => {
     throw new Error("getaddrinfo ENOTFOUND");
   });
   await expect(p.generate({ prompt: "x", width: 1024, height: 1024, references: [] })).rejects.toThrow("The picture service could not be reached.");
+});
+
+// ---------- a scene in pieces ----------
+
+test("a scene is put together most important thing first, each piece one short sentence", () => {
+  expect(
+    composeScene({
+      subject: "A giant serpent rears out of a pool over Bear",
+      setting: "  A stone temple hall with two pillars.  ",
+      others: "",
+      view: "Seen from behind the hero",
+      light: "Cold moonlight",
+      mood: "tense",
+    }),
+  ).toBe("A giant serpent rears out of a pool over Bear. A stone temple hall with two pillars. Seen from behind the hero. Cold moonlight. tense.");
+  expect(composeScene({ subject: "A lone tower" })).toBe("A lone tower.");
+  // A piece that runs on is cut short, so it cannot crowd out the others.
+  const long = composeScene({ subject: "word ".repeat(200), light: "Noon sun" });
+  expect(long.length).toBeLessThan(350);
+  expect(long.endsWith("Noon sun.")).toBe(true);
+});
+
+test("a scene with its own light is not given the style's torchlight as well", () => {
+  expect(styleWithoutLight(DEFAULT_STYLE)).toBe("Pulp sword-and-sorcery illustration in the style of a 1970s fantasy paperback cover, oil painting, rich shadows, heroic anatomy.");
+  expect(styleWithoutLight("Ink drawing, candlelight.")).toBe("Ink drawing.");
+  const own = buildPrompt({ ...looks, style: DEFAULT_STYLE }, "A ship's deck. Bright noon sun.", [], [], { ownLight: true });
+  expect(own.prompt).not.toContain("torchlight");
+  expect(buildPrompt({ ...looks, style: DEFAULT_STYLE }, "A cellar.", []).prompt).toContain("dramatic torchlight");
+});
+
+test("in a wide scene heroes are painted from their written looks, without their portraits", () => {
+  const wide = buildPrompt(looks, "Bear kicks the door in.", [], [], { portraits: false });
+  expect(wide.references).toEqual([]);
+  expect(wide.prompt).toContain("the bearded giant is a huge human barbarian with a brown beard.");
+  expect(wide.prompt).not.toContain("image 1");
+  const close = buildPrompt(looks, "Bear kicks the door in.", [], [], { portraits: true });
+  expect(close.references).toEqual(["pictures/heroes/Bear.jpg"]);
+});
+
+test("a fine picture is painted by the bigger model", async () => {
+  const { p, calls } = painter(() => new Response(JSON.stringify({ result: { image: jpeg.toString("base64") } }), { status: 200 }));
+  await p.generate({ prompt: "A vault.", width: 1280, height: 768, references: [], quality: "fine" });
+  await p.generate({ prompt: "A vault.", width: 1280, height: 768, references: [], quality: "normal" });
+  expect(calls[0].url.endsWith("/flux-2-klein-9b")).toBe(true);
+  expect(calls[1].url.endsWith("/flux-2-klein-4b")).toBe(true);
 });

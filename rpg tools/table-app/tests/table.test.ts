@@ -1078,3 +1078,50 @@ test("a table without a model menu reports none", async () => {
   await table.handle({ type: "setModel", model: "haiku" });
   expect(last("model")).toBeUndefined();
 });
+
+// ---------- pictures: prompt kept, fine pictures, close-ups ----------
+
+test("the prompt of every picture is saved next to it", async () => {
+  const table = makeTable();
+  await table.handle(start());
+  await gms[0].opts.paint!({ description: "A drowned vault. Cold moonlight.", caption: "The vault", heroes: [], ownLight: true });
+  const day = fs.readdirSync(path.join(root, SAGA, "pictures")).find((d) => /^\d{4}-/.test(d))!;
+  const files = fs.readdirSync(path.join(root, SAGA, "pictures", day));
+  const jpg = files.find((f) => f.endsWith(".jpg"))!;
+  const txt = fs.readFileSync(path.join(root, SAGA, "pictures", day, jpg.replace(/\.jpg$/, ".prompt.txt")), "utf8");
+  expect(txt).toContain("Caption: The vault");
+  expect(txt).toContain("Quality asked for: normal");
+  expect(txt).toContain(painted[0].prompt);
+  expect(painted[0].prompt).toContain("A drowned vault. Cold moonlight.");
+});
+
+test("fine pictures go to the better painter, four an evening; after that a normal one is painted and the players are told", async () => {
+  const table = makeTable();
+  await table.handle(start());
+  for (let i = 0; i < 5; i++) {
+    gms[0].emit("busy", true);
+    expect((await gms[0].opts.paint!({ description: `Great moment number ${i}.`, caption: `M${i}`, heroes: [], quality: "fine" })).ok).toBe(true);
+  }
+  expect(painted.map((p) => p.quality ?? "normal")).toEqual(["fine", "fine", "fine", "fine", "normal"]);
+  const notices = sent.filter((m) => m.type === "notice").map((m) => (m as any).item).filter((i: any) => i.kind === "notice");
+  expect(notices).toHaveLength(1);
+  expect(notices[0].text).toContain("fine pictures are used up");
+  // An ordinary picture never asks for the better painter.
+  gms[0].emit("busy", true);
+  await gms[0].opts.paint!({ description: "An ordinary corridor.", caption: "Corridor", heroes: [] });
+  expect(painted.at(-1)!.quality).toBeUndefined();
+});
+
+test("a hero's portrait is sent along only for a close-up", async () => {
+  const table = makeTable();
+  await table.handle(start());
+  const dir = path.join(root, SAGA);
+  fs.mkdirSync(path.join(dir, "pictures", "heroes"), { recursive: true });
+  fs.writeFileSync(path.join(dir, "pictures", "heroes", "Bear.jpg"), JPEG);
+  fs.writeFileSync(path.join(dir, "looks.json"), JSON.stringify({ style: "STYLE.", heroes: { Bear: { label: "the bearded giant", looks: "a huge human barbarian", portrait: "pictures/heroes/Bear.jpg" } } }));
+  await gms[0].opts.paint!({ description: "Bear on a far ridge.", caption: "Ridge", heroes: ["Bear"], closeUp: false });
+  await gms[0].opts.paint!({ description: "Bear scowls.", caption: "Scowl", heroes: ["Bear"], closeUp: true });
+  expect(painted.at(-2)!.references).toHaveLength(0);
+  expect(painted.at(-1)!.references).toHaveLength(1);
+  expect(painted.at(-2)!.prompt).toContain("a huge human barbarian");
+});

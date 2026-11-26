@@ -14,6 +14,50 @@ export function sizeFor(shape: Shape | undefined): { width: number; height: numb
   return { width: 1280, height: 768 };
 }
 
+/** What the GM says about a scene, piece by piece. Only the subject is required. */
+export interface SceneParts {
+  subject: string;
+  setting?: string;
+  others?: string;
+  view?: string;
+  light?: string;
+  mood?: string;
+}
+
+const sentence = (text: string | undefined, max: number): string => {
+  const clean = (text ?? "").replace(/\s+/g, " ").trim();
+  if (!clean) return "";
+  const cut = clip(clean, max).replace(/[.\s]+$/, "");
+  return `${cut}.`;
+};
+
+/**
+ * Puts a scene into the order an image model reads best: the main thing first, then where,
+ * who else, from where it is seen, the light and the mood. Each piece is kept short, because
+ * the model paints the first few things it reads and loses the rest.
+ */
+export function composeScene(parts: SceneParts): string {
+  return [
+    sentence(parts.subject, 320),
+    sentence(parts.setting, 260),
+    sentence(parts.others, 260),
+    sentence(parts.view, 140),
+    sentence(parts.light, 140),
+    sentence(parts.mood, 100),
+  ]
+    .filter(Boolean)
+    .join(" ");
+}
+
+/** The fixed style without its own lighting, for a scene that brings its own. */
+export function styleWithoutLight(style: string): string {
+  return style
+    .replace(/,?\s*(dramatic\s+)?(torch|candle|fire|lantern|moon|sun)light\b/gi, "")
+    .replace(/\s+,/g, ",")
+    .replace(/,\s*\./g, ".")
+    .trim();
+}
+
 const escapeRegExp = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 interface Person {
@@ -43,7 +87,9 @@ export function buildPrompt(
   description: string,
   heroes: string[],
   partyNames: string[] = [],
+  opts: { /** The scene says how it is lit: the style's own lighting is left out. */ ownLight?: boolean; /** False: heroes are painted from their written looks only. */ portraits?: boolean } = {},
 ): { prompt: string; localPrompt: string; references: string[] } {
+  const style = opts.ownLight ? styleWithoutLight(looks.style) : looks.style;
   const people: Person[] = [];
   for (const [name, look] of Object.entries(looks.heroes)) {
     if (name.trim()) people.push({ name: name.trim(), label: look.label, look });
@@ -90,14 +136,14 @@ export function buildPrompt(
   const shown = people.filter((p) => mentioned.has(p) && p.look);
   // Share the room fairly, so a crowd never squeezes out the scene or the last hero.
   const fixed = shown.reduce((sum, p) => sum + p.label.length + 60, 0);
-  const forLooks = MAX_PROMPT - looks.style.length - 2 - Math.min(text.length, SCENE_RESERVE) - fixed;
+  const forLooks = MAX_PROMPT - style.length - 2 - Math.min(text.length, SCENE_RESERVE) - fixed;
   const each = shown.length ? Math.max(40, Math.floor(forLooks / shown.length)) : 0;
 
   const references: string[] = [];
   const who = shown.map((p) => {
     const look = p.look!;
     const described = clip(look.looks, each);
-    if (look.portrait && references.length < MAX_REFERENCES) {
+    if (opts.portraits !== false && look.portrait && references.length < MAX_REFERENCES) {
       references.push(look.portrait);
       return `${p.label} is the person in image ${references.length}, keep that face exactly: ${described}.`;
     }
@@ -105,15 +151,15 @@ export function buildPrompt(
   });
 
   const tail = who.length ? ` ${who.join(" ")}` : "";
-  const room = Math.max(100, MAX_PROMPT - looks.style.length - tail.length - 1);
+  const room = Math.max(100, MAX_PROMPT - style.length - tail.length - 1);
 
   // The model on this PC reads only about the first 60 words and takes no reference pictures:
   // a little style, then the scene, then each hero's looks in brief.
-  const briefStyle = clip(looks.style.split(",")[0], 90).replace(/[.\s]+$/, "");
+  const briefStyle = clip(style.split(",")[0], 90).replace(/[.\s]+$/, "");
   const briefLooks = shown.map((p) => `${p.label}: ${clip(p.look!.looks, 80)}`).join("; ");
   const localPrompt = [`${briefStyle}.`, clip(text, 190), briefLooks].filter(Boolean).join(" ").slice(0, 420);
 
-  return { prompt: `${looks.style} ${clip(text, room)}${tail}`.slice(0, MAX_PROMPT), localPrompt, references };
+  return { prompt: `${style} ${clip(text, room)}${tail}`.slice(0, MAX_PROMPT), localPrompt, references };
 }
 
 const pad = (n: number) => String(n).padStart(2, "0");

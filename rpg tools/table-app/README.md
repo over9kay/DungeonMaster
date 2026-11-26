@@ -42,6 +42,18 @@ Ask the GM for a picture in your own words ("paint the room", "show us the monst
 the *Latest picture* panel. Click a picture to see it large. The GM may also paint a big
 moment by itself now and then.
 
+- **When a picture misses the scene:** say so ("the serpent is missing, paint it again").
+  The GM gives the painter the scene in short pieces (the main thing first, then the place,
+  who else is there, the viewpoint, the light and the mood) and will repaint it more simply.
+  The painter manages three or four things in one picture; a crowded scene loses some.
+- **Fine pictures:** ask for "a fine picture" (or "an important picture") at a big moment.
+  A better painter on Cloudflare then follows the scene more closely. One fine picture uses
+  as much of the day's allowance as about fourteen normal ones, so there are four an evening.
+- **What was asked for:** next to every picture lies a small text file with the same name
+  ending in `.prompt.txt`. It holds the exact words sent to the painter, useful when a
+  picture came out wrong.
+- **Heroes in wide scenes** are painted from their written looks; their portrait is used
+  only when a hero is seen up close, because it otherwise turns every scene into a pose.
 - **Where pictures are painted** (the *Pictures* switch in the top bar):
   - *Cloudflare*: the better pictures, heroes stay recognisable, about 12 seconds each,
     limited to the free daily allowance.
