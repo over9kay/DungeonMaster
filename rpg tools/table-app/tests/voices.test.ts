@@ -52,7 +52,7 @@ function router(over: { chosen?: { de: string; en: string }; list?: typeof piper
 
 test("before the list is known only the choice is reported, and speaking uses the default voice", async () => {
   const t = router();
-  expect(t.r.info()).toEqual({ options: [], chosen: DEFAULT_VOICES });
+  expect(t.r.info()).toEqual({ options: [], chosen: DEFAULT_VOICES, online: null });
   await t.r.speak("Hallo.", "de");
   expect(t.calls).toEqual(["piper de default: Hallo."]);
 });
@@ -114,4 +114,92 @@ test("a voice list that cannot be fetched leaves the router working", async () =
   expect(t.r.info().options).toEqual([]);
   await t.r.speak("Hallo.", "de");
   expect(t.calls).toEqual(["piper de default: Hallo."]);
+});
+
+// ---------- voices made over the internet ----------
+
+function withOnline(over: { fails?: string | null; available?: boolean; chosen?: { de: string; en: string } } = {}) {
+  const state = { fails: over.fails ?? null, now: 1_000_000, used: 0 };
+  const calls: string[] = [];
+  const notices: string[] = [];
+  const r = new VoiceRouter({
+    chosen: over.chosen ?? { de: "azure:de-DE-ConradNeural", en: DEFAULT_VOICES.en },
+    now: () => state.now,
+    onProblem: (text) => notices.push(text),
+    piper: { listVoices: async () => piperList, speak: async (_t, lang, voice) => (calls.push(`piper ${lang} ${voice?.name ?? "default"}`), new Uint8Array([1])) },
+    online: {
+      available: over.available ?? true,
+      listVoices: async () =>
+        over.available === false
+          ? []
+          : [
+              { name: "de-DE-ConradNeural", label: "Conrad (male)", lang: "de" as const },
+              { name: "en-GB-RyanNeural", label: "Ryan (male, British)", lang: "en" as const },
+            ],
+      speak: async (text, name) => {
+        calls.push(`online ${name}`);
+        if (state.fails) throw Object.assign(new Error("x"), { reason: state.fails });
+        state.used += text.length;
+        return new Uint8Array([9]);
+      },
+      usage: () => ({ used: state.used, limit: 450_000 }),
+    },
+  });
+  return { r, calls, notices, state };
+}
+
+test("online voices are offered after this PC's own, marked as online, with the month's use", async () => {
+  const t = withOnline();
+  await t.r.refresh();
+  const de = t.r.info().options.filter((o) => o.lang === "de");
+  expect(de.at(-1)).toEqual({ id: "azure:de-DE-ConradNeural", label: "Conrad (male)", lang: "de", online: true });
+  expect(de[0].online).toBeUndefined();
+  expect(t.r.info().online).toEqual({ used: 0, limit: 450_000 });
+  expect([...(await t.r.speak("Hallo.", "de"))]).toEqual([9]);
+  expect(t.calls).toEqual(["online de-DE-ConradNeural"]);
+  expect(t.r.info().online!.used).toBe(6);
+  // English still speaks on this PC, and an online voice can be listened to before choosing.
+  await t.r.speak("Hello.", "en");
+  await t.r.speak("Hello.", "en", "azure:en-GB-RyanNeural");
+  expect(t.calls.slice(1)).toEqual(["piper en en_GB-alan-medium", "online en-GB-RyanNeural"]);
+  expect(t.r.choose("en", "azure:de-DE-ConradNeural")).toBe(false);
+  expect(t.r.choose("en", "azure:en-GB-RyanNeural")).toBe(true);
+});
+
+test("without the key there are no online voices, and a remembered one falls back to this PC", async () => {
+  const t = withOnline({ available: false });
+  await t.r.refresh();
+  expect(t.r.info().options.some((o) => o.online)).toBe(false);
+  expect(t.r.info().online).toBeNull();
+  expect(t.r.info().chosen.de).toBe(DEFAULT_VOICES.de);
+  await t.r.speak("Hallo.", "de");
+  expect(t.calls).toEqual(["piper de de_DE-karlsson-low"]);
+});
+
+test("when the online voice fails, this PC's voice speaks, the players are told once, and it is tried again later", async () => {
+  const t = withOnline({ fails: "unreachable" });
+  await t.r.refresh();
+  expect([...(await t.r.speak("Hallo.", "de"))]).toEqual([1]);
+  expect(t.calls).toEqual(["online de-DE-ConradNeural", "piper de de_DE-karlsson-low"]);
+  expect(t.notices).toHaveLength(1);
+  expect(t.notices[0]).toContain("could not be reached");
+  await t.r.speak("Noch einer.", "de");
+  expect(t.calls.filter((c) => c.startsWith("online"))).toHaveLength(1);
+  expect(t.notices).toHaveLength(1);
+  t.state.fails = null;
+  t.state.now += 5 * 60 * 1000 + 1;
+  expect([...(await t.r.speak("Wieder da.", "de"))]).toEqual([9]);
+});
+
+test("a used-up allowance is said in plain words and not retried every few minutes", async () => {
+  const t = withOnline({ fails: "usedUp" });
+  await t.r.refresh();
+  await t.r.speak("Hallo.", "de");
+  expect(t.notices[0]).toContain("free allowance for the online voice is used up");
+  t.state.now += 10 * 60 * 1000;
+  await t.r.speak("Hallo.", "de");
+  expect(t.calls.filter((c) => c.startsWith("online"))).toHaveLength(1);
+  t.state.now += 60 * 60 * 1000;
+  await t.r.speak("Hallo.", "de");
+  expect(t.calls.filter((c) => c.startsWith("online"))).toHaveLength(2);
 });

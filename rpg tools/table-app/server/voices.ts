@@ -13,6 +13,15 @@ export const DEFAULT_VOICES: { de: string; en: string } = {
 };
 
 const SAFE_NAME = /^[A-Za-z0-9_-]+$/;
+const ONLINE_PREFIX = "azure:";
+const REST_MS = 5 * 60 * 1000;
+const REST_USED_UP_MS = 60 * 60 * 1000;
+const PROBLEM: Record<string, string> = {
+  usedUp: "This month's free allowance for the online voice is used up (or it is very busy), so the standard voice is speaking.",
+  badKey: "The online voice did not accept the key in azure.env, so the standard voice is speaking.",
+  unreachable: "The online voice could not be reached (is the internet working?), so the standard voice is speaking. It will be tried again in a few minutes.",
+  failed: "The online voice is not working just now, so the standard voice is speaking. It will be tried again in a few minutes.",
+};
 
 export type ParsedVoice = { name: string; speaker: string | null };
 
@@ -58,6 +67,17 @@ export interface VoiceRouterDeps {
     listVoices(): Promise<PiperVoiceInfo[]>;
     speak(text: string, lang: VoiceLang, voice?: { name: string; speaker: string | null }): Promise<Uint8Array>;
   };
+  /** Voices made over the internet. Without it, or without its key, only this PC's voices are offered. */
+  online?: {
+    readonly available: boolean;
+    listVoices(): Promise<{ name: string; label: string; lang: VoiceLang }[]>;
+    speak(text: string, voiceName: string): Promise<Uint8Array>;
+    usage(): { used: number; limit: number };
+  };
+  /** Something the players should be told, in plain words. */
+  onProblem?: (text: string) => void;
+  /** The clock; replaceable in tests. */
+  now?: () => number;
 }
 
 /** Remembers which voice each language speaks with, and has every sentence spoken by it. */
@@ -77,6 +97,14 @@ export class VoiceRouter {
       this.options = voiceOptions(await this.deps.piper.listVoices());
     } catch {
       this.options = [];
+      return;
+    }
+    // The online voices come after this PC's own; without them everything works as before.
+    try {
+      const online = (await this.deps.online?.listVoices()) ?? [];
+      for (const v of online) this.options.push({ id: `${ONLINE_PREFIX}${v.name}`, label: v.label, lang: v.lang, online: true });
+    } catch {
+      // no online voices this time
     }
   }
 
@@ -90,12 +118,25 @@ export class VoiceRouter {
    */
   private effective(lang: VoiceLang): string {
     if (this.options.length === 0 || this.offered(lang, this.chosen[lang])) return this.chosen[lang];
+    return this.standard(lang);
+  }
+
+  /** The voice on this PC to fall back on: the default, or the first one there is. */
+  private standard(lang: VoiceLang): string {
     if (this.offered(lang, DEFAULT_VOICES[lang])) return DEFAULT_VOICES[lang];
-    return this.options.find((o) => o.lang === lang)?.id ?? DEFAULT_VOICES[lang];
+    return this.options.find((o) => o.lang === lang && !o.online)?.id ?? DEFAULT_VOICES[lang];
   }
 
   info(): VoicesInfo {
-    return { options: this.options, chosen: { de: this.effective("de"), en: this.effective("en") } };
+    const online = this.deps.online?.available && this.options.some((o) => o.online) ? this.deps.online.usage() : null;
+    return { options: this.options, chosen: { de: this.effective("de"), en: this.effective("en") }, online };
+  }
+
+  /** After a failure the online voice is left alone until this time. */
+  private onlineRestUntil = 0;
+  private onlineTold = false;
+  private now(): number {
+    return (this.deps.now ?? Date.now)();
   }
 
   choose(lang: VoiceLang, id: string): boolean {
@@ -106,8 +147,32 @@ export class VoiceRouter {
   }
 
   /** Speaks one sentence. previewId lets the players hear a voice before choosing it. */
-  speak(text: string, lang: VoiceLang, previewId?: string): Promise<Uint8Array> {
+  async speak(text: string, lang: VoiceLang, previewId?: string): Promise<Uint8Array> {
     const id = previewId && this.offered(lang, previewId) ? previewId : this.effective(lang);
+    const online = this.deps.online;
+    if (online && this.options.length > 0 && id.startsWith(ONLINE_PREFIX) && this.offered(lang, id)) {
+      // Better a plainer voice than a silent Game Master.
+      if (this.now() < this.onlineRestUntil) return this.speakStandard(text, lang, this.standard(lang));
+      try {
+        const audio = await online.speak(text, id.slice(ONLINE_PREFIX.length));
+        this.onlineTold = false;
+        return audio;
+      } catch (err) {
+        const reason = String((err as { reason?: unknown })?.reason ?? "failed");
+        console.error("online voice failed, using the standard voice:", reason);
+        // Sentences already on their way fail too: rest and tell the players once.
+        this.onlineRestUntil = this.now() + (reason === "usedUp" || reason === "badKey" ? REST_USED_UP_MS : REST_MS);
+        if (!this.onlineTold) {
+          this.onlineTold = true;
+          this.deps.onProblem?.(PROBLEM[reason] ?? PROBLEM.failed);
+        }
+        return this.speakStandard(text, lang, this.standard(lang));
+      }
+    }
+    return this.speakStandard(text, lang, id);
+  }
+
+  private speakStandard(text: string, lang: VoiceLang, id: string): Promise<Uint8Array> {
     // Until the list is known, the speech service's own default voice speaks.
     const voice = this.options.length > 0 ? parseVoiceId(id) : null;
     return this.deps.piper.speak(text, lang, voice ?? undefined);

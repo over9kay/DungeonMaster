@@ -104,11 +104,15 @@ export interface VoiceOption {
   id: string;
   label: string;
   lang: VoiceLang;
+  /** True for a voice that is made over the internet (Microsoft Azure) instead of on this PC. */
+  online?: true;
 }
 /** The voices on offer and the one chosen for each language. */
 export interface VoicesInfo {
   options: VoiceOption[];
   chosen: { de: string; en: string };
+  /** Characters the online voices have spoken this month and the monthly allowance; null when they are not set up. */
+  online?: { used: number; limit: number } | null;
 }
 
 /** Whether speech (talking and the GM's voice) can be used right now, and if not, why. */

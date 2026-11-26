@@ -117,7 +117,34 @@ out and say why. If speech ever fails, you can always keep playing by typing.
 - The first time you talk, the browser asks for permission to use the microphone. Allow it.
 - Use one browser tab for the Table. A second tab would read the GM aloud a second time.
 
-The voices are in `rpg tools\table-app\speech\voices`; any other Piper voice put
+### Online voices (Microsoft Azure, free)
+
+More natural-sounding narrators, made over the internet by Microsoft's speech service. They
+appear in the *Voices* menu under "Online" once the key is filled in. Good to know:
+
+- **Free amount:** 500,000 characters a month on Azure's free tier (F0), roughly two to four
+  evenings a week. The Table keeps its own count and stops using the online voice at 450,000,
+  so nothing can be charged even if the account were on a paid plan by mistake. The *Voices*
+  panel shows how much is used. The count starts again each month.
+- **When it cannot speak** (allowance used up, no internet, wrong key) the chat says so and a
+  voice on this PC speaks instead.
+- **Privacy:** what the GM says aloud is sent to Microsoft to be spoken. Your microphone is
+  not; listening still happens on this PC.
+- **Setting it up (once):**
+  1. Go to https://portal.azure.com and sign in with a Microsoft account (create a free
+     Azure account if asked; Microsoft may ask for a card to check your identity).
+  2. In the search bar at the top type **Speech** and choose **Speech services**, then
+     **Create**.
+  3. Pick any name, a region near you (for example *West Europe*) and, under **Pricing
+     tier**, **Free F0**. Press **Review + create**, then **Create**.
+  4. Open the new resource and choose **Keys and Endpoint** on the left. Copy **KEY 1** and
+     note the **Location/Region**.
+  5. Open `rpg tools\table-app\azure.env` with Notepad, put the key after
+     `AZURE_SPEECH_KEY=` and the region after `AZURE_SPEECH_REGION=`, save, and restart
+     the Table. Do not share the key or paste it anywhere else.
+- The GM cannot read `azure.env`.
+
+The voices on this PC are in `rpg tools\table-app\speech\voices`; any other Piper voice put
 there (its `.onnx` and `.onnx.json` file, German or English) shows up in the *Voices* menu
 after a restart. To reinstall the speech software, delete `speech\.venv` and run, in
 `rpg tools\table-app\speech`:

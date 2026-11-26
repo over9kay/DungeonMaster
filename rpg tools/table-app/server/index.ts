@@ -9,6 +9,7 @@ import { migrateLegacy } from "./campaigns.ts";
 import { APP, LOCAL_PICTURES_DIR, LOCAL_PICTURES_PORT, PORT, PROJECT_ROOT, SKILLS_DIR, SPEECH_DIR, SPEECH_PORT, loadSettings, saveSettings } from "./config.ts";
 import { LocalPainter, SwitchingPainter } from "./pictures/localPainter.ts";
 import { VoiceRouter } from "./voices.ts";
+import { AzureVoice, readAzureKey } from "./azureVoice.ts";
 import { query } from "@anthropic-ai/claude-agent-sdk";
 import { GmModels, fetchModels } from "./models.ts";
 import { SpeechService } from "./speechService.ts";
@@ -51,6 +52,9 @@ const voiceRouter = new VoiceRouter({
   chosen: settings.voices,
   onChange: (voices) => saveSettings({ voices }),
   piper: speech,
+  // Natural-sounding voices from Microsoft Azure's free tier, offered once azure.env is filled in.
+  online: new AzureVoice({ key: () => readAzureKey(path.join(APP, "azure.env")), usageFile: path.join(APP, "azure-usage.json") }),
+  onProblem: (text) => table.tell(text),
 });
 
 // Which Claude model plays the GM: chosen in the window, changeable while playing, remembered.

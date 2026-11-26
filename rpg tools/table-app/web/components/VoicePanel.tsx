@@ -85,12 +85,20 @@ export function VoicePanel({ voices, send, onClose }: { voices: VoicesInfo; send
             <label>
               {title}
               <select value={shown(lang)} onChange={(e) => setPicked({ ...picked, [lang]: (e.target as HTMLSelectElement).value })}>
-                {options.map((o) => (
-                  <option value={o.id} key={o.id}>
-                    {o.label}
-                    {o.id === voices.chosen[lang] ? " ✓" : ""}
-                  </option>
-                ))}
+                {[false, true].map((online) => {
+                  const group = options.filter((o) => Boolean(o.online) === online);
+                  if (group.length === 0) return null;
+                  return (
+                    <optgroup label={online ? "Online (Microsoft Azure), more natural" : "On this PC"} key={String(online)}>
+                      {group.map((o) => (
+                        <option value={o.id} key={o.id}>
+                          {o.label}
+                          {o.id === voices.chosen[lang] ? " ✓" : ""}
+                        </option>
+                      ))}
+                    </optgroup>
+                  );
+                })}
               </select>
             </label>
             <button type="button" class="btn btn-small" disabled={loading !== null} onClick={() => void listen(lang)}>
@@ -108,6 +116,14 @@ export function VoicePanel({ voices, send, onClose }: { voices: VoicesInfo; send
         );
       })}
       <p class="voice-note">Pick a voice and press Listen to hear it. It only becomes the narrator when you press Use.</p>
+      {voices.online && (
+        <p class="voice-note">
+          Online voices need the internet, and what the GM says is sent to Microsoft to be spoken. Used this month:{" "}
+          {voices.online.used.toLocaleString("en")} of {voices.online.limit.toLocaleString("en")} free characters (
+          {Math.min(100, Math.round((voices.online.used / voices.online.limit) * 100))}%). When they are used up, a voice on this PC speaks
+          instead.
+        </p>
+      )}
       {problem && (
         <p class="voice-note is-error" role="alert">
           {problem}

@@ -6,7 +6,7 @@ speech/.venv
 speech/voices/*.onnx
 speech/__pycache__
 cloudflare.env
+azure.env
+azure-usage.json
 pictures-local/.venv
 pictures-local/__pycache__
-voice-natural/.venv
-voice-natural/__pycache__
