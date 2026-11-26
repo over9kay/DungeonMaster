@@ -229,6 +229,119 @@ test("features are drawn and labelled", () => {
   expect(svg).toContain(">Up<");
 });
 
+// ---------- found in review ----------
+
+const hall = { id: "hall", terrain: "stone", x: 1, y: 1, w: 5, h: 5 };
+const walls = (raw: unknown) => count(renderMapSvg(clean(raw)), 'class="wall"');
+const wallAt = (svg: string, x1: number, y1: number, x2: number, y2: number) => svg.includes(`class="wall" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"`);
+
+test("open ground lying inside a room neither gets walls nor breaks the room's walls", () => {
+  const big = { title: "Hall", width: 8, height: 8 };
+  expect(walls({ ...big, areas: [hall] })).toBe(20);
+  // A pool in the middle, a pool at the edge, a stream right across.
+  expect(walls({ ...big, areas: [hall, { id: "pool", terrain: "water", x: 3, y: 3, w: 1, h: 1 }] })).toBe(20);
+  expect(walls({ ...big, areas: [hall, { id: "pool", terrain: "water", x: 1, y: 3, w: 1, h: 1 }] })).toBe(20);
+  expect(walls({ ...big, areas: [hall, { id: "stream", terrain: "water", x: 3, y: 1, w: 1, h: 5 }] })).toBe(20);
+  // The water is still drawn as water.
+  expect(renderMapSvg(clean({ ...big, areas: [hall, { id: "pool", terrain: "water", x: 3, y: 3, w: 1, h: 1 }] }))).toContain("url(#ground-water)");
+});
+
+test("walls are where the room's sides are, not merely the right number of them", () => {
+  // Room at squares (1,1)-(2,2) on a map whose grid starts at pixel (68, 90), 48 pixels a square.
+  const svg = renderMapSvg(clean(base()));
+  expect(wallAt(svg, 116, 138, 164, 138)).toBe(true); // top side of square (1,1)
+  expect(wallAt(svg, 116, 138, 116, 186)).toBe(true); // left side of square (1,1)
+  expect(wallAt(svg, 212, 186, 212, 234)).toBe(true); // right side of square (2,2)
+  expect(wallAt(svg, 164, 234, 212, 234)).toBe(true); // bottom side of square (2,2)
+  expect(wallAt(svg, 164, 138, 164, 186)).toBe(false); // nothing between (1,1) and (2,1)
+});
+
+test("a door on each side replaces exactly that side's wall piece", () => {
+  for (const [side, gone] of [["n", [116, 138, 164, 138]], ["w", [116, 138, 116, 186]], ["s", [116, 186, 164, 186]], ["e", [164, 138, 164, 186]]] as const) {
+    const svg = renderMapSvg(clean(base({ areas: [room({ w: 1, h: 1 })], doors: [{ x: 1, y: 1, side }] })));
+    expect(count(svg, 'class="wall"')).toBe(3);
+    expect(wallAt(svg, ...(gone as [number, number, number, number]))).toBe(false);
+    expect(count(svg, 'class="door')).toBe(1);
+  }
+});
+
+test("a door that is not on any wall is left out and reported, not drawn floating", () => {
+  const { map, warnings } = sanitizeMap(
+    base({
+      areas: [room(), room({ x: 3, y: 1, w: 1, h: 2 }), room({ id: "yard", terrain: "grass", x: 0, y: 4, w: 8, h: 2 })],
+      doors: [
+        { x: 1, y: 1, side: "e" }, // in the middle of the room
+        { x: 2, y: 1, side: "e" }, // between two rectangles of the same room
+        { x: 3, y: 4, side: "e" }, // on open ground
+        { x: 6, y: 0, side: "n" }, // on a square with nothing on it
+        { x: 1, y: 1, side: "n" }, // a real one
+      ],
+    }),
+  );
+  expect(map.doors).toEqual([{ x: 1, y: 1, side: "n", kind: "door" }]);
+  expect(warnings.join(" ")).toMatch(/4 doors? .*not on a wall/);
+});
+
+test("a door on an existing doorway replaces it, whichever side it is given from", () => {
+  const two = clean(base({ areas: [room(), room({ id: "next", x: 3, y: 1, w: 2, h: 2 })], doors: [{ x: 2, y: 1, side: "e", kind: "locked" }] }));
+  const fromSame = applyMapUpdate(two, { add_doors: [{ x: 2, y: 1, side: "e", kind: "open" }] }).map;
+  expect(fromSame.doors).toEqual([{ x: 2, y: 1, side: "e", kind: "open" }]);
+  const fromOther = applyMapUpdate(two, { add_doors: [{ x: 3, y: 1, side: "w", kind: "door" }] }).map;
+  expect(fromOther.doors).toHaveLength(1);
+  expect(fromOther.doors[0].kind).toBe("door");
+  expect(count(renderMapSvg(fromOther), 'class="door door-door"')).toBe(1);
+});
+
+const marksOf = (names: string[]) => {
+  const svg = renderMapSvg(clean(base({ areas: [room({ x: 0, y: 0, w: 8, h: 6 })], tokens: names.map((name, i) => ({ name, x: i, y: 0 })) })));
+  return [...svg.matchAll(/class="token-mark"[^>]*>([^<]+)</g)].map((m) => m[1]);
+};
+
+test("a numbered name keeps its own number on the marker", () => {
+  expect(marksOf(["Guard 1", "Guard 3"])).toEqual(["G1", "G3"]);
+  expect(marksOf(["Guard 2", "Guard 1"])).toEqual(["G2", "G1"]);
+  expect(new Set(marksOf(["B1", "Bandit", "Bandit"])).size).toBe(3);
+  expect(marksOf(["B1", "Bandit", "Bandit"])[0]).toBe("B1");
+  expect(new Set(marksOf(["Guard", "Guard", "Guard 2", "Gorm", "G"])).size).toBe(5);
+});
+
+test("tokens are found by id before name, and removing happens before adding", () => {
+  const m = clean(base({ tokens: [{ id: "a", name: "Wolf", x: 1, y: 1 }, { id: "wolf", name: "Grey One", x: 2, y: 1 }] }));
+  expect(applyMapUpdate(m, { tokens: [{ id: "wolf", x: 2, y: 2 }] }).map.tokens.map((t) => [t.id, t.y])).toEqual([["a", 1], ["wolf", 2]]);
+  const swapped = applyMapUpdate(start, { remove_tokens: ["guard"], tokens: [{ id: "guard", name: "Fresh guard", kind: "foe", x: 1, y: 2 }] });
+  expect(swapped.map.tokens.find((t) => t.id === "guard")).toMatchObject({ name: "Fresh guard", x: 1, y: 2 });
+});
+
+test("moving by a name that several tokens share is refused with their ids", () => {
+  const m = clean(base({ tokens: [{ name: "Guard", x: 1, y: 1 }, { name: "Guard", x: 2, y: 1 }] }));
+  const { map, warnings } = applyMapUpdate(m, { tokens: [{ name: "Guard", x: 2, y: 2 }] });
+  expect(map.tokens.map((t) => [t.x, t.y])).toEqual([[1, 1], [2, 1]]);
+  expect(warnings.join(" ")).toMatch(/guard, guard-2/);
+});
+
+test("a room cut off at the map's edge and a full token list are both reported", () => {
+  expect(sanitizeMap(base({ areas: [room({ name: "Great Hall", x: 6, y: 4, w: 9, h: 9 })] })).warnings.join(" ")).toMatch(/Great Hall.*edge/);
+  const full = clean(base({ width: 40, tokens: Array.from({ length: 40 }, (_, i) => ({ id: `t${i}`, name: `T${i}`, x: i, y: 1 })) }));
+  expect(applyMapUpdate(full, { tokens: [{ id: "extra", name: "Extra", x: 1, y: 2 }] }).warnings.join(" ")).toMatch(/full|40/);
+});
+
+test("room ids that differ only in accents stay different rooms", () => {
+  const m = clean(base({ areas: [room({ id: "Raum Ä", x: 1 }), room({ id: "Raum Ö", x: 3 })] }));
+  expect(m.areas[0].id).not.toBe(m.areas[1].id);
+  expect(count(renderMapSvg(m), 'class="wall"')).toBe(14);
+});
+
+test("control characters never reach the drawing", () => {
+  const svg = renderMapSvg(clean(base({ title: "Bad\u0000\u0001\u001b title", areas: [room({ name: "A\u0007B" })] })));
+  expect(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(svg)).toBe(false);
+});
+
+test("a tiny map still has room for its title and legend", () => {
+  const svg = renderMapSvg(clean({ title: "The Very Long Name Of A Very Small Cupboard Indeed", width: 3, height: 3, areas: [{ id: "c", x: 0, y: 0, w: 3, h: 3 }], tokens: [{ name: "Bartholomew the Unready", x: 1, y: 1 }] }));
+  const width = Number(/viewBox="0 0 (\d+)/.exec(svg)![1]);
+  expect(width).toBeGreaterThanOrEqual(520);
+});
+
 const nameY = (svg: string, name: string) => Number(new RegExp(`<text x="[\\d.]+" y="([\\d.]+)">${name}<`).exec(svg)![1]);
 
 test("a room's name moves out of the way of things standing in its top row", () => {

@@ -657,9 +657,49 @@ test("after resuming an evening the map can still be updated", async () => {
   await first.handle({ type: "endEvening" });
   const second = makeTable();
   await second.handle(start({ resume: true, heroes: [] }));
+  const drawn = pictureItems()[0];
   const out = await gms[1].opts.updateMap!({ tokens: [{ id: "bear", x: 2, y: 2 }] });
   expect(out.ok).toBe(true);
-  expect(itemUpdates().at(-1)!.caption).toBe("The Kennels");
+  const updated = itemUpdates().at(-1)!;
+  expect(updated.caption).toBe("The Kennels");
+  expect(updated.id).toBe(drawn.id);
+  expect(updated.url.split("?")[0]).toBe(drawn.url.split("?")[0]);
+  const data = JSON.parse(fs.readFileSync(path.join(root, SAGA, "pictures", ...updated.url.split("?")[0].split("/").slice(2)).replace(/\.svg$/, ".json"), "utf8"));
+  expect(data.areas).toHaveLength(1);
+  expect(data.tokens).toEqual([{ id: "bear", name: "Bear", kind: "hero", x: 2, y: 2 }]);
+});
+
+test("the GM is told the token ids, so it can move the right one later", async () => {
+  const table = makeTable();
+  await table.handle(start());
+  const out = await gms[0].opts.drawMap!({ ...kennels, tokens: [{ name: "Guard", x: 1, y: 1 }, { name: "Guard", x: 2, y: 1 }] });
+  expect((out as any).caption).toContain("guard, guard-2");
+});
+
+test("a saved evening with a damaged map entry still resumes", async () => {
+  const first = makeTable();
+  await first.handle(start());
+  gms[0].emit("session", "s1");
+  await gms[0].opts.drawMap!(kennels);
+  await first.handle({ type: "endEvening" });
+  const stateFile = path.join(root, SAGA, "table-state.json");
+  const state = JSON.parse(fs.readFileSync(stateFile, "utf8"));
+  state.chat.push({ kind: "picture", id: "bad1", caption: "x" }, { kind: "picture", id: "bad2", url: "/pictures/../../gm-notes-SPOILERS.svg", caption: "y" });
+  fs.writeFileSync(stateFile, JSON.stringify(state));
+  const second = makeTable();
+  await second.handle(start({ resume: true, heroes: [] }));
+  expect(second.snapshot().type).toBe("evening");
+  expect(await gms[1].opts.updateMap!({ tokens: [] })).toMatchObject({ ok: false });
+});
+
+test("a GM that redraws maps in a loop is stopped after three in one turn", async () => {
+  const table = makeTable();
+  await table.handle(start());
+  gms[0].emit("busy", true);
+  for (let i = 0; i < 3; i++) expect((await gms[0].opts.drawMap!({ ...kennels, title: `Map ${i}` })).ok).toBe(true);
+  expect(await gms[0].opts.drawMap!(kennels)).toMatchObject({ ok: false });
+  // Moving people on the map is not limited.
+  for (let i = 0; i < 6; i++) expect((await gms[0].opts.updateMap!({ tokens: [{ id: "bear", x: 1 + (i % 2), y: 1 }] })).ok).toBe(true);
 });
 
 test("maps are available even without a painter", async () => {

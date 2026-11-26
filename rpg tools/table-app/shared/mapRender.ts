@@ -1,12 +1,13 @@
 // Draws a map as an SVG picture, exactly as the data says: no room, wall or door is ever
 // invented or moved. Pure: data in, text out. Expects data that went through sanitizeMap.
-import type { FeatureKind, MapArea, MapData, MapDoor, MapToken, Terrain, TokenKind } from "./map.ts";
+import { edgeOf, wallEdges, type FeatureKind, type MapArea, type MapData, type MapToken, type Terrain, type TokenKind } from "./map.ts";
 
 const C = 48; // one square, in pixels
 const PAD = 36;
 const TITLE_H = 54;
 const LEGEND_ROW = 26;
-const LEGEND_COL = 190;
+const LEGEND_COL = 224;
+const MIN_WIDTH = 520;
 
 const INK = "#2a1f14";
 
@@ -46,36 +47,50 @@ const FEATURE: Record<FeatureKind, string> = {
   other: `<path d="M0 -11l11 11l-11 11l-11 -11z" fill="#e2c14a" stroke="${INK}" stroke-width="1.5"/>`,
 };
 
-const edgeOf = (d: Pick<MapDoor, "x" | "y" | "side">): string =>
-  d.side === "n" ? `h,${d.x},${d.y}` : d.side === "s" ? `h,${d.x},${d.y + 1}` : d.side === "w" ? `v,${d.x},${d.y}` : `v,${d.x + 1},${d.y}`;
-
 /** Short marks for the tokens, all different: "B", or "Be"/"Ba", or "B1"/"B2". */
 function tokenMarks(tokens: MapToken[]): string[] {
   const clean = tokens.map((t) => t.name.replace(/[^\p{L}\p{N}]/gu, "") || "?");
-  let marks = clean.map((n) => n.slice(0, 1).toUpperCase());
-  const clashing = (list: string[], i: number) => list.filter((m) => m === list[i]).length > 1;
-  marks = marks.map((m, i) => (clashing(marks, i) && clean[i].length > 1 ? m + clean[i].slice(1, 2).toLowerCase() : m));
-  const counters = new Map<string, number>();
-  const final = [...marks];
-  for (let i = 0; i < marks.length; i++) {
-    if (!clashing(marks, i)) continue;
-    const initial = marks[i].slice(0, 1);
-    const n = (counters.get(initial) ?? 0) + 1;
-    counters.set(initial, n);
-    final[i] = `${initial}${n}`;
-  }
-  return final;
+  const initial = clean.map((n) => n.slice(0, 1).toUpperCase());
+  const marks: (string | null)[] = tokens.map(() => null);
+  const used = new Set<string>();
+  const take = (i: number, mark: string) => {
+    if (used.has(mark)) return false;
+    marks[i] = mark;
+    used.add(mark);
+    return true;
+  };
+  // 1. A name that carries its own number keeps it: "Guard 3" is G3 whoever else is on the map.
+  clean.forEach((n, i) => {
+    const number = /(\d{1,2})$/.exec(n)?.[1];
+    if (number && n.length > number.length) take(i, initial[i] + number);
+    else if (number) take(i, n.slice(0, 3).toUpperCase());
+  });
+  // 2. The only one with its letter gets the letter alone.
+  clean.forEach((_, i) => {
+    if (marks[i] === null && initial.filter((c) => c === initial[i]).length === 1) take(i, initial[i]);
+  });
+  // 3. Otherwise two letters ("Be", "Ba"), and when even those clash, the letter and a free number.
+  clean.forEach((n, i) => {
+    if (marks[i] !== null) return;
+    const two = initial[i] + n.slice(1, 2).toLowerCase();
+    const twins = clean.filter((other, j) => marks[j] === null && initial[j] + other.slice(1, 2).toLowerCase() === two).length;
+    if (n.length > 1 && twins === 1 && take(i, two)) return;
+    for (let k = 1; ; k++) if (take(i, `${initial[i]}${k}`)) return;
+  });
+  return marks as string[];
 }
 
 export function renderMapSvg(map: MapData): string {
-  const ox = PAD;
-  const oy = PAD + TITLE_H;
   const gridW = map.width * C;
   const gridH = map.height * C;
+  // A small map still needs room for its title and the list of who is who.
+  const W = Math.max(gridW + PAD * 2, MIN_WIDTH);
+  const ox = Math.round((W - gridW) / 2);
+  const oy = PAD + TITLE_H;
   const marks = tokenMarks(map.tokens);
-  const legendCols = Math.max(1, Math.floor(gridW / LEGEND_COL));
+  const legendCols = Math.max(1, Math.floor((W - PAD * 2) / LEGEND_COL));
   const legendRows = Math.ceil(map.tokens.length / legendCols);
-  const W = gridW + PAD * 2;
+  const titleSize = Math.max(13, Math.min(26, Math.floor((W - 48) / Math.max(1, map.title.length * 0.6))));
   const H = oy + gridH + PAD + (legendRows ? legendRows * LEGEND_ROW + 8 : 0);
   const out: string[] = [];
 
@@ -96,7 +111,7 @@ export function renderMapSvg(map: MapData): string {
     `</defs>`,
     `<rect width="${W}" height="${H}" fill="#eadfc4"/>`,
     `<rect x="6" y="6" width="${W - 12}" height="${H - 12}" fill="none" stroke="${INK}" stroke-opacity="0.35" stroke-width="2"/>`,
-    `<text x="${W / 2}" y="${PAD + 26}" text-anchor="middle" font-size="26" font-variant="small-caps" letter-spacing="1.5" fill="#5c1a12">${escapeXml(map.title)}</text>`,
+    `<text x="${W / 2}" y="${PAD + 26}" text-anchor="middle" font-size="${titleSize}" font-variant="small-caps" letter-spacing="${titleSize > 20 ? 1.5 : 0.5}" fill="#5c1a12">${escapeXml(map.title)}</text>`,
   );
 
   // Ground, square by square, so overlapping areas show the one on top.
@@ -110,25 +125,9 @@ export function renderMapSvg(map: MapData): string {
   out.push(`</g>`);
 
   // Walls: on every side of a walled square that faces nothing or another room, unless a door is there.
+  // The same rule that decides where a door may go (wallEdges) decides where walls are drawn.
   const doorEdges = new Set(map.doors.map(edgeOf));
-  const walls = new Set<string>();
-  const sides: [string, number, number, (x: number, y: number) => string][] = [
-    ["n", 0, -1, (x, y) => `h,${x},${y}`],
-    ["s", 0, 1, (x, y) => `h,${x},${y + 1}`],
-    ["w", -1, 0, (x, y) => `v,${x},${y}`],
-    ["e", 1, 0, (x, y) => `v,${x + 1},${y}`],
-  ];
-  for (let y = 0; y < map.height; y++) {
-    for (let x = 0; x < map.width; x++) {
-      const a = owner[y][x];
-      if (!a) continue;
-      for (const [, dx, dy, key] of sides) {
-        const b = at(x + dx, y + dy);
-        const needed = b === null ? a.walls : b.id !== a.id && (a.walls || b.walls);
-        if (needed && !doorEdges.has(key(x, y))) walls.add(key(x, y));
-      }
-    }
-  }
+  const walls = [...wallEdges(map)].filter((edge) => !doorEdges.has(edge));
   const edgeLine = (edge: string): [number, number, number, number] => {
     const [dir, xs, ys] = edge.split(",");
     const x = ox + Number(xs) * C;
@@ -219,15 +218,16 @@ export function renderMapSvg(map: MapData): string {
     const group = sharing.get(`${t.x},${t.y}`)!;
     const crowded = group.length > 1;
     const angle = (group.indexOf(i) / group.length) * Math.PI * 2 - Math.PI / 2;
-    const spread = crowded ? 11 : 0;
+    const packed = group.length > 4;
+    const spread = packed ? 15 : crowded ? 11 : 0;
     const cx = ox + (t.x + 0.5) * C + Math.cos(angle) * spread;
     const cy = oy + (t.y + 0.5) * C + Math.sin(angle) * spread;
-    const r = crowded ? 12 : 17;
+    const r = packed ? 8 : crowded ? 12 : 17;
     out.push(
       `<g class="token token-${t.kind}" transform="translate(${cx.toFixed(1)},${cy.toFixed(1)})">` +
         `<circle r="${r}" fill="${TOKEN_FILL[t.kind]}" stroke="#fff8e6" stroke-width="2.5"/>` +
         `<circle r="${r + 1.5}" fill="none" stroke="${INK}" stroke-width="1.5"/>` +
-        `<text class="token-mark" y="${crowded ? 4 : 5}" font-size="${crowded ? 11 : 14}" fill="#fff">${escapeXml(marks[i])}</text>` +
+        `<text class="token-mark" y="${packed ? 3 : crowded ? 4 : 5}" font-size="${packed ? 8 : crowded ? 11 : 14}" fill="#fff">${escapeXml(marks[i])}</text>` +
         `</g>`,
     );
   });
@@ -238,7 +238,7 @@ export function renderMapSvg(map: MapData): string {
     const top = oy + gridH + PAD - 8;
     out.push(`<g class="legend" font-family="'Segoe UI', Arial, sans-serif" font-size="13" fill="${INK}">`);
     map.tokens.forEach((t, i) => {
-      const x = ox + (i % legendCols) * LEGEND_COL;
+      const x = PAD + (i % legendCols) * LEGEND_COL;
       const y = top + Math.floor(i / legendCols) * LEGEND_ROW + 14;
       out.push(
         `<circle cx="${x + 9}" cy="${y - 4}" r="9" fill="${TOKEN_FILL[t.kind]}" stroke="${INK}" stroke-width="1"/>` +

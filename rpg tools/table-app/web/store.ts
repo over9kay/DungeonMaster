@@ -74,6 +74,10 @@ export function applyServer(state: UiState, msg: ServerMsg): UiState {
         party: msg.party,
         busy: msg.busy,
         speech: msg.speech,
+        // After a reload: the current map if there is one, else the newest picture.
+        focusPicture:
+          (msg.chat.findLast((c) => c.kind === "picture" && c.url.split("?")[0].toLowerCase().endsWith(".svg")) ??
+            msg.chat.findLast((c) => c.kind === "picture"))?.id ?? null,
       };
     case "gmDelta":
       return { ...state, chat: upsertGm(state.chat, msg.id, (old) => old + msg.text, false) };

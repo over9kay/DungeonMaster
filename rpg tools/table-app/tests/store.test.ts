@@ -162,6 +162,15 @@ test("the side panel follows the newest picture or the map that just changed", (
   expect(s.chat.map((c) => c.id)).toEqual(["a", "b", "c"]);
 });
 
+test("after a reload the side panel shows the current map, not just the newest picture", () => {
+  const chat = [
+    { kind: "picture" as const, id: "map", url: "/pictures/d/1-map-x.svg?v=3", caption: "Map" },
+    { kind: "picture" as const, id: "pic", url: "/pictures/d/2-scene.jpg", caption: "Scene" },
+  ];
+  expect(applyServer(initialState, { ...evening, chat } as ServerMsg).focusPicture).toBe("map");
+  expect(applyServer(initialState, { ...evening, chat: [chat[1]] } as ServerMsg).focusPicture).toBe("pic");
+});
+
 test("a notice message appends any kind of chat item", () => {
   let s = applyServer(tableState, {
     type: "notice",

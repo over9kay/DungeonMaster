@@ -30,6 +30,13 @@ export interface TableDeps {
 
 const PAINT_FAILED = "The picture could not be painted.";
 const MAP_FAILED = "The map could not be drawn.";
+const MAX_MAPS_PER_TURN = 3;
+
+/** What the GM is told after a map was drawn: its name, the ids to move tokens by, and anything left out. */
+function mapReport(map: MapData, warnings: string[]): string {
+  const ids = map.tokens.length ? `Token ids: ${map.tokens.map((t) => t.id).join(", ")}` : "No tokens";
+  return [map.title, ids, ...warnings].join(". ");
+}
 /** A GM that paints in a loop must not use up the day's free allowance. */
 const MAX_PICTURES_PER_TURN = 3;
 const MAX_PICTURES_PER_EVENING = 40;
@@ -60,6 +67,7 @@ interface Evening {
   map: { itemId: string; file: string; data: MapData; caption: string } | null;
   /** Grows with every redraw, so the browser fetches the new drawing. */
   mapVersion: number;
+  mapsThisTurn: number;
 }
 
 /** Reacts to what the browser sends and keeps the one running evening. */
@@ -239,7 +247,7 @@ export class Table {
       this.endEvening();
       const store = new EveningStore(dir, this.deps.now);
       store.begin(lanes, saved);
-      evening = { folder, dir, lanes, party, store, gm, partial: new Map(), streams: new Map(), lang: "en", saySeq: 0, painting: Promise.resolve(), picturesThisTurn: 0, picturesThisEvening: 0, map: null, mapVersion: 0 };
+      evening = { folder, dir, lanes, party, store, gm, partial: new Map(), streams: new Map(), lang: "en", saySeq: 0, painting: Promise.resolve(), picturesThisTurn: 0, picturesThisEvening: 0, map: null, mapVersion: 0, mapsThisTurn: 0 };
       evening.map = this.restoreMap(evening);
       holder.evening = evening;
     } catch (err) {
@@ -286,7 +294,7 @@ export class Table {
       say(id, rest);
     });
     e.gm.on("busy", (busy) => {
-      if (busy) e.picturesThisTurn = 0;
+      if (busy) e.picturesThisTurn = e.mapsThisTurn = 0;
       broadcast({ type: "busy", busy });
     });
     e.gm.on("session", (id) => e.store.setSession(id));
@@ -380,13 +388,19 @@ export class Table {
   private saveMap(e: Evening, file: string, data: MapData): string {
     const target = path.join(e.dir, file);
     fs.mkdirSync(path.dirname(target), { recursive: true });
-    fs.writeFileSync(target, renderMapSvg(data));
+    // Data first: if the second write fails, the stored data is never behind the drawing.
     fs.writeFileSync(target.replace(/\.svg$/, ".json"), JSON.stringify(data, null, 2));
+    fs.writeFileSync(target, renderMapSvg(data));
     e.mapVersion = Math.max(Date.now(), e.mapVersion + 1);
     return `/${file.split("/").map(encodeURIComponent).join("/")}?v=${e.mapVersion}`;
   }
 
   private async drawMap(e: Evening, raw: unknown): Promise<PictureOutcome> {
+    // Moving people on a map is free; drawing whole new maps over and over is a GM stuck in a loop.
+    if (e.mapsThisTurn >= MAX_MAPS_PER_TURN) {
+      return { ok: false, message: "That is enough new maps for one turn. Change the current map with update_map." };
+    }
+    e.mapsThisTurn++;
     try {
       const { map, warnings } = sanitizeMap(raw);
       if (map.areas.length === 0) return { ok: false, message: "The map has no rooms or ground on it. Give at least one area inside the map." };
@@ -398,7 +412,7 @@ export class Table {
       const item: ChatItem = { kind: "picture", id: randomUUID(), url, caption: map.title };
       e.map = { itemId: item.id, file, data: map, caption: map.title };
       this.appendItem(e, item);
-      return { ok: true, caption: [map.title, ...warnings].join(". ") };
+      return { ok: true, caption: mapReport(map, warnings) };
     } catch (err) {
       console.error("map failed:", err);
       return { ok: false, message: MAP_FAILED };
@@ -415,7 +429,7 @@ export class Table {
       // Redrawn in place: the same picture in the chat changes, no new one is added.
       if (!e.store.replace(item)) e.store.append(item);
       this.deps.broadcast({ type: "itemUpdate", item });
-      return { ok: true, caption: [map.title, ...warnings].join(". ") };
+      return { ok: true, caption: mapReport(map, warnings) };
     } catch (err) {
       console.error("map update failed:", err);
       return { ok: false, message: MAP_FAILED };
@@ -427,7 +441,8 @@ export class Table {
     const chat = e.store.state?.chat ?? [];
     for (let i = chat.length - 1; i >= 0; i--) {
       const item = chat[i];
-      if (item.kind !== "picture") continue;
+      // The saved state is a file anyone could have edited: take nothing in it for granted.
+      if (item?.kind !== "picture" || typeof item.url !== "string") continue;
       const address = item.url.split("?")[0];
       if (!address.toLowerCase().endsWith(".svg")) continue;
       try {
