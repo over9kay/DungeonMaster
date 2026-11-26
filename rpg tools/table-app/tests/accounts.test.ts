@@ -74,7 +74,7 @@ test("a stored key is checked, announced, and never sent back", async () => {
   expect(readKey(cf)).toEqual({ accountId: ACCOUNT, token: TOKEN });
   expect(changed).toEqual(["cloudflare"]);
   expect(info.cloudflare.state).toBe("ok");
-  expect(info.said).toEqual({ ok: true, text: "The Cloudflare key is stored and works." });
+  expect(info.said).toEqual({ ok: true, text: "The Cloudflare key works and is stored." });
   expect(fetched.some((f) => f.url.includes(`/accounts/${ACCOUNT}/ai/models/search`) && f.headers.Authorization === `Bearer ${TOKEN}`)).toBe(true);
   expect(JSON.stringify(info)).not.toContain(TOKEN);
   expect(JSON.stringify(info)).not.toContain(ACCOUNT);
@@ -86,11 +86,38 @@ test("a stored key is checked, announced, and never sent back", async () => {
   expect(JSON.stringify(azure)).not.toContain(AZ);
 });
 
-test("a key the service refuses is stored but reported as not working", async () => {
+test("a key the service refuses is not stored, and the key that worked before stays", async () => {
+  fs.writeFileSync(az, "AZURE_SPEECH_KEY=OLDKEYOLDKEYOLDKEYOLDKEY\nAZURE_SPEECH_REGION=northeurope\n");
   status = 401;
   const info = await make().save({ type: "saveKey", service: "azure", key: AZ, region: "westeurope" });
-  expect(info.azure.state).toBe("bad");
   expect(info.said?.ok).toBe(false);
+  expect(info.said?.text).toContain("not stored");
+  expect(readAzureKey(az)).toEqual({ key: "OLDKEYOLDKEYOLDKEYOLDKEY", region: "northeurope" });
+  expect(changed).toEqual([]);
+});
+
+test("a key that cannot be checked right now is not stored either", async () => {
+  status = 503;
+  const info = await make().save({ type: "saveKey", service: "cloudflare", accountId: ACCOUNT, token: TOKEN });
+  expect(readKey(cf)).toBeNull();
+  expect(fs.existsSync(cf)).toBe(false);
+  expect(info.said).toMatchObject({ ok: false });
+  expect(info.said?.text).toContain("not stored");
+  expect(changed).toEqual([]);
+});
+
+test("a sign-in check that fails does not break the page", async () => {
+  const accounts = new Accounts({
+    cloudflareFile: cf,
+    azureFile: az,
+    claude: async () => {
+      throw new Error("boom");
+    },
+    chatgpt: async () => ({ state: "ok", detail: "Signed in." }),
+    azureUsage: () => ({ used: 0, limit: 450000 }),
+    thisPc: () => ({ pictures: false, speech: false }),
+  });
+  expect((await accounts.info()).claude).toEqual({ state: "unknown", detail: "Claude did not answer." });
 });
 
 test("a key that looks wrong is not stored at all", async () => {

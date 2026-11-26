@@ -48,8 +48,9 @@ Table uses and whether each one works right now:
   key is used for either; if the page ever finds one (which would be billed per use), it
   says so.
 - **Cloudflare** (quick pictures) and **Microsoft Azure** (natural narrator voices) need a
-  key. Type it in and press **Store key**: it is checked at once and used from then on, no
-  restart needed. **Remove key** takes it off this PC again. A stored key is never shown
+  key. Type it in and press **Store key**: it is checked first and stored only if the
+  service accepts it, so a mistyped key never replaces one that works. It is used from
+  then on, no restart needed. **Remove key** takes it off this PC again. A stored key is never shown
   again, in the window or anywhere else; the page only says whether it works. (The keys
   live in `cloudflare.env` and `azure.env`, as before.) For Azure the page also shows how
   much of the month's free allowance is used.

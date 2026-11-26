@@ -5,6 +5,7 @@ import { readKey, type CloudflareKey } from "./pictures/cloudflare.ts";
 
 type SaveMsg = Extract<ClientMsg, { type: "saveKey" }>;
 const TIMEOUT_MS = 15_000;
+const SIGN_IN_TIMEOUT_MS = 25_000;
 
 /**
  * Sets values in a KEY=value file and leaves every other line (the explanations in it) as it
@@ -148,9 +149,15 @@ export class Accounts {
 
   async info(said: AccountsInfo["said"] = null): Promise<AccountsInfo> {
     const { deps } = this;
+    // A sign-in check that never answers must not leave the page waiting for ever.
+    const within = (check: Promise<AccountLine>, name: string) =>
+      Promise.race([
+        check.catch((): AccountLine => ({ state: "unknown", detail: `${name} did not answer.` })),
+        new Promise<AccountLine>((resolve) => setTimeout(() => resolve({ state: "unknown", detail: `${name} did not answer in time. Press "Check again".` }), SIGN_IN_TIMEOUT_MS).unref?.()),
+      ]);
     const [claude, chatgpt, cloudflare, azure] = await Promise.all([
-      deps.claude(),
-      deps.chatgpt(),
+      within(deps.claude(), "Claude"),
+      within(deps.chatgpt(), "The ChatGPT painter"),
       checkCloudflare(readKey(deps.cloudflareFile), deps.fetch),
       checkAzure(readAzureKey(deps.azureFile), deps.azureUsage(), deps.fetch),
     ]);
@@ -161,26 +168,30 @@ export class Accounts {
     const cleaned = cleanKey(msg);
     if ("problem" in cleaned) return this.info({ ok: false, text: cleaned.problem });
     const service: KeyService = msg.service;
+    const name = service === "cloudflare" ? "Cloudflare" : "Azure";
+    const v = cleaned.values;
+    // Asked before anything is written: a mistyped key never replaces one that works.
+    const line =
+      service === "cloudflare"
+        ? await checkCloudflare({ accountId: v.CLOUDFLARE_ACCOUNT_ID, token: v.CLOUDFLARE_API_TOKEN }, this.deps.fetch)
+        : await checkAzure({ key: v.AZURE_SPEECH_KEY, region: v.AZURE_SPEECH_REGION }, this.deps.azureUsage(), this.deps.fetch);
+    if (line.state === "bad") {
+      return this.info({ ok: false, text: `${name} did not accept this key, so it was not stored. Nothing was changed. Copy it again and check for missing characters.` });
+    }
+    if (line.state !== "ok") {
+      // No answer (no internet, or for Azure a region that does not exist): better not stored than stored wrong.
+      const why = service === "azure" ? "Azure could not be reached to check it. Is the region spelled as in the Speech resource, and is this PC online?" : "Cloudflare could not be reached to check it. Is this PC online?";
+      return this.info({ ok: false, text: `The key was not stored: ${why} Nothing was changed.` });
+    }
     try {
-      writeEnv(service === "cloudflare" ? this.deps.cloudflareFile : this.deps.azureFile, cleaned.values);
+      writeEnv(service === "cloudflare" ? this.deps.cloudflareFile : this.deps.azureFile, v);
     } catch (e) {
       // Only the kind of failure is logged, never what was to be written.
       console.error("Could not store a key:", (e as NodeJS.ErrnoException)?.code ?? "error");
       return this.info({ ok: false, text: FILE_PROBLEM });
     }
     await this.deps.onChange?.(service);
-    const info = await this.info();
-    const line = info[service];
-    const name = service === "cloudflare" ? "Cloudflare" : "Azure";
-    return {
-      ...info,
-      said:
-        line.state === "ok"
-          ? { ok: true, text: `The ${name} key is stored and works.` }
-          : line.state === "bad"
-            ? { ok: false, text: `The ${name} key is stored, but ${name} did not accept it. Check it and store it again.` }
-            : { ok: true, text: `The ${name} key is stored. It could not be checked right now.` },
-    };
+    return this.info({ ok: true, text: `The ${name} key works and is stored.` });
   }
 
   async remove(service: unknown): Promise<AccountsInfo> {

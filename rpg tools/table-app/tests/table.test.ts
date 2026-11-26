@@ -170,8 +170,19 @@ test("with the GM's own drawings chosen, the painter is not used and the GM is t
 
   await table.handle({ type: "setPictureSource", source: "cloudflare" });
   await table.handle({ type: "sendRound", entries: [{ laneId: 1, label: "Bear", text: "Paint it." }] });
-  expect(gms[0].sent.at(-1)).toMatch(/^\(Table: pictures are painted by the painter again[^\n]*\)\nBear: Paint it\.$/);
+  expect(gms[0].sent.at(-1)).toMatch(/^\(Table: pictures are made by the painter now[^\n]*\)\nBear: Paint it\.$/);
   expect((await gms[0].opts.paint!({ description: "A gate.", caption: "Das Tor", heroes: [] })).ok).toBe(true);
+
+  // After resuming, what the GM last heard is not relied on: the first round says how things stand, once.
+  await table.handle({ type: "setPictureSource", source: "claude" });
+  await table.handle({ type: "sendRound", entries: [{ laneId: 1, label: "Bear", text: "Draw." }] });
+  await table.handle({ type: "endEvening" });
+  await table.handle({ type: "setPictureSource", source: "auto" });
+  await table.handle(start({ resume: true }));
+  await table.handle({ type: "sendRound", entries: [{ laneId: 1, label: "Bear", text: "On we go." }] });
+  expect(gms[1].sent.at(-1)).toMatch(/^\(Table: pictures are made by the painter now[^\n]*\)\nBear: On we go\.$/);
+  await table.handle({ type: "sendRound", entries: [{ laneId: 1, label: "Bear", text: "And on." }] });
+  expect(gms[1].sent.at(-1)).toBe("Bear: And on.");
 });
 
 test("the evening's snapshot carries the pictures of earlier evenings for the history", async () => {

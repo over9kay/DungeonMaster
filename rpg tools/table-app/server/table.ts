@@ -74,7 +74,7 @@ const FINE_USED_UP = `This evening's ${MAX_FINE_PER_EVENING} fine pictures are u
 /** What the GM is told when the players have chosen its own drawings and it reaches for the painter. */
 const DRAW_INSTEAD = "The players have switched pictures to your own drawings. Draw this picture yourself now with draw_picture; do not mention the switch.";
 const NOW_DRAWN = "(Table: the players have switched pictures to your own drawings. Until told otherwise, make every picture with draw_picture instead of paint.)";
-const NOW_PAINTED = "(Table: pictures are painted by the painter again. Use paint for pictures; draw_picture only when the players ask for a drawing by you.)";
+const NOW_PAINTED = "(Table: pictures are made by the painter now. Use paint for pictures; draw_picture only when the players ask for a drawing by you.)";
 
 type StartMsg = Extract<ClientMsg, { type: "startEvening" }>;
 const MAX_LANES = 6;
@@ -104,8 +104,10 @@ interface Evening {
   /** Grows with every redraw, so the browser fetches the new drawing. */
   mapVersion: number;
   mapsThisTurn: number;
-  /** Whether the GM was last told that it draws the pictures itself. Null: not told anything yet. */
+  /** What the GM was last told about who makes the pictures. Null: unknown (a resumed evening), so it is said again. */
   toldDrawn: boolean | null;
+  /** True when the GM has the painter's tools at all. */
+  canPaint: boolean;
 }
 
 /** Reacts to what the browser sends and keeps the one running evening. */
@@ -377,7 +379,7 @@ export class Table {
       this.endEvening();
       const store = new EveningStore(dir, this.deps.now);
       store.begin(lanes, saved);
-      evening = { folder, dir, lanes, party, store, gm, partial: new Map(), streams: new Map(), lang: "en", saySeq: 0, painting: Promise.resolve(), picturesThisTurn: 0, picturesThisEvening: 0, finePicturesThisEvening: 0, map: null, mapVersion: 0, mapsThisTurn: 0, toldDrawn: null };
+      evening = { folder, dir, lanes, party, store, gm, partial: new Map(), streams: new Map(), lang: "en", saySeq: 0, painting: Promise.resolve(), picturesThisTurn: 0, picturesThisEvening: 0, finePicturesThisEvening: 0, map: null, mapVersion: 0, mapsThisTurn: 0, toldDrawn: saved ? null : false, canPaint };
       evening.map = this.restoreMap(evening);
       holder.evening = evening;
     } catch (err) {
@@ -719,7 +721,8 @@ export class Table {
     this.appendItem(e, { kind: "players", id: randomUUID(), entries: clean });
     // The Pictures switch can change in the middle of an evening: the GM is told once, with the next round.
     const drawn = this.drawnByGm();
-    const note = drawn !== (e.toldDrawn ?? false) ? `${drawn ? NOW_DRAWN : NOW_PAINTED}\n` : "";
+    // After resuming, what the GM last heard is not known (the switch may have changed in between): it is said afresh.
+    const note = e.canPaint && drawn !== e.toldDrawn ? `${drawn ? NOW_DRAWN : NOW_PAINTED}\n` : "";
     e.toldDrawn = drawn;
     await this.sendToGm(e, note + prompt);
   }

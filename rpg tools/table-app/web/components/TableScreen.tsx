@@ -3,7 +3,7 @@ import { marked } from "marked";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { GROUP_LANE, type ChatItem, type ClientMsg, type Lane } from "../../shared/protocol.ts";
 import { heroForLane } from "../sheet.ts";
-import { canSend, choosePicture, clearSent, openSheet, pictureHistory, roundEntries, setRoundText, type HistoryEntry, type UiState } from "../store.ts";
+import { canSend, choosePicture, clearSent, historyIdFor, openSheet, pictureHistory, roundEntries, setRoundText, type HistoryEntry, type UiState } from "../store.ts";
 import { sendsRound } from "../talkKeys.ts";
 import type { Speech } from "../useSpeech.ts";
 import { OptionsBar } from "./OptionsBar.tsx";
@@ -345,6 +345,9 @@ export function TableScreen({ state, setState, send, speech }: Props) {
   // The side panel shows the chosen picture, the map that just changed, or else the newest.
   const shown = history.find((h) => h.id === state.focusPicture) ?? history.at(-1) ?? null;
   const choose = (id: string | null) => setState((s) => choosePicture(s, id));
+  // Only a picture that is really in the history can be open large.
+  const large = zoomed !== null && history.some((h) => h.id === zoomed) ? zoomed : null;
+  const openLarge = (id: string) => setZoomed(historyIdFor(latest.current, id));
   // Always the newest state, so a key pressed right after typing never sends an older round.
   const latest = useRef(state);
   latest.current = state;
@@ -361,7 +364,7 @@ export function TableScreen({ state, setState, send, speech }: Props) {
 
   // A picture or a sheet open on top: Enter belongs to that, not to the round.
   const covered = useRef(false);
-  covered.current = zoomed !== null || state.openSheet !== null;
+  covered.current = large !== null || state.openSheet !== null;
 
   // Enter sends the whole round, from a text box or from anywhere on the page.
   useEffect(() => {
@@ -417,7 +420,7 @@ export function TableScreen({ state, setState, send, speech }: Props) {
         </OptionsBar>
       </header>
 
-      <Chat state={state} onZoom={setZoomed} />
+      <Chat state={state} onZoom={openLarge} />
 
       <aside class="side">
         <h2>
@@ -425,7 +428,7 @@ export function TableScreen({ state, setState, send, speech }: Props) {
         </h2>
         <PicturePanel history={history} shown={shown} onChoose={choose} onZoom={setZoomed} />
       </aside>
-      {zoomed && history.some((h) => h.id === zoomed) && <Lightbox history={history} id={zoomed} onMove={setZoomed} onClose={() => setZoomed(null)} />}
+      {large && <Lightbox history={history} id={large} onMove={setZoomed} onClose={() => setZoomed(null)} />}
 
       <section class="round" aria-label="This round">
         <h2>This round</h2>

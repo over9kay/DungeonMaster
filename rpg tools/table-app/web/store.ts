@@ -256,3 +256,15 @@ export function choosePicture(state: UiState, id: string | null): UiState {
   const chosen = id !== null && history.some((h) => h.id === id) ? id : newest;
   return { ...state, focusPicture: chosen, browsing: chosen !== newest };
 }
+
+/**
+ * The history entry for a picture clicked in the chat. A portrait painted twice is two chat
+ * pictures of one file; the history keeps one, and either click leads to it.
+ */
+export function historyIdFor(state: Pick<UiState, "gallery" | "chat">, id: string): string | null {
+  const history = pictureHistory(state);
+  if (history.some((h) => h.id === id)) return id;
+  const item = state.chat.find((c) => c.id === id);
+  if (item?.kind !== "picture") return null;
+  return history.find((h) => plainAddress(h.url) === plainAddress(item.url))?.id ?? null;
+}

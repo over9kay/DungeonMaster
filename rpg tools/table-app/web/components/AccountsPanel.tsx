@@ -26,19 +26,19 @@ export function AccountsPanel({ accounts, send, onClose }: { accounts: AccountsI
   const [az, setAz] = useState({ key: "", region: "" });
   const [removing, setRemoving] = useState<KeyService | null>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
-  const asked = useRef(false);
+  /** What was known before this visit: not shown, it may be long out of date. */
+  const before = useRef(accounts);
 
   useEffect(() => {
     closeButton.current?.focus();
     send({ type: "getAccounts" });
-    asked.current = true;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, []);
   // An answer has arrived: what was typed is forgotten once it is stored.
   useEffect(() => {
-    if (!asked.current || !accounts) return;
+    if (!accounts || accounts === before.current) return;
     setWaiting(false);
     if (accounts.said?.ok) {
       setCf({ accountId: "", token: "" });
@@ -51,7 +51,7 @@ export function AccountsPanel({ accounts, send, onClose }: { accounts: AccountsI
     setRemoving(null);
   };
   // Until the first answer of this visit, an older answer is not shown as if it were fresh.
-  const shown = waiting && !asked.current ? null : accounts;
+  const shown = accounts === before.current ? null : accounts;
   const line = (name: "claude" | "chatgpt" | "cloudflare" | "azure") => (waiting ? null : (shown?.[name] ?? null));
   const detail = (name: "claude" | "chatgpt" | "cloudflare" | "azure") => shown?.[name]?.detail ?? "";
   const stored = (name: KeyService) => shown !== null && shown[name].state !== "missing";

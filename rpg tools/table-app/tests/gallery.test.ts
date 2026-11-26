@@ -3,7 +3,7 @@ import os from "node:os";
 import path from "node:path";
 import { expect, test } from "vitest";
 import { listGallery } from "../server/pictures/gallery.ts";
-import { applyServer, choosePicture, initialState, pictureHistory } from "../web/store.ts";
+import { applyServer, choosePicture, historyIdFor, initialState, pictureHistory } from "../web/store.ts";
 import type { ServerMsg } from "../shared/protocol.ts";
 
 function campaign(files: Record<string, string>): string {
@@ -93,4 +93,20 @@ test("on the start page only a refusal is shown as a problem", () => {
   expect(info.setupNote).toBe("The online voice is resting.");
   const refused = applyServer(setup, { type: "notice", item: { kind: "notice", id: "2", level: "error", text: "No." } });
   expect(refused.setupError).toBe("No.");
+});
+
+test("a portrait painted twice is one entry, and a click on either copy in the chat finds it", () => {
+  const state = applyServer(initialState, {
+    ...base,
+    chat: [
+      { kind: "picture", id: "first", url: "/pictures/heroes/Bear.jpg?v=1", caption: "Bear" },
+      { kind: "picture", id: "second", url: "/pictures/heroes/Bear.jpg?v=2", caption: "Bear" },
+      { kind: "gm", id: "g", text: "x", done: true },
+    ],
+  } as ServerMsg);
+  expect(pictureHistory(state).map((h) => h.id)).toEqual(["second"]);
+  expect(historyIdFor(state, "second")).toBe("second");
+  expect(historyIdFor(state, "first")).toBe("second");
+  expect(historyIdFor(state, "g")).toBeNull();
+  expect(historyIdFor(state, "gone")).toBeNull();
 });
