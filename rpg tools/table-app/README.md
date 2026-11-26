@@ -12,13 +12,16 @@ one screen and one keyboard.
 
 ## Playing
 
+0. To remove a campaign you no longer want, press **Delete** next to it on the start page and
+   confirm. Its folder goes to the Windows Recycle Bin, so it can be restored from there.
 1. Pick the saga and tick who is at the table tonight. A player without a hero is added by
    name; the GM creates the hero with them.
 2. **Start a new evening** begins with a recap. **Resume last evening** continues exactly
    where you stopped, with the chat restored.
-3. Each player types into their own box. **Enter** passes the keyboard to the next player,
-   and after the last player it lands on **Send to GM**. **Ctrl+Enter** sends from anywhere.
-   **Shift+Enter** makes a new line.
+3. Each player types into their own box; **Tab** moves to the next box. The **Everyone** box
+   above the players is for what the whole table says or does together. **Enter** sends
+   everything that has been typed or spoken, from every box, to the GM. **Shift+Enter** makes
+   a new line.
 4. **Sheet** opens a hero's character sheet. It and the Lifeblood / Hero Point numbers update
    by themselves when the GM changes them.
 5. **Stop** interrupts a GM reply (it can take up to ten seconds to react).
@@ -73,6 +76,9 @@ Speech runs entirely on this PC; nothing is sent anywhere and no audio is saved.
 about half a minute after starting the Table to warm up; until then the buttons are greyed
 out and say why. If speech ever fails, you can always keep playing by typing.
 
+- **Group microphone:** with the Mic on, **hold Space** and anyone (or everyone) speaks; let
+  go when done. The words land in the *Everyone* box and count for the whole table. The GM
+  works out from what was said who does what.
 - **Mic** (top bar): switch it on, then each player **holds their number key (1–6)** while
   speaking and lets go when done. The words land in that player's box, where they can be
   corrected before sending. The little number on each lane is also a hold-to-talk button
