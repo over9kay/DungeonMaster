@@ -146,6 +146,35 @@ test("the natural voice's program is stopped as soon as no language uses it", as
   expect(t.stopped()).toBe(1);
 });
 
+test("listening to the natural voice without choosing it does not leave it running", async () => {
+  const timers: { cb: () => void; ms: number }[] = [];
+  let stopped = 0;
+  const r = new VoiceRouter({
+    chosen: { ...DEFAULT_VOICES },
+    later: (cb, ms) => void timers.push({ cb, ms }),
+    piper: { listVoices: async () => piperList, speak: async () => new Uint8Array([1]) },
+    natural: { installed: true, speak: async () => new Uint8Array([2]), stop: () => void stopped++ },
+  });
+  await r.refresh();
+  await r.speak("Probe.", "de", "natural:de");
+  expect(timers).toHaveLength(1);
+  expect(timers[0].ms).toBe(3 * 60 * 1000);
+  // Listened again before the time was up: only the newest timer counts.
+  await r.speak("Probe.", "de", "natural:de");
+  timers[0].cb();
+  expect(stopped).toBe(0);
+  timers[1].cb();
+  expect(stopped).toBe(1);
+  // Chosen in the meantime: the timer leaves it alone.
+  await r.speak("Probe.", "en", "natural:en");
+  r.choose("en", "natural:en");
+  timers[2].cb();
+  expect(stopped).toBe(1);
+  // Speaking with a chosen natural voice sets no timer at all.
+  await r.speak("Hello.", "en");
+  expect(timers).toHaveLength(3);
+});
+
 test("a voice list that cannot be fetched leaves the router working", async () => {
   const t = router({ list: new Error("speech not ready") });
   await t.r.refresh();

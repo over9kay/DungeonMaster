@@ -14,6 +14,7 @@ export const DEFAULT_VOICES: { de: string; en: string } = {
 
 const NATURAL_LABEL = "Natural voice (slow, uses the graphics card)";
 const SAFE_NAME = /^[A-Za-z0-9_-]+$/;
+const NATURAL_IDLE_MS = 3 * 60 * 1000;
 
 export type ParsedVoice = { kind: "piper"; name: string; speaker: string | null } | { kind: "natural"; lang: VoiceLang };
 
@@ -59,6 +60,8 @@ export function voiceOptions(piper: PiperVoiceInfo[], naturalInstalled: boolean)
 export interface VoiceRouterDeps {
   chosen: { de: string; en: string };
   onChange?: (chosen: { de: string; en: string }) => void;
+  /** Runs something later (a timer); replaceable in tests. */
+  later?: (cb: () => void, ms: number) => void;
   piper: {
     listVoices(): Promise<PiperVoiceInfo[]>;
     speak(text: string, lang: VoiceLang, voice?: { name: string; speaker: string | null }): Promise<Uint8Array>;
@@ -104,9 +107,29 @@ export class VoiceRouter {
     if ((lang !== "de" && lang !== "en") || !this.offered(lang, id)) return false;
     this.chosen = { ...this.chosen, [lang]: id };
     // The natural voice holds video memory while it runs: let go of it when nobody uses it.
-    if (!["de", "en"].some((l) => parseVoiceId(this.effective(l as VoiceLang))?.kind === "natural")) this.deps.natural.stop();
+    if (!this.naturalChosen()) this.deps.natural.stop();
     this.deps.onChange?.({ ...this.chosen });
     return true;
+  }
+
+  private naturalChosen(): boolean {
+    return (["de", "en"] as const).some((l) => parseVoiceId(this.effective(l))?.kind === "natural");
+  }
+
+  /** Counts up with every use, so only the newest idle timer acts. */
+  private naturalUse = 0;
+
+  /**
+   * After someone only listened to the natural voice without choosing it: stop its program a
+   * few minutes later, so it does not sit on the graphics card for the rest of the evening.
+   */
+  private stopNaturalWhenIdle(): void {
+    if (this.naturalChosen()) return;
+    const use = ++this.naturalUse;
+    const later = this.deps.later ?? ((cb: () => void, ms: number) => void setTimeout(cb, ms).unref());
+    later(() => {
+      if (use === this.naturalUse && !this.naturalChosen()) this.deps.natural.stop();
+    }, NATURAL_IDLE_MS);
   }
 
   /** Speaks one sentence. previewId lets the players hear a voice before choosing it. */
@@ -116,7 +139,9 @@ export class VoiceRouter {
     const voice = listKnown ? parseVoiceId(id) : null;
     if (voice?.kind === "natural") {
       try {
-        return await this.deps.natural.speak(text, lang);
+        const audio = await this.deps.natural.speak(text, lang);
+        this.stopNaturalWhenIdle();
+        return audio;
       } catch (err) {
         // Better a plainer voice than a silent Game Master.
         console.error("natural voice failed, using the standard voice:", err instanceof Error ? err.message : err);

@@ -103,12 +103,23 @@ out and say why. If speech ever fails, you can always keep playing by typing.
   German or English to match the text. Dice lines, status lines and tables are shown but
   not read.
 - **Speed slider** (next to GM voice): changes how fast the GM speaks, immediately.
+- **Voices** (top bar): choose the narrator for German and for English, each from all the
+  voices that were tried, and press **Listen** to hear one before you decide. The choice is
+  remembered. There are two kinds:
+  - *Standard voices* (Karlsson, Thorsten, Alan, Ryan and the others): instant. "Thorsten
+    Emotional" comes in several moods, such as whisper or angry.
+  - *Natural voice*: sounds far more human, but needs longer to make a sentence than the
+    sentence takes to say. The GM starts speaking later and pauses between sentences, and
+    the very first sentence takes about a minute while the voice loads. It also uses much of
+    the graphics card, so pictures made on this PC may fail while it is chosen (Cloudflare
+    pictures are not affected). It runs only while it is chosen.
 - **Interrupting:** holding a talk key pauses the GM; it carries on when you let go.
 - The first time you talk, the browser asks for permission to use the microphone. Allow it.
 - Use one browser tab for the Table. A second tab would read the GM aloud a second time.
 
-Voices are in `rpg tools\table-app\speech\voices` (German `de_DE-karlsson-low`, English
-`en_GB-alan-medium`). To reinstall the speech software, delete `speech\.venv` and run, in
+The standard voices are in `rpg tools\table-app\speech\voices`; any other Piper voice put
+there (its `.onnx` and `.onnx.json` file, German or English) shows up in the *Voices* menu
+after a restart. The natural voice lives in `rpg tools\table-app\voice-natural`. To reinstall the speech software, delete `speech\.venv` and run, in
 `rpg tools\table-app\speech`:
 `"%LOCALAPPDATA%\Programs\Python\Python312\python.exe" -m venv .venv` and then
 `.venv\Scripts\python.exe -m pip install -r requirements.txt`.

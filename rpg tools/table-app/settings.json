@@ -1,5 +1,9 @@
 {
   "model": null,
   "sendImmediately": false,
-  "pictures": "auto"
+  "pictures": "auto",
+  "voices": {
+    "de": "piper:de_DE-karlsson-low",
+    "en": "piper:en_GB-alan-medium"
+  }
 }
