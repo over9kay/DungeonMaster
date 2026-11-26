@@ -20,7 +20,13 @@ one screen and one keyboard.
    name; the GM creates the hero with them.
 2. **Start a new evening** begins with a recap. **Resume last evening** continues exactly
    where you stopped, with the chat restored.
-3. Each player types into their own box; **Tab** moves to the next box. The **Everyone** box
+3. The table has three areas side by side: the **players** on the left, the **GM's story**
+   in the middle, **maps and pictures** on the right. Drag the bar between two areas to
+   make them wider or narrower (or click the bar and use the left and right arrow keys);
+   a double-click on a bar puts the widths back. The widths are remembered. In a narrow
+   window the players sit below the story instead and the pictures open from the
+   **Pictures** button.
+   Each player types into their own box; **Tab** moves to the next box. The **Everyone** box
    above the players is for what the whole table says or does together. **Enter** sends
    everything that has been typed or spoken, from every box, to the GM. **Shift+Enter** makes
    a new line.

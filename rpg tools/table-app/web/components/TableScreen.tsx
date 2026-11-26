@@ -6,6 +6,7 @@ import { heroForLane } from "../sheet.ts";
 import { canSend, choosePicture, clearSent, historyIdFor, openSheet, pictureHistory, roundEntries, setRoundText, type HistoryEntry, type UiState } from "../store.ts";
 import { sendsRound } from "../talkKeys.ts";
 import type { Speech } from "../useSpeech.ts";
+import { DEFAULT_WIDTHS, dragWidths, fitWidths, loadWidths, saveWidths, type Widths } from "../layout.ts";
 import { OptionsBar } from "./OptionsBar.tsx";
 
 type SetState = (update: (s: UiState) => UiState) => void;
@@ -336,8 +337,72 @@ function GroupBox({ state, setState, speech }: { state: UiState; setState: SetSt
   );
 }
 
+/** A divider between two areas: drag it, or focus it and use the arrow keys; a double click puts the widths back. */
+function Splitter({ edge, label, onDrag, onDone, onReset }: { edge: keyof Widths; label: string; onDrag: (edge: keyof Widths, by: number, fresh: boolean) => void; onDone: () => void; onReset: () => void }) {
+  const from = useRef<number | null>(null);
+  return (
+    <div
+      class={`splitter splitter-${edge}`}
+      role="separator"
+      aria-orientation="vertical"
+      aria-label={label}
+      title={`${label}: drag to resize, double-click to reset`}
+      tabIndex={0}
+      onPointerDown={(e) => {
+        e.preventDefault();
+        (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+        from.current = e.clientX;
+        onDrag(edge, 0, true);
+      }}
+      onPointerMove={(e) => {
+        if (from.current !== null) onDrag(edge, e.clientX - from.current, false);
+      }}
+      onPointerUp={() => {
+        from.current = null;
+        onDone();
+      }}
+      onPointerCancel={() => {
+        from.current = null;
+        onDone();
+      }}
+      onDblClick={onReset}
+      onKeyDown={(e) => {
+        if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+        e.preventDefault();
+        onDrag(edge, e.key === "ArrowLeft" ? -24 : 24, true);
+        onDone();
+      }}
+    />
+  );
+}
+
 export function TableScreen({ state, setState, send, speech }: Props) {
   const sendButton = useRef<HTMLButtonElement>(null);
+  // The three areas side by side: the widths the players chose, fitted into the window as it is now.
+  const tableEl = useRef<HTMLDivElement>(null);
+  const [wanted, setWanted] = useState<Widths>(loadWidths);
+  const [tableWidth, setTableWidth] = useState(() => window.innerWidth);
+  const dragStart = useRef<Widths>(wanted);
+  const wantedNow = useRef(wanted);
+  wantedNow.current = wanted;
+  useEffect(() => {
+    const el = tableEl.current;
+    if (!el) return;
+    const measure = () => setTableWidth(el.clientWidth);
+    measure();
+    const watcher = new ResizeObserver(measure);
+    watcher.observe(el);
+    return () => watcher.disconnect();
+  }, []);
+  const widths = fitWidths(wanted, tableWidth);
+  const onDrag = (edge: keyof Widths, by: number, fresh: boolean) => {
+    if (fresh) dragStart.current = fitWidths(wantedNow.current, tableWidth);
+    setWanted(dragWidths(dragStart.current, edge, by, tableWidth));
+  };
+  const resetWidths = () => {
+    setWanted(DEFAULT_WIDTHS);
+    saveWidths(DEFAULT_WIDTHS);
+  };
   const [leaving, setLeaving] = useState(false);
   /** Id of the picture that is open large. */
   const [zoomed, setZoomed] = useState<string | null>(null);
@@ -392,7 +457,7 @@ export function TableScreen({ state, setState, send, speech }: Props) {
   }, []);
 
   return (
-    <div class="table">
+    <div class="table" ref={tableEl} style={{ "--players-w": `${widths.players}px`, "--side-w": `${widths.side}px` } as any}>
       <header class="topbar">
         <div class="brand">The Lemuria Table</div>
         <h1 class="saga-title">{state.saga}</h1>
@@ -420,8 +485,39 @@ export function TableScreen({ state, setState, send, speech }: Props) {
         </OptionsBar>
       </header>
 
+      <section class="players" aria-label="The players">
+        <div class="lanes">
+          <GroupBox state={state} setState={setState} speech={speech} />
+          {state.lanes.map((lane, index) => (
+            <LaneBox lane={lane} index={index} state={state} setState={setState} speech={speech} key={lane.id} />
+          ))}
+        </div>
+        <div class="round">
+          <p class="talk-hint">
+            <b>Enter</b> sends everything to the GM.
+            {speech.micOn && (
+              <>
+                {" "}Hold <b>Space</b> to talk for the whole table, or your <b>number key</b> to talk as your hero. Press <b>Esc</b> first if you were typing.
+              </>
+            )}
+          </p>
+          <div class="round-actions">
+            {state.busy && (
+              <button type="button" class="btn btn-small" onClick={() => send({ type: "stopGm" })}>
+                Stop
+              </button>
+            )}
+            <button type="button" class="btn btn-primary" ref={sendButton} disabled={!canSend(state)} title="Enter" onClick={() => sendRound()}>
+              {state.busy ? "The GM is answering…" : "Send to GM"}
+            </button>
+          </div>
+        </div>
+      </section>
+      <Splitter edge="players" label="Between the players and the story" onDrag={onDrag} onDone={() => saveWidths(wantedNow.current)} onReset={resetWidths} />
+
       <Chat state={state} onZoom={openLarge} />
 
+      <Splitter edge="side" label="Between the story and the pictures" onDrag={onDrag} onDone={() => saveWidths(wantedNow.current)} onReset={resetWidths} />
       <aside class="side">
         <h2>
           Map &amp; pictures {history.length > 0 && <span class="count">{history.length}</span>}
@@ -429,52 +525,6 @@ export function TableScreen({ state, setState, send, speech }: Props) {
         <PicturePanel history={history} shown={shown} onChoose={choose} onZoom={setZoomed} />
       </aside>
       {large && <Lightbox history={history} id={large} onMove={setZoomed} onClose={() => setZoomed(null)} />}
-
-      <section class="round" aria-label="This round">
-        <h2>This round</h2>
-        <div class="round-entries">
-          {[...((state.round[GROUP_LANE.id] ?? "").trim() ? [GROUP_LANE] : []), ...state.lanes].map((lane) => {
-            const text = (state.round[lane.id] ?? "").trim();
-            return (
-              <p class={text ? "" : "is-empty"} key={lane.id}>
-                <b>{lane.label}:</b> {text || "nothing yet"}
-              </p>
-            );
-          })}
-        </div>
-        <div class="round-actions">
-          {state.busy && (
-            <button type="button" class="btn btn-small" onClick={() => send({ type: "stopGm" })}>
-              Stop
-            </button>
-          )}
-          <button
-            type="button"
-            class="btn btn-primary"
-            ref={sendButton}
-            disabled={!canSend(state)}
-            title="Enter"
-            onClick={() => sendRound()}
-          >
-            {state.busy ? "The GM is answering…" : "Send to GM"}
-          </button>
-        </div>
-      </section>
-
-      <section class="lanes" style={{ "--lane-count": state.lanes.length } as any}>
-        <GroupBox state={state} setState={setState} speech={speech} />
-        {state.lanes.map((lane, index) => (
-          <LaneBox lane={lane} index={index} state={state} setState={setState} speech={speech} key={lane.id} />
-        ))}
-        <p class="talk-hint">
-          <b>Enter</b> sends everything to the GM.
-          {speech.micOn && (
-            <>
-              {" "}Hold <b>Space</b> to talk for the whole table, or your <b>number key</b> to talk as your hero. Press <b>Esc</b> first if you were typing.
-            </>
-          )}
-        </p>
-      </section>
     </div>
   );
 }
