@@ -24,7 +24,29 @@ one screen and one keyboard.
 5. **Stop** interrupts a GM reply (it can take up to ten seconds to react).
 6. **Leave table** goes back to the start screen. The evening stays saved.
 
-The *Map & pictures* panel is a placeholder until pictures and maps are built.
+## Pictures
+
+Ask the GM for a picture in your own words ("paint the room", "show us the monster",
+"a picture of Wolf on the roof"). It takes about 15 seconds, then appears in the chat and in
+the *Latest picture* panel. Click a picture to see it large. The GM may also paint a big
+moment by itself now and then.
+
+- **Free allowance:** roughly 70 to 95 pictures a day, from Cloudflare's free tier. It resets
+  at 01:00. When it is used up the Table says so and the game goes on in words. Nothing is
+  charged unless the Cloudflare account is upgraded to a paid plan.
+- **Your heroes' looks:** each hero has a written description and a reference portrait, so
+  they look the same from picture to picture. To set or change them, tell the GM how the hero
+  should look ("give Wolf a red beard and a scar"); it stores the look and paints a new portrait.
+- **Labels and writing** inside pictures come out garbled, so the GM puts names in the
+  caption instead. For the same reason pictures are not used for accurate maps.
+- **Where they are kept:** `<campaign>\pictures\<date>\`, portraits in
+  `<campaign>\pictures\heroes\`, looks and the art style in `<campaign>\looks.json`. The first
+  line of `looks.json` ("style") is the art style used for every picture; edit it to change
+  the look of the whole saga.
+- **The key** for Cloudflare is in `rpg tools\table-app\cloudflare.env`. The GM cannot read
+  that file. Without it, the Table works as before, just without pictures.
+
+Maps are not built yet.
 
 ## Speech
 
