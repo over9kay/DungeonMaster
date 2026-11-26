@@ -28,6 +28,12 @@ one screen and one keyboard.
    by themselves when the GM changes them.
 5. **Stop** interrupts a GM reply (it can take up to ten seconds to react).
 6. **Leave table** goes back to the start screen. The evening stays saved.
+7. **GM** (top bar) chooses which Claude model plays the Game Master: Fable, Opus, Sonnet,
+   Haiku and the others your Claude login offers. You can change it at any time while
+   playing; the change counts from the GM's next reply and the story carries on unbroken.
+   *Usual* is the model this PC normally uses (the menu names it after the GM's first
+   reply). Bigger models tell richer stories but use up the subscription's allowance
+   faster; smaller ones are quicker and more frugal. The choice is remembered.
 
 ## Pictures
 
@@ -106,23 +112,14 @@ out and say why. If speech ever fails, you can always keep playing by typing.
 - **Voices** (top bar): choose the narrator for German and for English, each from all the
   voices that were tried. Pick one in the menu and press **Listen** to hear it; it only
   becomes the narrator when you press **Use** (the voice in use has a ✓). The choice is
-  remembered. There are two kinds:
-  - *Standard voices* (Karlsson, Thorsten, Alan, Ryan and the others): instant. "Thorsten
-    Emotional" comes in several moods, such as whisper or angry.
-  - *Natural voice*: sounds far more human, but needs longer to make a sentence than the
-    sentence takes to say. The GM starts speaking later and pauses between sentences, and
-    the very first sentence takes about a minute while the voice loads. It also uses much of
-    the graphics card, so pictures made on this PC may fail while it is in use (Cloudflare
-    pictures are not affected). It lets go of the graphics card after ten quiet minutes and
-    loads again with the next sentence. If it ever fails, the chat says so and a standard
-    voice speaks instead; it is tried again a few minutes later.
+  remembered. "Thorsten Emotional" comes in several moods, such as whisper or angry.
 - **Interrupting:** holding a talk key pauses the GM; it carries on when you let go.
 - The first time you talk, the browser asks for permission to use the microphone. Allow it.
 - Use one browser tab for the Table. A second tab would read the GM aloud a second time.
 
-The standard voices are in `rpg tools\table-app\speech\voices`; any other Piper voice put
+The voices are in `rpg tools\table-app\speech\voices`; any other Piper voice put
 there (its `.onnx` and `.onnx.json` file, German or English) shows up in the *Voices* menu
-after a restart. The natural voice lives in `rpg tools\table-app\voice-natural`. To reinstall the speech software, delete `speech\.venv` and run, in
+after a restart. To reinstall the speech software, delete `speech\.venv` and run, in
 `rpg tools\table-app\speech`:
 `"%LOCALAPPDATA%\Programs\Python\Python312\python.exe" -m venv .venv` and then
 `.venv\Scripts\python.exe -m pip install -r requirements.txt`.
@@ -141,8 +138,8 @@ after a restart. The natural voice lives in `rpg tools\table-app\voice-natural`.
 
 ## Settings (`settings.json`)
 
-- `"model"`: `null` uses the Claude model this PC normally uses. Put a model name in quotes
-  to use a smaller, more frugal one.
+- `"model"`: the GM's model. It is set by the **GM** menu in the window; `null` means the
+  model this PC normally uses.
 - `"sendImmediately"`: `false` collects everybody's line and sends the round together.
   `true` sends each player's line the moment they press Enter.
 

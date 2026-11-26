@@ -13,8 +13,6 @@ export const SPEECH_PORT = 4749;
 export const SPEECH_DIR = path.join(APP, "speech");
 export const LOCAL_PICTURES_PORT = 4750;
 export const LOCAL_PICTURES_DIR = path.join(APP, "pictures-local");
-export const NATURAL_VOICE_PORT = 4751;
-export const NATURAL_VOICE_DIR = path.join(APP, "voice-natural");
 /** Folder under PROJECT_ROOT that is never a campaign and never visible to the GM. */
 export const TOOLS_FOLDER = "rpg tools";
 

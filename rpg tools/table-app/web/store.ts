@@ -1,4 +1,4 @@
-import { GROUP_LANE, type CampaignInfo, type ChatItem, type Lane, type Party, type RoundEntry, type PicturesInfo, type ServerMsg, type SpeechInfo, type VoicesInfo } from "../shared/protocol.ts";
+import { GROUP_LANE, type CampaignInfo, type ChatItem, type Lane, type Party, type RoundEntry, type PicturesInfo, type ServerMsg, type SpeechInfo, type VoicesInfo, type GmModelInfo } from "../shared/protocol.ts";
 
 export interface UiState {
   screen: "connecting" | "setup" | "table";
@@ -23,6 +23,8 @@ export interface UiState {
   pictures: PicturesInfo | null;
   /** The narrator voices on offer and the chosen ones; null when there is nothing to choose. */
   voices: VoicesInfo | null;
+  /** The Claude models that can play the GM and the one in use. */
+  model: GmModelInfo | null;
   /** The lane that is talking or whose words are being worked out. */
   talk: { laneId: number; phase: "listening" | "working" } | null;
   /** A short message under one lane, e.g. "Nothing understood." */
@@ -46,6 +48,7 @@ export const initialState: UiState = {
   speech: { status: "off", reason: "" },
   pictures: null,
   voices: null,
+  model: null,
   talk: null,
   talkNote: null,
 };
@@ -70,6 +73,7 @@ export function applyServer(state: UiState, msg: ServerMsg): UiState {
         speech: msg.speech,
         pictures: msg.pictures,
         voices: msg.voices,
+        model: msg.model,
       };
     case "evening":
       return {
@@ -84,6 +88,7 @@ export function applyServer(state: UiState, msg: ServerMsg): UiState {
         speech: msg.speech,
         pictures: msg.pictures,
         voices: msg.voices,
+        model: msg.model,
         // After a reload: the current map if there is one, else the newest picture.
         focusPicture:
           (msg.chat.findLast((c) => c.kind === "picture" && c.url.split("?")[0].toLowerCase().endsWith(".svg")) ??
@@ -101,6 +106,8 @@ export function applyServer(state: UiState, msg: ServerMsg): UiState {
       return { ...state, pictures: msg.pictures };
     case "voices":
       return { ...state, voices: msg.voices };
+    case "model":
+      return { ...state, model: msg.model };
     case "say":
       // Spoken by the voice player, not part of what is shown.
       return state;

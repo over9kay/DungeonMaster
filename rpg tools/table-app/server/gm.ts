@@ -13,6 +13,8 @@ export interface GmEvents {
   done: [id: string, fullText: string];
   busy: [busy: boolean];
   session: [sessionId: string];
+  /** The id of the Claude model that is really answering. */
+  model: [model: string];
   /** One plain sentence for the players. */
   error: [message: string];
 }
@@ -49,12 +51,20 @@ export class GmSession extends EventEmitter<GmEvents> {
   private abort: AbortController | null = null;
   private readonly opts: GmOptions;
   private readonly queryFn: QueryFn;
+  private model: string | null;
+  private answering = "";
 
   constructor(opts: GmOptions) {
     super();
     this.opts = opts;
+    this.model = opts.model ?? null;
     this.sessionId = opts.sessionId;
     this.queryFn = opts.queryFn ?? query;
+  }
+
+  /** Changes which Claude model answers, from the next reply on. null is the PC's usual one. */
+  setModel(model: string | null): void {
+    this.model = model;
   }
 
   get busy(): boolean {
@@ -119,7 +129,7 @@ export class GmSession extends EventEmitter<GmEvents> {
         abortController: abort,
       };
       if (this.sessionId) options.resume = this.sessionId;
-      if (this.opts.model) options.model = this.opts.model;
+      if (this.model) options.model = this.model;
 
       const stream = this.queryFn({ prompt, options } as Parameters<QueryFn>[0]) as AsyncIterable<any>;
       for await (const m of stream) {
@@ -128,6 +138,12 @@ export class GmSession extends EventEmitter<GmEvents> {
           paidKey = true;
           abort.abort();
           break;
+        }
+        // Shown in the launcher window, so it can be seen which model is really answering.
+        if (m?.type === "system" && m.subtype === "init" && typeof m.model === "string" && m.model !== this.answering) {
+          this.answering = m.model;
+          console.log(`The GM is played by ${m.model}.`);
+          this.fire("model", m.model);
         }
         if (typeof m?.session_id === "string" && m.session_id !== this.sessionId) {
           this.sessionId = m.session_id;

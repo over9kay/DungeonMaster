@@ -27,6 +27,10 @@ class FakeGm extends EventEmitter {
   sessionId: string | undefined;
   sent: string[] = [];
   stopped = 0;
+  models: (string | null)[] = [];
+  setModel(model: string | null) {
+    this.models.push(model);
+  }
   constructor(public opts: GmOptions) {
     super();
     this.sessionId = opts.sessionId;
@@ -161,8 +165,8 @@ test("pictures painted on this PC do not count against the evening's allowance",
 test("the window is told which voices exist and which are chosen, and can change them", async () => {
   const chosen = { de: "piper:de_DE-karlsson-low", en: "piper:en_GB-alan-medium" };
   const options = [
-    { id: "piper:de_DE-karlsson-low", label: "Karlsson", lang: "de" as const, kind: "standard" as const },
-    { id: "natural:de", label: "Natural voice", lang: "de" as const, kind: "natural" as const },
+    { id: "piper:de_DE-karlsson-low", label: "Karlsson", lang: "de" as const },
+    { id: "piper:de_DE-thorsten-high", label: "Thorsten", lang: "de" as const },
   ];
   const asked: string[] = [];
   const table = new Table({
@@ -183,11 +187,11 @@ test("the window is told which voices exist and which are chosen, and can change
   });
   await table.handle({ type: "hello" });
   expect(last("campaigns")!.voices).toEqual({ options, chosen });
-  await table.handle({ type: "setVoice", lang: "de", voice: "natural:de" });
-  expect(last("voices")!.voices!.chosen.de).toBe("natural:de");
+  await table.handle({ type: "setVoice", lang: "de", voice: "piper:de_DE-thorsten-high" });
+  expect(last("voices")!.voices!.chosen.de).toBe("piper:de_DE-thorsten-high");
   // A refused choice still gets an answer, so the window can put its menu back.
-  await table.handle({ type: "setVoice", lang: "en", voice: "natural:de" });
-  expect(asked).toEqual(["de=natural:de", "en=natural:de"]);
+  await table.handle({ type: "setVoice", lang: "en", voice: "piper:de_DE-thorsten-high" });
+  expect(asked).toEqual(["de=piper:de_DE-thorsten-high", "en=piper:de_DE-thorsten-high"]);
   expect(sent.filter((m) => m.type === "voices")).toHaveLength(2);
   expect(last("voices")!.voices!.chosen.en).toBe("piper:en_GB-alan-medium");
   // Junk from the browser never reaches the chooser.
@@ -204,7 +208,7 @@ test("a table without voices to choose reports none", async () => {
   const table = makeTable();
   await table.handle({ type: "hello" });
   expect(last("campaigns")!.voices).toBeNull();
-  await table.handle({ type: "setVoice", lang: "de", voice: "natural:de" });
+  await table.handle({ type: "setVoice", lang: "de", voice: "piper:de_DE-thorsten-high" });
   expect(last("voices")).toBeUndefined();
 });
 
@@ -1014,4 +1018,63 @@ test("the chosen model is handed to the GM", async () => {
   const table = makeTable({ model: "claude-haiku-5-5", sendImmediately: false });
   await table.handle(start());
   expect(gms[0].opts.model).toBe("claude-haiku-5-5");
+});
+
+// ---------- choosing the GM's model while playing ----------
+
+test("the window is told which Claude models can play the GM, and can change it mid-evening", async () => {
+  let chosen: string | null = null;
+  const options = [
+    { id: "default", label: "Usual (Opus 5.5)", note: "" },
+    { id: "claude-fable-5-2", label: "Fable 5.2", note: "" },
+  ];
+  const table = new Table({
+    root,
+    skillsDir: "C:\\skills",
+    settings: { model: "ignored-when-there-is-a-menu", sendImmediately: false },
+    makeGm: (opts) => {
+      const gm = new FakeGm(opts);
+      gms.push(gm);
+      return gm as unknown as GmSession;
+    },
+    broadcast: (msg) => sent.push(structuredClone(msg)),
+    models: {
+      info: () => ({ options, chosen: chosen ?? "default" }),
+      choose: (id) => {
+        if (!options.some((o) => o.id === id)) return false;
+        chosen = id === "default" ? null : id;
+        return true;
+      },
+      current: () => chosen,
+    },
+  });
+  await table.handle({ type: "hello" });
+  expect(last("campaigns")!.model).toEqual({ options, chosen: "default" });
+  await table.handle(start());
+  expect(gms[0].opts.model).toBeNull();
+  expect(last("evening")!.model!.chosen).toBe("default");
+  // Changed while the evening runs: the same GM conversation goes on with the other model.
+  await table.handle({ type: "setModel", model: "claude-fable-5-2" });
+  expect(gms[0].models).toEqual(["claude-fable-5-2"]);
+  expect(last("model")).toEqual({ type: "model", model: { options, chosen: "claude-fable-5-2" } });
+  // A model that is not on the menu changes nothing, but the window gets its answer.
+  await table.handle({ type: "setModel", model: "gpt-9" });
+  await table.handle({ type: "setModel", model: 7 as any });
+  expect(gms[0].models).toEqual(["claude-fable-5-2"]);
+  expect(sent.filter((m) => m.type === "model")).toHaveLength(3);
+  // The next evening starts with the chosen model.
+  await table.handle({ type: "endEvening" });
+  await table.handle(start());
+  expect(gms[1].opts.model).toBe("claude-fable-5-2");
+  // The list can arrive later.
+  table.announceModels();
+  expect(sent.filter((m) => m.type === "model")).toHaveLength(4);
+});
+
+test("a table without a model menu reports none", async () => {
+  const table = makeTable();
+  await table.handle({ type: "hello" });
+  expect(last("campaigns")!.model).toBeNull();
+  await table.handle({ type: "setModel", model: "haiku" });
+  expect(last("model")).toBeUndefined();
 });

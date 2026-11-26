@@ -69,9 +69,6 @@ export function VoicePanel({ voices, send, onClose }: { voices: VoicesInfo; send
     }
   };
 
-  const kindOf = (id: string) => voices.options.find((o) => o.id === id)?.kind;
-  const showsNatural = LANGS.some(([lang]) => kindOf(shown(lang)) === "natural");
-
   return (
     <div class="voice-panel" role="dialog" aria-label="Narrator voices">
       <header>
@@ -111,13 +108,6 @@ export function VoicePanel({ voices, send, onClose }: { voices: VoicesInfo; send
         );
       })}
       <p class="voice-note">Pick a voice and press Listen to hear it. It only becomes the narrator when you press Use.</p>
-      {showsNatural && (
-        <p class="voice-note">
-          The natural voice needs longer to make a sentence than the sentence takes to say, so the GM starts speaking later and pauses between
-          sentences. Its first sentence takes about a minute while it loads (so does listening to it here). It also uses much of the graphics
-          card, so pictures made on this PC may fail while it is in use.
-        </p>
-      )}
       {problem && (
         <p class="voice-note is-error" role="alert">
           {problem}

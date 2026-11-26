@@ -6,10 +6,11 @@ import express from "express";
 import { WebSocket, WebSocketServer } from "ws";
 import type { ClientMsg, ServerMsg } from "../shared/protocol.ts";
 import { migrateLegacy } from "./campaigns.ts";
-import { APP, LOCAL_PICTURES_DIR, LOCAL_PICTURES_PORT, NATURAL_VOICE_DIR, NATURAL_VOICE_PORT, PORT, PROJECT_ROOT, SKILLS_DIR, SPEECH_DIR, SPEECH_PORT, loadSettings, saveSettings } from "./config.ts";
+import { APP, LOCAL_PICTURES_DIR, LOCAL_PICTURES_PORT, PORT, PROJECT_ROOT, SKILLS_DIR, SPEECH_DIR, SPEECH_PORT, loadSettings, saveSettings } from "./config.ts";
 import { LocalPainter, SwitchingPainter } from "./pictures/localPainter.ts";
-import { NaturalVoice } from "./naturalVoice.ts";
 import { VoiceRouter } from "./voices.ts";
+import { query } from "@anthropic-ai/claude-agent-sdk";
+import { GmModels, fetchModels } from "./models.ts";
 import { SpeechService } from "./speechService.ts";
 import { CloudflarePainter, readKey } from "./pictures/cloudflare.ts";
 import { resolvePicture } from "./pictures/files.ts";
@@ -44,17 +45,16 @@ const painter = new SwitchingPainter({
 });
 process.on("exit", () => localPainter.stop());
 
-// Speech: a local Python service for listening and the standard voices, plus the slower
-// natural-sounding voice, which only runs while it is chosen.
+// Speech: a local Python service for listening and for the narrator's voices.
 const speech = new SpeechService({ dir: SPEECH_DIR, port: SPEECH_PORT });
-const naturalVoice = new NaturalVoice({ dir: NATURAL_VOICE_DIR, port: NATURAL_VOICE_PORT });
 const voiceRouter = new VoiceRouter({
   chosen: settings.voices,
   onChange: (voices) => saveSettings({ voices }),
   piper: speech,
-  natural: naturalVoice,
-  onProblem: (text) => table.tell(text),
 });
+
+// Which Claude model plays the GM: chosen in the window, changeable while playing, remembered.
+const gmModels = new GmModels({ chosen: settings.model, onChange: (model) => saveSettings({ model }) });
 
 const sockets = new Set<WebSocket>();
 const table = new Table({
@@ -64,11 +64,19 @@ const table = new Table({
   makeGm: (opts) => new GmSession(opts),
   painter,
   voices: voiceRouter,
+  models: gmModels,
   broadcast: (msg: ServerMsg) => {
     const data = JSON.stringify(msg);
     for (const s of sockets) if (s.readyState === WebSocket.OPEN) s.send(data);
   },
 });
+// Claude is asked which models this login offers; until it answers a built-in list is shown.
+void fetchModels(query)
+  .then((list) => {
+    gmModels.setList(list);
+    table.announceModels();
+  })
+  .catch((e) => console.error("Could not ask Claude for its list of models:", e instanceof Error ? e.message : e));
 
 const app = express();
 app.use((req, res, next) => {
@@ -92,7 +100,6 @@ speech.start();
 table.setSpeech({ status: speech.status, reason: speech.reason });
 const stopSpeech = () => {
   speech.stop();
-  naturalVoice.stop();
   localPainter.stop();
 };
 process.on("exit", stopSpeech);

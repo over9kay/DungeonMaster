@@ -348,6 +348,27 @@ export function TableScreen({ state, setState, send, speech }: Props) {
               </select>
             </label>
           )}
+          {state.model && (
+            <label
+              class="picture-source"
+              title={`Which Claude model plays the Game Master. A change counts from the GM's next reply; the story carries on. ${
+                state.model.options.find((o) => o.id === state.model!.chosen)?.note ?? ""
+              }`}
+            >
+              GM
+              <select
+                value={state.model.chosen}
+                aria-label="Which Claude model plays the Game Master"
+                onChange={(e) => send({ type: "setModel", model: (e.target as HTMLSelectElement).value })}
+              >
+                {state.model.options.map((o) => (
+                  <option value={o.id} key={o.id} title={o.note}>
+                    {o.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
           {!speech.ready && state.speech.status !== "off" && <span class="leave-note">{speech.reason}</span>}
           {leaving ? (
             <>

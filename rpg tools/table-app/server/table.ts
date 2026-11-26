@@ -8,7 +8,7 @@ import { buildPrompt, pictureFileName, sizeFor } from "./pictures/prompt.ts";
 import type { DescribeHeroArgs, PaintArgs, PictureOutcome } from "./tools/tableTools.ts";
 import { applyMapUpdate, sanitizeMap, type MapData } from "../shared/map.ts";
 import { renderMapSvg } from "../shared/mapRender.ts";
-import { GROUP_LANE, type ChatItem, type ClientMsg, type Lane, type Party, type PictureSource, type PicturesInfo, type ServerMsg, type SpeechInfo, type VoiceLang, type VoicesInfo } from "../shared/protocol.ts";
+import { GROUP_LANE, type ChatItem, type ClientMsg, type Lane, type Party, type PictureSource, type PicturesInfo, type ServerMsg, type SpeechInfo, type GmModelInfo, type VoiceLang, type VoicesInfo } from "../shared/protocol.ts";
 import type { Lang } from "./language.ts";
 import { SpeechStream, type Utterance } from "./speechStream.ts";
 import { createCampaign, listCampaigns, setAsideCampaign } from "./campaigns.ts";
@@ -26,6 +26,8 @@ export interface TableDeps {
   now?: () => Date;
   /** The narrator voices on offer and the choice per language. Without it there is nothing to choose. */
   voices?: { info: () => VoicesInfo; choose: (lang: VoiceLang, id: string) => boolean };
+  /** The Claude models that can play the GM and the one in use. Without it, settings.model is used. */
+  models?: { info: () => GmModelInfo; choose: (id: string) => boolean; current: () => string | null; noteUsual?: (model: string) => boolean };
   /** Replaces how a campaign folder is removed (used by tests). By default it is moved to "deleted campaigns". */
   trash?: (dir: string) => Promise<void>;
   /** Makes pictures. Without it the GM gets no picture tools. */
@@ -103,6 +105,15 @@ export class Table {
     if (this.deps.voices) this.deps.broadcast({ type: "voices", voices: this.voices() });
   }
 
+  private model(): GmModelInfo | null {
+    return this.deps.models?.info() ?? null;
+  }
+
+  /** Tells every window the current list of models (Claude reports it a moment after the start). */
+  announceModels(): void {
+    if (this.deps.models) this.deps.broadcast({ type: "model", model: this.model() });
+  }
+
   private pictures(): PicturesInfo | null {
     return this.deps.painter?.info?.() ?? null;
   }
@@ -139,6 +150,7 @@ export class Table {
         speech: this.speech,
         pictures: this.pictures(),
         voices: this.voices(),
+        model: this.model(),
       };
     }
     return {
@@ -152,6 +164,7 @@ export class Table {
       speech: this.speech,
       pictures: this.pictures(),
       voices: this.voices(),
+      model: this.model(),
     };
   }
 
@@ -179,6 +192,14 @@ export class Table {
         else return;
         // Answered either way, so a refused choice puts the window's menu back.
         this.announceVoices();
+        return;
+      }
+      case "setModel": {
+        const models = this.deps.models;
+        if (!models) return;
+        // The running evening keeps its story; only who tells it changes, from the next reply on.
+        if (models.choose(msg.model)) this.evening?.gm.setModel(models.current());
+        this.announceModels();
         return;
       }
       case "setPictureSource": {
@@ -303,7 +324,7 @@ export class Table {
         skillsDir: this.deps.skillsDir,
         tableNote: buildTableNote({ campaignFolder: folder, lanes, pictures: canPaint }),
         sessionId: saved?.sessionId ?? undefined,
-        model: this.deps.settings.model,
+        model: this.deps.models ? this.deps.models.current() : this.deps.settings.model,
         drawMap: withEvening<unknown>((e, raw) => this.drawMap(e, raw)),
         updateMap: withEvening<unknown>((e, raw) => this.updateMap(e, raw)),
         ...(canPaint
@@ -368,6 +389,11 @@ export class Table {
       broadcast({ type: "busy", busy });
     });
     e.gm.on("session", (id) => e.store.setSession(id));
+    // With "usual" chosen, the GM itself reveals which model that is; the menu then names it.
+    e.gm.on("model", (model) => {
+      const models = this.deps.models;
+      if (models && models.current() === null && models.noteUsual?.(model)) this.announceModels();
+    });
     e.gm.on("error", (text) => this.appendItem(e, { kind: "notice", id: randomUUID(), level: "error", text }));
   }
 

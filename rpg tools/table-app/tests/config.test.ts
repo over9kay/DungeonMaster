@@ -36,8 +36,8 @@ test("a settings file saved by Notepad with a byte-order mark still reads", () =
 });
 
 test("the chosen voices are remembered", () => {
-  saveSettings({ voices: { de: "natural:de", en: "piper:en_US-ryan-high" } }, file);
-  expect(loadSettings(file).voices).toEqual({ de: "natural:de", en: "piper:en_US-ryan-high" });
+  saveSettings({ voices: { de: "piper:de_DE-thorsten-high", en: "piper:en_US-ryan-high" } }, file);
+  expect(loadSettings(file).voices).toEqual({ de: "piper:de_DE-thorsten-high", en: "piper:en_US-ryan-high" });
   fs.writeFileSync(file, JSON.stringify({ voices: { de: 7 } }));
   expect(loadSettings(file).voices).toEqual({ de: "piper:de_DE-karlsson-low", en: "piper:en_GB-alan-medium" });
 });

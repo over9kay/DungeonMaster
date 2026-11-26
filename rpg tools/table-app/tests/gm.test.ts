@@ -304,3 +304,17 @@ test("stop aborts the reply without reporting an error", async () => {
   expect(seen.done).toEqual(["Half"]);
   expect(gm.busy).toBe(false);
 });
+
+test("the model can be changed between two replies of the same conversation", async () => {
+  const { fn, calls } = fake([[initMsg("s1"), resultOk()], [resultOk()], [resultOk()]]);
+  const gm = new GmSession({ ...base, model: null, queryFn: fn });
+  await gm.send("one");
+  gm.setModel("claude-fable-5-2");
+  await gm.send("two");
+  expect("model" in calls[0].options).toBe(false);
+  expect(calls[1].options.model).toBe("claude-fable-5-2");
+  expect(calls[1].options.resume).toBe("s1");
+  gm.setModel(null);
+  await gm.send("three");
+  expect("model" in calls[2].options).toBe(false);
+});
