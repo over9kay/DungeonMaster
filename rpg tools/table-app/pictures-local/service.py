@@ -98,7 +98,8 @@ def _exit_with_parent(pid: int) -> None:
     SYNCHRONIZE = 0x00100000
     handle = ctypes.windll.kernel32.OpenProcess(SYNCHRONIZE, False, pid)
     if not handle:
-        return  # cannot watch it: keep serving
+        # The Table is already gone (or cannot be watched): do not stay behind as an orphan.
+        os._exit(0)
     ctypes.windll.kernel32.WaitForSingleObject(handle, 0xFFFFFFFF)
     os._exit(0)
 

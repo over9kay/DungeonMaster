@@ -7,6 +7,7 @@ import {
   listCampaigns,
   migrateLegacy,
   safeFolderName,
+  setAsideCampaign,
   uniqueFolderName,
 } from "../server/campaigns.ts";
 
@@ -109,6 +110,35 @@ test("heroes brought along keep their looks and portraits", () => {
   expect(fs.existsSync(path.join(root, fresh, "pictures", "2026-11-26"))).toBe(false);
   // A saga without looks copies fine too.
   expect(() => createCampaign(root, "Third", fresh)).not.toThrow();
+});
+
+test("a deleted campaign is moved, whole, into the tools folder's deleted campaigns", () => {
+  const folder = createCampaign(root, "Old Saga", null);
+  fs.writeFileSync(path.join(root, folder, "chronicle.md"), "CHRONICLE");
+  fs.mkdirSync(path.join(root, folder, "pictures", "heroes"), { recursive: true });
+  fs.writeFileSync(path.join(root, folder, "pictures", "heroes", "Bear.jpg"), "PORTRAIT");
+  const at = new Date(2026, 10, 26, 3, 5);
+  const dest = setAsideCampaign(root, folder, at);
+  expect(dest).toBe(path.join(root, "rpg tools", "deleted campaigns", "Old Saga (deleted 2026-11-26 0305)"));
+  expect(fs.existsSync(path.join(root, folder))).toBe(false);
+  expect(fs.readFileSync(path.join(dest, "chronicle.md"), "utf8")).toBe("CHRONICLE");
+  expect(fs.readFileSync(path.join(dest, "pictures", "heroes", "Bear.jpg"), "utf8")).toBe("PORTRAIT");
+  expect(listCampaigns(root)).toEqual([]);
+  // The same name deleted twice in one minute does not overwrite the first.
+  createCampaign(root, "Old Saga", null);
+  expect(setAsideCampaign(root, "Old Saga", at)).toBe(path.join(root, "rpg tools", "deleted campaigns", "Old Saga (deleted 2026-11-26 0305) (2)"));
+});
+
+test("only a real campaign folder, named plainly, can be set aside", () => {
+  createCampaign(root, "Real", null);
+  fs.mkdirSync(path.join(root, "Just A Folder"));
+  fs.mkdirSync(path.join(root, "rpg tools"), { recursive: true });
+  fs.writeFileSync(path.join(root, "rpg tools", "party.md"), "# Party\n");
+  for (const bad of ["rpg tools", "RPG TOOLS", "Just A Folder", "..", ".", "", "Real\\pictures", "Real/..", "..\\Real", "No Such", "Real.", "Real "]) {
+    expect(() => setAsideCampaign(root, bad, new Date())).toThrow();
+  }
+  expect(fs.existsSync(path.join(root, "Real", "party.md"))).toBe(true);
+  expect(fs.existsSync(path.join(root, "rpg tools", "party.md"))).toBe(true);
 });
 
 test("createCampaign never reuses an existing folder", () => {

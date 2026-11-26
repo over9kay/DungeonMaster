@@ -13,7 +13,9 @@ one screen and one keyboard.
 ## Playing
 
 0. To remove a campaign you no longer want, press **Delete** next to it on the start page and
-   confirm. Its folder goes to the Windows Recycle Bin, so it can be restored from there.
+   confirm. Its folder is moved to `rpg tools\deleted campaigns`, so nothing is lost: to get
+   a campaign back, move its folder from there into `BarbariansOfLemuria` again (and remove
+   the "(deleted …)" part of its name). To free the space for good, delete it from there.
 1. Pick the saga and tick who is at the table tonight. A player without a hero is added by
    name; the GM creates the hero with them.
 2. **Start a new evening** begins with a recap. **Resume last evening** continues exactly

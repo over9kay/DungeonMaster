@@ -121,7 +121,7 @@ export function useSpeech(state: UiState, setState: SetState, send: (msg: Client
   };
 
   const startTalk = async (laneId: number) => {
-    if (!latest.current.micOn || talk.current) return;
+    if (!latest.current.micOn || talk.current || latest.current.state.screen !== "table") return;
     if (laneId !== GROUP_LANE.id && !latest.current.state.lanes.some((l) => l.id === laneId)) return;
     const t = { laneId, recording: false, released: false, timer: 0 };
     talk.current = t;
@@ -162,7 +162,16 @@ export function useSpeech(state: UiState, setState: SetState, send: (msg: Client
           targetType: target instanceof HTMLInputElement ? target.type : "",
           targetEditable: target?.isContentEditable ?? false,
         },
-        { micOn: latest.current.micOn, laneIds: [GROUP_LANE.id, ...latest.current.state.lanes.map((l) => l.id)], activeLane: talk.current?.laneId ?? null },
+        {
+          micOn: latest.current.micOn,
+          // Talk keys exist only at the table itself: not on the start page, and not while a
+          // picture or a character sheet is open on top.
+          laneIds:
+            latest.current.state.screen === "table" && !document.querySelector(".modal-backdrop")
+              ? [GROUP_LANE.id, ...latest.current.state.lanes.map((l) => l.id)]
+              : [],
+          activeLane: talk.current?.laneId ?? null,
+        },
       );
       if (lane === null) {
         // Space held for the group microphone repeats: it must not scroll the page or press a button.

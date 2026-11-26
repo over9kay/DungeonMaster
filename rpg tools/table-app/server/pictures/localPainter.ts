@@ -15,13 +15,22 @@ export interface LocalDeps {
 
 const defaultDeps: LocalDeps = {
   // The service is told this process's id and ends itself when this process ends.
-  spawn: (command, args, cwd) =>
-    nodeSpawn(command, args, {
+  spawn: (command, args, cwd) => {
+    const child = nodeSpawn(command, args, {
       cwd,
       stdio: "ignore",
       windowsHide: true,
       env: { ...process.env, PYTHONIOENCODING: "utf-8", HF_HUB_DISABLE_SYMLINKS_WARNING: "1", HF_HUB_DISABLE_PROGRESS_BARS: "1" },
-    }),
+    });
+    // A program that cannot even be started counts as one that ended; it must never crash the Table.
+    return {
+      on: (_event, cb) => {
+        child.once("exit", cb);
+        child.once("error", cb);
+      },
+      kill: () => void child.kill(),
+    };
+  },
   fetch: (...args) => fetch(...args),
   exists: (p) => fs.existsSync(p),
   sleep: (ms) => new Promise((r) => setTimeout(r, ms)),
@@ -83,7 +92,7 @@ export class LocalPainter {
       res = await this.deps.fetch(`${this.base}/paint`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ prompt: req.prompt, ...localSize(req) }),
+        body: JSON.stringify({ prompt: req.localPrompt ?? req.prompt, ...localSize(req) }),
         signal: AbortSignal.timeout(PAINT_TIMEOUT_MS),
       });
     } catch {
@@ -127,6 +136,7 @@ export class LocalPainter {
 }
 
 const SOURCES: PictureSource[] = ["auto", "cloudflare", "local"];
+const CLOUD_PAUSE_MS = 30 * 60 * 1000;
 
 /** Paints with Cloudflare, with this PC, or with Cloudflare first and this PC when that fails. */
 export class SwitchingPainter {
@@ -135,13 +145,16 @@ export class SwitchingPainter {
   private readonly cloud: { readonly available: boolean; generate(req: PictureRequest): Promise<Buffer> };
   private readonly local: { readonly installed: boolean; generate(req: PictureRequest): Promise<Buffer> };
   private readonly onSource: (source: PictureSource) => void;
+  private readonly now: () => number;
 
   constructor(opts: {
     source: PictureSource;
     cloud: SwitchingPainter["cloud"];
     local: SwitchingPainter["local"];
     onSource?: (source: PictureSource) => void;
+    now?: () => number;
   }) {
+    this.now = opts.now ?? (() => Date.now());
     this.source = SOURCES.includes(opts.source) ? opts.source : "auto";
     this.cloud = opts.cloud;
     this.local = opts.local;
@@ -159,12 +172,21 @@ export class SwitchingPainter {
   setSource(source: PictureSource): void {
     if (!SOURCES.includes(source)) return;
     this.source = source;
+    // Choosing again is a fresh start: Cloudflare gets another try.
+    this.pausedUntil = 0;
     this.onSource(source);
+  }
+
+  /** In automatic: Cloudflare said its allowance is used up, and is left alone until this time. */
+  private pausedUntil = 0;
+
+  private get cloudPaused(): boolean {
+    return this.now() < this.pausedUntil;
   }
 
   /** True when the next picture is expected to come out of Cloudflare's daily allowance. */
   metered(): boolean {
-    return this.source === "cloudflare" || (this.source === "auto" && this.cloud.available);
+    return this.source === "cloudflare" || (this.source === "auto" && this.cloud.available && !this.cloudPaused);
   }
 
   /** Something the players should be told about the last picture, once. */
@@ -178,11 +200,14 @@ export class SwitchingPainter {
     this.note = null;
     if (this.source === "cloudflare") return this.cloud.generate(req);
     if (this.source === "local") return this.local.generate(req);
-    if (!this.cloud.available) return this.local.generate(req);
+    if (!this.cloud.available || (this.cloudPaused && this.local.installed)) return this.local.generate(req);
     try {
       return await this.cloud.generate(req);
     } catch (err) {
       if (!(err instanceof PictureError) || !this.local.installed) throw err;
+      // An empty allowance stays empty: do not ask again (and wait for the answer) before every
+      // picture, and do not repeat the note. A passing failure is simply tried again next time.
+      if (/used up/i.test(err.message)) this.pausedUntil = this.now() + CLOUD_PAUSE_MS;
       const bytes = await this.local.generate(req);
       this.note = `${err.message} This one was painted on this PC instead.`;
       return bytes;

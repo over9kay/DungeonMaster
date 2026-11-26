@@ -169,6 +169,24 @@ test("a campaign is deleted by sending its folder to the recycle bin, and the li
   expect(last("campaigns")!.campaigns.map((c) => c.folder)).toEqual([SAGA]);
 });
 
+test("without a special delete routine the campaign is moved into the deleted campaigns folder", async () => {
+  fs.mkdirSync(path.join(root, "Old Saga"));
+  fs.writeFileSync(path.join(root, "Old Saga", "party.md"), "# Party\n");
+  const table = new Table({
+    root,
+    skillsDir: "C:\\skills",
+    settings: { model: null, sendImmediately: false },
+    makeGm: (opts) => new FakeGm(opts) as unknown as GmSession,
+    broadcast: (msg) => sent.push(structuredClone(msg)),
+  });
+  await table.handle({ type: "deleteCampaign", folder: "Old Saga" });
+  expect(fs.existsSync(path.join(root, "Old Saga"))).toBe(false);
+  const kept = fs.readdirSync(path.join(root, "rpg tools", "deleted campaigns"));
+  expect(kept).toHaveLength(1);
+  expect(kept[0]).toMatch(/^Old Saga \(deleted \d{4}-\d{2}-\d{2} \d{4}\)$/);
+  expect(last("campaigns")!.campaigns.map((c) => c.folder)).toEqual([SAGA]);
+});
+
 test("only real campaign folders can be deleted", async () => {
   trashed = [];
   fs.mkdirSync(path.join(root, "rpg tools"));

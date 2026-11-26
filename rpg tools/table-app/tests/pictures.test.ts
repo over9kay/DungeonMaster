@@ -114,6 +114,19 @@ test("a crowded scene keeps the scene and every hero's label, within the length 
   expect(p.references).toHaveLength(4);
 });
 
+test("the prompt for the local model is short, has the looks up front and no talk of reference images", () => {
+  const long: Looks = { style: "Pulp sword-and-sorcery illustration in the style of a 1970s fantasy paperback cover, oil painting, dramatic torchlight, rich shadows, heroic anatomy.", heroes: { Bear: { label: "the bearded giant", looks: "a huge broad-shouldered human barbarian from the cold north, with shaggy brown hair to his shoulders and a thick brown beard, a scar across the bridge of his nose", portrait: "pictures/heroes/Bear.jpg" } } };
+  const p = buildPrompt(long, "Bear creeps through a torchlit temple beneath a huge idol while priests chant in the smoke.", []);
+  expect(p.localPrompt).not.toMatch(/image \d|keep that face|\bBear\b/);
+  expect(p.localPrompt.length).toBeLessThanOrEqual(420);
+  expect(p.localPrompt).toContain("the bearded giant creeps through a torchlit temple");
+  expect(p.localPrompt).toContain("a huge broad-shouldered human barbarian");
+  expect(p.localPrompt).toContain("Pulp sword-and-sorcery illustration");
+  // The scene comes before the long description of looks, so it survives the model's short attention.
+  expect(p.localPrompt.indexOf("torchlit temple")).toBeLessThan(p.localPrompt.indexOf("broad-shouldered"));
+  expect(buildPrompt(long, "A drowned vault.", []).localPrompt).toMatch(/A drowned vault\./);
+});
+
 test("picture sizes", () => {
   expect(sizeFor("square")).toEqual({ width: 1024, height: 1024 });
   expect(sizeFor("wide")).toEqual({ width: 1280, height: 768 });

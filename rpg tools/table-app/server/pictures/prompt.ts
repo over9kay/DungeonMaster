@@ -43,7 +43,7 @@ export function buildPrompt(
   description: string,
   heroes: string[],
   partyNames: string[] = [],
-): { prompt: string; references: string[] } {
+): { prompt: string; localPrompt: string; references: string[] } {
   const people: Person[] = [];
   for (const [name, look] of Object.entries(looks.heroes)) {
     if (name.trim()) people.push({ name: name.trim(), label: look.label, look });
@@ -106,7 +106,14 @@ export function buildPrompt(
 
   const tail = who.length ? ` ${who.join(" ")}` : "";
   const room = Math.max(100, MAX_PROMPT - looks.style.length - tail.length - 1);
-  return { prompt: `${looks.style} ${clip(text, room)}${tail}`.slice(0, MAX_PROMPT), references };
+
+  // The model on this PC reads only about the first 60 words and takes no reference pictures:
+  // a little style, then the scene, then each hero's looks in brief.
+  const briefStyle = clip(looks.style.split(",")[0], 90).replace(/[.\s]+$/, "");
+  const briefLooks = shown.map((p) => `${p.label}: ${clip(p.look!.looks, 80)}`).join("; ");
+  const localPrompt = [`${briefStyle}.`, clip(text, 190), briefLooks].filter(Boolean).join(" ").slice(0, 420);
+
+  return { prompt: `${looks.style} ${clip(text, room)}${tail}`.slice(0, MAX_PROMPT), localPrompt, references };
 }
 
 const pad = (n: number) => String(n).padStart(2, "0");

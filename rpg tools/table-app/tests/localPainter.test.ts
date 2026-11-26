@@ -71,6 +71,18 @@ test("it sends the prompt and a size the model handles, and no reference picture
   expect(paints[0].init!.signal).toBeInstanceOf(AbortSignal);
 });
 
+test("it uses the shorter prompt written for it when there is one", async () => {
+  const t = local();
+  await t.painter.generate(req({ localPrompt: "Short and plain." }));
+  expect(JSON.parse(String(t.requests.find((r) => r.url.endsWith("/paint"))!.init!.body)).prompt).toBe("Short and plain.");
+});
+
+test("two pictures asked for while it is starting share one start", async () => {
+  const t = local({ healthAfter: 3 });
+  await Promise.all([t.painter.generate(req()), t.painter.generate(req())]);
+  expect(t.spawns).toHaveLength(1);
+});
+
 test("not installed, never ready, or a failed picture each give one plain sentence", async () => {
   await expect(local({ exists: false }).painter.generate(req())).rejects.toThrow("Pictures on this PC are not installed.");
   const never = local({ healthAfter: 100000 });
@@ -175,6 +187,32 @@ test("when both fail in automatic, the local reason is reported", async () => {
   const a = switching({ source: "auto", cloudError: "Today's free pictures are used up. They come back tomorrow.", localError: "This PC could not paint the picture." });
   await expect(a.painter.generate(req())).rejects.toThrow("This PC could not paint the picture.");
   expect(a.painter.takeNote()).toBeNull();
+});
+
+test("once Cloudflare's allowance is used up, automatic stops asking it for a while and paints here without counting", async () => {
+  const opts = { source: "auto" as PictureSource, cloudError: "Today's free pictures are used up. They come back tomorrow." as string | undefined };
+  const a = switching(opts);
+  await a.painter.generate(req());
+  expect(a.painter.takeNote()).toContain("painted on this PC instead");
+  expect(a.painter.metered()).toBe(false);
+  await a.painter.generate(req());
+  await a.painter.generate(req());
+  // Cloudflare was asked once, not before every picture, and the players are told once.
+  expect(a.calls).toEqual(["cloud", "local", "local", "local"]);
+  expect(a.painter.takeNote()).toBeNull();
+  // Choosing a source again clears the pause.
+  opts.cloudError = undefined;
+  a.painter.setSource("auto");
+  expect(String(await a.painter.generate(req()))).toBe("CLOUD");
+  expect(a.painter.metered()).toBe(true);
+});
+
+test("a passing failure of Cloudflare does not pause it", async () => {
+  const opts = { source: "auto" as PictureSource, cloudError: "The picture service could not be reached." as string | undefined };
+  const a = switching(opts);
+  await a.painter.generate(req());
+  opts.cloudError = undefined;
+  expect(String(await a.painter.generate(req()))).toBe("CLOUD");
 });
 
 test("what is available, what counts against the allowance, and changing the choice", () => {

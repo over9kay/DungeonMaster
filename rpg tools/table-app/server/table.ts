@@ -11,7 +11,7 @@ import { renderMapSvg } from "../shared/mapRender.ts";
 import { GROUP_LANE, type ChatItem, type ClientMsg, type Lane, type Party, type PictureSource, type PicturesInfo, type ServerMsg, type SpeechInfo } from "../shared/protocol.ts";
 import type { Lang } from "./language.ts";
 import { SpeechStream, type Utterance } from "./speechStream.ts";
-import { createCampaign, listCampaigns } from "./campaigns.ts";
+import { createCampaign, listCampaigns, setAsideCampaign } from "./campaigns.ts";
 import { EveningStore } from "./eveningStore.ts";
 import type { GmOptions, GmSession } from "./gm.ts";
 import { matchLanes, readParty } from "./party.ts";
@@ -24,7 +24,7 @@ export interface TableDeps {
   makeGm: (opts: GmOptions) => GmSession;
   broadcast: (msg: ServerMsg) => void;
   now?: () => Date;
-  /** Sends a folder to the recycle bin. Without it campaigns cannot be deleted. */
+  /** Replaces how a campaign folder is removed (used by tests). By default it is moved to "deleted campaigns". */
   trash?: (dir: string) => Promise<void>;
   /** Makes pictures. Without it the GM gets no picture tools. */
   painter?: {
@@ -182,15 +182,16 @@ export class Table {
     this.deps.broadcast({ type: "party", party: e.party, lanes: e.lanes });
   }
 
-  /** Deletes a campaign: its whole folder goes to the recycle bin, so a mistake can be undone. */
+  /** Deletes a campaign: its whole folder is moved out of the way, so a mistake can be undone. */
   private async deleteCampaign(folder: unknown): Promise<void> {
     // Only a folder the Table itself lists as a campaign, named exactly, never a path.
     const known = listCampaigns(this.deps.root).find((c) => c.folder === folder);
     if (!known) return this.refuse("That campaign was not found, so nothing was deleted.");
     if (this.evening?.folder === known.folder) return this.refuse("Leave the table before deleting the campaign you are playing.");
-    if (!this.deps.trash) return this.refuse("Deleting campaigns is not available.");
     try {
-      await this.deps.trash(path.join(this.deps.root, known.folder));
+      // By default the folder is moved into "rpg tools\\deleted campaigns": instant, and never lost.
+      if (this.deps.trash) await this.deps.trash(path.join(this.deps.root, known.folder));
+      else setAsideCampaign(this.deps.root, known.folder, (this.deps.now ?? (() => new Date()))());
     } catch (err) {
       console.error("delete failed:", err);
       return this.refuse(`Could not delete "${known.folder}". Nothing was removed. Is one of its files open in another program?`);
@@ -347,7 +348,7 @@ export class Table {
   /** Paints one picture, saves it in the campaign and shows it. Never throws. */
   private async makePicture(
     e: Evening,
-    spec: { prompt: string; references: string[]; width: number; height: number; file: string; caption: string; unique: boolean },
+    spec: { prompt: string; localPrompt?: string; references: string[]; width: number; height: number; file: string; caption: string; unique: boolean },
   ): Promise<PictureOutcome> {
     // The evening's budget protects the free daily allowance; pictures made on this PC are not counted.
     const metered = this.deps.painter?.metered?.() ?? true;
@@ -368,7 +369,13 @@ export class Table {
           // A portrait that has gone missing: paint from the written looks alone.
         }
       }
-      const bytes = await this.deps.painter!.generate({ prompt: spec.prompt, width: spec.width, height: spec.height, references });
+      const bytes = await this.deps.painter!.generate({
+        prompt: spec.prompt,
+        localPrompt: spec.localPrompt,
+        width: spec.width,
+        height: spec.height,
+        references,
+      });
       if (this.evening !== e) return { ok: false, message: PAINT_FAILED };
       const note = this.deps.painter!.takeNote?.() ?? null;
       if (note) this.appendItem(e, { kind: "notice", id: randomUUID(), level: "info", text: note });
@@ -398,9 +405,9 @@ export class Table {
   private paint(e: Evening, args: PaintArgs): Promise<PictureOutcome> {
     const caption = args.caption.replace(/\s+/g, " ").trim().slice(0, 80) || "Picture";
     const party = readParty(e.dir).heroes.map((h) => h.name);
-    const { prompt, references } = buildPrompt(readLooks(e.dir), args.description, args.heroes ?? [], party);
+    const { prompt, localPrompt, references } = buildPrompt(readLooks(e.dir), args.description, args.heroes ?? [], party);
     const at = (this.deps.now ?? (() => new Date()))();
-    return this.makePicture(e, { prompt, references, ...sizeFor(args.shape), file: pictureFileName(caption, at), caption, unique: true });
+    return this.makePicture(e, { prompt, localPrompt, references, ...sizeFor(args.shape), file: pictureFileName(caption, at), caption, unique: true });
   }
 
   private async describeHero(e: Evening, args: DescribeHeroArgs): Promise<PictureOutcome> {

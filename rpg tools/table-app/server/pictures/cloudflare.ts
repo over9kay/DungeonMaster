@@ -28,6 +28,8 @@ export function readKey(file: string): CloudflareKey | null {
 
 export interface PictureRequest {
   prompt: string;
+  /** A shorter prompt for the model on this PC, which reads only about the first 60 words. */
+  localPrompt?: string;
   width: number;
   height: number;
   /** Reference pictures (JPEG bytes), e.g. hero portraits. */

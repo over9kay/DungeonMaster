@@ -26,23 +26,35 @@ export interface Settings {
 /** Changes one or more settings in settings.json and leaves the rest of the file as it is. */
 export function saveSettings(change: Partial<Settings>, file = path.join(APP, "settings.json")): void {
   let current: Record<string, unknown> = {};
-  try {
-    const raw = JSON.parse(fs.readFileSync(file, "utf8"));
-    if (raw && typeof raw === "object" && !Array.isArray(raw)) current = raw;
-  } catch {
-    // missing or unreadable: start from an empty file
+  if (fs.existsSync(file)) {
+    try {
+      const raw = JSON.parse(readText(file));
+      if (!raw || typeof raw !== "object" || Array.isArray(raw)) throw new Error("not a settings object");
+      current = raw;
+    } catch {
+      // A file someone edited by hand and left with a typo: never overwrite it and lose their settings.
+      console.error(`Settings were not saved: ${file} could not be read. Fix or delete it.`);
+      return;
+    }
   }
   try {
-    fs.writeFileSync(file, JSON.stringify({ ...current, ...change }, null, 2) + "\n");
+    const tmp = `${file}.tmp`;
+    fs.writeFileSync(tmp, JSON.stringify({ ...current, ...change }, null, 2) + "\n");
+    fs.renameSync(tmp, file);
   } catch (e) {
     console.error("Could not save settings:", e);
   }
 }
 
+/** Reads a text file, without the invisible mark Notepad may put at its start. */
+function readText(file: string): string {
+  return fs.readFileSync(file, "utf8").replace(/^﻿/, "");
+}
+
 export function loadSettings(file = path.join(APP, "settings.json")): Settings {
   const defaults: Settings = { model: null, sendImmediately: false, pictures: "auto" };
   try {
-    const raw = JSON.parse(fs.readFileSync(file, "utf8"));
+    const raw = JSON.parse(readText(file));
     return {
       model: typeof raw.model === "string" && raw.model.trim() ? raw.model.trim() : null,
       sendImmediately: raw.sendImmediately === true,

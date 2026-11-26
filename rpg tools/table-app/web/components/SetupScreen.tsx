@@ -89,8 +89,8 @@ export function SetupScreen({ state, send }: { state: UiState; send: (msg: Clien
               {deleting === c.folder ? (
                 <div class="saga-confirm" role="alertdialog" aria-label={`Delete ${c.saga}?`}>
                   <p>
-                    Are you sure? This deletes <b>{c.saga}</b> with its heroes, chronicle, pictures and transcripts. The folder goes to the
-                    Recycle Bin.
+                    Are you sure? This deletes <b>{c.saga}</b> with its heroes, chronicle, pictures and transcripts. (The folder is moved to
+                    rpg tools\deleted campaigns, in case you ever want it back.)
                   </p>
                   <button
                     type="button"

@@ -29,12 +29,22 @@ const defaultDeps: SpeechDeps = {
   spawn: (command, args, cwd) =>
     // The service is told this process's id and ends itself when this process ends, so no
     // speech process is ever left behind.
-    nodeSpawn(command, args, {
-      cwd,
-      stdio: "ignore",
-      windowsHide: true,
-      env: { ...process.env, PYTHONIOENCODING: "utf-8", HF_HUB_DISABLE_SYMLINKS_WARNING: "1" },
-    }),
+    {
+      const child = nodeSpawn(command, args, {
+        cwd,
+        stdio: "ignore",
+        windowsHide: true,
+        env: { ...process.env, PYTHONIOENCODING: "utf-8", HF_HUB_DISABLE_SYMLINKS_WARNING: "1" },
+      });
+      // A program that cannot even be started counts as one that ended; it must never crash the Table.
+      return {
+        on: (_event: "exit", cb: (code: number | null) => void) => {
+          child.once("exit", cb);
+          child.once("error", () => cb(null));
+        },
+        kill: () => void child.kill(),
+      };
+    },
   fetch: (...args) => fetch(...args),
   exists: (p) => fs.existsSync(p),
   setTimeout: (cb, ms) => setTimeout(cb, ms),
