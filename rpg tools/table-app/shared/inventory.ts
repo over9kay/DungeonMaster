@@ -47,12 +47,16 @@ const INK = "#2a1f14";
 const NO_COLOUR = "none";
 
 /** A few colour words, so the GM does not have to remember numbers. */
-const COLOURS: Record<string, string> = {
+export const COLOURS: Record<string, string> = {
   steel: "#b4bbc0", iron: "#7c858b", silver: "#d5dade", gold: "#e2c14a", bronze: "#b0793a", copper: "#b56a3c",
   wood: "#8a5a2b", darkwood: "#5a3d1e", leather: "#9a6a34", bone: "#efe9d8", parchment: "#eadfc4", stone: "#b9b1a0",
   cloth: "#c9b9a0", fur: "#8d7b63", red: "#a5301f", blue: "#2b6f8e", green: "#4c8748", purple: "#6a3d6e",
   yellow: "#e6c84f", orange: "#e8872a", brown: "#7a5530", black: "#2a1f14", white: "#fffaf0", grey: "#8f8777", gray: "#8f8777",
   glass: "#a9d3df", water: "#7fb0c4", flame: "#e8872a", ink: INK,
+  // For whole scenes: skies, ground, skin and shadow.
+  sky: "#8fbcd4", night: "#1b2238", dusk: "#c7765a", dawn: "#e9b98a", moon: "#f1ecd0", sun: "#f3d35a", cloud: "#e8e4d8",
+  sand: "#d8c08a", grass: "#6a8f4a", jungle: "#2f5d3a", earth: "#6b4a2c", mud: "#5a4632", snow: "#eef2f4", sea: "#2f6f86", lava: "#d9481c",
+  skin: "#c99a6b", paleskin: "#ecd0b0", darkskin: "#7a4f2e", shadow: "#1a1410", blood: "#8a1c14", rust: "#8c4a2a", marble: "#d9d4c7", darkstone: "#5c574d",
 };
 
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
@@ -63,7 +67,7 @@ const text = (v: unknown, max: number): string =>
 const num = (v: unknown, fallback: number, min = -20, max = 120): number =>
   typeof v === "number" && Number.isFinite(v) ? Math.round(Math.min(max, Math.max(min, v)) * 10) / 10 : fallback;
 
-function colour(v: unknown, fallback: string): string {
+export function colour(v: unknown, fallback: string): string {
   if (typeof v !== "string") return fallback;
   const c = v.trim().toLowerCase();
   if (c === "none" || c === "") return c === "none" ? NO_COLOUR : fallback;
@@ -232,6 +236,7 @@ export function renderInventorySvg(sheet: InventoryData): string {
   const titleSize = Math.max(14, Math.min(26, Math.floor((W - 48) / Math.max(1, sheet.title.length * 0.6))));
   out.push(
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" font-family="Georgia, 'Palatino Linotype', serif">`,
+    `<title>${escapeXml(sheet.title)}</title>`,
     `<rect width="${W}" height="${H}" fill="#eadfc4"/>`,
     `<rect x="6" y="6" width="${W - 12}" height="${H - 12}" fill="none" stroke="${INK}" stroke-opacity="0.35" stroke-width="2"/>`,
     `<text x="${W / 2}" y="${PAD + 26}" text-anchor="middle" font-size="${titleSize}" font-variant="small-caps" letter-spacing="1.2" fill="#5c1a12">${escapeXml(sheet.title)}</text>`,

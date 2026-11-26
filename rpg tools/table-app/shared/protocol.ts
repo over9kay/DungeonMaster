@@ -75,10 +75,44 @@ export type ClientMsg =
   | { type: "setVoice"; lang: VoiceLang; voice: string }
   /** Which Claude model plays the GM, from the next reply on. */
   | { type: "setModel"; model: string }
+  /** Asks for the state of every account and key the Table uses. */
+  | { type: "getAccounts" }
+  /** Stores a key on this PC. The value travels only from the window to the Table, never back. */
+  | { type: "saveKey"; service: "cloudflare"; accountId: string; token: string }
+  | { type: "saveKey"; service: "azure"; key: string; region: string }
+  | { type: "removeKey"; service: KeyService }
   | { type: "endEvening" };
 
-/** Where pictures are painted: Cloudflare, this PC, or Cloudflare first and this PC when that fails. */
-export type PictureSource = "auto" | "cloudflare" | "local" | "chatgpt";
+/**
+ * Where pictures come from: Cloudflare, this PC, ChatGPT, Cloudflare first with the others as
+ * helpers ("auto"), or "claude": the GM draws them itself from basic shapes.
+ */
+export type PictureSource = "auto" | "cloudflare" | "local" | "chatgpt" | "claude";
+
+/** A picture, map or drawing made on an earlier evening of this campaign. */
+export interface GalleryItem {
+  url: string;
+  caption: string;
+}
+
+export type KeyService = "cloudflare" | "azure";
+/** How one account or key stands: fine, missing, refused, or not known (no answer). */
+export type AccountState = "ok" | "missing" | "bad" | "unknown";
+export interface AccountLine {
+  state: AccountState;
+  /** One plain sentence for the window. Never holds a key. */
+  detail: string;
+}
+/** Every sign-in and key the Table uses. Keys themselves are never part of it. */
+export interface AccountsInfo {
+  claude: AccountLine;
+  chatgpt: AccountLine;
+  cloudflare: AccountLine;
+  azure: AccountLine & { used?: number; limit?: number };
+  thisPc: { pictures: boolean; speech: boolean };
+  /** What the last save or removal did. */
+  said?: { ok: boolean; text: string } | null;
+}
 /** The current choice, and which of the two painters can be used at all. */
 export interface PicturesInfo {
   source: PictureSource;
@@ -137,11 +171,14 @@ export type ServerMsg =
       pictures: PicturesInfo | null;
       voices: VoicesInfo | null;
       model: GmModelInfo | null;
+      /** Pictures of earlier evenings, oldest first. */
+      gallery?: GalleryItem[];
     }
   | { type: "speech"; speech: SpeechInfo }
   | { type: "pictures"; pictures: PicturesInfo | null }
   | { type: "voices"; voices: VoicesInfo | null }
   | { type: "model"; model: GmModelInfo | null }
+  | { type: "accounts"; accounts: AccountsInfo }
   /** One sentence of GM narration to read aloud. Broadcast live only, never stored or replayed. */
   | { type: "say"; gmId: string; seq: number; text: string; lang: "de" | "en" }
   | { type: "gmDelta"; id: string; text: string }

@@ -42,7 +42,7 @@ function App() {
           <p>Lighting the torches…</p>
         </div>
       )}
-      {state.screen === "setup" && <SetupScreen state={state} send={send} />}
+      {state.screen === "setup" && <SetupScreen state={state} send={send} speech={speech} />}
       {state.screen === "table" && <TableScreen state={state} setState={setState} send={send} speech={speech} />}
       {state.screen === "table" && state.openSheet !== null && <SheetModal state={state} setState={setState} />}
     </>

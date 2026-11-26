@@ -34,6 +34,28 @@ one screen and one keyboard.
    *Usual* is the model this PC normally uses (the menu names it after the GM's first
    reply). Bigger models tell richer stories but use up the subscription's allowance
    faster; smaller ones are quicker and more frugal. The choice is remembered.
+8. **The bar at the top** (Mic, GM voice, Voices, Pictures, GM) is the same on the start
+   page and at the table, so everything can be set before the evening begins.
+
+## Accounts & keys
+
+**Accounts & keys**, at the top right of the start page, shows every sign-in and key the
+Table uses and whether each one works right now:
+
+- **Claude** (the Game Master) and **ChatGPT** (the best pictures) run on the sign-ins of
+  this PC. The page shows whether they are signed in and on which Claude plan, and has a
+  button to each one's own settings page, where the subscription is managed. No developer
+  key is used for either; if the page ever finds one (which would be billed per use), it
+  says so.
+- **Cloudflare** (quick pictures) and **Microsoft Azure** (natural narrator voices) need a
+  key. Type it in and press **Store key**: it is checked at once and used from then on, no
+  restart needed. **Remove key** takes it off this PC again. A stored key is never shown
+  again, in the window or anywhere else; the page only says whether it works. (The keys
+  live in `cloudflare.env` and `azure.env`, as before.) For Azure the page also shows how
+  much of the month's free allowance is used.
+- **This PC**: whether the picture maker and speech are installed. They need no account.
+
+**Check again** asks all of them afresh. Nothing on this page costs anything.
 
 ## Pictures
 
@@ -55,6 +77,9 @@ moment by itself now and then.
 - **Heroes in wide scenes** are painted from their written looks; their portrait is used
   only when a hero is seen up close, because it otherwise turns every scene into a pose.
 - **Where pictures are painted** (the *Pictures* switch in the top bar):
+  - *GM's own drawings*: no painter at all; the GM draws each picture itself from simple
+    shapes, in a clear storybook style (see "The GM's own drawings" below). At once, no
+    limit, no account, and the only source that can put readable writing into a picture.
   - *Cloudflare*: the better pictures, heroes stay recognisable, about 12 seconds each,
     limited to the free daily allowance.
   - *ChatGPT (best, slow)*: every picture is painted through Codex, OpenAI's assistant,
@@ -113,6 +138,34 @@ doors are exactly where the story says they are.
 - **Where they are kept:** next to the pictures, in `<campaign>\pictures\<date>\`, as a
   drawing (`.svg`, opens in any browser) and its data (`.json`).
 - Maps cost nothing and have no daily limit.
+
+## The history of maps and pictures
+
+The **Map & pictures** panel on the right keeps everything that has been posted in the
+campaign: every map, painted picture, drawing, inventory sheet and hero portrait, from
+this evening and from all earlier ones. The chosen one is shown large at the top; below it
+are small copies of all of them, newest first and grouped by day. Click a small copy to
+bring it up, use **‹** and **›** to go one back or forward, and **Newest** to return to the
+latest. Click the large picture to open it full size; there the **left and right arrow
+keys** go through the history too. A new picture always comes to the front; a map that
+merely moves does not pull you away from an older picture you are looking at. In a narrow
+window, where the panel is hidden, a **Pictures** button in the top bar opens the same
+history.
+
+## The GM's own drawings
+
+The GM can draw a picture itself, from basic shapes, the way it draws the inventory
+sheets: a scene, a place, a creature or a person in a simple storybook style, with a
+caption and, where it helps, readable names and signs. It appears at once, costs nothing
+and has no limit.
+
+- Ask for one at any time: "draw us the gate yourself", "zeichne uns die Szene selbst".
+- Or set the *Pictures* switch to **GM's own drawings**: then every picture you ask for is
+  drawn by the GM and no painter is used. (Hero portraits for the painters are the one
+  exception.) Switch back whenever you like, also in the middle of an evening.
+- If a drawing misses, say what is wrong and the GM draws it again.
+- Drawings are kept with the pictures, in `<campaign>\pictures\<date>\`, as `.svg` files
+  that open in any browser.
 
 ## Inventory sheets
 

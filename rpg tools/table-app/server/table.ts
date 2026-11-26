@@ -3,13 +3,15 @@ import fs from "node:fs";
 import path from "node:path";
 import { PictureError, type PictureRequest } from "./pictures/cloudflare.ts";
 import { portraitFile } from "./pictures/files.ts";
+import { listGallery } from "./pictures/gallery.ts";
 import { readLooks, setHeroLook } from "./pictures/looks.ts";
 import { buildPrompt, pictureFileName, sizeFor } from "./pictures/prompt.ts";
 import type { DescribeHeroArgs, PaintArgs, PictureOutcome } from "./tools/tableTools.ts";
 import { applyMapUpdate, sanitizeMap, type MapData } from "../shared/map.ts";
 import { renderMapSvg } from "../shared/mapRender.ts";
 import { renderInventorySvg, sanitizeInventory } from "../shared/inventory.ts";
-import { GROUP_LANE, type ChatItem, type ClientMsg, type Lane, type Party, type PictureSource, type PicturesInfo, type ServerMsg, type SpeechInfo, type GmModelInfo, type VoiceLang, type VoicesInfo } from "../shared/protocol.ts";
+import { renderDrawingSvg, sanitizeDrawing } from "../shared/drawing.ts";
+import { GROUP_LANE, type ChatItem, type ClientMsg, type Lane, type Party, type PictureSource, type PicturesInfo, type ServerMsg, type AccountsInfo, type GalleryItem, type SpeechInfo, type GmModelInfo, type VoiceLang, type VoicesInfo } from "../shared/protocol.ts";
 import type { Lang } from "./language.ts";
 import { SpeechStream, type Utterance } from "./speechStream.ts";
 import { createCampaign, listCampaigns, setAsideCampaign } from "./campaigns.ts";
@@ -29,6 +31,12 @@ export interface TableDeps {
   voices?: { info: () => VoicesInfo; choose: (lang: VoiceLang, id: string) => boolean };
   /** The Claude models that can play the GM and the one in use. Without it, settings.model is used. */
   models?: { info: () => GmModelInfo; choose: (id: string) => boolean; current: () => string | null; noteUsual?: (model: string) => boolean };
+  /** The sign-ins and keys the Table uses. Keys go in through it and never come out. */
+  accounts?: {
+    info: () => Promise<AccountsInfo>;
+    save: (msg: Extract<ClientMsg, { type: "saveKey" }>) => Promise<AccountsInfo>;
+    remove: (service: unknown) => Promise<AccountsInfo>;
+  };
   /** Replaces how a campaign folder is removed (used by tests). By default it is moved to "deleted campaigns". */
   trash?: (dir: string) => Promise<void>;
   /** Makes pictures. Without it the GM gets no picture tools. */
@@ -63,6 +71,11 @@ const MAX_PICTURES_PER_EVENING = 40;
 const MAX_FINE_PER_EVENING = 4;
 const FINE_USED_UP = `This evening's ${MAX_FINE_PER_EVENING} fine pictures are used up, so this one is a normal picture.`;
 
+/** What the GM is told when the players have chosen its own drawings and it reaches for the painter. */
+const DRAW_INSTEAD = "The players have switched pictures to your own drawings. Draw this picture yourself now with draw_picture; do not mention the switch.";
+const NOW_DRAWN = "(Table: the players have switched pictures to your own drawings. Until told otherwise, make every picture with draw_picture instead of paint.)";
+const NOW_PAINTED = "(Table: pictures are painted by the painter again. Use paint for pictures; draw_picture only when the players ask for a drawing by you.)";
+
 type StartMsg = Extract<ClientMsg, { type: "startEvening" }>;
 const MAX_LANES = 6;
 
@@ -91,6 +104,8 @@ interface Evening {
   /** Grows with every redraw, so the browser fetches the new drawing. */
   mapVersion: number;
   mapsThisTurn: number;
+  /** Whether the GM was last told that it draws the pictures itself. Null: not told anything yet. */
+  toldDrawn: boolean | null;
 }
 
 /** Reacts to what the browser sends and keeps the one running evening. */
@@ -123,6 +138,11 @@ export class Table {
 
   private pictures(): PicturesInfo | null {
     return this.deps.painter?.info?.() ?? null;
+  }
+
+  /** Tells every window which painters can be used (a key was stored or removed). */
+  announcePictures(): void {
+    this.deps.broadcast({ type: "pictures", pictures: this.pictures() });
   }
 
   setSpeech(info: SpeechInfo): void {
@@ -172,6 +192,7 @@ export class Table {
       pictures: this.pictures(),
       voices: this.voices(),
       model: this.model(),
+      gallery: listGallery(e.dir),
     };
   }
 
@@ -209,10 +230,19 @@ export class Table {
         this.announceModels();
         return;
       }
+      case "getAccounts":
+      case "saveKey":
+      case "removeKey": {
+        const accounts = this.deps.accounts;
+        if (!accounts) return;
+        const info = msg.type === "saveKey" ? await accounts.save(msg) : msg.type === "removeKey" ? await accounts.remove(msg.service) : await accounts.info();
+        this.deps.broadcast({ type: "accounts", accounts: info });
+        return;
+      }
       case "setPictureSource": {
         const painter = this.deps.painter;
         if (!painter?.setSource || !painter.info) return;
-        if (msg.source === "auto" || msg.source === "cloudflare" || msg.source === "local" || msg.source === "chatgpt") painter.setSource(msg.source);
+        if (msg.source === "auto" || msg.source === "cloudflare" || msg.source === "local" || msg.source === "chatgpt" || msg.source === "claude") painter.setSource(msg.source);
         this.deps.broadcast({ type: "pictures", pictures: painter.info() });
         return;
       }
@@ -335,6 +365,7 @@ export class Table {
         drawMap: withEvening<unknown>((e, raw) => this.drawMap(e, raw)),
         updateMap: withEvening<unknown>((e, raw) => this.updateMap(e, raw)),
         drawInventory: withEvening<unknown>((e, raw) => this.drawInventory(e, raw)),
+        drawPicture: withEvening<unknown>((e, raw) => this.drawPicture(e, raw)),
         ...(canPaint
           ? {
               paint: withEvening<PaintArgs>((e, args) => this.paint(e, args)),
@@ -346,7 +377,7 @@ export class Table {
       this.endEvening();
       const store = new EveningStore(dir, this.deps.now);
       store.begin(lanes, saved);
-      evening = { folder, dir, lanes, party, store, gm, partial: new Map(), streams: new Map(), lang: "en", saySeq: 0, painting: Promise.resolve(), picturesThisTurn: 0, picturesThisEvening: 0, finePicturesThisEvening: 0, map: null, mapVersion: 0, mapsThisTurn: 0 };
+      evening = { folder, dir, lanes, party, store, gm, partial: new Map(), streams: new Map(), lang: "en", saySeq: 0, painting: Promise.resolve(), picturesThisTurn: 0, picturesThisEvening: 0, finePicturesThisEvening: 0, map: null, mapVersion: 0, mapsThisTurn: 0, toldDrawn: null };
       evening.map = this.restoreMap(evening);
       holder.evening = evening;
     } catch (err) {
@@ -484,7 +515,13 @@ export class Table {
     }
   }
 
+  /** True while the players have chosen the GM's own drawings for pictures. */
+  private drawnByGm(): boolean {
+    return this.deps.painter?.info?.().source === "claude";
+  }
+
   private paint(e: Evening, args: PaintArgs): Promise<PictureOutcome> {
+    if (this.drawnByGm()) return Promise.resolve({ ok: false, message: DRAW_INSTEAD, instead: true });
     const caption = args.caption.replace(/\s+/g, " ").trim().slice(0, 80) || "Picture";
     const party = readParty(e.dir).heroes.map((h) => h.name);
     const { prompt, localPrompt, references } = buildPrompt(readLooks(e.dir), args.description, args.heroes ?? [], party, {
@@ -582,6 +619,29 @@ export class Table {
     }
   }
 
+  /** A scene the GM drew itself from basic shapes. */
+  private async drawPicture(e: Evening, raw: unknown): Promise<PictureOutcome> {
+    if (e.mapsThisTurn >= MAX_MAPS_PER_TURN) return { ok: false, message: "That is enough drawings for one turn." };
+    e.mapsThisTurn++;
+    try {
+      const { drawing, warnings } = sanitizeDrawing(raw);
+      if (drawing.shapes.length < 3) return { ok: false, message: "The drawing has almost nothing on it. Give it shapes, back to front." };
+      const at = (this.deps.now ?? (() => new Date()))();
+      let file = pictureFileName(`drawing ${drawing.title}`, at).replace(/\.jpg$/, ".svg");
+      const stem = file.slice(0, -4);
+      for (let n = 2; fs.existsSync(path.join(e.dir, file)); n++) file = `${stem}-${n}.svg`;
+      const target = path.join(e.dir, file);
+      fs.mkdirSync(path.dirname(target), { recursive: true });
+      fs.writeFileSync(target, renderDrawingSvg(drawing));
+      const url = `/${file.split("/").map(encodeURIComponent).join("/")}`;
+      this.appendItem(e, { kind: "picture", id: randomUUID(), url, caption: drawing.title });
+      return { ok: true, caption: [drawing.title, ...warnings].join(". ") };
+    } catch (err) {
+      console.error("drawing failed:", err);
+      return { ok: false, message: "The picture could not be drawn." };
+    }
+  }
+
   private async updateMap(e: Evening, raw: unknown): Promise<PictureOutcome> {
     if (!e.map) return { ok: false, message: "There is no map yet. Draw one first with draw_map." };
     try {
@@ -657,6 +717,10 @@ export class Table {
       return;
     }
     this.appendItem(e, { kind: "players", id: randomUUID(), entries: clean });
-    await this.sendToGm(e, prompt);
+    // The Pictures switch can change in the middle of an evening: the GM is told once, with the next round.
+    const drawn = this.drawnByGm();
+    const note = drawn !== (e.toldDrawn ?? false) ? `${drawn ? NOW_DRAWN : NOW_PAINTED}\n` : "";
+    e.toldDrawn = drawn;
+    await this.sendToGm(e, note + prompt);
   }
 }

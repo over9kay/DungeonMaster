@@ -124,6 +124,93 @@ test("the window is told where pictures come from, and can change it", async () 
   expect(state.source).toBe("local");
 });
 
+const SCENE = { title: "Das Tor", shapes: [{ shape: "rect", x: 0, y: 60, w: 160, h: 40, fill: "sand" }, { shape: "circle", x: 70, y: 5, w: 12, fill: "moon" }, { shape: "blob", points: [[10, 90], [40, 60], [80, 90]], fill: "jungle" }] };
+
+test("the GM can draw a picture itself; it is saved as a drawing and shown", async () => {
+  const table = makeTable();
+  await table.handle(start());
+  const out = await gms[0].opts.drawPicture!(SCENE);
+  expect(out).toEqual({ ok: true, caption: "Das Tor" });
+  const item = sent.filter((m) => m.type === "notice").map((m) => (m as any).item).filter((i: any) => i.kind === "picture").at(-1);
+  expect(item.caption).toBe("Das Tor");
+  expect(item.url).toMatch(/^\/pictures\/\d{4}-\d\d-\d\d\/\d{6}-drawing-das-tor\.svg$/);
+  const file = path.join(root, SAGA, ...decodeURIComponent(item.url).split("/").filter(Boolean));
+  expect(fs.readFileSync(file, "utf8")).toContain("<title>Das Tor</title>");
+  expect(painted).toEqual([]);
+  // Almost nothing on it: refused in a plain sentence. And not endlessly in one turn.
+  expect(await gms[0].opts.drawPicture!({ title: "x", shapes: [{ shape: "rect" }] })).toMatchObject({ ok: false });
+  expect((await gms[0].opts.drawPicture!(SCENE)).ok).toBe(true);
+  expect((await gms[0].opts.drawPicture!(SCENE)).ok).toBe(false);
+});
+
+test("with the GM's own drawings chosen, the painter is not used and the GM is told once", async () => {
+  const state = { source: "auto", note: null, metered: true };
+  const table = tableWithSwitch(state);
+  await table.handle(start());
+  await table.handle({ type: "sendRound", entries: [{ laneId: 1, label: "Bear", text: "I look around." }] });
+  expect(gms[0].sent.at(-1)).toBe("Bear: I look around.");
+
+  await table.handle({ type: "setPictureSource", source: "claude" });
+  expect(state.source).toBe("claude");
+  // Reaching for the painter now only points the GM to its own drawing tool; the players see nothing of it.
+  const before = sent.length;
+  const out = await gms[0].opts.paint!({ description: "A gate.", caption: "Das Tor", heroes: [] });
+  expect(out).toMatchObject({ ok: false, instead: true });
+  expect((out as any).message).toContain("draw_picture");
+  expect(painted).toEqual([]);
+  expect(sent.length).toBe(before);
+
+  await table.handle({ type: "sendRound", entries: [{ laneId: 1, label: "Bear", text: "Draw the gate." }] });
+  expect(gms[0].sent.at(-1)).toMatch(/^\(Table: the players have switched pictures to your own drawings[^\n]*\)\nBear: Draw the gate\.$/);
+  await table.handle({ type: "sendRound", entries: [{ laneId: 1, label: "Bear", text: "Again." }] });
+  expect(gms[0].sent.at(-1)).toBe("Bear: Again.");
+  // The players never see the note to the GM.
+  expect(JSON.stringify(last("evening"))).not.toContain("Table:");
+  expect(sent.some((m) => JSON.stringify(m).includes("(Table:"))).toBe(false);
+
+  await table.handle({ type: "setPictureSource", source: "cloudflare" });
+  await table.handle({ type: "sendRound", entries: [{ laneId: 1, label: "Bear", text: "Paint it." }] });
+  expect(gms[0].sent.at(-1)).toMatch(/^\(Table: pictures are painted by the painter again[^\n]*\)\nBear: Paint it\.$/);
+  expect((await gms[0].opts.paint!({ description: "A gate.", caption: "Das Tor", heroes: [] })).ok).toBe(true);
+});
+
+test("the evening's snapshot carries the pictures of earlier evenings for the history", async () => {
+  const dir = path.join(root, SAGA, "pictures", "2026-01-02");
+  fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(path.join(dir, "200000-the-vault.jpg"), "jpg");
+  fs.writeFileSync(path.join(dir, "200000-the-vault.prompt.txt"), "Caption: Die Schatzkammer\n");
+  const table = makeTable();
+  await table.handle(start());
+  expect(last("evening")!.gallery).toEqual([{ url: expect.stringMatching(/^\/pictures\/2026-01-02\/200000-the-vault\.jpg\?v=\d+$/), caption: "Die Schatzkammer" }]);
+});
+
+test("accounts and keys go through the table to every window", async () => {
+  const calls: unknown[] = [];
+  const info = (said: any = null) => ({ claude: { state: "ok", detail: "" }, chatgpt: { state: "ok", detail: "" }, cloudflare: { state: "ok", detail: "" }, azure: { state: "missing", detail: "" }, thisPc: { pictures: true, speech: true }, said }) as any;
+  const table = new Table({
+    root,
+    skillsDir: "C:\\skills",
+    settings: { model: null, sendImmediately: false },
+    makeGm: (opts) => new FakeGm(opts) as unknown as GmSession,
+    broadcast: (msg) => sent.push(structuredClone(msg)),
+    accounts: {
+      info: async () => info(),
+      save: async (msg) => (calls.push(msg), info({ ok: true, text: "stored" })),
+      remove: async (service) => (calls.push(service), info({ ok: true, text: "removed" })),
+    },
+  });
+  await table.handle({ type: "getAccounts" });
+  expect(last("accounts")!.accounts.said).toBeNull();
+  await table.handle({ type: "saveKey", service: "azure", key: "SECRETKEY", region: "westeurope" });
+  expect(last("accounts")!.accounts.said).toEqual({ ok: true, text: "stored" });
+  await table.handle({ type: "removeKey", service: "azure" });
+  expect(calls).toEqual([{ type: "saveKey", service: "azure", key: "SECRETKEY", region: "westeurope" }, "azure"]);
+  // What was typed is never sent on to the windows.
+  expect(JSON.stringify(sent)).not.toContain("SECRETKEY");
+  // A table without the page ignores the messages.
+  await makeTable().handle({ type: "getAccounts" });
+});
+
 test("a table without a painter reports no picture choice", async () => {
   const table = new Table({
     root,

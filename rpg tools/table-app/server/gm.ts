@@ -34,6 +34,7 @@ export interface GmOptions {
   updateMap?: PictureHooks["updateMap"];
   /** Draws a sheet of what the heroes carry. */
   drawInventory?: PictureHooks["drawInventory"];
+  drawPicture?: PictureHooks["drawPicture"];
 }
 
 const GM_SKILL = "barbarians-of-lemuria-dungeon-master";
@@ -124,6 +125,7 @@ export class GmSession extends EventEmitter<GmEvents> {
             drawMap: this.opts.drawMap,
             updateMap: this.opts.updateMap,
             drawInventory: this.opts.drawInventory,
+            drawPicture: this.opts.drawPicture,
           }),
         },
         strictMcpConfig: true,

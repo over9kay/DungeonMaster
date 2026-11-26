@@ -1,0 +1,210 @@
+import { useEffect, useRef, useState } from "preact/hooks";
+import type { AccountLine, AccountsInfo, ClientMsg, KeyService } from "../../shared/protocol.ts";
+
+const STATE_WORD: Record<AccountLine["state"], string> = { ok: "Ready", missing: "Not set up", bad: "Problem", unknown: "Not checked" };
+
+function Status({ line }: { line: AccountLine | null }) {
+  if (!line) return <span class="account-state is-unknown">Checking…</span>;
+  return <span class={`account-state is-${line.state}`}>{STATE_WORD[line.state]}</span>;
+}
+
+function Link({ href, children }: { href: string; children: string }) {
+  return (
+    <a class="btn btn-small" href={href} target="_blank" rel="noopener noreferrer">
+      {children}
+    </a>
+  );
+}
+
+/**
+ * The page for every sign-in and key the Table uses. Keys can be typed in and stored here;
+ * a stored key is never shown again, only whether it works.
+ */
+export function AccountsPanel({ accounts, send, onClose }: { accounts: AccountsInfo | null; send: (msg: ClientMsg) => boolean; onClose: () => void }) {
+  const [waiting, setWaiting] = useState(true);
+  const [cf, setCf] = useState({ accountId: "", token: "" });
+  const [az, setAz] = useState({ key: "", region: "" });
+  const [removing, setRemoving] = useState<KeyService | null>(null);
+  const closeButton = useRef<HTMLButtonElement>(null);
+  const asked = useRef(false);
+
+  useEffect(() => {
+    closeButton.current?.focus();
+    send({ type: "getAccounts" });
+    asked.current = true;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+  // An answer has arrived: what was typed is forgotten once it is stored.
+  useEffect(() => {
+    if (!asked.current || !accounts) return;
+    setWaiting(false);
+    if (accounts.said?.ok) {
+      setCf({ accountId: "", token: "" });
+      setAz({ key: "", region: "" });
+    }
+  }, [accounts]);
+
+  const ask = (msg: ClientMsg) => {
+    if (send(msg)) setWaiting(true);
+    setRemoving(null);
+  };
+  // Until the first answer of this visit, an older answer is not shown as if it were fresh.
+  const shown = waiting && !asked.current ? null : accounts;
+  const line = (name: "claude" | "chatgpt" | "cloudflare" | "azure") => (waiting ? null : (shown?.[name] ?? null));
+  const detail = (name: "claude" | "chatgpt" | "cloudflare" | "azure") => shown?.[name]?.detail ?? "";
+  const stored = (name: KeyService) => shown !== null && shown[name].state !== "missing";
+
+  const removal = (service: KeyService, name: string, loses: string) =>
+    removing === service ? (
+      <span class="account-confirm" role="alertdialog" aria-label={`Remove the ${name} key?`}>
+        Remove the {name} key from this PC? {loses}
+        <button type="button" class="btn btn-small btn-danger" onClick={() => ask({ type: "removeKey", service })}>
+          Yes, remove it
+        </button>
+        <button type="button" class="btn btn-small" onClick={() => setRemoving(null)}>
+          Keep it
+        </button>
+      </span>
+    ) : (
+      stored(service) && (
+        <button type="button" class="btn btn-small" disabled={waiting} onClick={() => setRemoving(service)}>
+          Remove key
+        </button>
+      )
+    );
+
+  return (
+    <div class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Accounts and keys" onClick={(e) => e.target === e.currentTarget && onClose()}>
+      <div class="accounts">
+        <header>
+          <h2>Accounts &amp; keys</h2>
+          <div class="accounts-head-actions">
+            <button type="button" class="btn btn-small" disabled={waiting} onClick={() => ask({ type: "getAccounts" })}>
+              {waiting ? "Checking…" : "Check again"}
+            </button>
+            <button type="button" class="btn btn-small" ref={closeButton} onClick={onClose}>
+              Close
+            </button>
+          </div>
+        </header>
+        <p class="accounts-intro">
+          Everything the Table uses. Nothing here is billed per use: the Game Master and ChatGPT run on your subscriptions, Cloudflare and Azure on their free
+          allowances. A key you store stays on this PC and is never shown again.
+        </p>
+        {shown?.said && !waiting && (
+          <p class={`accounts-said ${shown.said.ok ? "" : "is-error"}`} role="status">
+            {shown.said.text}
+          </p>
+        )}
+
+        <section class="account">
+          <div class="account-head">
+            <h3>Claude</h3>
+            <span class="account-use">the Game Master</span>
+            <Status line={line("claude")} />
+          </div>
+          <p>{detail("claude")}</p>
+          <p class="account-how">
+            The Table uses the Claude sign-in of this PC; no developer key is used. Your plan and how much of it is left are on Claude's own page. Which model
+            plays the GM is the "GM" menu in the bar at the top.
+          </p>
+          <div class="account-actions">
+            <Link href="https://claude.ai/settings">Open Claude's settings</Link>
+          </div>
+        </section>
+
+        <section class="account">
+          <div class="account-head">
+            <h3>ChatGPT</h3>
+            <span class="account-use">the best pictures, slowly</span>
+            <Status line={line("chatgpt")} />
+          </div>
+          <p>{detail("chatgpt")}</p>
+          <p class="account-how">Pictures are made through the Codex app's sign-in on this PC. To sign in, or to change the account, open the Codex app.</p>
+          <div class="account-actions">
+            <Link href="https://chatgpt.com/">Open ChatGPT</Link>
+          </div>
+        </section>
+
+        <section class="account">
+          <div class="account-head">
+            <h3>Cloudflare</h3>
+            <span class="account-use">quick pictures</span>
+            <Status line={line("cloudflare")} />
+          </div>
+          <p>{detail("cloudflare")}</p>
+          <form
+            class="account-form"
+            autocomplete="off"
+            onSubmit={(e) => {
+              e.preventDefault();
+              ask({ type: "saveKey", service: "cloudflare", accountId: cf.accountId, token: cf.token });
+            }}
+          >
+            <label>
+              Account ID
+              <input type="text" value={cf.accountId} spellcheck={false} autocomplete="off" placeholder="32 letters and digits" onInput={(e) => setCf({ ...cf, accountId: (e.target as HTMLInputElement).value })} />
+            </label>
+            <label>
+              API token
+              <input type="password" value={cf.token} autocomplete="new-password" placeholder={stored("cloudflare") ? "stored; type a new one to replace it" : "paste the token"} onInput={(e) => setCf({ ...cf, token: (e.target as HTMLInputElement).value })} />
+            </label>
+            <button type="submit" class="btn btn-small" disabled={waiting || !cf.accountId.trim() || !cf.token.trim()}>
+              Store key
+            </button>
+          </form>
+          <div class="account-actions">
+            <Link href="https://dash.cloudflare.com/">Open Cloudflare</Link>
+            {removal("cloudflare", "Cloudflare", "Quick pictures then come from this PC only.")}
+          </div>
+        </section>
+
+        <section class="account">
+          <div class="account-head">
+            <h3>Microsoft Azure</h3>
+            <span class="account-use">natural narrator voices</span>
+            <Status line={line("azure")} />
+          </div>
+          <p>{detail("azure")}</p>
+          <form
+            class="account-form"
+            autocomplete="off"
+            onSubmit={(e) => {
+              e.preventDefault();
+              ask({ type: "saveKey", service: "azure", key: az.key, region: az.region });
+            }}
+          >
+            <label>
+              Speech key
+              <input type="password" value={az.key} autocomplete="new-password" placeholder={stored("azure") ? "stored; type a new one to replace it" : "paste KEY 1"} onInput={(e) => setAz({ ...az, key: (e.target as HTMLInputElement).value })} />
+            </label>
+            <label>
+              Region
+              <input type="text" value={az.region} spellcheck={false} autocomplete="off" placeholder="e.g. westeurope" onInput={(e) => setAz({ ...az, region: (e.target as HTMLInputElement).value })} />
+            </label>
+            <button type="submit" class="btn btn-small" disabled={waiting || !az.key.trim() || !az.region.trim()}>
+              Store key
+            </button>
+          </form>
+          <div class="account-actions">
+            <Link href="https://portal.azure.com/">Open Azure</Link>
+            {removal("azure", "Azure", "The narrator then speaks with the voices on this PC.")}
+          </div>
+        </section>
+
+        <section class="account">
+          <div class="account-head">
+            <h3>This PC</h3>
+            <span class="account-use">no account needed</span>
+          </div>
+          <p>
+            Pictures on this PC: {shown ? (shown.thisPc.pictures ? "installed" : "not installed") : "…"}. Listening and the standard voices:{" "}
+            {shown ? (shown.thisPc.speech ? "installed" : "not running") : "…"}. The GM's own drawings and maps need nothing at all.
+          </p>
+        </section>
+      </div>
+    </div>
+  );
+}

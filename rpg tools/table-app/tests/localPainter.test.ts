@@ -296,3 +296,11 @@ test("without the ChatGPT painter installed nothing changes", async () => {
   expect(String(await a.painter.generate(req({ quality: "fine" })))).toBe("CLOUD");
   expect(a.calls).toEqual(["cloud fine"]);
 });
+
+test("with the GM's own drawings chosen, a hero portrait is still painted by the quick painters", async () => {
+  const { painter, calls } = switching({ source: "claude" });
+  expect(painter.info().source).toBe("claude");
+  await painter.generate(req({ portrait: true }));
+  expect(calls).toEqual(["cloud"]);
+  expect(painter.waitNote({ quality: "fine" })).toBeNull();
+});

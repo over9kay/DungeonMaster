@@ -12,7 +12,8 @@ import { CodexPainter } from "./pictures/codexPainter.ts";
 import { VoiceRouter } from "./voices.ts";
 import { AzureVoice, readAzureKey } from "./azureVoice.ts";
 import { query } from "@anthropic-ai/claude-agent-sdk";
-import { GmModels, fetchModels } from "./models.ts";
+import { GmModels, fetchAccount, fetchModels } from "./models.ts";
+import { Accounts, checkChatgpt, checkClaude } from "./accounts.ts";
 import { SpeechService } from "./speechService.ts";
 import { CloudflarePainter, readKey } from "./pictures/cloudflare.ts";
 import { resolvePicture } from "./pictures/files.ts";
@@ -38,30 +39,66 @@ const settings = loadSettings();
 // Pictures come from Cloudflare's free tier, from this PC's graphics card, or from Cloudflare
 // first and this PC when that fails. The choice is made in the window and remembered.
 const localPainter = new LocalPainter({ dir: LOCAL_PICTURES_DIR, port: LOCAL_PICTURES_PORT });
+const CLOUDFLARE_ENV = path.join(APP, "cloudflare.env");
+const AZURE_ENV = path.join(APP, "azure.env");
+const CODEX_BIN = path.join(APP, "node_modules", "@openai", "codex", "bin", "codex.js");
+const codexPainter = new CodexPainter({ bin: CODEX_BIN });
 const painter = new SwitchingPainter({
   source: settings.pictures,
   // The key file is read on every picture, so filling it in needs no restart.
-  cloud: new CloudflarePainter({ key: () => readKey(path.join(APP, "cloudflare.env")) }),
+  cloud: new CloudflarePainter({ key: () => readKey(CLOUDFLARE_ENV) }),
   local: localPainter,
   // The best pictures, slowly: OpenAI's Codex on this PC's ChatGPT sign-in.
-  chat: new CodexPainter({ bin: path.join(APP, "node_modules", "@openai", "codex", "bin", "codex.js") }),
+  chat: codexPainter,
   onSource: (pictures) => saveSettings({ pictures }),
 });
 process.on("exit", () => localPainter.stop());
 
 // Speech: a local Python service for listening and for the narrator's voices.
 const speech = new SpeechService({ dir: SPEECH_DIR, port: SPEECH_PORT });
+const azureVoice = new AzureVoice({ key: () => readAzureKey(AZURE_ENV), usageFile: path.join(APP, "azure-usage.json") });
 const voiceRouter = new VoiceRouter({
   chosen: settings.voices,
   onChange: (voices) => saveSettings({ voices }),
   piper: speech,
   // Natural-sounding voices from Microsoft Azure's free tier, offered once azure.env is filled in.
-  online: new AzureVoice({ key: () => readAzureKey(path.join(APP, "azure.env")), usageFile: path.join(APP, "azure-usage.json") }),
+  online: azureVoice,
   onProblem: (text) => table.tell(text),
 });
 
 // Which Claude model plays the GM: chosen in the window, changeable while playing, remembered.
 const gmModels = new GmModels({ chosen: settings.model, onChange: (model) => saveSettings({ model }) });
+
+/** What "codex login status" prints. The sign-in file itself is never read. */
+function codexLoginStatus(): Promise<string> {
+  return new Promise((resolve, reject) => {
+    let out = "";
+    const child = spawn(process.execPath, [CODEX_BIN, "login", "status"], { windowsHide: true, stdio: ["ignore", "pipe", "pipe"] });
+    const keep = (chunk: Buffer) => {
+      if (out.length < 4000) out += chunk.toString("utf8");
+    };
+    child.stdout.on("data", keep);
+    child.stderr.on("data", keep);
+    const timer = setTimeout(() => child.kill(), 15_000);
+    child.once("error", (e) => (clearTimeout(timer), reject(e)));
+    child.once("exit", () => (clearTimeout(timer), resolve(out)));
+  });
+}
+
+// The "Accounts & keys" page: the two sign-ins, the two keys, and what runs on this PC.
+const accounts = new Accounts({
+  cloudflareFile: CLOUDFLARE_ENV,
+  azureFile: AZURE_ENV,
+  claude: () => checkClaude(() => fetchAccount(query)),
+  chatgpt: () => checkChatgpt(codexPainter.installed, codexLoginStatus),
+  azureUsage: () => azureVoice.usage(),
+  thisPc: () => ({ pictures: localPainter.installed, speech: speech.status === "ready" || speech.status === "loading" }),
+  onChange: async (service) => {
+    if (service === "cloudflare") return table.announcePictures();
+    await voiceRouter.refresh();
+    table.announceVoices();
+  },
+});
 
 const sockets = new Set<WebSocket>();
 const table = new Table({
@@ -72,6 +109,7 @@ const table = new Table({
   painter,
   voices: voiceRouter,
   models: gmModels,
+  accounts,
   broadcast: (msg: ServerMsg) => {
     const data = JSON.stringify(msg);
     for (const s of sockets) if (s.readyState === WebSocket.OPEN) s.send(data);
@@ -186,7 +224,7 @@ wss.on("connection", (ws) => {
     }
     if (!msg || typeof msg.type !== "string") return;
     // A reply can take minutes; sending a round must not block later messages such as "stop".
-    if (msg.type === "sendRound" || msg.type === "startEvening") {
+    if (msg.type === "sendRound" || msg.type === "startEvening" || msg.type === "getAccounts" || msg.type === "saveKey" || msg.type === "removeKey") {
       void table.handle(msg).catch((e) => console.error("table error:", e));
     } else {
       queue = queue.then(() => table.handle(msg)).catch((e) => console.error("table error:", e));

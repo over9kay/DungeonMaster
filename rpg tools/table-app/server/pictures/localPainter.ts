@@ -135,7 +135,8 @@ export class LocalPainter {
   }
 }
 
-const SOURCES: PictureSource[] = ["auto", "cloudflare", "local", "chatgpt"];
+// With "claude" the GM draws the scenes itself; only hero portraits still come to a painter, as in automatic.
+const SOURCES: PictureSource[] = ["auto", "cloudflare", "local", "chatgpt", "claude"];
 const CHAT_WAIT = "ChatGPT is painting this one. It takes a minute or two.";
 const CLOUD_PAUSE_MS = 30 * 60 * 1000;
 

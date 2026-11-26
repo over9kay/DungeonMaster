@@ -20,7 +20,8 @@ export interface DescribeHeroArgs {
   label: string;
   looks: string;
 }
-export type PictureOutcome = { ok: true; caption: string } | { ok: false; message: string };
+/** `instead`: not a failure to tell the players about, but a pointer to the tool to use instead. */
+export type PictureOutcome = { ok: true; caption: string } | { ok: false; message: string; instead?: boolean };
 
 export interface PictureHooks {
   paint?: (args: PaintArgs) => Promise<PictureOutcome>;
@@ -30,10 +31,12 @@ export interface PictureHooks {
   updateMap?: (change: unknown) => Promise<PictureOutcome>;
   /** Draws a sheet of what the heroes carry, from the GM's own little drawings. */
   drawInventory?: (sheet: unknown) => Promise<PictureOutcome>;
+  /** Draws a scene from the GM's own shapes. */
+  drawPicture?: (drawing: unknown) => Promise<PictureOutcome>;
 }
 
 const answer = (out: PictureOutcome, done: string) => ({
-  content: [{ type: "text" as const, text: out.ok ? `${done} Caption: "${out.caption}".` : `No picture: ${out.message} Carry on with the story in words.` }],
+  content: [{ type: "text" as const, text: out.ok ? `${done} Caption: "${out.caption}".` : out.instead ? out.message : `No picture: ${out.message} Carry on with the story in words.` }],
   isError: !out.ok,
 });
 
@@ -171,6 +174,57 @@ export function makeTableToolServer(hooks: PictureHooks) {
             .max(8),
         },
         async (args) => answer(await drawInventory(args), "The inventory sheet is drawn and the players see it now."),
+      ),
+    );
+  }
+
+  if (hooks.drawPicture) {
+    const drawPicture = hooks.drawPicture;
+    const colours =
+      "A colour word or #rrggbb. Words: sky, night, dusk, dawn, moon, sun, cloud, sand, grass, jungle, earth, mud, snow, sea, water, lava, flame, stone, darkstone, marble, wood, darkwood, " +
+      "skin, paleskin, darkskin, leather, fur, cloth, bone, parchment, steel, iron, silver, gold, bronze, copper, rust, blood, shadow, red, blue, green, purple, yellow, orange, brown, black, white, grey.";
+    const sceneShape = z.object({
+      shape: z
+        .enum(["rect", "ellipse", "circle", "line", "polygon", "curve", "blob"])
+        .describe("polygon: straight-edged outline through `points`. blob: the same but softly rounded (bodies, heads of beasts, hills, clouds, cloaks). curve: a soft open line through `points` (serpents, tentacles, ropes, rivers, arms; make it thick with `width`)."),
+      x: z.number().optional().describe("rect, ellipse, circle: left edge of the box it fills. line: where it starts."),
+      y: z.number().optional().describe("rect, ellipse, circle: top edge. line: where it starts."),
+      w: z.number().optional().describe("rect, ellipse: width. circle: its diameter."),
+      h: z.number().optional().describe("rect, ellipse: height."),
+      x2: z.number().optional().describe("line: where it ends."),
+      y2: z.number().optional().describe("line: where it ends."),
+      points: z.array(z.array(z.number()).length(2)).max(40).optional().describe("polygon, blob, curve: the points it runs through, e.g. [[10,90],[40,60],[80,90]]."),
+      fill: z.string().optional().describe(`Inside colour, or none. ${colours}`),
+      stroke: z.string().optional().describe("Outline colour (default dark ink), or none. For line and curve this is their colour."),
+      width: z.number().optional().describe("Thickness of the outline (default 0.6), or of a line or curve (default 1.5; a serpent's body may be 8)."),
+      rotate: z.number().optional().describe("rect and ellipse: degrees to turn it around its own middle."),
+      opacity: z.number().optional().describe("0.1 to 1. Low values for glows, mist, shadows and light falling in."),
+    });
+    tools.push(
+      tool(
+        "draw_picture",
+        "Draws a picture yourself and shows it to the players: a scene, a place, a creature, a person, a thing, built by you from basic shapes in a clear storybook style. It appears at once, costs nothing and has no limit. " +
+          "Use it when the players ask you to draw or sketch something yourself, and for every picture while the table's pictures are switched to your own drawings. " +
+          "The canvas is 160 wide and 100 high (format wide), 100 x 100 (square) or 100 wide and 140 high (tall); x runs to the right and y DOWN, from 0,0 at the top left. Shapes may run off the edge. " +
+          "Later shapes lie on top of earlier ones, so work from the back to the front: sky (the background), far things, the ground, the middle, then the figures in front, then small details and highlights. " +
+          "Build each figure from a handful of shapes: a body blob, a head circle, hair, limbs as thick lines or curves, a weapon as a line, a shield as a circle. Make the main subject big, a third of the picture or more. " +
+          "40 to 90 shapes make a good picture; a glow is a big faint circle (opacity 0.15) behind a light. Unlike the painter, you can write: use `labels` for names or signs when that helps. " +
+          "Not for maps (draw_map) or for what the heroes carry (draw_inventory).",
+        {
+          title: z.string().min(1).max(80).describe("Caption written under the picture, in the players' language."),
+          format: z.enum(["wide", "square", "tall"]).optional().describe("wide for scenes (default), square for portraits and things, tall for towers and standing figures."),
+          background: z
+            .object({ top: z.string().describe("Colour at the top."), bottom: z.string().optional().describe("Colour at the bottom; the two blend into each other.") })
+            .optional()
+            .describe("What fills the picture behind everything: a sky from top to bottom, or a wall colour. E.g. top night, bottom dusk."),
+          shapes: z.array(sceneShape).min(3).max(160).describe("The picture, back to front."),
+          labels: z
+            .array(z.object({ x: z.number(), y: z.number(), text: z.string().max(40), size: z.number().optional().describe("Height of the writing, 2.5 to 9 (default 4)."), colour: z.string().optional() }))
+            .max(10)
+            .optional()
+            .describe("Real, readable writing in the picture, centred on x,y: a name under a figure, a word on a sign."),
+        },
+        async (args) => answer(await drawPicture(args), "The picture is drawn and the players see it now."),
       ),
     );
   }

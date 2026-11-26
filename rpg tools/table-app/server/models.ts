@@ -83,10 +83,10 @@ export class GmModels {
 }
 
 /**
- * Asks Claude which models this PC's login offers. No message is sent, so it uses none of
- * the allowance.
+ * Asks the Claude program on this PC a question about itself. No message is sent, so it uses
+ * none of the allowance.
  */
-export async function fetchModels(queryFn: (args: any) => any): Promise<unknown> {
+async function askClaude<T>(queryFn: (args: any) => any, ask: (q: any) => Promise<T>): Promise<T> {
   let release!: () => void;
   const hold = new Promise<void>((r) => (release = r));
   async function* nothing(): AsyncGenerator<never> {
@@ -94,10 +94,20 @@ export async function fetchModels(queryFn: (args: any) => any): Promise<unknown>
   }
   const q = queryFn({ prompt: nothing(), options: { settingSources: [], tools: [], strictMcpConfig: true, settings: { disableAllHooks: true } } });
   try {
-    return await q.supportedModels();
+    return await ask(q);
   } finally {
     release();
     // Ends the helper program that answered.
     void Promise.resolve(q.return?.(undefined)).catch(() => {});
   }
+}
+
+/** Which models this PC's login offers. */
+export function fetchModels(queryFn: (args: any) => any): Promise<unknown> {
+  return askClaude(queryFn, (q) => q.supportedModels());
+}
+
+/** Which sign-in and plan Claude runs on here. */
+export function fetchAccount(queryFn: (args: any) => any): Promise<unknown> {
+  return askClaude(queryFn, (q) => q.accountInfo());
 }

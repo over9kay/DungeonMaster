@@ -1,12 +1,12 @@
 import DOMPurify from "dompurify";
 import { marked } from "marked";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
-import { GROUP_LANE, type ChatItem, type ClientMsg, type Lane, type PictureSource } from "../../shared/protocol.ts";
+import { GROUP_LANE, type ChatItem, type ClientMsg, type Lane } from "../../shared/protocol.ts";
 import { heroForLane } from "../sheet.ts";
-import { canSend, clearSent, openSheet, roundEntries, setRoundText, type UiState } from "../store.ts";
+import { canSend, choosePicture, clearSent, openSheet, pictureHistory, roundEntries, setRoundText, type HistoryEntry, type UiState } from "../store.ts";
 import { sendsRound } from "../talkKeys.ts";
 import type { Speech } from "../useSpeech.ts";
-import { VoicePanel } from "./VoicePanel.tsx";
+import { OptionsBar } from "./OptionsBar.tsx";
 
 type SetState = (update: (s: UiState) => UiState) => void;
 interface Props {
@@ -32,23 +32,135 @@ function GmMessage({ item }: { item: Extract<ChatItem, { kind: "gm" }> }) {
 
 type Picture = Extract<ChatItem, { kind: "picture" }>;
 
-function Lightbox({ picture, onClose }: { picture: Picture; onClose: () => void }) {
+/** A picture opened large, with the way to the one before and after it in the history. */
+function Lightbox({ history, id, onMove, onClose }: { history: HistoryEntry[]; id: string; onMove: (id: string) => void; onClose: () => void }) {
+  const at = history.findIndex((h) => h.id === id);
+  const picture = history[at];
+  const step = useRef<(by: number) => void>(() => {});
+  step.current = (by) => {
+    const next = history[at + by];
+    if (next) onMove(next.id);
+  };
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+      else if (e.key === "ArrowLeft") step.current(-1);
+      else if (e.key === "ArrowRight") step.current(1);
+    };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, []);
+  if (!picture) return null;
+  const arrow = (by: number, label: string, sign: string) => (
+    <button
+      type="button"
+      class={`lightbox-step ${by < 0 ? "is-back" : "is-on"}`}
+      disabled={!history[at + by]}
+      aria-label={label}
+      title={label}
+      onClick={(e) => {
+        e.stopPropagation();
+        step.current(by);
+      }}
+    >
+      {sign}
+    </button>
+  );
   return (
     <div class="modal-backdrop lightbox" role="dialog" aria-modal="true" aria-label={picture.caption} onClick={onClose}>
+      {arrow(-1, "The picture before this one (left arrow key)", "‹")}
       <figure>
         <img src={picture.url} alt={picture.caption} />
-        <figcaption>{picture.caption} · click anywhere or press Esc to close</figcaption>
+        <figcaption>
+          {picture.caption} · {at + 1} of {history.length} · click anywhere or press Esc to close
+        </figcaption>
       </figure>
+      {arrow(1, "The picture after this one (right arrow key)", "›")}
     </div>
   );
 }
 
-function Chat({ state, onZoom }: { state: UiState; onZoom: (picture: Picture) => void }) {
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+/** "2026-11-26" as "26 November 2026"; the portraits' folder as "Heroes". */
+function groupLabel(group: string): string {
+  if (group === "heroes") return "Heroes";
+  const m = group.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  return m && MONTHS[Number(m[2]) - 1] ? `${Number(m[3])} ${MONTHS[Number(m[2]) - 1]} ${m[1]}` : group || "Other";
+}
+
+/** The Map & pictures panel: the chosen picture large, and below it everything posted so far. */
+function PicturePanel({ history, shown, onChoose, onZoom }: { history: HistoryEntry[]; shown: HistoryEntry | null; onChoose: (id: string | null) => void; onZoom: (id: string) => void }) {
+  const at = shown ? history.findIndex((h) => h.id === shown.id) : -1;
+  const strip = useRef<HTMLDivElement>(null);
+  // The chosen picture's small copy is kept in view in the list.
+  useEffect(() => {
+    strip.current?.querySelector(".thumb.is-shown")?.scrollIntoView({ block: "nearest" });
+  }, [shown?.id]);
+  if (!shown) {
+    return (
+      <div class="side-empty">
+        <p>No picture yet.</p>
+        <p class="hint">Ask the GM for a map of where you are, or to paint a scene, a place or your hero.</p>
+      </div>
+    );
+  }
+  // Newest day first, and within a day the newest first: what was just posted is at the top.
+  const groups: { name: string; entries: HistoryEntry[] }[] = [];
+  for (const entry of [...history].reverse()) {
+    const last = groups.at(-1);
+    if (last && last.name === entry.group) last.entries.push(entry);
+    else groups.push({ name: entry.group, entries: [entry] });
+  }
+  return (
+    <>
+      <figure class="side-picture">
+        <button type="button" class="picture-button" onClick={() => onZoom(shown.id)} aria-label={`Enlarge picture: ${shown.caption}`}>
+          <img src={shown.url} alt={shown.caption} />
+        </button>
+        <figcaption>{shown.caption}</figcaption>
+      </figure>
+      <nav class="history-nav" aria-label="Go through the pictures">
+        <button type="button" class="btn btn-small" disabled={at <= 0} title="The one before" aria-label="The picture before this one" onClick={() => onChoose(history[at - 1].id)}>
+          ‹
+        </button>
+        <span>
+          {at + 1} of {history.length}
+        </span>
+        <button type="button" class="btn btn-small" disabled={at >= history.length - 1} title="The one after" aria-label="The picture after this one" onClick={() => onChoose(history[at + 1].id)}>
+          ›
+        </button>
+        <button type="button" class="btn btn-small" disabled={at >= history.length - 1} title="Back to the newest picture or map" onClick={() => onChoose(null)}>
+          Newest
+        </button>
+      </nav>
+      <div class="history" ref={strip} aria-label="Everything posted so far">
+        {groups.map((g, i) => (
+          <section key={`${g.name}-${i}`}>
+            <h3>{groupLabel(g.name)}</h3>
+            <div class="thumbs">
+              {g.entries.map((entry) => (
+                <button
+                  type="button"
+                  class={`thumb ${entry.id === shown.id ? "is-shown" : ""}`}
+                  key={entry.id}
+                  title={entry.caption}
+                  aria-label={`Show: ${entry.caption}`}
+                  aria-current={entry.id === shown.id}
+                  onClick={() => onChoose(entry.id)}
+                >
+                  <img src={entry.url} alt="" loading="lazy" />
+                  <span>{entry.caption}</span>
+                </button>
+              ))}
+            </div>
+          </section>
+        ))}
+      </div>
+    </>
+  );
+}
+
+function Chat({ state, onZoom }: { state: UiState; onZoom: (id: string) => void }) {
   const box = useRef<HTMLDivElement>(null);
   const stick = useRef(true);
   const lastItem = state.chat.at(-1);
@@ -86,7 +198,7 @@ function Chat({ state, onZoom }: { state: UiState; onZoom: (picture: Picture) =>
         if (item.kind === "picture") {
           return (
             <figure class="msg msg-picture" key={item.id}>
-              <button type="button" class="picture-button" onClick={() => onZoom(item)} aria-label={`Enlarge picture: ${item.caption}`}>
+              <button type="button" class="picture-button" onClick={() => onZoom(item.id)} aria-label={`Enlarge picture: ${item.caption}`}>
                 <img
                   src={item.url}
                   alt={item.caption}
@@ -227,15 +339,12 @@ function GroupBox({ state, setState, speech }: { state: UiState; setState: SetSt
 export function TableScreen({ state, setState, send, speech }: Props) {
   const sendButton = useRef<HTMLButtonElement>(null);
   const [leaving, setLeaving] = useState(false);
-  const [choosingVoices, setChoosingVoices] = useState(false);
-  const [zoomed, setZoomed] = useState<Picture | null>(null);
-  // The side panel shows the map that just changed, or else the newest picture.
-  const latestPicture =
-    state.chat.find((c): c is Picture => c.kind === "picture" && c.id === state.focusPicture) ??
-    state.chat.findLast((c): c is Picture => c.kind === "picture") ??
-    null;
-  // A map that is open large keeps up with its updates.
-  const zoomedNow = zoomed ? (state.chat.find((c): c is Picture => c.kind === "picture" && c.id === zoomed.id) ?? zoomed) : null;
+  /** Id of the picture that is open large. */
+  const [zoomed, setZoomed] = useState<string | null>(null);
+  const history = useMemo(() => pictureHistory(state), [state.gallery, state.chat]);
+  // The side panel shows the chosen picture, the map that just changed, or else the newest.
+  const shown = history.find((h) => h.id === state.focusPicture) ?? history.at(-1) ?? null;
+  const choose = (id: string | null) => setState((s) => choosePicture(s, id));
   // Always the newest state, so a key pressed right after typing never sends an older round.
   const latest = useRef(state);
   latest.current = state;
@@ -284,93 +393,12 @@ export function TableScreen({ state, setState, send, speech }: Props) {
       <header class="topbar">
         <div class="brand">The Lemuria Table</div>
         <h1 class="saga-title">{state.saga}</h1>
-        <div class="topbar-actions">
-          <button
-            type="button"
-            class={`btn btn-small btn-toggle ${speech.micOn ? "is-on" : ""}`}
-            disabled={!speech.ready}
-            aria-pressed={speech.micOn}
-            title={speech.ready ? "Players talk by holding their number key" : speech.reason}
-            onClick={() => speech.setMicOn(!speech.micOn)}
-          >
-            Mic: {speech.micOn ? "on" : "off"}
-          </button>
-          <button
-            type="button"
-            class={`btn btn-small btn-toggle ${speech.voiceOn ? "is-on" : ""}`}
-            disabled={!speech.ready}
-            aria-pressed={speech.voiceOn}
-            title={speech.ready ? "The GM reads the story aloud" : speech.reason}
-            onClick={() => speech.setVoiceOn(!speech.voiceOn)}
-          >
-            GM voice: {speech.voiceOn ? "on" : "off"}
-          </button>
-          {speech.ready && state.voices && state.voices.options.length > 0 && (
-            <button
-              type="button"
-              class={`btn btn-small btn-toggle ${choosingVoices ? "is-on" : ""}`}
-              aria-expanded={choosingVoices}
-              title="Choose the narrator's voice for German and for English"
-              onClick={() => setChoosingVoices(!choosingVoices)}
-            >
-              Voices
+        <OptionsBar state={state} send={send} speech={speech}>
+          {history.length > 0 && (
+            <button type="button" class="btn btn-small only-narrow" title="Look through the maps and pictures" onClick={() => setZoomed((shown ?? history.at(-1)!).id)}>
+              Pictures ({history.length})
             </button>
           )}
-          {speech.voiceOn && (
-            <label class="speed" title="How fast the GM speaks">
-              <input
-                type="range"
-                min="0.7"
-                max="1.4"
-                step="0.05"
-                value={speech.speed}
-                aria-label="GM voice speed"
-                onInput={(e) => speech.setSpeed(Number((e.target as HTMLInputElement).value))}
-              />
-              <span>{speech.speed.toFixed(2).replace(/0$/, "")}×</span>
-            </label>
-          )}
-          {state.pictures && (state.pictures.cloudflare || state.pictures.local || state.pictures.chatgpt) && (
-            <label class="picture-source" title="Where pictures are painted. Automatic: Cloudflare, and ChatGPT for fine pictures. Cloudflare: quick, about 80 a day. ChatGPT: the best pictures, a minute or two each. This PC: simpler pictures, no limit.">
-              Pictures
-              <select
-                value={state.pictures.source}
-                aria-label="Where pictures are painted"
-                onChange={(e) => send({ type: "setPictureSource", source: (e.target as HTMLSelectElement).value as PictureSource })}
-              >
-                <option value="auto">Automatic</option>
-                <option value="cloudflare" disabled={!state.pictures.cloudflare}>
-                  Cloudflare
-                </option>
-                {state.pictures.chatgpt && <option value="chatgpt">ChatGPT (best, slow)</option>}
-                <option value="local" disabled={!state.pictures.local}>
-                  This PC
-                </option>
-              </select>
-            </label>
-          )}
-          {state.model && (
-            <label
-              class="picture-source"
-              title={`Which Claude model plays the Game Master. A change counts from the GM's next reply; the story carries on. ${
-                state.model.options.find((o) => o.id === state.model!.chosen)?.note ?? ""
-              }`}
-            >
-              GM
-              <select
-                value={state.model.chosen}
-                aria-label="Which Claude model plays the Game Master"
-                onChange={(e) => send({ type: "setModel", model: (e.target as HTMLSelectElement).value })}
-              >
-                {state.model.options.map((o) => (
-                  <option value={o.id} key={o.id} title={o.note}>
-                    {o.label}
-                  </option>
-                ))}
-              </select>
-            </label>
-          )}
-          {!speech.ready && state.speech.status !== "off" && <span class="leave-note">{speech.reason}</span>}
           {leaving ? (
             <>
               <span class="leave-note">Saved. You can resume later.</span>
@@ -386,30 +414,18 @@ export function TableScreen({ state, setState, send, speech }: Props) {
               Leave table
             </button>
           )}
-        </div>
+        </OptionsBar>
       </header>
-
-      {choosingVoices && state.voices && <VoicePanel voices={state.voices} send={send} onClose={() => setChoosingVoices(false)} />}
 
       <Chat state={state} onZoom={setZoomed} />
 
       <aside class="side">
-        <h2>Map &amp; pictures</h2>
-        {latestPicture ? (
-          <figure class="side-picture">
-            <button type="button" class="picture-button" onClick={() => setZoomed(latestPicture)} aria-label={`Enlarge picture: ${latestPicture.caption}`}>
-              <img src={latestPicture.url} alt={latestPicture.caption} />
-            </button>
-            <figcaption>{latestPicture.caption}</figcaption>
-          </figure>
-        ) : (
-          <div class="side-empty">
-            <p>No picture yet.</p>
-            <p class="hint">Ask the GM for a map of where you are, or to paint a scene, a place or your hero.</p>
-          </div>
-        )}
+        <h2>
+          Map &amp; pictures {history.length > 0 && <span class="count">{history.length}</span>}
+        </h2>
+        <PicturePanel history={history} shown={shown} onChoose={choose} onZoom={setZoomed} />
       </aside>
-      {zoomedNow && <Lightbox picture={zoomedNow} onClose={() => setZoomed(null)} />}
+      {zoomed && history.some((h) => h.id === zoomed) && <Lightbox history={history} id={zoomed} onMove={setZoomed} onClose={() => setZoomed(null)} />}
 
       <section class="round" aria-label="This round">
         <h2>This round</h2>

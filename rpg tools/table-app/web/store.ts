@@ -1,4 +1,4 @@
-import { GROUP_LANE, type CampaignInfo, type ChatItem, type Lane, type Party, type RoundEntry, type PicturesInfo, type ServerMsg, type SpeechInfo, type VoicesInfo, type GmModelInfo } from "../shared/protocol.ts";
+import { GROUP_LANE, type CampaignInfo, type ChatItem, type Lane, type Party, type RoundEntry, type PicturesInfo, type ServerMsg, type SpeechInfo, type VoicesInfo, type GmModelInfo, type AccountsInfo, type GalleryItem } from "../shared/protocol.ts";
 
 export interface UiState {
   screen: "connecting" | "setup" | "table";
@@ -7,6 +7,14 @@ export interface UiState {
   setupError: string | null;
   /** Changes with every refusal, even when the text is the same. */
   setupErrorId: string | null;
+  /** Something worth knowing on the start page that is not a refusal (a voice that fell back). */
+  setupNote: string | null;
+  /** The accounts and keys, once asked for. */
+  accounts: AccountsInfo | null;
+  /** Pictures of earlier evenings of the running campaign, oldest first. */
+  gallery: GalleryItem[];
+  /** True while the players look at an older picture: a map that moves does not pull them away. */
+  browsing: boolean;
   saga: string;
   lanes: Lane[];
   chat: ChatItem[];
@@ -37,6 +45,10 @@ export const initialState: UiState = {
   sendImmediately: false,
   setupError: null,
   setupErrorId: null,
+  setupNote: null,
+  accounts: null,
+  gallery: [],
+  browsing: false,
   saga: "",
   lanes: [],
   chat: [],
@@ -74,6 +86,7 @@ export function applyServer(state: UiState, msg: ServerMsg): UiState {
         pictures: msg.pictures,
         voices: msg.voices,
         model: msg.model,
+        accounts: state.accounts,
       };
     case "evening":
       return {
@@ -89,6 +102,8 @@ export function applyServer(state: UiState, msg: ServerMsg): UiState {
         pictures: msg.pictures,
         voices: msg.voices,
         model: msg.model,
+        gallery: Array.isArray(msg.gallery) ? msg.gallery : [],
+        browsing: false,
         // After a reload: the current map if there is one, else the newest picture.
         focusPicture:
           (msg.chat.findLast((c) => c.kind === "picture" && c.url.split("?")[0].toLowerCase().endsWith(".svg")) ??
@@ -108,6 +123,8 @@ export function applyServer(state: UiState, msg: ServerMsg): UiState {
       return { ...state, voices: msg.voices };
     case "model":
       return { ...state, model: msg.model };
+    case "accounts":
+      return { ...state, accounts: msg.accounts };
     case "say":
       // Spoken by the voice player, not part of what is shown.
       return state;
@@ -115,13 +132,18 @@ export function applyServer(state: UiState, msg: ServerMsg): UiState {
       return { ...state, party: msg.party, lanes: msg.lanes };
     case "notice":
       if (state.screen !== "table") {
-        return msg.item.kind === "notice" ? { ...state, setupError: msg.item.text, setupErrorId: msg.item.id } : state;
+        if (msg.item.kind !== "notice") return state;
+        // Only a refusal is shown as a problem; anything else is a quiet note.
+        if (msg.item.level !== "error") return { ...state, setupNote: msg.item.text };
+        return { ...state, setupError: msg.item.text, setupErrorId: msg.item.id };
       }
       if (state.chat.some((c) => c.id === msg.item.id)) return state;
       return {
         ...state,
         chat: [...state.chat, msg.item],
         focusPicture: msg.item.kind === "picture" ? msg.item.id : state.focusPicture,
+        // A new picture is news: it is shown, whatever was being looked at.
+        browsing: msg.item.kind === "picture" ? false : state.browsing,
       };
     case "itemUpdate": {
       if (state.screen !== "table") return state;
@@ -130,7 +152,7 @@ export function applyServer(state: UiState, msg: ServerMsg): UiState {
       return {
         ...state,
         chat: known ? state.chat.map((c) => (c.id === item.id ? item : c)) : [...state.chat, item],
-        focusPicture: item.kind === "picture" ? item.id : state.focusPicture,
+        focusPicture: item.kind === "picture" && !state.browsing ? item.id : state.focusPicture,
       };
     }
   }
@@ -187,4 +209,50 @@ export function openSheet(state: UiState, laneId: number): UiState {
 
 export function closeSheet(state: UiState): UiState {
   return { ...state, openSheet: null };
+}
+
+/** One entry of the Map & pictures history. */
+export interface HistoryEntry {
+  id: string;
+  url: string;
+  caption: string;
+  /** The day it was made ("2026-11-26"), "heroes" for portraits, or "" when unknown. */
+  group: string;
+}
+
+const plainAddress = (url: string) => url.split("?")[0];
+function groupOf(url: string): string {
+  const parts = plainAddress(url).split("/");
+  // "/pictures/<day or heroes>/<file>"
+  return parts.length >= 4 ? decodeURIComponent(parts[2]) : "";
+}
+
+/** Everything posted so far, oldest first: earlier evenings, then this evening's chat. Nothing twice. */
+export function pictureHistory(state: Pick<UiState, "gallery" | "chat">): HistoryEntry[] {
+  const now = state.chat.filter((c): c is Extract<ChatItem, { kind: "picture" }> => c.kind === "picture");
+  // A portrait that was repainted, or a map that is in the chat: the chat's copy is the current one.
+  const latestById = new Map<string, HistoryEntry>();
+  const order: string[] = [];
+  for (const g of state.gallery) {
+    const key = plainAddress(g.url);
+    if (!latestById.has(key)) order.push(key);
+    latestById.set(key, { id: `file:${key}`, url: g.url, caption: g.caption, group: groupOf(g.url) });
+  }
+  for (const c of now) {
+    const key = plainAddress(c.url);
+    // Shown where it was posted this evening, not where the file sorts.
+    const at = order.indexOf(key);
+    if (at !== -1) order.splice(at, 1);
+    order.push(key);
+    latestById.set(key, { id: c.id, url: c.url, caption: c.caption, group: groupOf(c.url) });
+  }
+  return order.map((key) => latestById.get(key)!);
+}
+
+/** The players chose a picture in the history (null: back to the newest). */
+export function choosePicture(state: UiState, id: string | null): UiState {
+  const history = pictureHistory(state);
+  const newest = history.at(-1)?.id ?? null;
+  const chosen = id !== null && history.some((h) => h.id === id) ? id : newest;
+  return { ...state, focusPicture: chosen, browsing: chosen !== newest };
 }

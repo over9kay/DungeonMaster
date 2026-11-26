@@ -19,8 +19,8 @@ export const TOOLS_FOLDER = "rpg tools";
 export interface Settings {
   model: string | null;
   sendImmediately: boolean;
-  /** Where pictures are painted: "auto", "cloudflare" or "local". */
-  pictures: "auto" | "cloudflare" | "local" | "chatgpt";
+  /** Where pictures come from; "claude" means the GM draws them itself. */
+  pictures: "auto" | "cloudflare" | "local" | "chatgpt" | "claude";
   /** The narrator voice chosen for each language (ids as in server/voices.ts). */
   voices: { de: string; en: string };
 }
@@ -61,7 +61,7 @@ export function loadSettings(file = path.join(APP, "settings.json")): Settings {
     return {
       model: typeof raw.model === "string" && raw.model.trim() ? raw.model.trim() : null,
       sendImmediately: raw.sendImmediately === true,
-      pictures: raw.pictures === "cloudflare" || raw.pictures === "local" || raw.pictures === "chatgpt" ? raw.pictures : "auto",
+      pictures: raw.pictures === "cloudflare" || raw.pictures === "local" || raw.pictures === "chatgpt" || raw.pictures === "claude" ? raw.pictures : "auto",
       voices: {
         de: typeof raw.voices?.de === "string" ? raw.voices.de : defaultVoices.de,
         en: typeof raw.voices?.en === "string" ? raw.voices.en : defaultVoices.en,

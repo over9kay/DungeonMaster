@@ -1,12 +1,16 @@
 import { useEffect, useRef, useState } from "preact/hooks";
 import type { ClientMsg } from "../../shared/protocol.ts";
 import type { UiState } from "../store.ts";
+import type { Speech } from "../useSpeech.ts";
+import { AccountsPanel } from "./AccountsPanel.tsx";
+import { OptionsBar } from "./OptionsBar.tsx";
 
 const MAX_LANES = 6;
 const NEW = "\u0000new";
 
-export function SetupScreen({ state, send }: { state: UiState; send: (msg: ClientMsg) => boolean }) {
+export function SetupScreen({ state, send, speech }: { state: UiState; send: (msg: ClientMsg) => boolean; speech: Speech }) {
   const { campaigns } = state;
+  const [accountsOpen, setAccountsOpen] = useState(false);
   const [choice, setChoice] = useState<string>(campaigns[0]?.folder ?? NEW);
   const [heroes, setHeroes] = useState<string[]>(campaigns[0]?.heroes ?? []);
   const [players, setPlayers] = useState<string[]>([]);
@@ -70,6 +74,24 @@ export function SetupScreen({ state, send }: { state: UiState; send: (msg: Clien
   };
 
   return (
+    <div class="setup-screen">
+      <header class="topbar">
+        <div class="brand">The Lemuria Table</div>
+        <span class="setup-note" role="status">
+          {state.setupNote ?? ""}
+        </span>
+        <OptionsBar state={state} send={send} speech={speech}>
+          <button
+            type="button"
+            class={`btn btn-small btn-toggle ${accountsOpen ? "is-on" : ""}`}
+            title="The sign-ins and keys the Table uses: Claude, ChatGPT, Cloudflare and Azure"
+            onClick={() => setAccountsOpen(true)}
+          >
+            Accounts &amp; keys
+          </button>
+        </OptionsBar>
+      </header>
+      {accountsOpen && <AccountsPanel accounts={state.accounts} send={send} onClose={() => setAccountsOpen(false)} />}
     <main class="setup">
       <header class="setup-head">
         <h1>The Lemuria Table</h1>
@@ -214,5 +236,6 @@ export function SetupScreen({ state, send }: { state: UiState; send: (msg: Clien
         </button>
       </div>
     </main>
+    </div>
   );
 }
