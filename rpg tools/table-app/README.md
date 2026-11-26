@@ -34,6 +34,14 @@ Ask the GM for a picture in your own words ("paint the room", "show us the monst
 the *Latest picture* panel. Click a picture to see it large. The GM may also paint a big
 moment by itself now and then.
 
+- **Where pictures are painted** (the *Pictures* switch in the top bar):
+  - *Cloudflare*: the better pictures, heroes stay recognisable, about 12 seconds each,
+    limited to the free daily allowance.
+  - *This PC*: simpler pictures made on your own graphics card, about 4 seconds each (the
+    first one of an evening takes about 20 seconds while it loads), no limit and no filter.
+    Heroes are painted from their written looks only, so they look different each time.
+  - *Automatic* (the default): Cloudflare, and this PC whenever Cloudflare cannot paint, for
+    example when the day's allowance is used up. The chat says so when that happens.
 - **Free allowance:** roughly 70 to 95 pictures a day, from Cloudflare's free tier. It resets
   at 01:00. When it is used up the Table says so and the game goes on in words. Nothing is
   charged unless the Cloudflare account is upgraded to a paid plan.
@@ -46,6 +54,10 @@ moment by itself now and then.
   `<campaign>\pictures\heroes\`, looks and the art style in `<campaign>\looks.json`. The first
   line of `looks.json` ("style") is the art style used for every picture; edit it to change
   the look of the whole saga.
+- **The local picture maker** lives in `rpg tools\table-app\pictures-local` (model:
+  SDXL-Turbo, about 7 GB, kept in Windows' Hugging Face cache). It starts only when a local
+  picture is first wanted and uses the graphics card only while painting. To reinstall it,
+  follow the two lines at the top of `pictures-local\requirements.txt`.
 - **The key** for Cloudflare is in `rpg tools\table-app\cloudflare.env`. The GM cannot read
   that file. Without it, the Table works as before, just without pictures.
 
