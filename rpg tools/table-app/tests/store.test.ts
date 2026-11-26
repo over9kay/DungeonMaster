@@ -22,7 +22,7 @@ const lanes = [
   { id: 3, label: "Anna", heroName: null, playerName: "Anna" },
 ];
 const party = { tableRules: "", heroes: [], companions: [] };
-const evening: ServerMsg = { type: "evening", folder: "Saga", saga: "Saga", lanes, chat: [], party, busy: false, speech: { status: "ready", reason: "" } };
+const evening: ServerMsg = { type: "evening", folder: "Saga", saga: "Saga", lanes, chat: [], party, busy: false, speech: { status: "ready", reason: "" }, pictures: { source: "auto", cloudflare: true, local: true } };
 const tableState: UiState = applyServer(initialState, evening);
 
 test("starts on the connecting screen", () => {
@@ -35,6 +35,7 @@ test("campaigns message shows the setup screen with settings", () => {
     campaigns: [{ folder: "Saga", saga: "Saga", heroes: ["Bear"], hasSavedEvening: true }],
     settings: { sendImmediately: true },
     speech: { status: "loading", reason: "Speech is warming up…" },
+    pictures: null,
   });
   expect(s.speech.status).toBe("loading");
   expect(s.screen).toBe("setup");
@@ -193,7 +194,7 @@ test("a notice message appends any kind of chat item", () => {
 });
 
 test("a notice on the setup screen is kept as the setup error", () => {
-  const setup = applyServer(initialState, { type: "campaigns", campaigns: [], settings: { sendImmediately: false }, speech: { status: "off", reason: "" } });
+  const setup = applyServer(initialState, { type: "campaigns", campaigns: [], settings: { sendImmediately: false }, speech: { status: "off", reason: "" }, pictures: null });
   const s = applyServer(setup, { type: "notice", item: { kind: "notice", id: "n1", level: "error", text: "Too many" } });
   expect(s.setupError).toBe("Too many");
   expect(s.setupErrorId).toBe("n1");

@@ -71,7 +71,17 @@ export type ClientMsg =
   | { type: "stopGm" }
   /** Sends a campaign's folder to the recycle bin. The window asks "are you sure?" first. */
   | { type: "deleteCampaign"; folder: string }
+  | { type: "setPictureSource"; source: PictureSource }
   | { type: "endEvening" };
+
+/** Where pictures are painted: Cloudflare, this PC, or Cloudflare first and this PC when that fails. */
+export type PictureSource = "auto" | "cloudflare" | "local";
+/** The current choice, and which of the two painters can be used at all. */
+export interface PicturesInfo {
+  source: PictureSource;
+  cloudflare: boolean;
+  local: boolean;
+}
 
 /** Whether speech (talking and the GM's voice) can be used right now, and if not, why. */
 export interface SpeechInfo {
@@ -80,7 +90,7 @@ export interface SpeechInfo {
 }
 
 export type ServerMsg =
-  | { type: "campaigns"; campaigns: CampaignInfo[]; settings: { sendImmediately: boolean }; speech: SpeechInfo }
+  | { type: "campaigns"; campaigns: CampaignInfo[]; settings: { sendImmediately: boolean }; speech: SpeechInfo; pictures: PicturesInfo | null }
   | {
       type: "evening";
       folder: string;
@@ -90,8 +100,10 @@ export type ServerMsg =
       party: Party;
       busy: boolean;
       speech: SpeechInfo;
+      pictures: PicturesInfo | null;
     }
   | { type: "speech"; speech: SpeechInfo }
+  | { type: "pictures"; pictures: PicturesInfo | null }
   /** One sentence of GM narration to read aloud. Broadcast live only, never stored or replayed. */
   | { type: "say"; gmId: string; seq: number; text: string; lang: "de" | "en" }
   | { type: "gmDelta"; id: string; text: string }

@@ -8,7 +8,7 @@ import { buildPrompt, pictureFileName, sizeFor } from "./pictures/prompt.ts";
 import type { DescribeHeroArgs, PaintArgs, PictureOutcome } from "./tools/tableTools.ts";
 import { applyMapUpdate, sanitizeMap, type MapData } from "../shared/map.ts";
 import { renderMapSvg } from "../shared/mapRender.ts";
-import { GROUP_LANE, type ChatItem, type ClientMsg, type Lane, type Party, type ServerMsg, type SpeechInfo } from "../shared/protocol.ts";
+import { GROUP_LANE, type ChatItem, type ClientMsg, type Lane, type Party, type PictureSource, type PicturesInfo, type ServerMsg, type SpeechInfo } from "../shared/protocol.ts";
 import type { Lang } from "./language.ts";
 import { SpeechStream, type Utterance } from "./speechStream.ts";
 import { createCampaign, listCampaigns } from "./campaigns.ts";
@@ -27,7 +27,17 @@ export interface TableDeps {
   /** Sends a folder to the recycle bin. Without it campaigns cannot be deleted. */
   trash?: (dir: string) => Promise<void>;
   /** Makes pictures. Without it the GM gets no picture tools. */
-  painter?: { available?: boolean; generate: (req: PictureRequest) => Promise<Buffer> };
+  painter?: {
+    available?: boolean;
+    generate: (req: PictureRequest) => Promise<Buffer>;
+    /** Where pictures come from, when there is a choice. */
+    info?: () => PicturesInfo;
+    setSource?: (source: PictureSource) => void;
+    /** Something to tell the players about the last picture (e.g. it was painted locally instead). */
+    takeNote?: () => string | null;
+    /** False when the next picture does not come out of a daily allowance. */
+    metered?: () => boolean;
+  };
 }
 
 const PAINT_FAILED = "The picture could not be painted.";
@@ -82,6 +92,10 @@ export class Table {
     this.deps = deps;
   }
 
+  private pictures(): PicturesInfo | null {
+    return this.deps.painter?.info?.() ?? null;
+  }
+
   setSpeech(info: SpeechInfo): void {
     this.speech = { status: info.status, reason: info.reason };
     this.deps.broadcast({ type: "speech", speech: this.speech });
@@ -112,6 +126,7 @@ export class Table {
         campaigns: listCampaigns(this.deps.root),
         settings: { sendImmediately: this.deps.settings.sendImmediately },
         speech: this.speech,
+        pictures: this.pictures(),
       };
     }
     return {
@@ -123,6 +138,7 @@ export class Table {
       party: e.party,
       busy: e.gm.busy,
       speech: this.speech,
+      pictures: this.pictures(),
     };
   }
 
@@ -144,6 +160,13 @@ export class Table {
         return;
       case "deleteCampaign":
         return this.deleteCampaign(msg.folder);
+      case "setPictureSource": {
+        const painter = this.deps.painter;
+        if (!painter?.setSource || !painter.info) return;
+        if (msg.source === "auto" || msg.source === "cloudflare" || msg.source === "local") painter.setSource(msg.source);
+        this.deps.broadcast({ type: "pictures", pictures: painter.info() });
+        return;
+      }
     }
   }
 
@@ -326,14 +349,16 @@ export class Table {
     e: Evening,
     spec: { prompt: string; references: string[]; width: number; height: number; file: string; caption: string; unique: boolean },
   ): Promise<PictureOutcome> {
-    if (e.picturesThisEvening >= MAX_PICTURES_PER_EVENING) {
+    // The evening's budget protects the free daily allowance; pictures made on this PC are not counted.
+    const metered = this.deps.painter?.metered?.() ?? true;
+    if (metered && e.picturesThisEvening >= MAX_PICTURES_PER_EVENING) {
       return { ok: false, message: `This evening's pictures are used up (${MAX_PICTURES_PER_EVENING}). Leave the table and start again to paint more.` };
     }
     if (e.picturesThisTurn >= MAX_PICTURES_PER_TURN) {
       return { ok: false, message: "That is enough pictures for one turn. Paint more when the players ask again." };
     }
     e.picturesThisTurn++;
-    e.picturesThisEvening++;
+    if (metered) e.picturesThisEvening++;
     try {
       const references: Buffer[] = [];
       for (const rel of spec.references) {
@@ -345,6 +370,8 @@ export class Table {
       }
       const bytes = await this.deps.painter!.generate({ prompt: spec.prompt, width: spec.width, height: spec.height, references });
       if (this.evening !== e) return { ok: false, message: PAINT_FAILED };
+      const note = this.deps.painter!.takeNote?.() ?? null;
+      if (note) this.appendItem(e, { kind: "notice", id: randomUUID(), level: "info", text: note });
 
       let rel = spec.file;
       if (spec.unique) {

@@ -1,7 +1,7 @@
 import DOMPurify from "dompurify";
 import { marked } from "marked";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
-import { GROUP_LANE, type ChatItem, type ClientMsg, type Lane } from "../../shared/protocol.ts";
+import { GROUP_LANE, type ChatItem, type ClientMsg, type Lane, type PictureSource } from "../../shared/protocol.ts";
 import { heroForLane } from "../sheet.ts";
 import { canSend, clearSent, openSheet, roundEntries, setRoundText, type UiState } from "../store.ts";
 import { sendsRound } from "../talkKeys.ts";
@@ -315,6 +315,24 @@ export function TableScreen({ state, setState, send, speech }: Props) {
                 onInput={(e) => speech.setSpeed(Number((e.target as HTMLInputElement).value))}
               />
               <span>{speech.speed.toFixed(2).replace(/0$/, "")}×</span>
+            </label>
+          )}
+          {state.pictures && (state.pictures.cloudflare || state.pictures.local) && (
+            <label class="picture-source" title="Where pictures are painted. Cloudflare: better, heroes stay recognisable, about 80 a day. This PC: simpler pictures, no limit.">
+              Pictures
+              <select
+                value={state.pictures.source}
+                aria-label="Where pictures are painted"
+                onChange={(e) => send({ type: "setPictureSource", source: (e.target as HTMLSelectElement).value as PictureSource })}
+              >
+                <option value="auto">Automatic</option>
+                <option value="cloudflare" disabled={!state.pictures.cloudflare}>
+                  Cloudflare
+                </option>
+                <option value="local" disabled={!state.pictures.local}>
+                  This PC
+                </option>
+              </select>
             </label>
           )}
           {!speech.ready && state.speech.status !== "off" && <span class="leave-note">{speech.reason}</span>}

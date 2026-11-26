@@ -6,3 +6,5 @@ speech/.venv
 speech/voices/*.onnx
 speech/__pycache__
 cloudflare.env
+pictures-local/.venv
+pictures-local/__pycache__

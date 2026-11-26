@@ -6,7 +6,8 @@ import express from "express";
 import { WebSocket, WebSocketServer } from "ws";
 import type { ClientMsg, ServerMsg } from "../shared/protocol.ts";
 import { migrateLegacy } from "./campaigns.ts";
-import { APP, PORT, PROJECT_ROOT, SKILLS_DIR, SPEECH_DIR, SPEECH_PORT, loadSettings } from "./config.ts";
+import { APP, LOCAL_PICTURES_DIR, LOCAL_PICTURES_PORT, PORT, PROJECT_ROOT, SKILLS_DIR, SPEECH_DIR, SPEECH_PORT, loadSettings, saveSettings } from "./config.ts";
+import { LocalPainter, SwitchingPainter } from "./pictures/localPainter.ts";
 import { SpeechService } from "./speechService.ts";
 import { CloudflarePainter, readKey } from "./pictures/cloudflare.ts";
 import { resolvePicture } from "./pictures/files.ts";
@@ -47,15 +48,27 @@ function sendToRecycleBin(dir: string): Promise<void> {
   });
 }
 
+const settings = loadSettings();
+// Pictures come from Cloudflare's free tier, from this PC's graphics card, or from Cloudflare
+// first and this PC when that fails. The choice is made in the window and remembered.
+const localPainter = new LocalPainter({ dir: LOCAL_PICTURES_DIR, port: LOCAL_PICTURES_PORT });
+const painter = new SwitchingPainter({
+  source: settings.pictures,
+  // The key file is read on every picture, so filling it in needs no restart.
+  cloud: new CloudflarePainter({ key: () => readKey(path.join(APP, "cloudflare.env")) }),
+  local: localPainter,
+  onSource: (pictures) => saveSettings({ pictures }),
+});
+process.on("exit", () => localPainter.stop());
+
 const sockets = new Set<WebSocket>();
 const table = new Table({
   root: PROJECT_ROOT,
   skillsDir: SKILLS_DIR,
-  settings: loadSettings(),
+  settings,
   makeGm: (opts) => new GmSession(opts),
   trash: sendToRecycleBin,
-  // The key file is read on every picture, so filling it in needs no restart.
-  painter: new CloudflarePainter({ key: () => readKey(path.join(APP, "cloudflare.env")) }),
+  painter,
   broadcast: (msg: ServerMsg) => {
     const data = JSON.stringify(msg);
     for (const s of sockets) if (s.readyState === WebSocket.OPEN) s.send(data);
@@ -75,7 +88,10 @@ speech.on("status", (status, reason) => {
 });
 speech.start();
 table.setSpeech({ status: speech.status, reason: speech.reason });
-const stopSpeech = () => speech.stop();
+const stopSpeech = () => {
+  speech.stop();
+  localPainter.stop();
+};
 process.on("exit", stopSpeech);
 for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"] as const) {
   process.on(signal, () => {

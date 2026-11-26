@@ -183,6 +183,8 @@ input[type="text"]::placeholder, textarea::placeholder { color: #7c6e5a; font-st
 .lane-head h3 { flex: 1; min-width: 0; font-size: 1.05rem; font-variant: small-caps; letter-spacing: 0.05em; color: var(--bronze-bright); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .lane-key { font-family: var(--sans); font-size: 0.7rem; font-weight: 700; width: 1.6em; height: 1.6em; display: grid; place-content: center; border: 1px solid var(--edge); border-bottom-width: 3px; border-radius: 4px; color: var(--parchment-dim); background: var(--stone-3); flex: none; }
 .btn-toggle.is-on { border-color: var(--bronze); color: var(--bronze-bright); background: #33261a; }
+.picture-source { display: inline-flex; align-items: center; gap: 0.35rem; font-family: var(--sans); font-size: 0.7rem; color: var(--parchment-dim); }
+.picture-source select { font-family: var(--sans); font-size: 0.7rem; padding: 0.3em 0.4em; }
 .speed { display: inline-flex; align-items: center; gap: 0.4rem; font-family: var(--sans); font-size: 0.7rem; color: var(--parchment-dim); font-variant-numeric: tabular-nums; }
 .speed input { width: 6rem; accent-color: var(--bronze); }
 .speed span { min-width: 2.6em; }

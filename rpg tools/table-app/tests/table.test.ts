@@ -77,6 +77,85 @@ function makeTable(settings = { model: null as string | null, sendImmediately: f
 let trashed: string[] = [];
 let trashFails = false;
 
+// ---------- where pictures are painted ----------
+
+function tableWithSwitch(state: { source: string; note: string | null; metered: boolean }) {
+  return new Table({
+    root,
+    skillsDir: "C:\\skills",
+    settings: { model: null, sendImmediately: false },
+    painter: {
+      available: true,
+      generate: async (req) => (painted.push(req), JPEG),
+      info: () => ({ source: state.source as any, cloudflare: true, local: true }),
+      setSource: (s) => void (state.source = s),
+      takeNote: () => {
+        const n = state.note;
+        state.note = null;
+        return n;
+      },
+      metered: () => state.metered,
+    },
+    makeGm: (opts) => {
+      const gm = new FakeGm(opts);
+      gms.push(gm);
+      return gm as unknown as GmSession;
+    },
+    broadcast: (msg) => sent.push(structuredClone(msg)),
+  });
+}
+
+test("the window is told where pictures come from, and can change it", async () => {
+  const state = { source: "auto", note: null, metered: true };
+  const table = tableWithSwitch(state);
+  await table.handle({ type: "hello" });
+  expect(last("campaigns")!.pictures).toEqual({ source: "auto", cloudflare: true, local: true });
+  await table.handle({ type: "setPictureSource", source: "local" });
+  expect(state.source).toBe("local");
+  expect(last("pictures")).toEqual({ type: "pictures", pictures: { source: "local", cloudflare: true, local: true } });
+  await table.handle(start());
+  expect(last("evening")!.pictures!.source).toBe("local");
+  // Nonsense from the browser is ignored.
+  await table.handle({ type: "setPictureSource", source: "moon" as any });
+  expect(state.source).toBe("local");
+});
+
+test("a table without a painter reports no picture choice", async () => {
+  const table = new Table({
+    root,
+    skillsDir: "C:\\skills",
+    settings: { model: null, sendImmediately: false },
+    makeGm: (opts) => new FakeGm(opts) as unknown as GmSession,
+    broadcast: (msg) => sent.push(structuredClone(msg)),
+  });
+  await table.handle({ type: "hello" });
+  expect(last("campaigns")!.pictures).toBeNull();
+  await table.handle({ type: "setPictureSource", source: "local" });
+  expect(last("pictures")).toBeUndefined();
+});
+
+test("when a picture was painted on this PC instead, the players are told", async () => {
+  const state = { source: "auto", note: "Today's free pictures are used up. They come back tomorrow. This one was painted on this PC instead.", metered: true };
+  const table = tableWithSwitch(state);
+  await table.handle(start());
+  expect((await gms[0].opts.paint!({ description: "A drowned vault.", caption: "Vault", heroes: [] })).ok).toBe(true);
+  const items = sent.filter((m) => m.type === "notice").map((m) => (m as any).item);
+  expect(items.map((i: any) => i.kind)).toEqual(["notice", "picture"]);
+  expect(items[0].text).toContain("painted on this PC instead");
+  // Said once, not with every picture after it.
+  await gms[0].opts.paint!({ description: "Another vault.", caption: "Vault 2", heroes: [] });
+  expect(sent.filter((m) => m.type === "notice" && (m as any).item.kind === "notice")).toHaveLength(1);
+});
+
+test("pictures painted on this PC do not count against the evening's allowance", async () => {
+  const table = tableWithSwitch({ source: "local", note: null, metered: false });
+  await table.handle(start());
+  for (let i = 0; i < 45; i++) {
+    gms[0].emit("busy", true);
+    expect((await gms[0].opts.paint!({ description: `Scene number ${i}.`, caption: `S${i}`, heroes: [] })).ok).toBe(true);
+  }
+});
+
 // ---------- deleting a campaign ----------
 
 test("a campaign is deleted by sending its folder to the recycle bin, and the list is sent again", async () => {

@@ -1,4 +1,4 @@
-import { GROUP_LANE, type CampaignInfo, type ChatItem, type Lane, type Party, type RoundEntry, type ServerMsg, type SpeechInfo } from "../shared/protocol.ts";
+import { GROUP_LANE, type CampaignInfo, type ChatItem, type Lane, type Party, type RoundEntry, type PicturesInfo, type ServerMsg, type SpeechInfo } from "../shared/protocol.ts";
 
 export interface UiState {
   screen: "connecting" | "setup" | "table";
@@ -19,6 +19,8 @@ export interface UiState {
   /** Id of the picture or map shown in the side panel: the newest, or the map that just changed. */
   focusPicture: string | null;
   speech: SpeechInfo;
+  /** Where pictures are painted; null when the table has no pictures at all. */
+  pictures: PicturesInfo | null;
   /** The lane that is talking or whose words are being worked out. */
   talk: { laneId: number; phase: "listening" | "working" } | null;
   /** A short message under one lane, e.g. "Nothing understood." */
@@ -40,6 +42,7 @@ export const initialState: UiState = {
   openSheet: null,
   focusPicture: null,
   speech: { status: "off", reason: "" },
+  pictures: null,
   talk: null,
   talkNote: null,
 };
@@ -62,6 +65,7 @@ export function applyServer(state: UiState, msg: ServerMsg): UiState {
         campaigns: msg.campaigns,
         sendImmediately: msg.settings.sendImmediately,
         speech: msg.speech,
+        pictures: msg.pictures,
       };
     case "evening":
       return {
@@ -74,6 +78,7 @@ export function applyServer(state: UiState, msg: ServerMsg): UiState {
         party: msg.party,
         busy: msg.busy,
         speech: msg.speech,
+        pictures: msg.pictures,
         // After a reload: the current map if there is one, else the newest picture.
         focusPicture:
           (msg.chat.findLast((c) => c.kind === "picture" && c.url.split("?")[0].toLowerCase().endsWith(".svg")) ??
@@ -87,6 +92,8 @@ export function applyServer(state: UiState, msg: ServerMsg): UiState {
       return { ...state, busy: msg.busy };
     case "speech":
       return { ...state, speech: msg.speech };
+    case "pictures":
+      return { ...state, pictures: msg.pictures };
     case "say":
       // Spoken by the voice player, not part of what is shown.
       return state;
