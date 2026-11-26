@@ -104,15 +104,18 @@ out and say why. If speech ever fails, you can always keep playing by typing.
   not read.
 - **Speed slider** (next to GM voice): changes how fast the GM speaks, immediately.
 - **Voices** (top bar): choose the narrator for German and for English, each from all the
-  voices that were tried, and press **Listen** to hear one before you decide. The choice is
+  voices that were tried. Pick one in the menu and press **Listen** to hear it; it only
+  becomes the narrator when you press **Use** (the voice in use has a ✓). The choice is
   remembered. There are two kinds:
   - *Standard voices* (Karlsson, Thorsten, Alan, Ryan and the others): instant. "Thorsten
     Emotional" comes in several moods, such as whisper or angry.
   - *Natural voice*: sounds far more human, but needs longer to make a sentence than the
     sentence takes to say. The GM starts speaking later and pauses between sentences, and
     the very first sentence takes about a minute while the voice loads. It also uses much of
-    the graphics card, so pictures made on this PC may fail while it is chosen (Cloudflare
-    pictures are not affected). It runs only while it is chosen.
+    the graphics card, so pictures made on this PC may fail while it is in use (Cloudflare
+    pictures are not affected). It lets go of the graphics card after ten quiet minutes and
+    loads again with the next sentence. If it ever fails, the chat says so and a standard
+    voice speaks instead; it is tried again a few minutes later.
 - **Interrupting:** holding a talk key pauses the GM; it carries on when you let go.
 - The first time you talk, the browser asks for permission to use the microphone. Allow it.
 - Use one browser tab for the Table. A second tab would read the GM aloud a second time.

@@ -187,10 +187,10 @@ input[type="text"]::placeholder, textarea::placeholder { color: #7c6e5a; font-st
 .voice-panel { position: absolute; z-index: 30; top: 3.1rem; right: 1rem; width: min(30rem, calc(100vw - 2rem)); padding: 0.9rem 1rem 1rem; background: var(--stone-1); border: 1px solid var(--bronze); border-radius: 6px; box-shadow: 0 1rem 3rem #000b; display: grid; gap: 0.7rem; }
 .voice-panel header { display: flex; justify-content: space-between; align-items: center; }
 .voice-panel h2 { font-family: var(--sans); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.14em; color: var(--bronze); }
-.voice-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.5rem; align-items: end; }
+.voice-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 0.5rem; align-items: end; }
 .voice-row label { font-family: var(--sans); font-size: 0.7rem; color: var(--parchment-dim); display: grid; gap: 0.25rem; }
 .voice-row select { font-family: var(--sans); font-size: 0.8rem; padding: 0.4em 0.5em; width: 100%; }
-.voice-row .btn { min-width: 6.5em; }
+.voice-row .btn { min-width: 5.5em; }
 .voice-note { font-family: var(--sans); font-size: 0.72rem; line-height: 1.45; color: var(--parchment-dim); }
 .voice-note.is-error { color: var(--blood-bright); }
 .picture-source { display: inline-flex; align-items: center; gap: 0.35rem; font-family: var(--sans); font-size: 0.7rem; color: var(--parchment-dim); }

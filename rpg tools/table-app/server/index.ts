@@ -53,6 +53,7 @@ const voiceRouter = new VoiceRouter({
   onChange: (voices) => saveSettings({ voices }),
   piper: speech,
   natural: naturalVoice,
+  onProblem: (text) => table.tell(text),
 });
 
 const sockets = new Set<WebSocket>();
@@ -79,8 +80,14 @@ speech.on("status", (status, reason) => {
   console.log(status === "ready" ? "Speech is ready." : `Speech: ${reason}`);
   table.setSpeech({ status, reason });
   // Which voices exist is only known once the speech service answers.
-  if (status === "ready") void voiceRouter.refresh().then(() => table.announceVoices());
+  if (status === "ready") void refreshVoices(5);
 });
+/** Asks for the list of voices, and asks again a few times if it does not come. */
+async function refreshVoices(triesLeft: number): Promise<void> {
+  await voiceRouter.refresh();
+  table.announceVoices();
+  if (voiceRouter.info().options.length === 0 && triesLeft > 1) setTimeout(() => void refreshVoices(triesLeft - 1), 5000).unref();
+}
 speech.start();
 table.setSpeech({ status: speech.status, reason: speech.reason });
 const stopSpeech = () => {

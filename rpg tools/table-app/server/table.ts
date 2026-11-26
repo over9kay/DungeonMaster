@@ -230,6 +230,11 @@ export class Table {
     this.evening = null;
   }
 
+  /** Shows every window a short message that is not part of the story (and is not saved). */
+  tell(text: string): void {
+    this.deps.broadcast({ type: "notice", item: { kind: "notice", id: randomUUID(), level: "info", text } });
+  }
+
   private refuse(text: string): void {
     this.deps.broadcast({ type: "notice", item: { kind: "notice", id: randomUUID(), level: "error", text } });
   }

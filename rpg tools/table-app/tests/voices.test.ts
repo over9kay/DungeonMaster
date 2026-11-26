@@ -118,12 +118,51 @@ test("one sentence can be spoken with a voice that is not the chosen one, to lis
   expect(t.r.info().chosen).toEqual(DEFAULT_VOICES);
 });
 
-test("when the natural voice fails, the sentence is still spoken with a standard voice", async () => {
-  const t = router({ naturalFails: true, chosen: { de: "natural:de", en: DEFAULT_VOICES.en } });
+test("when the natural voice fails, the sentence is spoken with a standard voice, its program is stopped, and the players are told once", async () => {
+  const notices: string[] = [];
+  let now = 1_000_000;
+  let stopped = 0;
+  const calls: string[] = [];
+  let fails = true;
+  const r = new VoiceRouter({
+    chosen: { de: "natural:de", en: DEFAULT_VOICES.en },
+    now: () => now,
+    later: () => {},
+    onProblem: (text) => notices.push(text),
+    piper: { listVoices: async () => piperList, speak: async (text, lang, voice) => (calls.push(`piper ${lang} ${voice?.name ?? "default"}`), new Uint8Array([1])) },
+    natural: {
+      installed: true,
+      speak: async () => {
+        calls.push("natural");
+        if (fails) throw new Error("out of memory");
+        return new Uint8Array([2]);
+      },
+      stop: () => void stopped++,
+    },
+  });
+  await r.refresh();
+  expect([...(await r.speak("Hallo.", "de"))]).toEqual([1]);
+  expect(calls).toEqual(["natural", "piper de de_DE-karlsson-low"]);
+  expect(stopped).toBe(1);
+  expect(notices).toEqual(["The natural voice is not working just now, so the standard voice is speaking. It will be tried again in a few minutes."]);
+  // The next sentences do not wait on the broken voice again, and nobody is told twice.
+  await r.speak("Noch einer.", "de");
+  await r.speak("Und noch einer.", "de");
+  expect(calls.filter((c) => c === "natural")).toHaveLength(1);
+  expect(notices).toHaveLength(1);
+  // After the pause it is tried again, and works.
+  fails = false;
+  now += 5 * 60 * 1000 + 1;
+  expect([...(await r.speak("Wieder da.", "de"))]).toEqual([2]);
+});
+
+test("when the default voice's file is gone, another voice of that language speaks", async () => {
+  const withoutKarlsson = piperList.filter((v) => v.name !== "de_DE-karlsson-low");
+  const t = router({ list: withoutKarlsson });
   await t.r.refresh();
-  const audio = await t.r.speak("Hallo.", "de");
-  expect([...audio]).toEqual([1]);
-  expect(t.calls).toEqual(["natural de: Hallo.", "piper de default: Hallo."]);
+  expect(t.r.info().chosen.de).toBe("piper:de_DE-thorsten-high");
+  await t.r.speak("Hallo.", "de");
+  expect(t.calls).toEqual(["piper de de_DE-thorsten-high: Hallo."]);
 });
 
 test("a remembered voice that no longer exists falls back to the default without changing the saved choice", async () => {
@@ -133,6 +172,8 @@ test("a remembered voice that no longer exists falls back to the default without
   await t.r.speak("Hallo.", "de");
   await t.r.speak("Hello.", "en");
   expect(t.calls).toEqual(["piper de de_DE-karlsson-low: Hallo.", "piper en en_GB-alan-medium: Hello."]);
+  // Falling back is not a choice: nothing was saved over what the players had picked.
+  expect(t.saved).toEqual([]);
 });
 
 test("the natural voice's program is stopped as soon as no language uses it", async () => {
@@ -165,14 +206,35 @@ test("listening to the natural voice without choosing it does not leave it runni
   expect(stopped).toBe(0);
   timers[1].cb();
   expect(stopped).toBe(1);
-  // Chosen in the meantime: the timer leaves it alone.
-  await r.speak("Probe.", "en", "natural:en");
+  // While it is the chosen voice it may rest longer, but it too lets go of the graphics card
+  // when nobody has spoken for a while (it loads again with the next sentence).
   r.choose("en", "natural:en");
-  timers[2].cb();
-  expect(stopped).toBe(1);
-  // Speaking with a chosen natural voice sets no timer at all.
   await r.speak("Hello.", "en");
-  expect(timers).toHaveLength(3);
+  expect(timers.at(-1)!.ms).toBe(10 * 60 * 1000);
+  timers.at(-1)!.cb();
+  expect(stopped).toBe(2);
+});
+
+test("the idle timer never stops the natural voice in the middle of a sentence", async () => {
+  const timers: (() => void)[] = [];
+  let stopped = 0;
+  let finish!: () => void;
+  const r = new VoiceRouter({
+    chosen: { de: "natural:de", en: DEFAULT_VOICES.en },
+    later: (cb) => void timers.push(cb),
+    piper: { listVoices: async () => piperList, speak: async () => new Uint8Array([1]) },
+    natural: { installed: true, speak: () => new Promise((res) => (finish = () => res(new Uint8Array([2])))), stop: () => void stopped++ },
+  });
+  await r.refresh();
+  const first = r.speak("Eins.", "de");
+  finish();
+  await first;
+  const second = r.speak("Zwei.", "de");
+  await new Promise((res) => setImmediate(res));
+  timers[0]();
+  expect(stopped).toBe(0);
+  finish();
+  await second;
 });
 
 test("a voice list that cannot be fetched leaves the router working", async () => {

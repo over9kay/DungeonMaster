@@ -15,6 +15,10 @@ export const DEFAULT_VOICES: { de: string; en: string } = {
 const NATURAL_LABEL = "Natural voice (slow, uses the graphics card)";
 const SAFE_NAME = /^[A-Za-z0-9_-]+$/;
 const NATURAL_IDLE_MS = 3 * 60 * 1000;
+const NATURAL_CHOSEN_IDLE_MS = 10 * 60 * 1000;
+const NATURAL_REST_MS = 5 * 60 * 1000;
+const NATURAL_REST_MAX_MS = 60 * 60 * 1000;
+const NATURAL_PROBLEM = "The natural voice is not working just now, so the standard voice is speaking. It will be tried again in a few minutes.";
 
 export type ParsedVoice = { kind: "piper"; name: string; speaker: string | null } | { kind: "natural"; lang: VoiceLang };
 
@@ -62,6 +66,10 @@ export interface VoiceRouterDeps {
   onChange?: (chosen: { de: string; en: string }) => void;
   /** Runs something later (a timer); replaceable in tests. */
   later?: (cb: () => void, ms: number) => void;
+  /** The clock; replaceable in tests. */
+  now?: () => number;
+  /** Something the players should be told, in plain words. */
+  onProblem?: (text: string) => void;
   piper: {
     listVoices(): Promise<PiperVoiceInfo[]>;
     speak(text: string, lang: VoiceLang, voice?: { name: string; speaker: string | null }): Promise<Uint8Array>;
@@ -93,10 +101,21 @@ export class VoiceRouter {
     return this.options.some((o) => o.lang === lang && o.id === id);
   }
 
-  /** The voice that will really speak for a language: the choice if it exists, else the default. */
+  /** The voice that will really speak for a language: the choice if it exists, else a standard one. */
   private effective(lang: VoiceLang): string {
     if (this.options.length === 0 || this.offered(lang, this.chosen[lang])) return this.chosen[lang];
-    return DEFAULT_VOICES[lang];
+    return this.standard(lang);
+  }
+
+  /** The standard voice to fall back on: the default, or if its file is gone, the first one there is. */
+  private standard(lang: VoiceLang): string {
+    if (this.offered(lang, DEFAULT_VOICES[lang])) return DEFAULT_VOICES[lang];
+    return this.options.find((o) => o.lang === lang && o.kind === "standard")?.id ?? DEFAULT_VOICES[lang];
+  }
+
+  private speakStandard(text: string, lang: VoiceLang, id: string): Promise<Uint8Array> {
+    const voice = this.options.length > 0 ? parseVoiceId(id) : null;
+    return this.deps.piper.speak(text, lang, voice?.kind === "piper" ? { name: voice.name, speaker: voice.speaker } : undefined);
   }
 
   info(): VoicesInfo {
@@ -108,6 +127,7 @@ export class VoiceRouter {
     this.chosen = { ...this.chosen, [lang]: id };
     // The natural voice holds video memory while it runs: let go of it when nobody uses it.
     if (!this.naturalChosen()) this.deps.natural.stop();
+    else this.stopNaturalWhenIdle();
     this.deps.onChange?.({ ...this.chosen });
     return true;
   }
@@ -119,35 +139,54 @@ export class VoiceRouter {
   /** Counts up with every use, so only the newest idle timer acts. */
   private naturalUse = 0;
 
+  /** Sentences the natural voice is making right now. */
+  private naturalBusy = 0;
+  /** After a failure the natural voice is left alone until this time. */
+  private naturalRestUntil = 0;
+  private naturalFailures = 0;
+
+  private now(): number {
+    return (this.deps.now ?? Date.now)();
+  }
+
   /**
-   * After someone only listened to the natural voice without choosing it: stop its program a
-   * few minutes later, so it does not sit on the graphics card for the rest of the evening.
+   * The natural voice holds much of the graphics card while its program runs. Stop it when
+   * nobody has used it for a while: soon if someone only listened to it, later if it is the
+   * chosen voice (it loads again with the next sentence).
    */
   private stopNaturalWhenIdle(): void {
-    if (this.naturalChosen()) return;
     const use = ++this.naturalUse;
     const later = this.deps.later ?? ((cb: () => void, ms: number) => void setTimeout(cb, ms).unref());
     later(() => {
-      if (use === this.naturalUse && !this.naturalChosen()) this.deps.natural.stop();
-    }, NATURAL_IDLE_MS);
+      if (use === this.naturalUse && this.naturalBusy === 0) this.deps.natural.stop();
+    }, this.naturalChosen() ? NATURAL_CHOSEN_IDLE_MS : NATURAL_IDLE_MS);
   }
 
   /** Speaks one sentence. previewId lets the players hear a voice before choosing it. */
   async speak(text: string, lang: VoiceLang, previewId?: string): Promise<Uint8Array> {
-    const listKnown = this.options.length > 0;
     const id = previewId && this.offered(lang, previewId) ? previewId : this.effective(lang);
-    const voice = listKnown ? parseVoiceId(id) : null;
-    if (voice?.kind === "natural") {
-      try {
-        const audio = await this.deps.natural.speak(text, lang);
-        this.stopNaturalWhenIdle();
-        return audio;
-      } catch (err) {
-        // Better a plainer voice than a silent Game Master.
-        console.error("natural voice failed, using the standard voice:", err instanceof Error ? err.message : err);
-        return this.deps.piper.speak(text, lang);
+    const natural = this.options.length > 0 && parseVoiceId(id)?.kind === "natural";
+    if (!natural) return this.speakStandard(text, lang, id);
+    // Better a plainer voice than a silent Game Master.
+    if (this.now() < this.naturalRestUntil) return this.speakStandard(text, lang, this.standard(lang));
+    this.naturalBusy++;
+    try {
+      const audio = await this.deps.natural.speak(text, lang);
+      this.naturalFailures = 0;
+      return audio;
+    } catch (err) {
+      console.error("natural voice failed, using the standard voice:", err instanceof Error ? err.message : err);
+      // Sentences that were already waiting behind the failed one fail too: count and tell once.
+      if (this.now() >= this.naturalRestUntil) {
+        this.naturalFailures++;
+        this.naturalRestUntil = this.now() + Math.min(NATURAL_REST_MS * 2 ** (this.naturalFailures - 1), NATURAL_REST_MAX_MS);
+        this.deps.natural.stop();
+        if (this.naturalFailures === 1) this.deps.onProblem?.(NATURAL_PROBLEM);
       }
+      return this.speakStandard(text, lang, this.standard(lang));
+    } finally {
+      this.naturalBusy--;
+      this.stopNaturalWhenIdle();
     }
-    return this.deps.piper.speak(text, lang, voice?.kind === "piper" ? { name: voice.name, speaker: voice.speaker } : undefined);
   }
 }

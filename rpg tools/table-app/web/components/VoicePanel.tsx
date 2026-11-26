@@ -10,11 +10,16 @@ const LANGS: [VoiceLang, string][] = [
   ["en", "English narrator"],
 ];
 
-/** The panel where the players choose the narrator's voice for each language and can listen first. */
+/**
+ * The panel where the players choose the narrator's voice for each language. Picking a voice
+ * in the menu changes nothing yet: Listen plays it, and only Use makes it the narrator.
+ */
 export function VoicePanel({ voices, send, onClose }: { voices: VoicesInfo; send: (msg: ClientMsg) => boolean; onClose: () => void }) {
+  const [picked, setPicked] = useState<Partial<Record<VoiceLang, string>>>({});
   const [loading, setLoading] = useState<VoiceLang | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const player = useRef<HTMLAudioElement | null>(null);
+  const pending = useRef<AbortController | null>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
@@ -23,35 +28,49 @@ export function VoicePanel({ voices, send, onClose }: { voices: VoicesInfo; send
     window.addEventListener("keydown", onKey);
     return () => {
       window.removeEventListener("keydown", onKey);
+      // Closing the panel ends the audition: nothing starts playing after it is gone.
+      pending.current?.abort();
       player.current?.pause();
     };
   }, []);
+
+  /** What the menu shows: the player's pick if that voice still exists, else the voice in use. */
+  const shown = (lang: VoiceLang): string => {
+    const pick = picked[lang];
+    return pick && voices.options.some((o) => o.lang === lang && o.id === pick) ? pick : voices.chosen[lang];
+  };
 
   const listen = async (lang: VoiceLang) => {
     if (loading) return;
     player.current?.pause();
     setProblem(null);
     setLoading(lang);
+    const abort = new AbortController();
+    pending.current = abort;
     try {
       const res = await fetch("/api/speak", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text: SAMPLE[lang], lang, voice: voices.chosen[lang] }),
+        body: JSON.stringify({ text: SAMPLE[lang], lang, voice: shown(lang) }),
+        signal: abort.signal,
       });
       if (!res.ok) throw new Error("no audio");
-      const url = URL.createObjectURL(await res.blob());
+      const blob = await res.blob();
+      if (abort.signal.aborted) return;
+      const url = URL.createObjectURL(blob);
       const audio = new Audio(url);
       audio.addEventListener("ended", () => URL.revokeObjectURL(url));
       player.current = audio;
       await audio.play();
     } catch {
-      setProblem("That voice could not be played just now.");
+      if (!abort.signal.aborted) setProblem("That voice could not be played just now.");
     } finally {
-      setLoading(null);
+      if (!abort.signal.aborted) setLoading(null);
     }
   };
 
-  const usesNatural = LANGS.some(([lang]) => voices.options.find((o) => o.id === voices.chosen[lang])?.kind === "natural");
+  const kindOf = (id: string) => voices.options.find((o) => o.id === id)?.kind;
+  const showsNatural = LANGS.some(([lang]) => kindOf(shown(lang)) === "natural");
 
   return (
     <div class="voice-panel" role="dialog" aria-label="Narrator voices">
@@ -63,17 +82,16 @@ export function VoicePanel({ voices, send, onClose }: { voices: VoicesInfo; send
       </header>
       {LANGS.map(([lang, title]) => {
         const options = voices.options.filter((o) => o.lang === lang);
+        const inUse = shown(lang) === voices.chosen[lang];
         return (
           <div class="voice-row" key={lang}>
             <label>
               {title}
-              <select
-                value={voices.chosen[lang]}
-                onChange={(e) => send({ type: "setVoice", lang, voice: (e.target as HTMLSelectElement).value })}
-              >
+              <select value={shown(lang)} onChange={(e) => setPicked({ ...picked, [lang]: (e.target as HTMLSelectElement).value })}>
                 {options.map((o) => (
                   <option value={o.id} key={o.id}>
                     {o.label}
+                    {o.id === voices.chosen[lang] ? " ✓" : ""}
                   </option>
                 ))}
               </select>
@@ -81,14 +99,23 @@ export function VoicePanel({ voices, send, onClose }: { voices: VoicesInfo; send
             <button type="button" class="btn btn-small" disabled={loading !== null} onClick={() => void listen(lang)}>
               {loading === lang ? "Preparing…" : "Listen"}
             </button>
+            <button
+              type="button"
+              class="btn btn-small"
+              disabled={inUse}
+              onClick={() => send({ type: "setVoice", lang, voice: shown(lang) })}
+            >
+              {inUse ? "In use" : "Use"}
+            </button>
           </div>
         );
       })}
-      {usesNatural && (
+      <p class="voice-note">Pick a voice and press Listen to hear it. It only becomes the narrator when you press Use.</p>
+      {showsNatural && (
         <p class="voice-note">
           The natural voice needs longer to make a sentence than the sentence takes to say, so the GM starts speaking later and pauses between
-          sentences. Its first sentence takes about a minute while it loads. It also uses much of the graphics card, so pictures made on this
-          PC may fail while it is chosen.
+          sentences. Its first sentence takes about a minute while it loads (so does listening to it here). It also uses much of the graphics
+          card, so pictures made on this PC may fail while it is in use.
         </p>
       )}
       {problem && (

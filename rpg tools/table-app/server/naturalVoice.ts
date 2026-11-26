@@ -33,13 +33,13 @@ const defaultDeps: NaturalDeps = {
 };
 
 const START_TRIES = 120;
-/** The first sentence also loads the model, which takes a while. */
-const SPEAK_TIMEOUT_MS = 180_000;
+/** For one sentence, counted from when its turn comes. The first one also loads the model (about a minute). */
+const SPEAK_TIMEOUT_MS = 150_000;
 
 /**
  * The natural-sounding voice (Chatterbox) on this PC's graphics card. Its Python service is
- * started the first time the voice is used and stopped when no language uses it any more,
- * because it holds a good part of the video memory while it runs.
+ * started the first time the voice is used and stopped when it is no longer needed, because
+ * it holds a good part of the video memory while it runs.
  */
 export class NaturalVoice {
   private readonly dir: string;
@@ -47,6 +47,8 @@ export class NaturalVoice {
   private readonly deps: NaturalDeps;
   private proc: ReturnType<NaturalDeps["spawn"]> | null = null;
   private starting: Promise<void> | null = null;
+  /** Sentences wait here for their turn: the model makes one at a time anyway. */
+  private queue: Promise<unknown> = Promise.resolve();
 
   constructor(opts: { dir: string; port: number; deps?: Partial<NaturalDeps> }) {
     this.dir = opts.dir;
@@ -62,45 +64,73 @@ export class NaturalVoice {
     return this.deps.exists(this.python);
   }
 
+  /** True while its program is up (and holding video memory). */
+  get running(): boolean {
+    return this.proc !== null;
+  }
+
   stop(): void {
     this.proc?.kill();
     this.proc = null;
     this.starting = null;
   }
 
-  async speak(text: string, lang: "de" | "en"): Promise<Uint8Array> {
-    if (!this.installed) throw new Error("natural voice not installed");
+  speak(text: string, lang: "de" | "en"): Promise<Uint8Array> {
+    if (!this.installed) return Promise.reject(new Error("natural voice not installed"));
+    // One after another: a sentence's time limit must not run out while it waits behind others.
+    const turn = this.queue.then(() => this.speakNow(text, lang));
+    this.queue = turn.catch(() => {});
+    return turn;
+  }
+
+  private async speakNow(text: string, lang: "de" | "en"): Promise<Uint8Array> {
     await this.ensureStarted();
-    const res = await this.deps.fetch(`${this.base}/speak`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ text, lang }),
-      signal: AbortSignal.timeout(SPEAK_TIMEOUT_MS),
-    });
+    let res: Response;
+    try {
+      res = await this.deps.fetch(`${this.base}/speak`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text, lang }),
+        signal: AbortSignal.timeout(SPEAK_TIMEOUT_MS),
+      });
+    } catch {
+      throw new Error("natural voice failed");
+    }
     if (!res.ok) throw new Error("natural voice failed");
     return new Uint8Array(await res.arrayBuffer());
   }
 
   private ensureStarted(): Promise<void> {
     if (this.proc && !this.starting) return Promise.resolve();
-    this.starting ??= this.start().finally(() => (this.starting = null));
+    if (!this.starting) {
+      const starting: Promise<void> = this.start().finally(() => {
+        // Only the start that is still current may clear the marker (stop() may have begun another).
+        if (this.starting === starting) this.starting = null;
+      });
+      this.starting = starting;
+    }
     return this.starting;
   }
 
   private async start(): Promise<void> {
-    const proc = this.deps.spawn(this.python, ["service.py", "--parent-pid", String(process.pid)], this.dir);
+    let proc: ReturnType<NaturalDeps["spawn"]>;
+    try {
+      proc = this.deps.spawn(this.python, ["service.py", "--parent-pid", String(process.pid)], this.dir);
+    } catch {
+      throw new Error("natural voice did not start");
+    }
     this.proc = proc;
     proc.on("exit", () => {
       if (this.proc === proc) this.proc = null;
     });
     for (let i = 0; i < START_TRIES; i++) {
+      if (this.proc !== proc) break; // it ended, or was stopped, while starting
       try {
         const res = await this.deps.fetch(`${this.base}/health`, { signal: AbortSignal.timeout(3000) });
-        if (res.ok) return;
+        if (res.ok && this.proc === proc) return;
       } catch {
         // not up yet
       }
-      if (this.proc !== proc) break; // it ended, or was stopped, while starting
       await this.deps.sleep(500);
     }
     proc.kill();
