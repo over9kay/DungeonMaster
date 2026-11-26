@@ -337,6 +337,44 @@ function GroupBox({ state, setState, speech }: { state: UiState; setState: SetSt
   );
 }
 
+/** The small panel that says which keys do what. */
+function KeysPanel({ micOn, onClose }: { micOn: boolean; onClose: () => void }) {
+  const closeButton = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    closeButton.current?.focus();
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+  const rows: [string, string][] = [
+    ["Enter", "Sends everything that was typed or spoken to the GM."],
+    ["Shift + Enter", "A new line in your box."],
+    ["Tab", "Moves to the next player's box."],
+    ["Esc", "Leaves the text box, so the talk keys work again. Also closes a picture or a panel."],
+    ["Hold Space", `Talk for the whole table${micOn ? "" : " (switch the Mic on first)"}.`],
+    ["Hold 1 to 6", `Talk as your hero: the number next to your name${micOn ? "" : " (switch the Mic on first)"}.`],
+    ["← and →", "In a picture opened large: the one before and the one after."],
+  ];
+  return (
+    <div class="voice-panel keys-panel" role="dialog" aria-label="Keys">
+      <header>
+        <h2>Keys</h2>
+        <button type="button" class="btn btn-small" ref={closeButton} onClick={onClose}>
+          Close
+        </button>
+      </header>
+      <dl>
+        {rows.map(([key, what]) => (
+          <div key={key}>
+            <dt>{key}</dt>
+            <dd>{what}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  );
+}
+
 /** A divider between two areas: drag it, or focus it and use the arrow keys; a double click puts the widths back. */
 function Splitter({ edge, label, onDrag, onDone, onReset }: { edge: keyof Widths; label: string; onDrag: (edge: keyof Widths, by: number, fresh: boolean) => void; onDone: () => void; onReset: () => void }) {
   const from = useRef<number | null>(null);
@@ -404,6 +442,7 @@ export function TableScreen({ state, setState, send, speech }: Props) {
     saveWidths(DEFAULT_WIDTHS);
   };
   const [leaving, setLeaving] = useState(false);
+  const [keysOpen, setKeysOpen] = useState(false);
   /** Id of the picture that is open large. */
   const [zoomed, setZoomed] = useState<string | null>(null);
   const history = useMemo(() => pictureHistory(state), [state.gallery, state.chat]);
@@ -467,6 +506,10 @@ export function TableScreen({ state, setState, send, speech }: Props) {
               Pictures ({history.length})
             </button>
           )}
+          <button type="button" class={`btn btn-small btn-toggle ${keysOpen ? "is-on" : ""}`} aria-expanded={keysOpen} title="Which keys do what" onClick={() => setKeysOpen(!keysOpen)}>
+            Keys
+          </button>
+          {keysOpen && <KeysPanel micOn={speech.micOn} onClose={() => setKeysOpen(false)} />}
           {leaving ? (
             <>
               <span class="leave-note">Saved. You can resume later.</span>
@@ -493,14 +536,6 @@ export function TableScreen({ state, setState, send, speech }: Props) {
           ))}
         </div>
         <div class="round">
-          <p class="talk-hint">
-            <b>Enter</b> sends everything to the GM.
-            {speech.micOn && (
-              <>
-                {" "}Hold <b>Space</b> to talk for the whole table, or your <b>number key</b> to talk as your hero. Press <b>Esc</b> first if you were typing.
-              </>
-            )}
-          </p>
           <div class="round-actions">
             {state.busy && (
               <button type="button" class="btn btn-small" onClick={() => send({ type: "stopGm" })}>

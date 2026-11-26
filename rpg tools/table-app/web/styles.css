@@ -340,3 +340,9 @@ a.btn { text-decoration: none; display: inline-block; }
   .splitter { display: none; }
   .players .lane { min-height: 0; }
 }
+
+/* ---------- which keys do what ---------- */
+.keys-panel dl { margin: 0; display: grid; gap: 0.45rem; }
+.keys-panel dl div { display: grid; grid-template-columns: 8.5em minmax(0, 1fr); gap: 0.8rem; align-items: baseline; }
+.keys-panel dt { font-family: var(--sans); font-size: 0.7rem; font-weight: 700; color: var(--bronze-bright); white-space: nowrap; }
+.keys-panel dd { margin: 0; font-family: var(--sans); font-size: 0.75rem; line-height: 1.4; color: var(--parchment); }
