@@ -7,7 +7,8 @@ export type Terrain = (typeof TERRAINS)[number];
 const OPEN_TERRAINS = new Set<Terrain>(["grass", "sand", "water", "dirt", "street"]);
 
 export const FEATURE_KINDS = [
-  "stairs", "table", "chest", "pillar", "barrel", "bed", "fire", "statue", "altar", "well", "tree", "rock", "throne", "other",
+  "stairs", "table", "chest", "pillar", "barrel", "bed", "fire", "statue", "altar", "well", "tree", "rock", "throne",
+  "crate", "bookshelf", "coffin", "cauldron", "treasure", "bones", "tent", "boat", "cart", "cage", "fountain", "lever", "other",
 ] as const;
 export type FeatureKind = (typeof FEATURE_KINDS)[number];
 
@@ -17,6 +18,12 @@ export const SIDES = ["n", "e", "s", "w"] as const;
 export type Side = (typeof SIDES)[number];
 export const TOKEN_KINDS = ["hero", "ally", "foe", "neutral"] as const;
 export type TokenKind = (typeof TOKEN_KINDS)[number];
+/** The little figure a token is drawn as. */
+export const FIGURES = [
+  "person", "warrior", "guard", "archer", "rogue", "sorcerer", "priest", "noble", "brute", "undead", "demon",
+  "beast", "mount", "flyer", "serpent", "insect",
+] as const;
+export type Figure = (typeof FIGURES)[number];
 
 export interface MapArea {
   /** Rectangles with the same id are one room. */
@@ -45,6 +52,7 @@ export interface MapToken {
   id: string;
   name: string;
   kind: TokenKind;
+  figure: Figure;
   x: number;
   y: number;
 }
@@ -150,7 +158,14 @@ function cleanToken(raw: unknown, width: number, height: number): MapToken | nul
   const y = int(raw.y);
   const name = text(raw.name, 30) || text(raw.id, 30);
   if (!inside(x, y, width, height) || !name) return null;
-  return { id: slug(text(raw.id, 60)) || slug(name) || "token", name, kind: oneOf(raw.kind, TOKEN_KINDS) ?? "neutral", x, y: y as number };
+  return {
+    id: slug(text(raw.id, 60)) || slug(name) || "token",
+    name,
+    kind: oneOf(raw.kind, TOKEN_KINDS) ?? "neutral",
+    figure: oneOf(raw.figure, FIGURES) ?? "person",
+    x,
+    y: y as number,
+  };
 }
 
 function uniqueTokenIds(tokens: MapToken[]): MapToken[] {
@@ -304,11 +319,17 @@ export function applyMapUpdate(current: MapData, raw: unknown): { map: MapData; 
       else report.drop("token");
       continue;
     }
+    // A token may change what it is without moving (the stranger throws off his cloak).
+    const changed = { ...tokens[at], kind: oneOf(item.kind, TOKEN_KINDS) ?? tokens[at].kind, figure: oneOf(item.figure, FIGURES) ?? tokens[at].figure };
+    if (x === null && y === null) {
+      tokens[at] = changed;
+      continue;
+    }
     if (!inside(x, y, width, height)) {
       report.notes.push(`${tokens[at].name} could not be moved off the map and stays in place.`);
       continue;
     }
-    tokens[at] = { ...tokens[at], x, y: y as number, kind: oneOf(item.kind, TOKEN_KINDS) ?? tokens[at].kind };
+    tokens[at] = { ...changed, x, y: y as number };
   }
   if (tokens.length > LIMITS.tokens) {
     report.notes.push(`The map is full: only ${LIMITS.tokens} tokens fit, ${tokens.length - LIMITS.tokens} were left out.`);

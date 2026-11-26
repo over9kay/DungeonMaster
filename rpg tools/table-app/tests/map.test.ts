@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { applyMapUpdate, sanitizeMap, type MapData } from "../shared/map.ts";
+import { FEATURE_KINDS, FIGURES, applyMapUpdate, sanitizeMap, type MapData } from "../shared/map.ts";
 import { renderMapSvg } from "../shared/mapRender.ts";
 
 const count = (svg: string, needle: string) => svg.split(needle).length - 1;
@@ -22,7 +22,7 @@ test("a sensible map passes through unchanged in meaning", () => {
   expect(map.areas[0]).toMatchObject({ id: "cell", name: "The cell", terrain: "stone", walls: true, x: 1, y: 1, w: 2, h: 2 });
   expect(map.doors).toEqual([{ x: 2, y: 1, side: "e", kind: "locked" }]);
   expect(map.features).toEqual([{ x: 1, y: 1, kind: "chest", label: "Gear" }]);
-  expect(map.tokens).toEqual([{ id: "bear", name: "Bear", kind: "hero", x: 1, y: 2 }]);
+  expect(map.tokens).toEqual([{ id: "bear", name: "Bear", kind: "hero", figure: "person", x: 1, y: 2 }]);
 });
 
 test("the size is kept within what fits on a screen", () => {
@@ -48,7 +48,7 @@ test("things outside the map or of unknown kind are handled, never crash", () =>
   );
   expect(map.doors).toEqual([{ x: 1, y: 1, side: "n", kind: "door" }]);
   expect(map.features).toEqual([{ x: 1, y: 1, kind: "other", label: "Odd thing" }]);
-  expect(map.tokens).toEqual([{ id: "nameless-foe", name: "Nameless foe", kind: "neutral", x: 2, y: 2 }]);
+  expect(map.tokens).toEqual([{ id: "nameless-foe", name: "Nameless foe", kind: "neutral", figure: "person", x: 2, y: 2 }]);
   expect(warnings.length).toBeGreaterThan(0);
 });
 
@@ -118,8 +118,8 @@ test("tokens move, appear and leave; everything else stays", () => {
     remove_tokens: ["guard", "ghost"],
   });
   expect(map.tokens).toEqual([
-    { id: "bear", name: "Bear", kind: "hero", x: 2, y: 1 },
-    { id: "wolf", name: "Wolf", kind: "hero", x: 1, y: 2 },
+    { id: "bear", name: "Bear", kind: "hero", figure: "person", x: 2, y: 1 },
+    { id: "wolf", name: "Wolf", kind: "hero", figure: "person", x: 1, y: 2 },
   ]);
   expect(map.areas).toEqual(start.areas);
   expect(warnings.join(" ")).toMatch(/ghost/);
@@ -370,4 +370,46 @@ test("an empty map still draws", () => {
   const svg = renderMapSvg(clean(null));
   expect(svg).toContain("</svg>");
   expect(count(svg, 'class="wall"')).toBe(0);
+});
+
+// ---------- little figures ----------
+
+test("each token carries a figure; an unknown or missing one becomes a plain person", () => {
+  const { map } = sanitizeMap(base({ tokens: [
+    { name: "Bear", kind: "hero", figure: "Warrior", x: 1, y: 1 },
+    { name: "Thing", kind: "foe", figure: "dragon-turtle", x: 2, y: 1 },
+    { name: "Wolfhound", kind: "ally", figure: "beast", x: 2, y: 2 },
+  ] }));
+  expect(map.tokens.map((t) => t.figure)).toEqual(["warrior", "person", "beast"]);
+});
+
+test("a token keeps its figure when it moves, and can change it without moving", () => {
+  const { map } = sanitizeMap(base({ tokens: [{ id: "stranger", name: "Stranger", kind: "neutral", figure: "rogue", x: 1, y: 1 }] }));
+  const moved = applyMapUpdate(map, { tokens: [{ id: "stranger", x: 2, y: 2 }] }).map;
+  expect(moved.tokens[0]).toMatchObject({ figure: "rogue", x: 2, y: 2 });
+  const revealed = applyMapUpdate(moved, { tokens: [{ id: "stranger", kind: "foe", figure: "sorcerer" }] });
+  expect(revealed.map.tokens[0]).toMatchObject({ figure: "sorcerer", kind: "foe", x: 2, y: 2 });
+  expect(revealed.warnings).toEqual([]);
+});
+
+test("every figure and every kind of object is drawn as its own picture, inside its square", () => {
+  const pictures = new Set<string>();
+  for (const figure of FIGURES) {
+    const svg = renderMapSvg(clean(base({ tokens: [{ name: "X", kind: "foe", figure, x: 1, y: 1 }] })));
+    expect(svg).toContain(`data-figure="${figure}"`);
+    pictures.add(svg.slice(svg.indexOf('<g class="tokens"'), svg.indexOf('<g class="legend"')));
+  }
+  expect(pictures.size).toBe(FIGURES.length);
+  const drawings = new Set<string>();
+  for (const kind of FEATURE_KINDS) {
+    const svg = renderMapSvg(clean(base({ features: [{ kind, x: 1, y: 1 }] })));
+    expect(count(svg, `class="feature feature-${kind}"`)).toBe(1);
+    drawings.add(svg.slice(svg.indexOf('<g class="features"'), svg.indexOf('<g class="tokens"')));
+  }
+  expect(drawings.size).toBe(FEATURE_KINDS.length);
+});
+
+test("a map saved before figures existed still draws", () => {
+  const old = { ...start, tokens: start.tokens.map(({ figure, ...rest }) => rest) } as unknown as typeof start;
+  expect(renderMapSvg(old)).toContain("</svg>");
 });

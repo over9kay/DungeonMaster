@@ -889,7 +889,7 @@ test("after resuming an evening the map can still be updated", async () => {
   expect(updated.url.split("?")[0]).toBe(drawn.url.split("?")[0]);
   const data = JSON.parse(fs.readFileSync(path.join(root, SAGA, "pictures", ...updated.url.split("?")[0].split("/").slice(2)).replace(/\.svg$/, ".json"), "utf8"));
   expect(data.areas).toHaveLength(1);
-  expect(data.tokens).toEqual([{ id: "bear", name: "Bear", kind: "hero", x: 2, y: 2 }]);
+  expect(data.tokens).toEqual([{ id: "bear", name: "Bear", kind: "hero", figure: "person", x: 2, y: 2 }]);
 });
 
 test("the GM is told the token ids, so it can move the right one later", async () => {

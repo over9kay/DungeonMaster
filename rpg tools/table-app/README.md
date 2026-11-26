@@ -77,9 +77,13 @@ doors are exactly where the story says they are.
 
 - **What is on it:** rooms and corridors with their names, doors (a padlock dot for locked,
   a dashed outline for a secret door you have found, a dotted line for an open archway),
-  things such as stairs, tables and chests, and a round marker for every hero, companion and
-  visible enemy. Blue is a hero, green an ally, red a foe, grey anyone else. The list at the
-  bottom says who each marker is.
+  small pictures of things such as stairs, tables, chests, barrels, bookshelves, treasure
+  and trees, and a little figure for every hero, companion and visible enemy: warriors,
+  guards, archers, rogues, sorcerers, priests, nobles, brutes, beasts, mounts, flying
+  things, serpents, giant insects, undead and demons. The colour of a figure and its base
+  says whose side it is on: blue is a hero, green an ally, red a foe, grey anyone else.
+  The list at the bottom says who each figure is. If a figure does not fit, tell the GM
+  ("draw Wolf as an archer").
 - **Only what you know:** undiscovered rooms and hidden enemies are not shown. The map grows
   as you explore.
 - **It changes in place:** when people move or something is discovered, the same map is

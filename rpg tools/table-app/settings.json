@@ -3,7 +3,7 @@
   "sendImmediately": false,
   "pictures": "auto",
   "voices": {
-    "de": "piper:de_DE-karlsson-low",
+    "de": "azure:de-DE-FlorianMultilingualNeural",
     "en": "piper:en_GB-alan-medium"
   }
 }

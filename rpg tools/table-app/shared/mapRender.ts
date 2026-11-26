@@ -1,6 +1,7 @@
 // Draws a map as an SVG picture, exactly as the data says: no room, wall or door is ever
 // invented or moved. Pure: data in, text out. Expects data that went through sanitizeMap.
-import { edgeOf, wallEdges, type FeatureKind, type MapArea, type MapData, type MapToken, type Terrain, type TokenKind } from "./map.ts";
+import { edgeOf, wallEdges, type MapArea, type MapData, type MapToken, type Terrain, type TokenKind } from "./map.ts";
+import { FEATURE, figureSvg } from "./mapSprites.ts";
 
 const C = 48; // one square, in pixels
 const PAD = 36;
@@ -28,24 +29,6 @@ const GROUND: Record<Terrain, string> = {
 };
 
 const TOKEN_FILL: Record<TokenKind, string> = { hero: "#2b6f8e", ally: "#4c8748", foe: "#a5301f", neutral: "#6a6156" };
-
-/** Small drawings for things in a room, centred on (0,0) within one square. */
-const FEATURE: Record<FeatureKind, string> = {
-  stairs: `<rect x="-17" y="-17" width="34" height="34" fill="#d9d2c2" stroke="${INK}" stroke-width="1.5"/><path d="M-17 -9h34M-17 -1h34M-17 7h34" stroke="${INK}" stroke-width="1.5"/>`,
-  table: `<rect x="-17" y="-11" width="34" height="22" rx="3" fill="#8a5a2b" stroke="${INK}" stroke-width="1.5"/>`,
-  chest: `<rect x="-13" y="-9" width="26" height="18" rx="3" fill="#a06a2c" stroke="${INK}" stroke-width="1.5"/><path d="M-13 -2h26" stroke="${INK}" stroke-width="1.5"/><rect x="-2.5" y="-4" width="5" height="6" fill="#e2c14a" stroke="${INK}" stroke-width="1"/>`,
-  pillar: `<circle r="12" fill="#b9b1a0" stroke="${INK}" stroke-width="2"/><circle r="6" fill="none" stroke="${INK}" stroke-width="1"/>`,
-  barrel: `<circle r="12" fill="#9a6a34" stroke="${INK}" stroke-width="1.5"/><circle r="7" fill="none" stroke="${INK}" stroke-width="1"/>`,
-  bed: `<rect x="-11" y="-17" width="22" height="34" rx="3" fill="#c9b9a0" stroke="${INK}" stroke-width="1.5"/><rect x="-8" y="-14" width="16" height="9" rx="2" fill="#efe6d2" stroke="${INK}" stroke-width="1"/>`,
-  fire: `<circle r="13" fill="#5a4a3a" stroke="${INK}" stroke-width="1.5"/><path d="M0 -10q8 8 4 14a6 6 0 0 1 -8 0q-4 -6 4 -14z" fill="#e8872a" stroke="#b8501a" stroke-width="1"/>`,
-  statue: `<rect x="-11" y="-11" width="22" height="22" fill="#b9b1a0" stroke="${INK}" stroke-width="1.5"/><circle r="6" fill="#8f8777" stroke="${INK}" stroke-width="1"/>`,
-  altar: `<rect x="-16" y="-9" width="32" height="18" fill="#d9d2c2" stroke="${INK}" stroke-width="2"/><path d="M0 -6v12M-5 -1h10" stroke="#8c2f22" stroke-width="2"/>`,
-  well: `<circle r="13" fill="#b9b1a0" stroke="${INK}" stroke-width="2"/><circle r="8" fill="#4d7f95" stroke="${INK}" stroke-width="1"/>`,
-  tree: `<circle r="16" fill="#5f8a3c" stroke="#3f6426" stroke-width="1.5"/><circle cx="-4" cy="-4" r="7" fill="#74a04b"/><circle r="2.5" fill="#5a3d1e"/>`,
-  rock: `<path d="M-13 6l4 -14l12 -4l10 9l-3 11l-14 3z" fill="#9a9488" stroke="${INK}" stroke-width="1.5"/>`,
-  throne: `<rect x="-10" y="-6" width="20" height="16" fill="#8a5a2b" stroke="${INK}" stroke-width="1.5"/><rect x="-12" y="-14" width="24" height="9" rx="2" fill="#a5301f" stroke="${INK}" stroke-width="1.5"/>`,
-  other: `<path d="M0 -11l11 11l-11 11l-11 -11z" fill="#e2c14a" stroke="${INK}" stroke-width="1.5"/>`,
-};
 
 /** Short marks for the tokens, all different: "B", or "Be"/"Ba", or "B1"/"B2". */
 function tokenMarks(tokens: MapToken[]): string[] {
@@ -206,7 +189,7 @@ export function renderMapSvg(map: MapData): string {
     const cx = ox + (f.x + 0.5) * C;
     const cy = oy + (f.y + 0.5) * C;
     out.push(`<g class="feature feature-${f.kind}" transform="translate(${cx},${cy})">${FEATURE[f.kind]}</g>`);
-    if (f.label) out.push(`<text x="${cx}" y="${cy + 22}" paint-order="stroke" stroke="#eadfc4" stroke-opacity="0.85" stroke-width="3">${escapeXml(f.label)}</text>`);
+    if (f.label) out.push(`<text x="${cx}" y="${cy + 23}" paint-order="stroke" stroke="#eadfc4" stroke-opacity="0.85" stroke-width="3">${escapeXml(f.label)}</text>`);
   }
   out.push(`</g>`);
 
@@ -219,15 +202,19 @@ export function renderMapSvg(map: MapData): string {
     const crowded = group.length > 1;
     const angle = (group.indexOf(i) / group.length) * Math.PI * 2 - Math.PI / 2;
     const packed = group.length > 4;
-    const spread = packed ? 15 : crowded ? 11 : 0;
+    const spread = packed ? 15 : crowded ? 12 : 0;
     const cx = ox + (t.x + 0.5) * C + Math.cos(angle) * spread;
     const cy = oy + (t.y + 0.5) * C + Math.sin(angle) * spread;
-    const r = packed ? 8 : crowded ? 12 : 17;
+    // A little figure on a base in its side's colour, with its mark on a badge at its feet.
+    const scale = packed ? 0.42 : crowded ? 0.56 : 1;
+    const badge = packed ? 5 : crowded ? 6 : 7.5;
+    const bx = 13 * scale + (scale < 1 ? 2 : 0);
+    const by = 15 * scale + (scale < 1 ? 2 : 0);
     out.push(
-      `<g class="token token-${t.kind}" transform="translate(${cx.toFixed(1)},${cy.toFixed(1)})">` +
-        `<circle r="${r}" fill="${TOKEN_FILL[t.kind]}" stroke="#fff8e6" stroke-width="2.5"/>` +
-        `<circle r="${r + 1.5}" fill="none" stroke="${INK}" stroke-width="1.5"/>` +
-        `<text class="token-mark" y="${packed ? 3 : crowded ? 4 : 5}" font-size="${packed ? 8 : crowded ? 11 : 14}" fill="#fff">${escapeXml(marks[i])}</text>` +
+      `<g class="token token-${t.kind}" transform="translate(${cx.toFixed(1)},${cy.toFixed(1)})" data-figure="${t.figure}">` +
+        figureSvg(t.figure, TOKEN_FILL[t.kind], scale) +
+        `<circle cx="${bx}" cy="${by}" r="${badge}" fill="#fff8e6" stroke="${INK}" stroke-width="1.2"/>` +
+        `<text class="token-mark" x="${bx}" y="${(by + badge * 0.38).toFixed(1)}" font-size="${(badge * 1.12).toFixed(1)}" fill="${INK}">${escapeXml(marks[i])}</text>` +
         `</g>`,
     );
   });
@@ -241,9 +228,9 @@ export function renderMapSvg(map: MapData): string {
       const x = PAD + (i % legendCols) * LEGEND_COL;
       const y = top + Math.floor(i / legendCols) * LEGEND_ROW + 14;
       out.push(
-        `<circle cx="${x + 9}" cy="${y - 4}" r="9" fill="${TOKEN_FILL[t.kind]}" stroke="${INK}" stroke-width="1"/>` +
-          `<text x="${x + 9}" y="${y}" text-anchor="middle" font-size="9" font-weight="700" fill="#fff">${escapeXml(marks[i])}</text>` +
-          `<text x="${x + 25}" y="${y}">${escapeXml(t.name)}</text>`,
+        `<g transform="translate(${x + 10},${y - 7})">${figureSvg(t.figure, TOKEN_FILL[t.kind], 0.5)}</g>` +
+          `<text x="${x + 24}" y="${y}" font-size="11" font-weight="700">${escapeXml(marks[i])}</text>` +
+          `<text x="${x + 46}" y="${y}">${escapeXml(t.name)}</text>`,
       );
     });
     out.push(`</g>`);

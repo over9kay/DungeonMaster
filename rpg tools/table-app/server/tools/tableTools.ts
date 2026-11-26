@@ -1,6 +1,6 @@
 import { createSdkMcpServer, tool } from "@anthropic-ai/claude-agent-sdk";
 import { z } from "zod";
-import { DOOR_KINDS, FEATURE_KINDS, SIDES, TERRAINS, TOKEN_KINDS } from "../../shared/map.ts";
+import { DOOR_KINDS, FEATURE_KINDS, FIGURES, SIDES, TERRAINS, TOKEN_KINDS } from "../../shared/map.ts";
 import { rollDiceTool } from "./dice.ts";
 
 export interface PaintArgs {
@@ -108,9 +108,16 @@ export function makeTableToolServer(hooks: PictureHooks) {
     const token = z.object({
       id: z.string().optional().describe("Short id to move it by later, e.g. 'bear', 'guard-1'."),
       name: z.string().optional().describe("Name shown in the legend. Needed for a new token."),
-      kind: z.enum(TOKEN_KINDS).optional().describe("hero, ally, foe or neutral (colour of the marker)."),
-      x: z.number().int(),
-      y: z.number().int(),
+      kind: z.enum(TOKEN_KINDS).optional().describe("hero, ally, foe or neutral (the colour of the figure and its base)."),
+      figure: z
+        .enum(FIGURES)
+        .optional()
+        .describe(
+          "The little figure it is drawn as; pick the closest. People: person (default), warrior (sword and shield), guard (spear), archer, rogue (cloak and daggers), sorcerer (also alchemists, witches), priest (also druids), noble, brute (giants, ogres, big thugs). " +
+            "Creatures: beast (anything on four legs), mount (horses and riding beasts), flyer (birds, bats, winged things), serpent, insect (spiders, scorpions, giant bugs), undead, demon (also other monsters). Give each hero the figure that fits their main career.",
+        ),
+      x: z.number().int().optional().describe("Needed for a new token and to move one. Leave x and y out to change only what a token looks like."),
+      y: z.number().int().optional(),
     });
 
     tools.push(
@@ -127,7 +134,7 @@ export function makeTableToolServer(hooks: PictureHooks) {
           height: z.number().int().min(3).max(40).describe("Squares down."),
           areas: z.array(area).describe("Rooms, corridors, open ground."),
           doors: z.array(door).optional(),
-          features: z.array(feature).optional().describe("Stairs, tables, chests, pillars, trees and so on."),
+          features: z.array(feature).optional().describe("Stairs, tables, chests, crates, bookshelves, coffins, treasure, bones, tents, boats, carts, trees and so on, each drawn as a small picture."),
           tokens: z.array(token).optional().describe("Where each hero, companion and visible enemy stands."),
         },
         async (args) => answer(await drawMap(args), "The map is drawn and the players see it now."),

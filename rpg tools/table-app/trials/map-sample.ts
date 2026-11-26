@@ -1,10 +1,11 @@
-// Throwaway: draws a sample map to "rpg tools/picture-trial/sample-map.svg" to look at the style.
+// Throwaway: draws sample maps into dist/ so they can be looked at in the browser
+// (http://localhost:4747/sample-map.svg and /sample-sprites.svg while the Table runs).
 import fs from "node:fs";
 import path from "node:path";
-import { applyMapUpdate, sanitizeMap } from "../shared/map.ts";
+import { FEATURE_KINDS, FIGURES, sanitizeMap } from "../shared/map.ts";
 import { renderMapSvg } from "../shared/mapRender.ts";
 
-const first = sanitizeMap({
+const scene = sanitizeMap({
   title: "The Temple Court of Zalut",
   width: 16,
   height: 11,
@@ -21,7 +22,6 @@ const first = sanitizeMap({
     { x: 6, y: 4, side: "s", kind: "open" },
     { x: 9, y: 2, side: "e", kind: "locked" },
     { x: 12, y: 3, side: "s", kind: "secret" },
-    { x: 4, y: 2, side: "e" }, // not on a wall: must be reported, not drawn
   ],
   features: [
     { x: 3, y: 0, kind: "altar", label: "Altar" },
@@ -29,32 +29,49 @@ const first = sanitizeMap({
     { x: 2, y: 4, kind: "pillar" },
     { x: 9, y: 4, kind: "pillar" },
     { x: 11, y: 1, kind: "chest", label: "Offerings" },
+    { x: 12, y: 1, kind: "bookshelf" },
     { x: 12, y: 7, kind: "tree" },
     { x: 14, y: 9, kind: "tree" },
     { x: 13, y: 8, kind: "well" },
     { x: 7, y: 8, kind: "fire", label: "Brazier" },
     { x: 1, y: 6, kind: "barrel" },
+    { x: 2, y: 6, kind: "crate" },
     { x: 2, y: 9, kind: "rock" },
+    { x: 9, y: 9, kind: "cart" },
     { x: 8, y: 3, kind: "stairs", label: "Down" },
   ],
   tokens: [
-    { id: "bear", name: "Bear", kind: "hero", x: 5, y: 6 },
-    { id: "wolf", name: "Wolf", kind: "hero", x: 6, y: 6 },
-    { id: "izzara", name: "Izzara", kind: "ally", x: 6, y: 7 },
-    { name: "Temple guard 1", kind: "foe", x: 4, y: 3 },
-    { name: "Temple guard 2", kind: "foe", x: 7, y: 3 },
-    { name: "Priest", kind: "foe", x: 3, y: 1 },
+    { id: "bear", name: "Bear", kind: "hero", figure: "warrior", x: 5, y: 6 },
+    { id: "wolf", name: "Wolf", kind: "hero", figure: "rogue", x: 6, y: 6 },
+    { id: "izzara", name: "Izzara", kind: "ally", figure: "sorcerer", x: 6, y: 7 },
+    { name: "Temple guard 1", kind: "foe", figure: "guard", x: 4, y: 3 },
+    { name: "Temple guard 2", kind: "foe", figure: "guard", x: 7, y: 3 },
+    { name: "High priest", kind: "foe", figure: "priest", x: 3, y: 1 },
+    { name: "Temple serpent", kind: "foe", figure: "serpent", x: 6, y: 2 },
     { name: "Beggar", kind: "neutral", x: 14, y: 6 },
+    { name: "Hound", kind: "ally", figure: "beast", x: 4, y: 7 },
+    { name: "Acolyte 1", kind: "foe", figure: "priest", x: 8, y: 2 },
+    { name: "Acolyte 2", kind: "foe", figure: "priest", x: 8, y: 2 },
+    { name: "Rat 1", kind: "foe", figure: "beast", x: 11, y: 3 },
+    { name: "Rat 2", kind: "foe", figure: "beast", x: 11, y: 3 },
+    { name: "Rat 3", kind: "foe", figure: "beast", x: 11, y: 3 },
+    { name: "Rat 4", kind: "foe", figure: "beast", x: 11, y: 3 },
+    { name: "Rat 5", kind: "foe", figure: "beast", x: 11, y: 3 },
   ],
 });
-console.log("draw warnings:", first.warnings);
-const second = applyMapUpdate(first.map, {
-  tokens: [{ id: "bear", x: 5, y: 5 }, { id: "wolf", x: 5, y: 5 }, { id: "izzara", x: 5, y: 5 }],
-  remove_tokens: ["Temple guard 2"],
-  add_doors: [{ x: 9, y: 2, side: "e", kind: "open" }],
+console.log("warnings:", scene.warnings);
+
+const kinds = ["hero", "ally", "foe", "neutral"];
+const sheet = sanitizeMap({
+  title: "Every figure and every object",
+  width: 13,
+  height: 7,
+  areas: [{ id: "floor", terrain: "stone", walls: false, x: 0, y: 0, w: 13, h: 7 }],
+  tokens: FIGURES.map((figure, i) => ({ name: figure, figure, kind: kinds[i % 4], x: 1 + (i % 6) * 2, y: Math.floor(i / 6) })),
+  features: FEATURE_KINDS.map((kind, i) => ({ kind, label: kind, x: (i % 13), y: 3 + Math.floor(i / 13) * 2 })),
 });
-console.log("update warnings:", second.warnings);
-const out = path.resolve(import.meta.dirname, "..", "..", "picture-trial");
-fs.writeFileSync(path.join(out, "sample-map.svg"), renderMapSvg(first.map));
-fs.writeFileSync(path.join(out, "sample-map-after-update.svg"), renderMapSvg(second.map));
+
+const out = path.resolve(import.meta.dirname, "..", "dist");
+fs.writeFileSync(path.join(out, "sample-map.svg"), renderMapSvg(scene.map));
+fs.writeFileSync(path.join(out, "sample-sprites.svg"), renderMapSvg(sheet.map));
 console.log("written to", out);
