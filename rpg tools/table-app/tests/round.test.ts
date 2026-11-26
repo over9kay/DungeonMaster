@@ -28,7 +28,7 @@ test("formatRound drops empty entries and returns null for an empty round", () =
 test("table note names the campaign folder, the dice tool and the spoiler file", () => {
   const note = buildTableNote({ campaignFolder: "The Dreamwine of Urceb", lanes: [] });
   expect(note).toContain("The Dreamwine of Urceb");
-  expect(note).toContain("never create a `campaign/` folder");
+  expect(note).toContain("use exactly this one, and never create or pick another");
   expect(note).toContain("roll_dice");
   expect(note).toContain("gm-notes-SPOILERS.md");
 });
