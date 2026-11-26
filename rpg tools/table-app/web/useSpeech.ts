@@ -167,7 +167,7 @@ export function useSpeech(state: UiState, setState: SetState, send: (msg: Client
           // Talk keys exist only at the table itself: not on the start page, and not while a
           // picture or a character sheet is open on top.
           laneIds:
-            latest.current.state.screen === "table" && !document.querySelector(".modal-backdrop")
+            latest.current.state.screen === "table" && !document.querySelector(".modal-backdrop, .voice-panel")
               ? [GROUP_LANE.id, ...latest.current.state.lanes.map((l) => l.id)]
               : [],
           activeLane: talk.current?.laneId ?? null,
