@@ -49,7 +49,9 @@ export interface RoundEntry {
 export type ChatItem =
   | { kind: "gm"; id: string; text: string; done: boolean }
   | { kind: "players"; id: string; entries: RoundEntry[] }
-  | { kind: "notice"; id: string; level: "info" | "error"; text: string };
+  | { kind: "notice"; id: string; level: "info" | "error"; text: string }
+  /** A painted picture. url is served by the Table from the campaign's pictures folder. */
+  | { kind: "picture"; id: string; url: string; caption: string };
 
 export type ClientMsg =
   | { type: "hello" }

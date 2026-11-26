@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { EventEmitter } from "node:events";
 import { query } from "@anthropic-ai/claude-agent-sdk";
 import { ALLOWED_TOOLS, BUILTIN_TOOLS, makeCanUseTool, makePreToolUseHook } from "./permissions.ts";
-import { tableToolServer } from "./tools/dice.ts";
+import { makeTableToolServer, type PictureHooks } from "./tools/tableTools.ts";
 
 export type QueryFn = typeof query;
 
@@ -24,6 +24,9 @@ export interface GmOptions {
   sessionId?: string;
   model?: string | null;
   queryFn?: QueryFn;
+  /** Paints a picture for the players. Absent when the table has no pictures. */
+  paint?: PictureHooks["paint"];
+  describeHero?: PictureHooks["describeHero"];
 }
 
 const GM_SKILL = "barbarians-of-lemuria-dungeon-master";
@@ -99,7 +102,7 @@ export class GmSession extends EventEmitter<GmEvents> {
         allowedTools: ALLOWED_TOOLS,
         canUseTool: makeCanUseTool(this.opts.projectRoot, this.opts.skillsDir),
         hooks: { PreToolUse: [{ hooks: [makePreToolUseHook(this.opts.projectRoot, this.opts.skillsDir)] }] },
-        mcpServers: { table: tableToolServer },
+        mcpServers: { table: makeTableToolServer({ paint: this.opts.paint, describeHero: this.opts.describeHero }) },
         strictMcpConfig: true,
         systemPrompt: { type: "preset", preset: "claude_code", append: this.opts.tableNote },
         includePartialMessages: true,

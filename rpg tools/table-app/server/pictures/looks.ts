@@ -42,8 +42,9 @@ export function readLooks(campaignDir: string): Looks {
   }
 }
 
+/** The name as a whole word, in any case ("the bearded giant" does not contain "Bear"). */
 const containsWord = (text: string, word: string) =>
-  new RegExp(`(^|[^\\p{L}])${word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`, "iu").test(text);
+  new RegExp(`(?<![\\p{L}\\p{N}])${word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\p{L}\\p{N}])`, "iu").test(text);
 
 /** Saves one hero's look. Returns the look as stored. */
 export function setHeroLook(campaignDir: string, hero: string, look: HeroLook): HeroLook {

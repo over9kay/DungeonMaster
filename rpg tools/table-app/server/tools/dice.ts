@@ -1,5 +1,5 @@
 import { randomInt } from "node:crypto";
-import { createSdkMcpServer, tool } from "@anthropic-ai/claude-agent-sdk";
+import { tool } from "@anthropic-ai/claude-agent-sdk";
 import { z } from "zod";
 
 export interface RollSpec {
@@ -46,7 +46,7 @@ export function rollDice(spec: RollSpec, rng: (sides: number) => number = (s) =>
   return { dice, kept, total, text };
 }
 
-const rollDiceTool = tool(
+export const rollDiceTool = tool(
   "roll_dice",
   "The Game Master's dice. Use it for every roll you make yourself: NPC and creature attacks, damage, random tables. " +
     "Gives genuinely random results. Examples: Task Roll 2d6 -> {count:2,sides:6}; bonus die -> {count:3,sides:6,keep:'highest',keepCount:2}; " +
@@ -67,4 +67,3 @@ const rollDiceTool = tool(
   },
 );
 
-export const tableToolServer = createSdkMcpServer({ name: "table", tools: [rollDiceTool] });

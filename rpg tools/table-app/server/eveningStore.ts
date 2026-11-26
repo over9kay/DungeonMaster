@@ -138,6 +138,9 @@ export class EveningStore {
       if (!item.done || this.written.has(item.id)) return;
       this.written.add(item.id);
       block = `**GM:**\n${item.text}`;
+    } else if (item.kind === "picture") {
+      // Transcripts sit in <campaign>/transcripts, pictures in <campaign>/pictures.
+      block = `![${item.caption.replace(/[\[\]]/g, "")}](..${item.url.split("?")[0].replace(/ /g, "%20")})`;
     } else {
       block = `> ${item.text}`;
     }

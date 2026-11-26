@@ -28,7 +28,25 @@ function GmMessage({ item }: { item: Extract<ChatItem, { kind: "gm" }> }) {
   );
 }
 
-function Chat({ state }: { state: UiState }) {
+type Picture = Extract<ChatItem, { kind: "picture" }>;
+
+function Lightbox({ picture, onClose }: { picture: Picture; onClose: () => void }) {
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+  return (
+    <div class="modal-backdrop lightbox" role="dialog" aria-modal="true" aria-label={picture.caption} onClick={onClose}>
+      <figure>
+        <img src={picture.url} alt={picture.caption} />
+        <figcaption>{picture.caption} · click anywhere or press Esc to close</figcaption>
+      </figure>
+    </div>
+  );
+}
+
+function Chat({ state, onZoom }: { state: UiState; onZoom: (picture: Picture) => void }) {
   const box = useRef<HTMLDivElement>(null);
   const stick = useRef(true);
   const lastItem = state.chat.at(-1);
@@ -61,6 +79,16 @@ function Chat({ state }: { state: UiState }) {
                 </p>
               ))}
             </article>
+          );
+        }
+        if (item.kind === "picture") {
+          return (
+            <figure class="msg msg-picture" key={item.id}>
+              <button type="button" class="picture-button" onClick={() => onZoom(item)} aria-label={`Enlarge picture: ${item.caption}`}>
+                <img src={item.url} alt={item.caption} loading="lazy" />
+              </button>
+              <figcaption>{item.caption}</figcaption>
+            </figure>
           );
         }
         return (
@@ -146,6 +174,8 @@ function LaneBox({ lane, index, state, setState, onEnter, speech }: { lane: Lane
 export function TableScreen({ state, setState, send, speech }: Props) {
   const sendButton = useRef<HTMLButtonElement>(null);
   const [leaving, setLeaving] = useState(false);
+  const [zoomed, setZoomed] = useState<Picture | null>(null);
+  const latestPicture = state.chat.findLast((c): c is Picture => c.kind === "picture") ?? null;
   // Always the newest state, so a key pressed right after typing never sends an older round.
   const latest = useRef(state);
   latest.current = state;
@@ -239,15 +269,25 @@ export function TableScreen({ state, setState, send, speech }: Props) {
         </div>
       </header>
 
-      <Chat state={state} />
+      <Chat state={state} onZoom={setZoomed} />
 
       <aside class="side">
-        <h2>Map &amp; pictures</h2>
-        <div class="side-empty">
-          <p>No map or picture yet.</p>
-          <p class="hint">They will appear here once pictures and maps are built.</p>
-        </div>
+        <h2>Latest picture</h2>
+        {latestPicture ? (
+          <figure class="side-picture">
+            <button type="button" class="picture-button" onClick={() => setZoomed(latestPicture)} aria-label={`Enlarge picture: ${latestPicture.caption}`}>
+              <img src={latestPicture.url} alt={latestPicture.caption} />
+            </button>
+            <figcaption>{latestPicture.caption}</figcaption>
+          </figure>
+        ) : (
+          <div class="side-empty">
+            <p>No picture yet.</p>
+            <p class="hint">Ask the GM to paint a scene, a place or your hero. Maps come later.</p>
+          </div>
+        )}
       </aside>
+      {zoomed && <Lightbox picture={zoomed} onClose={() => setZoomed(null)} />}
 
       <section class="round" aria-label="This round">
         <h2>This round</h2>

@@ -8,6 +8,8 @@ import type { ClientMsg, ServerMsg } from "../shared/protocol.ts";
 import { migrateLegacy } from "./campaigns.ts";
 import { APP, PORT, PROJECT_ROOT, SKILLS_DIR, SPEECH_DIR, SPEECH_PORT, loadSettings } from "./config.ts";
 import { SpeechService } from "./speechService.ts";
+import { CloudflarePainter, readKey } from "./pictures/cloudflare.ts";
+import { resolvePicture } from "./pictures/files.ts";
 import { GmSession } from "./gm.ts";
 import { isLocalHost, isLocalOrigin } from "./origin.ts";
 import { Table } from "./table.ts";
@@ -32,6 +34,8 @@ const table = new Table({
   skillsDir: SKILLS_DIR,
   settings: loadSettings(),
   makeGm: (opts) => new GmSession(opts),
+  // The key file is read on every picture, so filling it in needs no restart.
+  painter: new CloudflarePainter({ key: () => readKey(path.join(APP, "cloudflare.env")) }),
   broadcast: (msg: ServerMsg) => {
     const data = JSON.stringify(msg);
     for (const s of sockets) if (s.readyState === WebSocket.OPEN) s.send(data);
@@ -88,6 +92,14 @@ api.post("/transcribe", express.raw({ type: () => true, limit: "5mb" }), async (
   }
 });
 app.use("/api", api);
+
+// Pictures of the running campaign only, and only picture files.
+app.get(/^\/pictures(\/.*)$/, (req, res) => {
+  const dir = table.campaignDir;
+  const file = dir ? resolvePicture(dir, req.path.slice("/pictures".length)) : null;
+  if (!file || !fs.existsSync(file)) return void res.status(404).end();
+  res.set("Cache-Control", "private, max-age=3600").sendFile(file);
+});
 
 const dist = path.join(APP, "dist");
 app.use(express.static(dist));

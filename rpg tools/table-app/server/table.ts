@@ -1,5 +1,11 @@
 import { randomUUID } from "node:crypto";
+import fs from "node:fs";
 import path from "node:path";
+import { PictureError, type PictureRequest } from "./pictures/cloudflare.ts";
+import { portraitFile } from "./pictures/files.ts";
+import { readLooks, setHeroLook } from "./pictures/looks.ts";
+import { buildPrompt, pictureFileName, sizeFor } from "./pictures/prompt.ts";
+import type { DescribeHeroArgs, PaintArgs, PictureOutcome } from "./tools/tableTools.ts";
 import type { ChatItem, ClientMsg, Lane, Party, ServerMsg, SpeechInfo } from "../shared/protocol.ts";
 import type { Lang } from "./language.ts";
 import { SpeechStream, type Utterance } from "./speechStream.ts";
@@ -16,7 +22,11 @@ export interface TableDeps {
   makeGm: (opts: GmOptions) => GmSession;
   broadcast: (msg: ServerMsg) => void;
   now?: () => Date;
+  /** Makes pictures. Without it the GM gets no picture tools. */
+  painter?: { generate: (req: PictureRequest) => Promise<Buffer> };
 }
+
+const PAINT_FAILED = "The picture could not be painted.";
 
 type StartMsg = Extract<ClientMsg, { type: "startEvening" }>;
 const MAX_LANES = 6;
@@ -36,6 +46,8 @@ interface Evening {
   lang: Lang;
   /** Counts the sentences spoken this evening. */
   saySeq: number;
+  /** Pictures are painted one after another. */
+  painting: Promise<unknown>;
 }
 
 /** Reacts to what the browser sends and keeps the one running evening. */
@@ -181,18 +193,36 @@ export class Table {
         ].map((lane, i) => ({ id: i + 1, ...lane }));
       }
 
+      // The picture tools reach the evening through this holder, which is filled in just below.
+      const holder: { evening: Evening | null } = { evening: null };
+      const withEvening = <A,>(run: (e: Evening, args: A) => Promise<PictureOutcome>) =>
+        async (args: A): Promise<PictureOutcome> => {
+          const e = holder.evening;
+          if (!e || this.evening !== e) return { ok: false, message: PAINT_FAILED };
+          // One picture at a time, in the order they were asked for.
+          const turn = e.painting.then(() => run(e, args));
+          e.painting = turn.catch(() => {});
+          return turn;
+        };
       const gm = this.deps.makeGm({
         projectRoot: root,
         skillsDir: this.deps.skillsDir,
-        tableNote: buildTableNote({ campaignFolder: folder, lanes }),
+        tableNote: buildTableNote({ campaignFolder: folder, lanes, pictures: Boolean(this.deps.painter) }),
         sessionId: saved?.sessionId ?? undefined,
         model: this.deps.settings.model,
+        ...(this.deps.painter
+          ? {
+              paint: withEvening<PaintArgs>((e, args) => this.paint(e, args)),
+              describeHero: withEvening<DescribeHeroArgs>((e, args) => this.describeHero(e, args)),
+            }
+          : {}),
       });
       // Only now, with everything in hand, does the running evening give way to the new one.
       this.endEvening();
       const store = new EveningStore(dir, this.deps.now);
       store.begin(lanes, saved);
-      evening = { folder, dir, lanes, party, store, gm, partial: new Map(), streams: new Map(), lang: "en", saySeq: 0 };
+      evening = { folder, dir, lanes, party, store, gm, partial: new Map(), streams: new Map(), lang: "en", saySeq: 0, painting: Promise.resolve() };
+      holder.evening = evening;
     } catch (err) {
       console.error("Could not start the evening:", err);
       return this.refuse("The evening could not be started. Look at the black window for details and try again.");
@@ -239,6 +269,72 @@ export class Table {
     e.gm.on("busy", (busy) => broadcast({ type: "busy", busy }));
     e.gm.on("session", (id) => e.store.setSession(id));
     e.gm.on("error", (text) => this.appendItem(e, { kind: "notice", id: randomUUID(), level: "error", text }));
+  }
+
+  /** Paints one picture, saves it in the campaign and shows it. Never throws. */
+  private async makePicture(
+    e: Evening,
+    spec: { prompt: string; references: string[]; width: number; height: number; file: string; caption: string; unique: boolean },
+  ): Promise<PictureOutcome> {
+    try {
+      const references: Buffer[] = [];
+      for (const rel of spec.references) {
+        try {
+          references.push(fs.readFileSync(path.join(e.dir, rel)));
+        } catch {
+          // A portrait that has gone missing: paint from the written looks alone.
+        }
+      }
+      const bytes = await this.deps.painter!.generate({ prompt: spec.prompt, width: spec.width, height: spec.height, references });
+      if (this.evening !== e) return { ok: false, message: PAINT_FAILED };
+
+      let rel = spec.file;
+      if (spec.unique) {
+        const ext = path.extname(rel);
+        const stem = rel.slice(0, -ext.length);
+        for (let n = 2; fs.existsSync(path.join(e.dir, rel)); n++) rel = `${stem}-${n}${ext}`;
+      }
+      const target = path.join(e.dir, rel);
+      fs.mkdirSync(path.dirname(target), { recursive: true });
+      fs.writeFileSync(target, bytes);
+
+      // A portrait is repainted into the same file: the stamp makes the browser fetch the new one.
+      const url = `/${rel.split("/").map(encodeURIComponent).join("/")}${spec.unique ? "" : `?v=${Date.now()}`}`;
+      this.appendItem(e, { kind: "picture", id: randomUUID(), url, caption: spec.caption });
+      return { ok: true, caption: spec.caption };
+    } catch (err) {
+      const message = err instanceof PictureError ? err.message : PAINT_FAILED;
+      if (!(err instanceof PictureError)) console.error("picture failed:", err);
+      if (this.evening === e) this.appendItem(e, { kind: "notice", id: randomUUID(), level: "info", text: message });
+      return { ok: false, message };
+    }
+  }
+
+  private paint(e: Evening, args: PaintArgs): Promise<PictureOutcome> {
+    const caption = args.caption.replace(/\s+/g, " ").trim().slice(0, 80) || "Picture";
+    const { prompt, references } = buildPrompt(readLooks(e.dir), args.description, args.heroes ?? []);
+    const at = (this.deps.now ?? (() => new Date()))();
+    return this.makePicture(e, { prompt, references, ...sizeFor(args.shape), file: pictureFileName(caption, at), caption, unique: true });
+  }
+
+  private async describeHero(e: Evening, args: DescribeHeroArgs): Promise<PictureOutcome> {
+    const hero = readParty(e.dir).heroes.find((h) => h.name.toLowerCase() === args.hero.trim().toLowerCase());
+    if (!hero) return { ok: false, message: `There is no hero called ${args.hero.trim().slice(0, 60)} in the party.` };
+    // The written look is kept even if the portrait cannot be painted right now.
+    const stored = setHeroLook(e.dir, hero.name, { label: args.label, looks: args.looks, portrait: null });
+    const style = readLooks(e.dir).style;
+    const file = portraitFile(hero.name);
+    const out = await this.makePicture(e, {
+      prompt: `${style} Head-and-shoulders portrait of ${stored.looks}. Plain dark background, face clearly lit.`.slice(0, 2000),
+      references: [],
+      width: 1024,
+      height: 1024,
+      file,
+      caption: hero.name,
+      unique: false,
+    });
+    if (out.ok) setHeroLook(e.dir, hero.name, { ...stored, portrait: file });
+    return out;
   }
 
   private appendItem(e: Evening, item: ChatItem): void {

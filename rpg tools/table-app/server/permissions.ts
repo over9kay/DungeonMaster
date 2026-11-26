@@ -5,7 +5,7 @@ import type { CanUseTool, HookCallback } from "@anthropic-ai/claude-agent-sdk";
 /** Built-in tools the GM may use. */
 export const BUILTIN_TOOLS = ["Skill", "Read", "Write", "Edit", "Glob", "Grep"];
 /** Everything the GM may use: the built-ins plus the table's own dice. */
-export const ALLOWED_TOOLS = [...BUILTIN_TOOLS, "mcp__table__roll_dice"];
+export const ALLOWED_TOOLS = [...BUILTIN_TOOLS, "mcp__table__roll_dice", "mcp__table__paint", "mcp__table__describe_hero"];
 
 /** Folders directly under the project root that the GM may never touch. */
 const PRIVATE_FOLDERS = ["rpg tools", ".claude"];
