@@ -5,7 +5,18 @@ import path from "node:path";
 import { beforeEach, expect, test } from "vitest";
 import type { GmOptions, GmSession } from "../server/gm.ts";
 import { Table } from "../server/table.ts";
-import type { ClientMsg, ServerMsg } from "../shared/protocol.ts";
+import type { ChatItem, ClientMsg, ServerMsg } from "../shared/protocol.ts";
+import { PictureError, type PictureRequest } from "../server/pictures/cloudflare.ts";
+import { resolvePicture } from "../server/pictures/files.ts";
+
+test("picture addresses resolve only to pictures inside the campaign", () => {
+  const dir = "C:\\Root\\Saga";
+  expect(resolvePicture(dir, "/2026-11-26/210509-vault.jpg")).toBe("C:\\Root\\Saga\\pictures\\2026-11-26\\210509-vault.jpg");
+  expect(resolvePicture(dir, "/heroes/Bear.jpg")).toBe("C:\\Root\\Saga\\pictures\\heroes\\Bear.jpg");
+  for (const bad of ["/../party.md", "/..%2Fgm-notes-SPOILERS.md", "/heroes/../../gm-notes-SPOILERS.md", "/x.md", "/a/b/c/d/e.jpg/..", "", "/", "/C:/Windows/x.jpg", "//server/share/x.jpg", "/heroes\\..\\..\\party.jpg"]) {
+    expect(resolvePicture(dir, bad)).toBeNull();
+  }
+});
 
 const fixture = fs.readFileSync(path.join(import.meta.dirname, "fixtures", "party-session1.md"), "utf8");
 const SAGA = "The Dreamwine of Urceb";
@@ -31,11 +42,23 @@ let root: string;
 let sent: ServerMsg[];
 let gms: FakeGm[];
 
+let painted: PictureRequest[];
+let paintError: string | null;
+let paintCrash: boolean;
+
 function makeTable(settings = { model: null as string | null, sendImmediately: false }) {
   return new Table({
     root,
     skillsDir: "C:\\skills",
     settings,
+    painter: {
+      generate: async (req) => {
+        if (paintCrash) throw new Error("secret internal detail");
+        if (paintError) throw new PictureError(paintError);
+        painted.push(req);
+        return JPEG;
+      },
+    },
     makeGm: (opts) => {
       const gm = new FakeGm(opts);
       gms.push(gm);
@@ -66,6 +89,9 @@ beforeEach(() => {
   fs.writeFileSync(path.join(root, SAGA, "chronicle.md"), "CHRONICLE");
   sent = [];
   gms = [];
+  painted = [];
+  paintError = null;
+  paintCrash = false;
 });
 
 test("hello with no evening lists campaigns", async () => {
@@ -337,6 +363,130 @@ test("two rounds sent at once reach the GM only once", async () => {
   expect(gm.sent.filter((p) => p === "Bear: once")).toHaveLength(1);
   const snap = table.snapshot();
   expect(snap.type === "evening" && snap.chat.filter((c) => c.kind === "players")).toHaveLength(1);
+});
+
+// ---------- pictures ----------
+
+const JPEG = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 9, 9, 9]);
+const pictureItems = () =>
+  sent.filter((m) => m.type === "notice" && m.item.kind === "picture").map((m) => (m as any).item as Extract<ChatItem, { kind: "picture" }>);
+
+test("the GM's paint tool saves the picture in the campaign and shows it to the players", async () => {
+  const table = makeTable();
+  await table.handle(start());
+  const out = await gms[0].opts.paint!({ description: "A drowned vault under the city.", caption: "The drowned vault", heroes: [], shape: "wide" });
+  expect(out).toMatchObject({ ok: true, caption: "The drowned vault" });
+  expect(painted).toHaveLength(1);
+  expect(painted[0]).toMatchObject({ width: 1280, height: 768, references: [] });
+  expect(painted[0].prompt).toContain("A drowned vault under the city.");
+  const item = pictureItems()[0];
+  expect(item.caption).toBe("The drowned vault");
+  expect(item.url).toMatch(/^\/pictures\/\d{4}-\d{2}-\d{2}\/\d{6}-the-drowned-vault\.jpg$/);
+  const file = path.join(root, SAGA, "pictures", ...item.url.split("/").slice(2));
+  expect(Buffer.compare(fs.readFileSync(file), JPEG)).toBe(0);
+  const snap = table.snapshot();
+  expect(snap.type === "evening" && snap.chat.at(-1)).toEqual(item);
+});
+
+test("hero names are replaced by their looks and their portraits are sent along", async () => {
+  fs.mkdirSync(path.join(root, SAGA, "pictures", "heroes"), { recursive: true });
+  fs.writeFileSync(path.join(root, SAGA, "pictures", "heroes", "Bear.jpg"), "PORTRAIT");
+  fs.writeFileSync(
+    path.join(root, SAGA, "looks.json"),
+    JSON.stringify({ style: "STYLE.", heroes: { Bear: { label: "the bearded giant", looks: "huge, brown beard", portrait: "pictures/heroes/Bear.jpg" } } }),
+  );
+  const table = makeTable();
+  await table.handle(start());
+  await gms[0].opts.paint!({ description: "Bear kicks the door in.", caption: "The door", heroes: [] });
+  expect(painted[0].prompt).toBe(
+    "STYLE. the bearded giant kicks the door in. the bearded giant is the person in image 1, keep that face exactly: huge, brown beard.",
+  );
+  expect(painted[0].references.map(String)).toEqual(["PORTRAIT"]);
+});
+
+test("a missing portrait file does not stop the picture", async () => {
+  fs.writeFileSync(
+    path.join(root, SAGA, "looks.json"),
+    JSON.stringify({ heroes: { Bear: { label: "the bearded giant", looks: "huge", portrait: "pictures/heroes/Gone.jpg" } } }),
+  );
+  const table = makeTable();
+  await table.handle(start());
+  const out = await gms[0].opts.paint!({ description: "Bear waits.", caption: "Waiting", heroes: [] });
+  expect(out.ok).toBe(true);
+  expect(painted[0].references).toEqual([]);
+});
+
+test("a picture that cannot be painted is reported plainly and the game goes on", async () => {
+  const table = makeTable();
+  await table.handle(start());
+  paintError = "Today's free pictures are used up. They come back at 01:00.";
+  const out = await gms[0].opts.paint!({ description: "A vault.", caption: "Vault", heroes: [] });
+  expect(out).toEqual({ ok: false, message: "Today's free pictures are used up. They come back at 01:00." });
+  expect(pictureItems()).toEqual([]);
+  expect(last("notice")!.item).toMatchObject({ kind: "notice", text: "Today's free pictures are used up. They come back at 01:00." });
+  expect(fs.existsSync(path.join(root, SAGA, "pictures"))).toBe(false);
+});
+
+test("an unexpected failure while painting is also reported, without details", async () => {
+  const table = makeTable();
+  await table.handle(start());
+  paintCrash = true;
+  const out = await gms[0].opts.paint!({ description: "A vault.", caption: "Vault", heroes: [] });
+  expect(out).toEqual({ ok: false, message: "The picture could not be painted." });
+});
+
+test("two pictures in the same second get different files", async () => {
+  const table = makeTable();
+  await table.handle(start());
+  await Promise.all([
+    gms[0].opts.paint!({ description: "One.", caption: "Same", heroes: [] }),
+    gms[0].opts.paint!({ description: "Two.", caption: "Same", heroes: [] }),
+  ]);
+  const urls = pictureItems().map((i) => i.url);
+  expect(urls).toHaveLength(2);
+  expect(new Set(urls).size).toBe(2);
+});
+
+test("describing a hero stores the look and paints a reference portrait", async () => {
+  const table = makeTable();
+  await table.handle(start());
+  const out = await gms[0].opts.describeHero!({ hero: "bear", label: "the bearded giant", looks: "a huge human barbarian with a brown beard" });
+  expect(out).toMatchObject({ ok: true, caption: "Bear" });
+  const looks = JSON.parse(fs.readFileSync(path.join(root, SAGA, "looks.json"), "utf8"));
+  expect(looks.heroes.Bear).toEqual({ label: "the bearded giant", looks: "a huge human barbarian with a brown beard", portrait: "pictures/heroes/Bear.jpg" });
+  expect(Buffer.compare(fs.readFileSync(path.join(root, SAGA, "pictures", "heroes", "Bear.jpg")), JPEG)).toBe(0);
+  expect(painted[0]).toMatchObject({ width: 1024, height: 1024, references: [] });
+  expect(painted[0].prompt).toContain("a huge human barbarian with a brown beard");
+  expect(painted[0].prompt).not.toMatch(/\bBear\b/);
+  expect(pictureItems()[0]).toMatchObject({ caption: "Bear", url: expect.stringMatching(/^\/pictures\/heroes\/Bear\.jpg\?v=\d+$/) });
+});
+
+test("a hero that is not in the party cannot be described", async () => {
+  const table = makeTable();
+  await table.handle(start());
+  const out = await gms[0].opts.describeHero!({ hero: "Krongar", label: "the tall one", looks: "tall" });
+  expect(out.ok).toBe(false);
+  expect(painted).toHaveLength(0);
+  expect(fs.existsSync(path.join(root, SAGA, "looks.json"))).toBe(false);
+});
+
+test("if the portrait fails, the written look is kept and no portrait is recorded", async () => {
+  const table = makeTable();
+  await table.handle(start());
+  paintError = "The picture service refused this picture.";
+  const out = await gms[0].opts.describeHero!({ hero: "Wolf", label: "the swordsman", looks: "lean, black hair" });
+  expect(out.ok).toBe(false);
+  const looks = JSON.parse(fs.readFileSync(path.join(root, SAGA, "looks.json"), "utf8"));
+  expect(looks.heroes.Wolf).toEqual({ label: "the swordsman", looks: "lean, black hair", portrait: null });
+});
+
+test("painting after the evening ended does nothing", async () => {
+  const table = makeTable();
+  await table.handle(start());
+  const paint = gms[0].opts.paint!;
+  await table.handle({ type: "endEvening" });
+  expect(await paint({ description: "x", caption: "x", heroes: [] })).toEqual({ ok: false, message: "The picture could not be painted." });
+  expect(painted).toHaveLength(0);
 });
 
 const says = () => sent.filter((m) => m.type === "say") as Extract<ServerMsg, { type: "say" }>[];

@@ -61,6 +61,13 @@ test("a GM item finished twice is written once", () => {
   expect(store.state!.chat).toHaveLength(1);
 });
 
+test("pictures are linked in the transcript", () => {
+  const store = new EveningStore(dir, now);
+  store.begin(lanes, null);
+  store.append({ kind: "picture", id: "pic1", url: "/pictures/2026-11-28/193005-the-vault.jpg", caption: "The vault" });
+  expect(transcript(store)).toContain("![The vault](../pictures/2026-11-28/193005-the-vault.jpg)");
+});
+
 test("notices are quoted in the transcript", () => {
   const store = new EveningStore(dir, now);
   store.begin(lanes, null);

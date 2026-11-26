@@ -8,9 +8,9 @@ const ROOT = "C:\\AIProjects\\BarbariansOfLemuria";
 const SK = "C:\\Users\\Admin\\.claude\\skills";
 const opts = { signal: new AbortController().signal } as any;
 
-test("the allowed tools are exactly the seven from the design", () => {
+test("the allowed tools are exactly the file tools, the skill and the table's own three", () => {
   expect([...ALLOWED_TOOLS].sort()).toEqual(
-    ["Edit", "Glob", "Grep", "Read", "Skill", "Write", "mcp__table__roll_dice"].sort(),
+    ["Edit", "Glob", "Grep", "Read", "Skill", "Write", "mcp__table__roll_dice", "mcp__table__paint", "mcp__table__describe_hero"].sort(),
   );
 });
 
