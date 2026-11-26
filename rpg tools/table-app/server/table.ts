@@ -8,6 +8,7 @@ import { buildPrompt, pictureFileName, sizeFor } from "./pictures/prompt.ts";
 import type { DescribeHeroArgs, PaintArgs, PictureOutcome } from "./tools/tableTools.ts";
 import { applyMapUpdate, sanitizeMap, type MapData } from "../shared/map.ts";
 import { renderMapSvg } from "../shared/mapRender.ts";
+import { renderInventorySvg, sanitizeInventory } from "../shared/inventory.ts";
 import { GROUP_LANE, type ChatItem, type ClientMsg, type Lane, type Party, type PictureSource, type PicturesInfo, type ServerMsg, type SpeechInfo, type GmModelInfo, type VoiceLang, type VoicesInfo } from "../shared/protocol.ts";
 import type { Lang } from "./language.ts";
 import { SpeechStream, type Utterance } from "./speechStream.ts";
@@ -331,6 +332,7 @@ export class Table {
         model: this.deps.models ? this.deps.models.current() : this.deps.settings.model,
         drawMap: withEvening<unknown>((e, raw) => this.drawMap(e, raw)),
         updateMap: withEvening<unknown>((e, raw) => this.updateMap(e, raw)),
+        drawInventory: withEvening<unknown>((e, raw) => this.drawInventory(e, raw)),
         ...(canPaint
           ? {
               paint: withEvening<PaintArgs>((e, args) => this.paint(e, args)),
@@ -549,6 +551,29 @@ export class Table {
     }
   }
 
+  /** Draws what the heroes carry: the GM's own small drawings, laid out with names and notes. */
+  private async drawInventory(e: Evening, raw: unknown): Promise<PictureOutcome> {
+    if (e.mapsThisTurn >= MAX_MAPS_PER_TURN) return { ok: false, message: "That is enough drawings for one turn." };
+    e.mapsThisTurn++;
+    try {
+      const { sheet, warnings } = sanitizeInventory(raw);
+      if (sheet.groups.length === 0) return { ok: false, message: "The sheet has nothing on it. Give at least one group with a named item." };
+      const at = (this.deps.now ?? (() => new Date()))();
+      let file = pictureFileName(`inventory ${sheet.title}`, at).replace(/\.jpg$/, ".svg");
+      const stem = file.slice(0, -4);
+      for (let n = 2; fs.existsSync(path.join(e.dir, file)); n++) file = `${stem}-${n}.svg`;
+      const target = path.join(e.dir, file);
+      fs.mkdirSync(path.dirname(target), { recursive: true });
+      fs.writeFileSync(target, renderInventorySvg(sheet));
+      const url = `/${file.split("/").map(encodeURIComponent).join("/")}`;
+      this.appendItem(e, { kind: "picture", id: randomUUID(), url, caption: sheet.title });
+      return { ok: true, caption: [sheet.title, ...warnings].join(". ") };
+    } catch (err) {
+      console.error("inventory failed:", err);
+      return { ok: false, message: "The inventory sheet could not be drawn." };
+    }
+  }
+
   private async updateMap(e: Evening, raw: unknown): Promise<PictureOutcome> {
     if (!e.map) return { ok: false, message: "There is no map yet. Draw one first with draw_map." };
     try {
@@ -578,6 +603,8 @@ export class Table {
       try {
         const file = address.split("/").slice(1).map(decodeURIComponent).join("/");
         if (!/^pictures\/[A-Za-z0-9 _.()-]+\/[A-Za-z0-9 _.()-]+\.svg$/.test(file) || file.includes("..")) return null;
+        // A drawing without map data beside it is something else (an inventory sheet): look further back.
+        if (!fs.existsSync(path.join(e.dir, file.replace(/\.svg$/, ".json")))) continue;
         const data = sanitizeMap(JSON.parse(fs.readFileSync(path.join(e.dir, file.replace(/\.svg$/, ".json")), "utf8"))).map;
         return { itemId: item.id, file, data, caption: item.caption };
       } catch {

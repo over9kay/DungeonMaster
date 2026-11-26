@@ -106,6 +106,16 @@ doors are exactly where the story says they are.
   drawing (`.svg`, opens in any browser) and its data (`.json`).
 - Maps cost nothing and have no daily limit.
 
+## Inventory sheets
+
+Ask the GM to show your inventory ("draw our inventory", "zeig uns unsere Ausrüstung").
+You get a sheet with one card per thing, grouped by who carries it: a small drawing the GM
+makes itself out of basic shapes, the thing's name, how many, and a few words of
+description in real, readable writing. It appears in the chat and the side panel like a
+map; click it to see it large. It costs nothing and has no daily limit. If a drawing does
+not look like the thing, say so and the GM draws it again. Sheets are kept with the
+pictures, in `<campaign>\pictures\<date>\`.
+
 ## Speech
 
 Speech runs entirely on this PC; nothing is sent anywhere and no audio is saved. It needs

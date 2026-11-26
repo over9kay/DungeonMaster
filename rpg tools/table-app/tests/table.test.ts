@@ -1125,3 +1125,25 @@ test("a hero's portrait is sent along only for a close-up", async () => {
   expect(painted.at(-1)!.references).toHaveLength(1);
   expect(painted.at(-2)!.prompt).toContain("a huge human barbarian");
 });
+
+// ---------- the inventory sheet ----------
+
+test("the GM can show what the heroes carry as a drawn sheet; it is saved and is not mistaken for the map", async () => {
+  const table = makeTable();
+  await table.handle(start());
+  await gms[0].opts.drawMap!(kennels);
+  const out = await gms[0].opts.drawInventory!({ title: "Inventar", groups: [{ name: "Bear", items: [{ name: "Axt", note: "d6+2", shapes: [{ shape: "rect", x: 40, y: 10, w: 8, h: 80, fill: "wood" }] }] }] });
+  expect(out.ok).toBe(true);
+  const item = sent.filter((m) => m.type === "notice").map((m) => (m as any).item).filter((i: any) => i.kind === "picture").at(-1);
+  expect(item.caption).toBe("Inventar");
+  expect(item.url).toMatch(/inventory-inventar\.svg$/);
+  const file = path.join(root, SAGA, ...decodeURIComponent(item.url).split("/").filter(Boolean));
+  expect(fs.readFileSync(file, "utf8")).toContain(">Axt<");
+  // The map can still be changed afterwards, also after resuming the evening.
+  expect((await gms[0].opts.updateMap!({ tokens: [{ id: "bear", x: 2, y: 2 }] })).ok).toBe(true);
+  await table.handle({ type: "endEvening" });
+  await table.handle(start({ resume: true }));
+  expect((await gms[1].opts.updateMap!({ tokens: [{ id: "bear", x: 1, y: 2 }] })).ok).toBe(true);
+  // An empty sheet is refused with a plain sentence.
+  expect((await gms[1].opts.drawInventory!({ groups: [] })).ok).toBe(false);
+});

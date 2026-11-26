@@ -28,6 +28,8 @@ export interface PictureHooks {
   /** The arguments are passed on as the GM wrote them; the table cleans them up. */
   drawMap?: (map: unknown) => Promise<PictureOutcome>;
   updateMap?: (change: unknown) => Promise<PictureOutcome>;
+  /** Draws a sheet of what the heroes carry, from the GM's own little drawings. */
+  drawInventory?: (sheet: unknown) => Promise<PictureOutcome>;
 }
 
 const answer = (out: PictureOutcome, done: string) => ({
@@ -114,6 +116,61 @@ export function makeTableToolServer(hooks: PictureHooks) {
             .describe("Build, age, hair, face, skin, clothing, gear. Say 'human' (or the hero's people). Do NOT use the hero's name: a name like 'Bear' would be painted as the animal."),
         },
         async (args) => answer(await describeHero(args), "The look is stored and the portrait is painted; the players see it now."),
+      ),
+    );
+  }
+
+  if (hooks.drawInventory) {
+    const drawInventory = hooks.drawInventory;
+    const shape = z.object({
+      shape: z.enum(["rect", "ellipse", "circle", "line", "polygon"]),
+      x: z.number().optional().describe("rect, ellipse, circle: left edge of the box it fills. line: where it starts."),
+      y: z.number().optional().describe("rect, ellipse, circle: top edge. line: where it starts."),
+      w: z.number().optional().describe("rect, ellipse: width. circle: its diameter."),
+      h: z.number().optional().describe("rect, ellipse: height."),
+      x2: z.number().optional().describe("line: where it ends."),
+      y2: z.number().optional().describe("line: where it ends."),
+      points: z.array(z.array(z.number()).length(2)).optional().describe("polygon: its corners, e.g. [[50,5],[60,70],[40,70]]."),
+      fill: z
+        .string()
+        .optional()
+        .describe("A colour word (steel, iron, silver, gold, bronze, copper, wood, darkwood, leather, bone, parchment, stone, cloth, fur, glass, water, flame, red, blue, green, purple, yellow, orange, brown, black, white, grey), a #rrggbb colour, or none."),
+      stroke: z.string().optional().describe("Outline colour, the same words. Default dark ink; none for no outline."),
+      width: z.number().optional().describe("Thickness of the outline, or of a line (default 2, lines 4)."),
+      rotate: z.number().optional().describe("rect and ellipse: degrees to turn it around its own middle."),
+    });
+    const item = z.object({
+      name: z.string().min(1).max(40).describe("What it is, as the players call it."),
+      note: z.string().max(110).optional().describe("A few words of description: what it does, its damage or protection, what is special. Written out on the sheet."),
+      count: z.number().int().min(1).optional().describe("How many (default 1)."),
+      turn: z.number().optional().describe("Degrees to tilt the whole finished drawing, e.g. 45 for a sword lying at a slant. Draw the thing upright and tilt it with this, rather than turning single shapes."),
+      shapes: z
+        .array(shape)
+        .max(16)
+        .describe(
+          "Your own little drawing of the thing, built from 3 to 10 basic shapes on a square that runs from 0,0 (top left) to 100,100 (bottom right). Later shapes lie on top of earlier ones. " +
+            "E.g. a sword, drawn upright: a long thin steel rect for the blade (x 46, y 6, w 8, h 58), a short bronze rect across it for the guard (x 34, y 62, w 32, h 6), a leather rect for the grip (x 46, y 68, w 8, h 18), a gold circle for the pommel (x 44, y 84, w 12); then turn 45 on the item.",
+        ),
+    });
+    tools.push(
+      tool(
+        "draw_inventory",
+        "Draws a sheet of what the heroes carry and shows it to the players: every thing as a small drawing you make yourself out of basic shapes, with its name and a few words of description in real, readable writing. " +
+          "Use it whenever the players ask to see, draw or picture their inventory, gear, equipment, loot or treasure. Never use `paint` for that (its writing comes out garbled) and never `draw_map`. " +
+          "Take the things from party.md and the chronicle; list only what the heroes really have. It costs nothing and has no daily limit.",
+        {
+          title: z.string().max(60).describe("Heading of the sheet, in the players' language."),
+          groups: z
+            .array(
+              z.object({
+                name: z.string().max(40).describe("Whose things these are (a hero's name), or e.g. 'Shared' or 'On the pack mule'."),
+                items: z.array(item).describe("That hero's things."),
+              }),
+            )
+            .min(1)
+            .max(8),
+        },
+        async (args) => answer(await drawInventory(args), "The inventory sheet is drawn and the players see it now."),
       ),
     );
   }
