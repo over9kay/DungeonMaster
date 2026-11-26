@@ -23,10 +23,13 @@ export interface TableDeps {
   broadcast: (msg: ServerMsg) => void;
   now?: () => Date;
   /** Makes pictures. Without it the GM gets no picture tools. */
-  painter?: { generate: (req: PictureRequest) => Promise<Buffer> };
+  painter?: { available?: boolean; generate: (req: PictureRequest) => Promise<Buffer> };
 }
 
 const PAINT_FAILED = "The picture could not be painted.";
+/** A GM that paints in a loop must not use up the day's free allowance. */
+const MAX_PICTURES_PER_TURN = 3;
+const MAX_PICTURES_PER_EVENING = 40;
 
 type StartMsg = Extract<ClientMsg, { type: "startEvening" }>;
 const MAX_LANES = 6;
@@ -48,6 +51,8 @@ interface Evening {
   saySeq: number;
   /** Pictures are painted one after another. */
   painting: Promise<unknown>;
+  picturesThisTurn: number;
+  picturesThisEvening: number;
 }
 
 /** Reacts to what the browser sends and keeps the one running evening. */
@@ -200,17 +205,21 @@ export class Table {
           const e = holder.evening;
           if (!e || this.evening !== e) return { ok: false, message: PAINT_FAILED };
           // One picture at a time, in the order they were asked for.
-          const turn = e.painting.then(() => run(e, args));
+          const turn = e.painting.then((): Promise<PictureOutcome> | PictureOutcome =>
+            this.evening === e ? run(e, args) : { ok: false, message: PAINT_FAILED },
+          );
           e.painting = turn.catch(() => {});
           return turn;
         };
+      // Pictures are offered only when a painter exists and has its key.
+      const canPaint = Boolean(this.deps.painter) && this.deps.painter!.available !== false;
       const gm = this.deps.makeGm({
         projectRoot: root,
         skillsDir: this.deps.skillsDir,
-        tableNote: buildTableNote({ campaignFolder: folder, lanes, pictures: Boolean(this.deps.painter) }),
+        tableNote: buildTableNote({ campaignFolder: folder, lanes, pictures: canPaint }),
         sessionId: saved?.sessionId ?? undefined,
         model: this.deps.settings.model,
-        ...(this.deps.painter
+        ...(canPaint
           ? {
               paint: withEvening<PaintArgs>((e, args) => this.paint(e, args)),
               describeHero: withEvening<DescribeHeroArgs>((e, args) => this.describeHero(e, args)),
@@ -221,7 +230,7 @@ export class Table {
       this.endEvening();
       const store = new EveningStore(dir, this.deps.now);
       store.begin(lanes, saved);
-      evening = { folder, dir, lanes, party, store, gm, partial: new Map(), streams: new Map(), lang: "en", saySeq: 0, painting: Promise.resolve() };
+      evening = { folder, dir, lanes, party, store, gm, partial: new Map(), streams: new Map(), lang: "en", saySeq: 0, painting: Promise.resolve(), picturesThisTurn: 0, picturesThisEvening: 0 };
       holder.evening = evening;
     } catch (err) {
       console.error("Could not start the evening:", err);
@@ -266,7 +275,10 @@ export class Table {
       broadcast({ type: "gmDone", id, text });
       say(id, rest);
     });
-    e.gm.on("busy", (busy) => broadcast({ type: "busy", busy }));
+    e.gm.on("busy", (busy) => {
+      if (busy) e.picturesThisTurn = 0;
+      broadcast({ type: "busy", busy });
+    });
     e.gm.on("session", (id) => e.store.setSession(id));
     e.gm.on("error", (text) => this.appendItem(e, { kind: "notice", id: randomUUID(), level: "error", text }));
   }
@@ -276,6 +288,14 @@ export class Table {
     e: Evening,
     spec: { prompt: string; references: string[]; width: number; height: number; file: string; caption: string; unique: boolean },
   ): Promise<PictureOutcome> {
+    if (e.picturesThisEvening >= MAX_PICTURES_PER_EVENING) {
+      return { ok: false, message: `This evening's pictures are used up (${MAX_PICTURES_PER_EVENING}). Leave the table and start again to paint more.` };
+    }
+    if (e.picturesThisTurn >= MAX_PICTURES_PER_TURN) {
+      return { ok: false, message: "That is enough pictures for one turn. Paint more when the players ask again." };
+    }
+    e.picturesThisTurn++;
+    e.picturesThisEvening++;
     try {
       const references: Buffer[] = [];
       for (const rel of spec.references) {
@@ -312,16 +332,25 @@ export class Table {
 
   private paint(e: Evening, args: PaintArgs): Promise<PictureOutcome> {
     const caption = args.caption.replace(/\s+/g, " ").trim().slice(0, 80) || "Picture";
-    const { prompt, references } = buildPrompt(readLooks(e.dir), args.description, args.heroes ?? []);
+    const party = readParty(e.dir).heroes.map((h) => h.name);
+    const { prompt, references } = buildPrompt(readLooks(e.dir), args.description, args.heroes ?? [], party);
     const at = (this.deps.now ?? (() => new Date()))();
     return this.makePicture(e, { prompt, references, ...sizeFor(args.shape), file: pictureFileName(caption, at), caption, unique: true });
   }
 
   private async describeHero(e: Evening, args: DescribeHeroArgs): Promise<PictureOutcome> {
-    const hero = readParty(e.dir).heroes.find((h) => h.name.toLowerCase() === args.hero.trim().toLowerCase());
+    const party = readParty(e.dir).heroes;
+    const hero = party.find((h) => h.name.toLowerCase() === args.hero.trim().toLowerCase());
     if (!hero) return { ok: false, message: `There is no hero called ${args.hero.trim().slice(0, 60)} in the party.` };
-    // The written look is kept even if the portrait cannot be painted right now.
-    const stored = setHeroLook(e.dir, hero.name, { label: args.label, looks: args.looks, portrait: null });
+    // The written look is saved first, so it is kept even if the portrait cannot be painted right now.
+    // An earlier portrait stays in place until a new one has actually been saved.
+    const earlier = readLooks(e.dir).heroes[hero.name]?.portrait ?? null;
+    const stored = setHeroLook(
+      e.dir,
+      hero.name,
+      { label: args.label, looks: args.looks, portrait: earlier },
+      party.map((h) => h.name),
+    );
     const style = readLooks(e.dir).style;
     const file = portraitFile(hero.name);
     const out = await this.makePicture(e, {

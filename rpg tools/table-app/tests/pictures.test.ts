@@ -5,6 +5,7 @@ import { beforeEach, expect, test } from "vitest";
 import { CloudflarePainter, PictureError, readKey } from "../server/pictures/cloudflare.ts";
 import { DEFAULT_STYLE, readLooks, setHeroLook, type Looks } from "../server/pictures/looks.ts";
 import { buildPrompt, pictureFileName, sizeFor } from "../server/pictures/prompt.ts";
+import { portraitFile } from "../server/pictures/files.ts";
 
 const looks: Looks = {
   style: "STYLE.",
@@ -65,6 +66,54 @@ test("an overlong description is cut, the heroes' looks are kept", () => {
   expect(p.prompt).toContain("a huge human barbarian with a brown beard");
 });
 
+test("a hero whose looks are not stored yet still never has their name sent", () => {
+  const p = buildPrompt(looks, "Krongar and Bear fight. Zara watches Krongar.", [], ["Bear", "Wolf", "Krongar", "Zara"]);
+  expect(p.prompt).not.toMatch(/Krongar|Zara|\bBear\b/);
+  expect(p.prompt).toContain("the first adventurer and the bearded giant fight. the second adventurer watches the first adventurer.");
+});
+
+test("possessive and German genitive forms are caught", () => {
+  const p = buildPrompt(looks, "Bears Axt, Bear’s Bart und Wolf's Klinge.", []);
+  expect(p.prompt).not.toMatch(/Bear|Wolf/);
+  expect(p.prompt).toContain("the bearded giant's Axt, the bearded giant's Bart und the black-haired swordsman's Klinge.");
+});
+
+test("the longer of two overlapping names wins, and a label is never searched again", () => {
+  const two: Looks = {
+    style: "S.",
+    heroes: {
+      Wolf: { label: "the swordsman", looks: "lean", portrait: null },
+      "Wolf Fang": { label: "the friend of Wolf", looks: "old", portrait: null },
+    },
+  };
+  const p = buildPrompt(two, "Wolf Fang greets Wolf.", []);
+  expect(p.prompt).toContain("the friend of Wolf greets the swordsman.");
+});
+
+test("a hero with a long name is also recognised by its first word", () => {
+  const p = buildPrompt({ style: "S.", heroes: {} }, "Krongar leaps. Krongar the Mighty roars.", [], ["Krongar the Mighty"]);
+  expect(p.prompt).toBe("S. the first adventurer leaps. the first adventurer roars.");
+});
+
+test("odd characters in names and labels are taken literally", () => {
+  const odd: Looks = { style: "S.", heroes: { "A.B (x)": { label: "the $& one $1", looks: "tall", portrait: null }, "": { label: "nobody", looks: "x", portrait: null } } };
+  const p = buildPrompt(odd, "A.B (x) waits. AxB waits.", []);
+  expect(p.prompt).toContain("the $& one $1 waits. AxB waits.");
+  expect(p.prompt).not.toContain("nobody");
+});
+
+test("a crowded scene keeps the scene and every hero's label, within the length limit", () => {
+  const crowd: Looks = { style: "S.", heroes: {} };
+  const names = ["Ann", "Bob", "Cid", "Dee", "Eve", "Fay"];
+  for (const n of names) crowd.heroes[n] = { label: `the ${n.toLowerCase()}-ish one`, looks: `${n.toLowerCase()}look `.repeat(57).trim(), portrait: `pictures/heroes/${n}.jpg` };
+  const scene = "They all stand on the wall of the burning city and watch the black galleys come in.";
+  const p = buildPrompt(crowd, `${names.join(", ")}. ${scene}`, []);
+  expect(p.prompt.length).toBeLessThanOrEqual(2000);
+  expect(p.prompt).toContain(scene);
+  for (const n of names) expect(p.prompt).toContain(`the ${n.toLowerCase()}-ish one is`);
+  expect(p.references).toHaveLength(4);
+});
+
 test("picture sizes", () => {
   expect(sizeFor("square")).toEqual({ width: 1024, height: 1024 });
   expect(sizeFor("wide")).toEqual({ width: 1280, height: 768 });
@@ -101,6 +150,30 @@ test("setting a hero's look is saved and read back", () => {
 test("a label that contains the hero's name is replaced, because names turn men into animals", () => {
   setHeroLook(dir, "Wolf", { label: "Wolf the swordsman", looks: "lean", portrait: null });
   expect(readLooks(dir).heroes.Wolf.label).not.toMatch(/wolf/i);
+});
+
+test("other heroes' names are taken out of a stored label and looks", () => {
+  const stored = setHeroLook(dir, "Wolf", { label: "Bear's lean friend", looks: "a lean human, shorter than Bear, with Wolf-grey eyes", portrait: null }, ["Bear", "Wolf"]);
+  expect(stored.label).not.toMatch(/Bear|Wolf/);
+  expect(stored.looks).not.toMatch(/Bear|Wolf/);
+  expect(stored.looks).toContain("a lean human, shorter than");
+});
+
+test("a portrait path that points anywhere but the heroes folder is ignored", () => {
+  for (const bad of ["../rpg tools/table-app/cloudflare.env", "C:\\Windows\\win.ini", "pictures/heroes/../../party.md", "pictures/2026-11-26/x.jpg", "pictures/heroes/Bear.png.exe"]) {
+    fs.writeFileSync(path.join(dir, "looks.json"), JSON.stringify({ heroes: { Bear: { label: "x", looks: "y", portrait: bad } } }));
+    expect(readLooks(dir).heroes.Bear.portrait).toBeNull();
+  }
+  fs.writeFileSync(path.join(dir, "looks.json"), JSON.stringify({ heroes: { Bear: { label: "x", looks: "y", portrait: "pictures/heroes/Bear.jpg" } } }));
+  expect(readLooks(dir).heroes.Bear.portrait).toBe("pictures/heroes/Bear.jpg");
+});
+
+test("portrait files are safe and distinct for unusual names", () => {
+  expect(portraitFile("Bear")).toBe("pictures/heroes/Bear.jpg");
+  expect(portraitFile("Zoë")).not.toBe(portraitFile("Zoe"));
+  expect(portraitFile("Ωμέγα")).not.toBe(portraitFile("Альфа"));
+  for (const name of ["Zoë", "Ωμέγα", "..\\..\\evil", "CON", "a/b"]) expect(portraitFile(name)).toMatch(/^pictures\/heroes\/[A-Za-z0-9 _-]+\.jpg$/);
+  expect(portraitFile("CON")).not.toBe("pictures/heroes/CON.jpg");
 });
 
 test("a broken looks file falls back to defaults without being overwritten", () => {
@@ -169,7 +242,7 @@ test("a refusal or error from the service becomes one plain sentence without the
 test("a used-up daily allowance is named as such", async () => {
   const { p } = painter(() => new Response(JSON.stringify({ success: false, errors: [{ code: 4006, message: "you have used up your daily free allocation of 10,000 neurons" }] }), { status: 429 }));
   await expect(p.generate({ prompt: "x", width: 1024, height: 1024, references: [] })).rejects.toThrow(
-    "Today's free pictures are used up. They come back at 01:00.",
+    "Today's free pictures are used up. They come back tomorrow.",
   );
 });
 

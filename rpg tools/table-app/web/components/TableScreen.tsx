@@ -85,7 +85,15 @@ function Chat({ state, onZoom }: { state: UiState; onZoom: (picture: Picture) =>
           return (
             <figure class="msg msg-picture" key={item.id}>
               <button type="button" class="picture-button" onClick={() => onZoom(item)} aria-label={`Enlarge picture: ${item.caption}`}>
-                <img src={item.url} alt={item.caption} loading="lazy" />
+                <img
+                  src={item.url}
+                  alt={item.caption}
+                  onLoad={() => {
+                    // A picture gets its height only once loaded: follow it down like new text.
+                    const el = box.current;
+                    if (el && stick.current) el.scrollTop = el.scrollHeight;
+                  }}
+                />
               </button>
               <figcaption>{item.caption}</figcaption>
             </figure>

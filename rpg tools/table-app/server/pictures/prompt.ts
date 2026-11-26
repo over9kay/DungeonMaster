@@ -1,7 +1,10 @@
-import type { Looks } from "./looks.ts";
+import type { HeroLook, Looks } from "./looks.ts";
 
 const MAX_PROMPT = 2000;
 const MAX_REFERENCES = 4;
+/** Room kept for the scene itself when many heroes with long looks share a picture. */
+const SCENE_RESERVE = 500;
+const ORDINALS = ["first", "second", "third", "fourth", "fifth", "sixth"];
 
 export type Shape = "square" | "wide" | "tall";
 
@@ -12,40 +15,98 @@ export function sizeFor(shape: Shape | undefined): { width: number; height: numb
 }
 
 const escapeRegExp = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-/**
- * The hero's name as a whole word, written as the name is ("Bear") or in capitals ("BEAR").
- * Lower-case "bear" is left alone: "a bear trap" is about the animal.
- */
-const nameRegExp = (name: string) =>
-  new RegExp(`(?<![\\p{L}\\p{N}])(?:${escapeRegExp(name)}|${escapeRegExp(name.toUpperCase())})(?![\\p{L}\\p{N}])`, "gu");
+
+interface Person {
+  name: string;
+  label: string;
+  look: HeroLook | null;
+}
+
+/** Cuts text to a length at a word boundary. */
+function clip(text: string, max: number): string {
+  if (text.length <= max) return text;
+  const cut = text.slice(0, max);
+  const space = cut.lastIndexOf(" ");
+  return (space > max * 0.6 ? cut.slice(0, space) : cut).replace(/[,;:\s]+$/, "");
+}
 
 /**
- * Builds the text for the image model. Hero names are taken out and replaced by a nameless
- * label plus the hero's stored looks: a name such as "Bear" would otherwise be painted literally.
+ * Builds the text for the image model.
+ *
+ * No hero's name may reach the model: a name such as "Bear" is painted as the animal. Every
+ * name (as written, in capitals, possessive or German genitive, or just its first word) is
+ * replaced by a nameless label. Heroes with stored looks get those looks added, and their
+ * portrait as a reference picture; heroes without stored looks become "the first adventurer".
  */
-export function buildPrompt(looks: Looks, description: string, heroes: string[]): { prompt: string; references: string[] } {
-  let text = description.replace(/\s+/g, " ").trim();
-  const wanted = new Set(heroes.map((h) => h.trim().toLowerCase()));
-  const shown: { label: string; looks: string; portrait: string | null }[] = [];
-
+export function buildPrompt(
+  looks: Looks,
+  description: string,
+  heroes: string[],
+  partyNames: string[] = [],
+): { prompt: string; references: string[] } {
+  const people: Person[] = [];
   for (const [name, look] of Object.entries(looks.heroes)) {
-    const mentioned = nameRegExp(name).test(text);
-    if (mentioned) text = text.replace(nameRegExp(name), look.label);
-    if (mentioned || wanted.has(name.toLowerCase())) shown.push(look);
+    if (name.trim()) people.push({ name: name.trim(), label: look.label, look });
+  }
+  let unknown = 0;
+  for (const raw of partyNames) {
+    const name = raw.trim();
+    if (!name || people.some((p) => p.name.toLowerCase() === name.toLowerCase())) continue;
+    people.push({ name, label: `the ${ORDINALS[unknown] ?? `${unknown + 1}th`} adventurer`, look: null });
+    unknown++;
   }
 
+  // What to look for: each full name, and the first word of a longer name when that word is not
+  // somebody else's name ("Krongar" for "Krongar the Mighty").
+  const aliases = new Map<string, Person>();
+  for (const p of people) aliases.set(p.name, p);
+  for (const p of people) {
+    const first = p.name.split(/\s+/)[0];
+    if (first !== p.name && first.length >= 3 && !aliases.has(first)) aliases.set(first, p);
+  }
+  const byMatch = new Map<string, Person>();
+  for (const [alias, p] of aliases) {
+    byMatch.set(alias, p);
+    byMatch.set(alias.toUpperCase(), p);
+  }
+  // Longest first, so "Wolf Fang" is not read as "Wolf". Lower-case "bear" is left alone:
+  // "a bear trap" is about the animal.
+  const alternatives = [...byMatch.keys()].sort((a, b) => b.length - a.length).map(escapeRegExp);
+
+  const mentioned = new Set<Person>();
+  let text = description.replace(/\s+/g, " ").trim();
+  if (alternatives.length) {
+    const names = new RegExp(`(?<![\\p{L}\\p{N}])(${alternatives.join("|")})(['’]s|s)?(?![\\p{L}\\p{N}])`, "gu");
+    // One pass with a function: labels put in are never searched again, and "$" in a label is literal.
+    text = text.replace(names, (_whole, name: string, genitive: string | undefined) => {
+      const person = byMatch.get(name)!;
+      mentioned.add(person);
+      return person.label + (genitive ? "'s" : "");
+    });
+  }
+  const wanted = new Set(heroes.map((h) => h.trim().toLowerCase()));
+  for (const p of people) if (wanted.has(p.name.toLowerCase())) mentioned.add(p);
+
+  const shown = people.filter((p) => mentioned.has(p) && p.look);
+  // Share the room fairly, so a crowd never squeezes out the scene or the last hero.
+  const fixed = shown.reduce((sum, p) => sum + p.label.length + 60, 0);
+  const forLooks = MAX_PROMPT - looks.style.length - 2 - Math.min(text.length, SCENE_RESERVE) - fixed;
+  const each = shown.length ? Math.max(40, Math.floor(forLooks / shown.length)) : 0;
+
   const references: string[] = [];
-  const who = shown.map((look) => {
+  const who = shown.map((p) => {
+    const look = p.look!;
+    const described = clip(look.looks, each);
     if (look.portrait && references.length < MAX_REFERENCES) {
       references.push(look.portrait);
-      return `${look.label} is the person in image ${references.length}, keep that face exactly: ${look.looks}.`;
+      return `${p.label} is the person in image ${references.length}, keep that face exactly: ${described}.`;
     }
-    return `${look.label} is ${look.looks}.`;
+    return `${p.label} is ${described}.`;
   });
 
   const tail = who.length ? ` ${who.join(" ")}` : "";
   const room = Math.max(100, MAX_PROMPT - looks.style.length - tail.length - 1);
-  return { prompt: `${looks.style} ${text.slice(0, room).trim()}${tail}`.slice(0, MAX_PROMPT), references };
+  return { prompt: `${looks.style} ${clip(text, room)}${tail}`.slice(0, MAX_PROMPT), references };
 }
 
 const pad = (n: number) => String(n).padStart(2, "0");

@@ -419,11 +419,11 @@ test("a missing portrait file does not stop the picture", async () => {
 test("a picture that cannot be painted is reported plainly and the game goes on", async () => {
   const table = makeTable();
   await table.handle(start());
-  paintError = "Today's free pictures are used up. They come back at 01:00.";
+  paintError = "Today's free pictures are used up. They come back tomorrow.";
   const out = await gms[0].opts.paint!({ description: "A vault.", caption: "Vault", heroes: [] });
-  expect(out).toEqual({ ok: false, message: "Today's free pictures are used up. They come back at 01:00." });
+  expect(out).toEqual({ ok: false, message: "Today's free pictures are used up. They come back tomorrow." });
   expect(pictureItems()).toEqual([]);
-  expect(last("notice")!.item).toMatchObject({ kind: "notice", text: "Today's free pictures are used up. They come back at 01:00." });
+  expect(last("notice")!.item).toMatchObject({ kind: "notice", text: "Today's free pictures are used up. They come back tomorrow." });
   expect(fs.existsSync(path.join(root, SAGA, "pictures"))).toBe(false);
 });
 
@@ -478,6 +478,95 @@ test("if the portrait fails, the written look is kept and no portrait is recorde
   expect(out.ok).toBe(false);
   const looks = JSON.parse(fs.readFileSync(path.join(root, SAGA, "looks.json"), "utf8"));
   expect(looks.heroes.Wolf).toEqual({ label: "the swordsman", looks: "lean, black hair", portrait: null });
+});
+
+test("a hero in the party without stored looks never has their name sent to the painter", async () => {
+  const table = makeTable();
+  await table.handle(start());
+  await gms[0].opts.paint!({ description: "Bear and Wolf dance.", caption: "Dance", heroes: [] });
+  expect(painted[0].prompt).not.toMatch(/Bear|Wolf/);
+  expect(painted[0].prompt).toContain("the first adventurer and the second adventurer dance.");
+});
+
+test("describing a hero strips every party name from the stored look and the portrait prompt", async () => {
+  const table = makeTable();
+  await table.handle(start());
+  await gms[0].opts.describeHero!({ hero: "Wolf", label: "Bear's lean friend", looks: "a lean human barbarian, a head shorter than Bear, with long black hair" });
+  expect(painted[0].prompt).not.toMatch(/Bear|Wolf/);
+  const looks = JSON.parse(fs.readFileSync(path.join(root, SAGA, "looks.json"), "utf8"));
+  expect(JSON.stringify(looks.heroes.Wolf)).not.toMatch(/Bear/);
+});
+
+test("when a hero is described again and the new portrait fails, the old portrait is kept", async () => {
+  const table = makeTable();
+  await table.handle(start());
+  await gms[0].opts.describeHero!({ hero: "Bear", label: "the bearded giant", looks: "a huge human barbarian with a brown beard" });
+  paintError = "The picture service refused this picture.";
+  const out = await gms[0].opts.describeHero!({ hero: "Bear", label: "the bearded giant", looks: "a huge human barbarian with a red beard" });
+  expect(out.ok).toBe(false);
+  const looks = JSON.parse(fs.readFileSync(path.join(root, SAGA, "looks.json"), "utf8"));
+  expect(looks.heroes.Bear).toMatchObject({ looks: "a huge human barbarian with a red beard", portrait: "pictures/heroes/Bear.jpg" });
+});
+
+test("at most three pictures per GM turn, and the count starts again with the next turn", async () => {
+  const table = makeTable();
+  await table.handle(start());
+  const paint = gms[0].opts.paint!;
+  gms[0].emit("busy", true);
+  for (let i = 0; i < 3; i++) expect((await paint({ description: `Scene number ${i}.`, caption: `S${i}`, heroes: [] })).ok).toBe(true);
+  expect(await paint({ description: "One too many.", caption: "X", heroes: [] })).toEqual({
+    ok: false,
+    message: "That is enough pictures for one turn. Paint more when the players ask again.",
+  });
+  expect(painted).toHaveLength(3);
+  gms[0].emit("busy", false);
+  gms[0].emit("busy", true);
+  expect((await paint({ description: "A new turn.", caption: "N", heroes: [] })).ok).toBe(true);
+});
+
+test("an evening has a picture budget so a runaway GM cannot use up the whole day", async () => {
+  const table = makeTable();
+  await table.handle(start());
+  const paint = gms[0].opts.paint!;
+  for (let i = 0; i < 40; i++) {
+    gms[0].emit("busy", true);
+    expect((await paint({ description: `Scene number ${i}.`, caption: `S${i}`, heroes: [] })).ok).toBe(true);
+  }
+  gms[0].emit("busy", true);
+  expect(await paint({ description: "Too many.", caption: "X", heroes: [] })).toEqual({
+    ok: false,
+    message: "This evening's pictures are used up (40). Leave the table and start again to paint more.",
+  });
+});
+
+test("a picture waiting its turn is not painted once the evening has ended", async () => {
+  const table = makeTable();
+  await table.handle(start());
+  const paint = gms[0].opts.paint!;
+  const first = paint({ description: "First one.", caption: "A", heroes: [] });
+  const second = paint({ description: "Second one.", caption: "B", heroes: [] });
+  await table.handle({ type: "endEvening" });
+  await Promise.all([first, second]);
+  expect(painted.length).toBeLessThanOrEqual(1);
+  expect((await second).ok).toBe(false);
+});
+
+test("without a picture key the GM is not offered the picture tools", async () => {
+  const table = new Table({
+    root,
+    skillsDir: "C:\\skills",
+    settings: { model: null, sendImmediately: false },
+    painter: { available: false, generate: async () => JPEG },
+    makeGm: (opts) => {
+      const gm = new FakeGm(opts);
+      gms.push(gm);
+      return gm as unknown as GmSession;
+    },
+    broadcast: (msg) => sent.push(structuredClone(msg)),
+  });
+  await table.handle(start());
+  expect(gms[0].opts.paint).toBeUndefined();
+  expect(gms[0].opts.tableNote).not.toContain("`paint`");
 });
 
 test("painting after the evening ended does nothing", async () => {

@@ -42,7 +42,7 @@ const TIMEOUT_MS = 90_000;
 const MESSAGE = {
   notSetUp: "Pictures are not set up on this PC.",
   badKey: "The picture service did not accept the key in cloudflare.env.",
-  usedUp: "Today's free pictures are used up. They come back at 01:00.",
+  usedUp: "Today's free pictures are used up. They come back tomorrow.",
   refused: "The picture service refused this picture.",
   unreachable: "The picture service could not be reached.",
   failed: "The picture service could not paint this picture.",

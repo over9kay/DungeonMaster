@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import path from "node:path";
 
 const SEGMENT = "[A-Za-z0-9 _.()-]+";
@@ -23,8 +24,15 @@ export function resolvePicture(campaignDir: string, urlPath: string): string | n
   return rel.startsWith("..") || path.win32.isAbsolute(rel) ? null : file;
 }
 
-/** A hero's name as a safe file name for their portrait. */
+/**
+ * A hero's name as a safe file name for their portrait. A name that had to be changed to be
+ * safe (accents, other alphabets, device names such as CON) gets a short fingerprint of the
+ * real name added, so two different heroes never share a file.
+ */
 export function portraitFile(hero: string): string {
-  const safe = hero.normalize("NFKD").replace(/[^A-Za-z0-9 _-]/g, "").trim().replace(/\s+/g, " ") || "hero";
-  return `pictures/heroes/${safe}.jpg`;
+  const safe = hero.normalize("NFKD").replace(/[^A-Za-z0-9 _-]/g, "").trim().replace(/\s+/g, " ");
+  const reserved = /^(con|prn|aux|nul|com\d|lpt\d)$/i.test(safe);
+  if (safe && safe === hero && !reserved) return `pictures/heroes/${safe}.jpg`;
+  const fingerprint = createHash("sha256").update(hero).digest("hex").slice(0, 6);
+  return `pictures/heroes/${safe || "hero"}-${fingerprint}.jpg`;
 }
