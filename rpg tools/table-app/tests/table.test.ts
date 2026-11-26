@@ -66,8 +66,78 @@ function makeTable(settings = { model: null as string | null, sendImmediately: f
       return gm as unknown as GmSession;
     },
     broadcast: (msg) => sent.push(structuredClone(msg)),
+    trash: async (dir) => {
+      if (trashFails) throw new Error("recycle bin unavailable");
+      trashed.push(dir);
+      fs.rmSync(dir, { recursive: true });
+    },
   });
 }
+
+let trashed: string[] = [];
+let trashFails = false;
+
+// ---------- deleting a campaign ----------
+
+test("a campaign is deleted by sending its folder to the recycle bin, and the list is sent again", async () => {
+  trashed = [];
+  trashFails = false;
+  fs.mkdirSync(path.join(root, "Old Saga"));
+  fs.writeFileSync(path.join(root, "Old Saga", "party.md"), "# Party\n");
+  const table = makeTable();
+  await table.handle({ type: "deleteCampaign", folder: "Old Saga" });
+  expect(trashed).toEqual([path.join(root, "Old Saga")]);
+  expect(last("campaigns")!.campaigns.map((c) => c.folder)).toEqual([SAGA]);
+});
+
+test("only real campaign folders can be deleted", async () => {
+  trashed = [];
+  fs.mkdirSync(path.join(root, "rpg tools"));
+  fs.writeFileSync(path.join(root, "rpg tools", "party.md"), "# Party\n");
+  fs.mkdirSync(path.join(root, "Just A Folder"));
+  const table = makeTable();
+  for (const folder of ["rpg tools", "Just A Folder", "..", "..\\..\\Windows", "", "No Such Saga", `${SAGA}\\pictures`]) {
+    await table.handle({ type: "deleteCampaign", folder });
+  }
+  expect(trashed).toEqual([]);
+  expect(sent.filter((m) => m.type === "notice" && m.item.kind === "notice").length).toBe(7);
+});
+
+test("the campaign being played cannot be deleted from under the table", async () => {
+  trashed = [];
+  const table = makeTable();
+  await table.handle(start());
+  await table.handle({ type: "deleteCampaign", folder: SAGA });
+  expect(trashed).toEqual([]);
+  expect(table.snapshot().type).toBe("evening");
+  expect(fs.existsSync(path.join(root, SAGA, "party.md"))).toBe(true);
+});
+
+test("a delete that fails is reported and nothing is lost", async () => {
+  trashed = [];
+  trashFails = true;
+  const table = makeTable();
+  await table.handle({ type: "deleteCampaign", folder: SAGA });
+  trashFails = false;
+  expect(last("notice")!.item).toMatchObject({ kind: "notice", level: "error" });
+  expect(fs.existsSync(path.join(root, SAGA, "party.md"))).toBe(true);
+});
+
+// ---------- the whole table speaking as one ----------
+
+test("a line from everyone reaches the GM as the table speaking, ahead of the heroes' own lines", async () => {
+  const table = makeTable();
+  await table.handle(start());
+  await table.handle({
+    type: "sendRound",
+    entries: [
+      { laneId: 1, label: "Bear", text: "I guard the door." },
+      { laneId: 0, label: "anything", text: "We go down the stairs together." },
+    ],
+  });
+  expect(gms[0].sent.at(-1)).toBe("Everyone: We go down the stairs together.\nBear: I guard the door.");
+  expect(gms[0].opts.tableNote).toContain("Everyone:");
+});
 
 const start = (over: Partial<Extract<ClientMsg, { type: "startEvening" }>> = {}): ClientMsg => ({
   type: "startEvening",

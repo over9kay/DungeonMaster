@@ -1,4 +1,4 @@
-import type { CampaignInfo, ChatItem, Lane, Party, RoundEntry, ServerMsg, SpeechInfo } from "../shared/protocol.ts";
+import { GROUP_LANE, type CampaignInfo, type ChatItem, type Lane, type Party, type RoundEntry, type ServerMsg, type SpeechInfo } from "../shared/protocol.ts";
 
 export interface UiState {
   screen: "connecting" | "setup" | "table";
@@ -121,7 +121,8 @@ export function setRoundText(state: UiState, laneId: number, text: string): UiSt
 
 /** What would be sent to the GM now: non-empty lanes only, in lane order. */
 export function roundEntries(state: UiState): RoundEntry[] {
-  return state.lanes
+  // What the whole table said comes first, then each hero's own line.
+  return [GROUP_LANE, ...state.lanes]
     .map((lane) => ({ laneId: lane.id, label: lane.label, text: (state.round[lane.id] ?? "").trim() }))
     .filter((e) => e.text.length > 0);
 }

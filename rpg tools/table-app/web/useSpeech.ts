@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
-import type { ClientMsg, ServerMsg } from "../shared/protocol.ts";
+import { GROUP_LANE, type ClientMsg, type ServerMsg } from "../shared/protocol.ts";
 import { Recorder, transcribe, VoicePlayer } from "./speechClient.ts";
 import { appendSpoken, setTalk, setTalkNote, type UiState } from "./store.ts";
 import { endsRecording, laneForKeyDown } from "./talkKeys.ts";
@@ -108,7 +108,7 @@ export function useSpeech(state: UiState, setState: SetState, send: (msg: Client
       setState((s) => appendSpoken(s, t.laneId, text));
       const now = latest.current.state;
       if (now.sendImmediately && !now.busy) {
-        const lane = now.lanes.find((l) => l.id === t.laneId);
+        const lane = t.laneId === GROUP_LANE.id ? GROUP_LANE : now.lanes.find((l) => l.id === t.laneId);
         const full = `${(now.round[t.laneId] ?? "").trim()} ${text}`.trim();
         if (lane && send({ type: "sendRound", entries: [{ laneId: lane.id, label: lane.label, text: full }] })) {
           setState((s) => ({ ...s, round: { ...s.round, [t.laneId]: "" } }));
@@ -122,7 +122,7 @@ export function useSpeech(state: UiState, setState: SetState, send: (msg: Client
 
   const startTalk = async (laneId: number) => {
     if (!latest.current.micOn || talk.current) return;
-    if (!latest.current.state.lanes.some((l) => l.id === laneId)) return;
+    if (laneId !== GROUP_LANE.id && !latest.current.state.lanes.some((l) => l.id === laneId)) return;
     const t = { laneId, recording: false, released: false, timer: 0 };
     talk.current = t;
     setVoice((v) => setHeld(v, true));
@@ -162,14 +162,21 @@ export function useSpeech(state: UiState, setState: SetState, send: (msg: Client
           targetType: target instanceof HTMLInputElement ? target.type : "",
           targetEditable: target?.isContentEditable ?? false,
         },
-        { micOn: latest.current.micOn, laneIds: latest.current.state.lanes.map((l) => l.id), activeLane: talk.current?.laneId ?? null },
+        { micOn: latest.current.micOn, laneIds: [GROUP_LANE.id, ...latest.current.state.lanes.map((l) => l.id)], activeLane: talk.current?.laneId ?? null },
       );
-      if (lane === null) return;
+      if (lane === null) {
+        // Space held for the group microphone repeats: it must not scroll the page or press a button.
+        if (e.code === "Space" && talk.current?.laneId === GROUP_LANE.id) e.preventDefault();
+        return;
+      }
       e.preventDefault();
       void startTalk(lane);
     };
     const up = (e: KeyboardEvent) => {
-      if (endsRecording(e.code, talk.current?.laneId ?? null)) void stopTalk();
+      if (!endsRecording(e.code, talk.current?.laneId ?? null)) return;
+      // Letting go of Space must not also "click" a button that happens to have the focus.
+      e.preventDefault();
+      void stopTalk();
     };
     const away = () => void stopTalk();
     const hidden = () => document.hidden && void stopTalk();

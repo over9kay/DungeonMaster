@@ -28,12 +28,32 @@ const FIRST_SAGA = "The Dreamwine of Urceb";
 const migrated = migrateLegacy(PROJECT_ROOT, FIRST_SAGA);
 if (migrated) console.log(`Moved the original campaign into "${migrated}".`);
 
+/**
+ * Moves a folder to the Windows recycle bin, so a deleted campaign can be brought back.
+ * The path travels in an environment variable, never inside the command text.
+ */
+function sendToRecycleBin(dir: string): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const script =
+      "Add-Type -AssemblyName Microsoft.VisualBasic; " +
+      "[Microsoft.VisualBasic.FileIO.FileSystem]::DeleteDirectory($env:TABLE_TRASH_DIR, 'OnlyErrorDialogs', 'SendToRecycleBin')";
+    const child = spawn("powershell.exe", ["-NoProfile", "-NonInteractive", "-Command", script], {
+      env: { ...process.env, TABLE_TRASH_DIR: dir },
+      stdio: "ignore",
+      windowsHide: true,
+    });
+    child.on("error", reject);
+    child.on("exit", (code) => (code === 0 && !fs.existsSync(dir) ? resolve() : reject(new Error(`recycle bin exit ${code}`))));
+  });
+}
+
 const sockets = new Set<WebSocket>();
 const table = new Table({
   root: PROJECT_ROOT,
   skillsDir: SKILLS_DIR,
   settings: loadSettings(),
   makeGm: (opts) => new GmSession(opts),
+  trash: sendToRecycleBin,
   // The key file is read on every picture, so filling it in needs no restart.
   painter: new CloudflarePainter({ key: () => readKey(path.join(APP, "cloudflare.env")) }),
   broadcast: (msg: ServerMsg) => {

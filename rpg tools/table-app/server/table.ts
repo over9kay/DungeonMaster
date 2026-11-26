@@ -8,7 +8,7 @@ import { buildPrompt, pictureFileName, sizeFor } from "./pictures/prompt.ts";
 import type { DescribeHeroArgs, PaintArgs, PictureOutcome } from "./tools/tableTools.ts";
 import { applyMapUpdate, sanitizeMap, type MapData } from "../shared/map.ts";
 import { renderMapSvg } from "../shared/mapRender.ts";
-import type { ChatItem, ClientMsg, Lane, Party, ServerMsg, SpeechInfo } from "../shared/protocol.ts";
+import { GROUP_LANE, type ChatItem, type ClientMsg, type Lane, type Party, type ServerMsg, type SpeechInfo } from "../shared/protocol.ts";
 import type { Lang } from "./language.ts";
 import { SpeechStream, type Utterance } from "./speechStream.ts";
 import { createCampaign, listCampaigns } from "./campaigns.ts";
@@ -24,6 +24,8 @@ export interface TableDeps {
   makeGm: (opts: GmOptions) => GmSession;
   broadcast: (msg: ServerMsg) => void;
   now?: () => Date;
+  /** Sends a folder to the recycle bin. Without it campaigns cannot be deleted. */
+  trash?: (dir: string) => Promise<void>;
   /** Makes pictures. Without it the GM gets no picture tools. */
   painter?: { available?: boolean; generate: (req: PictureRequest) => Promise<Buffer> };
 }
@@ -140,6 +142,8 @@ export class Table {
         this.endEvening();
         this.deps.broadcast(this.snapshot());
         return;
+      case "deleteCampaign":
+        return this.deleteCampaign(msg.folder);
     }
   }
 
@@ -153,6 +157,22 @@ export class Table {
       e.store.setLanes(lanes);
     }
     this.deps.broadcast({ type: "party", party: e.party, lanes: e.lanes });
+  }
+
+  /** Deletes a campaign: its whole folder goes to the recycle bin, so a mistake can be undone. */
+  private async deleteCampaign(folder: unknown): Promise<void> {
+    // Only a folder the Table itself lists as a campaign, named exactly, never a path.
+    const known = listCampaigns(this.deps.root).find((c) => c.folder === folder);
+    if (!known) return this.refuse("That campaign was not found, so nothing was deleted.");
+    if (this.evening?.folder === known.folder) return this.refuse("Leave the table before deleting the campaign you are playing.");
+    if (!this.deps.trash) return this.refuse("Deleting campaigns is not available.");
+    try {
+      await this.deps.trash(path.join(this.deps.root, known.folder));
+    } catch (err) {
+      console.error("delete failed:", err);
+      return this.refuse(`Could not delete "${known.folder}". Nothing was removed. Is one of its files open in another program?`);
+    }
+    this.deps.broadcast(this.snapshot());
   }
 
   private endEvening(): void {
@@ -477,7 +497,7 @@ export class Table {
     if (!e) return;
     // Labels come from the server's own lanes, never from the browser.
     const clean = (Array.isArray(entries) ? entries : []).flatMap((entry) => {
-      const lane = e.lanes.find((l) => l.id === entry?.laneId);
+      const lane = entry?.laneId === GROUP_LANE.id ? GROUP_LANE : e.lanes.find((l) => l.id === entry?.laneId);
       const text = typeof entry?.text === "string" ? entry.text.trim() : "";
       return lane && text ? [{ laneId: lane.id, label: lane.label, text }] : [];
     });

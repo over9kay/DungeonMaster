@@ -1,4 +1,4 @@
-import { useEffect, useState } from "preact/hooks";
+import { useEffect, useRef, useState } from "preact/hooks";
 import type { ClientMsg } from "../../shared/protocol.ts";
 import type { UiState } from "../store.ts";
 
@@ -14,6 +14,17 @@ export function SetupScreen({ state, send }: { state: UiState; send: (msg: Clien
   const [sagaName, setSagaName] = useState("");
   const [copyFrom, setCopyFrom] = useState("");
   const [starting, setStarting] = useState(false);
+  /** The campaign whose "are you sure?" question is showing. */
+  const [deleting, setDeleting] = useState<string | null>(null);
+  const keepButton = useRef<HTMLButtonElement>(null);
+  // The safe answer has the focus, so a stray Enter keeps the campaign.
+  useEffect(() => keepButton.current?.focus(), [deleting]);
+  // When the chosen campaign is gone (it was just deleted), choose again from what is left.
+  useEffect(() => {
+    if (choice === NEW || campaigns.some((c) => c.folder === choice)) return;
+    setChoice(campaigns[0]?.folder ?? NEW);
+    setHeroes(campaigns[0]?.heroes ?? []);
+  }, [campaigns]);
 
   // A refusal from the server re-enables the button.
   useEffect(() => setStarting(false), [state.setupErrorId]);
@@ -69,11 +80,37 @@ export function SetupScreen({ state, send }: { state: UiState; send: (msg: Clien
         <h2>Saga</h2>
         <div class="saga-list">
           {campaigns.map((c) => (
-            <label class={`saga ${choice === c.folder ? "is-picked" : ""}`} key={c.folder}>
-              <input type="radio" name="saga" checked={choice === c.folder} onChange={() => pick(c.folder)} />
-              <span class="saga-name">{c.saga}</span>
-              <span class="saga-meta">{c.heroes.length ? c.heroes.join(", ") : "no heroes yet"}</span>
-            </label>
+            <div class={`saga-row ${deleting === c.folder ? "is-deleting" : ""}`} key={c.folder}>
+              <label class={`saga ${choice === c.folder ? "is-picked" : ""}`}>
+                <input type="radio" name="saga" checked={choice === c.folder} onChange={() => pick(c.folder)} />
+                <span class="saga-name">{c.saga}</span>
+                <span class="saga-meta">{c.heroes.length ? c.heroes.join(", ") : "no heroes yet"}</span>
+              </label>
+              {deleting === c.folder ? (
+                <div class="saga-confirm" role="alertdialog" aria-label={`Delete ${c.saga}?`}>
+                  <p>
+                    Are you sure? This deletes <b>{c.saga}</b> with its heroes, chronicle, pictures and transcripts. The folder goes to the
+                    Recycle Bin.
+                  </p>
+                  <button
+                    type="button"
+                    class="btn btn-small btn-danger"
+                    onClick={() => {
+                      if (send({ type: "deleteCampaign", folder: c.folder })) setDeleting(null);
+                    }}
+                  >
+                    Yes, delete it
+                  </button>
+                  <button type="button" class="btn btn-small" ref={keepButton} onClick={() => setDeleting(null)}>
+                    Keep it
+                  </button>
+                </div>
+              ) : (
+                <button type="button" class="btn btn-small saga-delete" aria-label={`Delete ${c.saga}`} onClick={() => setDeleting(c.folder)}>
+                  Delete
+                </button>
+              )}
+            </div>
           ))}
           <label class={`saga ${isNew ? "is-picked" : ""}`}>
             <input type="radio" name="saga" checked={isNew} onChange={() => (setChoice(NEW), setHeroes([]))} />

@@ -33,6 +33,9 @@ export interface Lane {
   playerName: string | null;
 }
 
+/** The lane of the whole table speaking as one: what was said into the group microphone or typed for everyone. */
+export const GROUP_LANE = { id: 0, label: "Everyone" } as const;
+
 export interface CampaignInfo {
   folder: string;
   saga: string;
@@ -66,6 +69,8 @@ export type ClientMsg =
     }
   | { type: "sendRound"; entries: RoundEntry[] }
   | { type: "stopGm" }
+  /** Sends a campaign's folder to the recycle bin. The window asks "are you sure?" first. */
+  | { type: "deleteCampaign"; folder: string }
   | { type: "endEvening" };
 
 /** Whether speech (talking and the GM's voice) can be used right now, and if not, why. */

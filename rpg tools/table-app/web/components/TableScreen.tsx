@@ -1,9 +1,10 @@
 import DOMPurify from "dompurify";
 import { marked } from "marked";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
-import type { ChatItem, ClientMsg, Lane } from "../../shared/protocol.ts";
+import { GROUP_LANE, type ChatItem, type ClientMsg, type Lane } from "../../shared/protocol.ts";
 import { heroForLane } from "../sheet.ts";
 import { canSend, clearSent, openSheet, roundEntries, setRoundText, type UiState } from "../store.ts";
+import { sendsRound } from "../talkKeys.ts";
 import type { Speech } from "../useSpeech.ts";
 
 type SetState = (update: (s: UiState) => UiState) => void;
@@ -114,7 +115,7 @@ function Chat({ state, onZoom }: { state: UiState; onZoom: (picture: Picture) =>
   );
 }
 
-function LaneBox({ lane, index, state, setState, onEnter, speech }: { lane: Lane; index: number; state: UiState; setState: SetState; onEnter: (index: number) => void; speech: Speech }) {
+function LaneBox({ lane, index, state, setState, speech }: { lane: Lane; index: number; state: UiState; setState: SetState; speech: Speech }) {
   const hero = heroForLane(lane, state.party);
   const talking = state.talk?.laneId === lane.id ? state.talk.phase : null;
   const note = state.talkNote?.laneId === lane.id ? state.talkNote.text : null;
@@ -158,6 +159,7 @@ function LaneBox({ lane, index, state, setState, onEnter, speech }: { lane: Lane
       <textarea
         class="lane-input"
         data-lane-index={index}
+        data-lane-id={lane.id}
         rows={2}
         value={state.round[lane.id] ?? ""}
         placeholder={`What does ${lane.label} do?`}
@@ -167,14 +169,56 @@ function LaneBox({ lane, index, state, setState, onEnter, speech }: { lane: Lane
           setState((s) => setRoundText(s, lane.id, text));
         }}
         onKeyDown={(e) => {
-          // Esc hands the keyboard back to the table, so the number keys are talk keys again.
-          if (e.key === "Escape") return (e.target as HTMLTextAreaElement).blur();
-          if (e.key === "Enter" && !e.shiftKey && !e.ctrlKey && !e.isComposing) {
-            e.preventDefault();
-            onEnter(index);
-          }
+          // Esc hands the keyboard back to the table, so Space and the number keys are talk keys again.
+          // (Enter is handled for the whole page: it sends the round.)
+          if (e.key === "Escape") (e.target as HTMLTextAreaElement).blur();
         }}
       />
+    </section>
+  );
+}
+
+/** The whole table speaking as one: the group microphone (hold Space) and a box to type for everyone. */
+function GroupBox({ state, setState, speech }: { state: UiState; setState: SetState; speech: Speech }) {
+  const talking = state.talk?.laneId === GROUP_LANE.id ? state.talk.phase : null;
+  const note = state.talkNote?.laneId === GROUP_LANE.id ? state.talkNote.text : null;
+  return (
+    <section class={`group ${talking ? "is-talking" : ""}`}>
+      <button
+        type="button"
+        class="lane-key group-key"
+        disabled={!speech.micOn}
+        title={speech.micOn ? "Hold to talk for the whole table (or hold Space)" : "Switch the Mic on to talk"}
+        aria-label="Hold to talk for the whole table"
+        onPointerDown={(e) => {
+          e.preventDefault();
+          (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+          speech.startTalk(GROUP_LANE.id);
+        }}
+        onPointerUp={() => speech.stopTalk()}
+        onPointerCancel={() => speech.stopTalk()}
+      >
+        Space
+      </button>
+      <h3>{GROUP_LANE.label}</h3>
+      <textarea
+        class="lane-input"
+        data-lane-id={GROUP_LANE.id}
+        rows={1}
+        value={state.round[GROUP_LANE.id] ?? ""}
+        placeholder="What does the whole table say or do?"
+        aria-label="What does the whole table say or do?"
+        onInput={(e) => {
+          const text = (e.target as HTMLTextAreaElement).value;
+          setState((s) => setRoundText(s, GROUP_LANE.id, text));
+        }}
+        onKeyDown={(e) => {
+          if (e.key === "Escape") (e.target as HTMLTextAreaElement).blur();
+        }}
+      />
+      <span class={`talk-state ${talking ? "is-live" : ""}`} role="status">
+        {talking === "listening" ? "Listening…" : talking === "working" ? "Working it out…" : (note ?? "")}
+      </span>
     </section>
   );
 }
@@ -204,21 +248,30 @@ export function TableScreen({ state, setState, send, speech }: Props) {
     setState((s) => clearSent(s, chosen));
   };
 
-  // Enter in a lane: pass the keyboard on to the next player, and finally to the Send button.
-  const onLaneEnter = (index: number) => {
-    const now = latest.current;
-    if (now.sendImmediately) return sendRound(now.lanes[index].id);
-    const next = document.querySelector<HTMLTextAreaElement>(`[data-lane-index="${index + 1}"]`);
-    if (next) next.focus();
-    else sendButton.current?.focus();
-  };
+  // A picture or a sheet open on top: Enter belongs to that, not to the round.
+  const covered = useRef(false);
+  covered.current = zoomed !== null || state.openSheet !== null;
 
+  // Enter sends the whole round, from a text box or from anywhere on the page.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Enter" && e.ctrlKey) {
-        e.preventDefault();
-        sendRound();
-      }
+      const target = e.target as HTMLElement | null;
+      const sends = sendsRound({
+        key: e.key,
+        shift: e.shiftKey,
+        ctrl: e.ctrlKey,
+        alt: e.altKey,
+        composing: e.isComposing,
+        repeat: e.repeat,
+        targetTag: target?.tagName ?? "BODY",
+        targetType: target instanceof HTMLInputElement ? target.type : "",
+      });
+      if (!sends || covered.current) return;
+      e.preventDefault();
+      // With "send immediately" switched on, Enter in a player's box sends just that player's line.
+      const laneId = target instanceof HTMLTextAreaElement ? Number(target.dataset.laneId) : NaN;
+      if (latest.current.sendImmediately && Number.isInteger(laneId)) sendRound(laneId);
+      else sendRound();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -306,7 +359,7 @@ export function TableScreen({ state, setState, send, speech }: Props) {
       <section class="round" aria-label="This round">
         <h2>This round</h2>
         <div class="round-entries">
-          {state.lanes.map((lane) => {
+          {[...((state.round[GROUP_LANE.id] ?? "").trim() ? [GROUP_LANE] : []), ...state.lanes].map((lane) => {
             const text = (state.round[lane.id] ?? "").trim();
             return (
               <p class={text ? "" : "is-empty"} key={lane.id}>
@@ -326,7 +379,7 @@ export function TableScreen({ state, setState, send, speech }: Props) {
             class="btn btn-primary"
             ref={sendButton}
             disabled={!canSend(state)}
-            title="Ctrl+Enter"
+            title="Enter"
             onClick={() => sendRound()}
           >
             {state.busy ? "The GM is answering…" : "Send to GM"}
@@ -335,10 +388,18 @@ export function TableScreen({ state, setState, send, speech }: Props) {
       </section>
 
       <section class="lanes" style={{ "--lane-count": state.lanes.length } as any}>
+        <GroupBox state={state} setState={setState} speech={speech} />
         {state.lanes.map((lane, index) => (
-          <LaneBox lane={lane} index={index} state={state} setState={setState} onEnter={onLaneEnter} speech={speech} key={lane.id} />
+          <LaneBox lane={lane} index={index} state={state} setState={setState} speech={speech} key={lane.id} />
         ))}
-        {speech.micOn && <p class="talk-hint">Hold your number key to talk. Press Esc first if you were typing.</p>}
+        <p class="talk-hint">
+          <b>Enter</b> sends everything to the GM.
+          {speech.micOn && (
+            <>
+              {" "}Hold <b>Space</b> to talk for the whole table, or your <b>number key</b> to talk as your hero. Press <b>Esc</b> first if you were typing.
+            </>
+          )}
+        </p>
       </section>
     </div>
   );

@@ -25,6 +25,8 @@ function isTyping(key: KeyInfo): boolean {
 
 /** "Digit3" or "Numpad3" -> 3. Only 1 to 6 are lanes. */
 export function laneOfCode(code: string): number | null {
+  // Space is the group microphone: the whole table speaking as one (lane 0).
+  if (code === "Space") return 0;
   const m = /^(?:Digit|Numpad)([1-6])$/.exec(code);
   return m ? Number(m[1]) : null;
 }
@@ -39,6 +41,31 @@ export function laneForKeyDown(
   if (isTyping(key)) return null;
   const lane = laneOfCode(key.code);
   return lane !== null && ctx.laneIds.includes(lane) ? lane : null;
+}
+
+export interface EnterInfo {
+  key: string;
+  shift: boolean;
+  ctrl: boolean;
+  alt: boolean;
+  composing: boolean;
+  repeat: boolean;
+  targetTag: string;
+  targetType: string;
+}
+
+/**
+ * True when this key press sends the whole round to the GM: Enter, from a player's text box
+ * or from anywhere on the page. Shift+Enter stays a new line, and Enter on a button or in
+ * another kind of field keeps its usual meaning.
+ */
+export function sendsRound(e: EnterInfo): boolean {
+  if (e.key !== "Enter" || e.shift || e.alt || e.composing || e.repeat) return false;
+  const tag = e.targetTag.toUpperCase();
+  if (tag === "TEXTAREA") return true;
+  if (tag === "BUTTON" || tag === "SELECT" || tag === "A") return false;
+  if (tag === "INPUT") return NOT_TYPED_INTO.has(e.targetType.toLowerCase()) && e.targetType.toLowerCase() === "range";
+  return true;
 }
 
 /** True when releasing this key ends the current recording. */

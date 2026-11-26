@@ -76,6 +76,14 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .saga-list { display: grid; gap: 0.5rem; }
 .saga { display: grid; grid-template-columns: auto 1fr; column-gap: 0.7rem; align-items: baseline; padding: 0.6rem 0.8rem; border: 1px solid transparent; border-radius: 4px; background: var(--stone-2); cursor: pointer; }
 .saga.is-picked { border-color: var(--bronze); }
+.saga-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.5rem; align-items: center; }
+.saga-row.is-deleting { grid-template-columns: minmax(0, 1fr); }
+.saga-delete { color: var(--parchment-dim); background: none; }
+.saga-delete:hover:not(:disabled) { color: var(--blood-bright); border-color: var(--blood); }
+.saga-confirm { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; padding: 0.6rem 0.8rem; border: 1px solid var(--blood); border-radius: 4px; background: #2a1310; }
+.saga-confirm p { flex: 1 1 18rem; font-family: var(--sans); font-size: 0.8rem; color: #ffd9d0; }
+.btn-danger { background: var(--blood); border-color: var(--blood-bright); color: #fff3e6; }
+.btn-danger:hover:not(:disabled) { background: var(--blood-bright); color: #fff; border-color: #ffb9a8; }
 .saga input { accent-color: var(--bronze); transform: scale(1.3); }
 .saga-name { font-size: 1.1rem; }
 .saga-meta { grid-column: 2; color: var(--parchment-dim); font-size: 0.8rem; font-family: var(--sans); }
@@ -186,6 +194,14 @@ button.lane-key:hover:not(:disabled) { border-color: var(--bronze); color: var(-
 .talk-state { margin-left: auto; font-size: 0.7rem; color: var(--parchment-dim); text-align: right; min-width: 0; }
 .talk-state.is-live { color: var(--blood-bright); font-weight: 600; }
 .talk-hint { grid-column: 1 / -1; background: var(--stone-1); font-family: var(--sans); font-size: 0.7rem; color: var(--parchment-dim); padding: 0.3rem 0.8rem; text-align: center; }
+.group { grid-column: 1 / -1; background: var(--stone-2); display: flex; align-items: center; gap: 0.7rem; padding: 0.45rem 0.8rem; min-width: 0; }
+.group h3 { font-size: 0.95rem; font-variant: small-caps; letter-spacing: 0.05em; color: var(--verdigris); white-space: nowrap; }
+.group .lane-input { flex: 1; min-width: 0; }
+.group .talk-state { margin-left: 0; white-space: nowrap; }
+.group.is-talking { box-shadow: inset 0 3px 0 var(--blood-bright); background: #201410; }
+.group.is-talking .lane-key { background: var(--blood-bright); border-color: #ffb9a8; color: #fff; }
+button.lane-key.group-key { width: auto; padding: 0 0.7em; }
+.talk-hint b { color: var(--parchment); font-weight: 600; }
 .lane-stats { display: flex; gap: 0.9rem; font-family: var(--sans); font-size: 0.8rem; font-variant-numeric: tabular-nums; }
 .stat b { font-size: 0.6rem; letter-spacing: 0.1em; color: var(--parchment-dim); margin-right: 0.2em; }
 .stat.is-low { color: var(--blood-bright); }

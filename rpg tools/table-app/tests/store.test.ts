@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import type { ServerMsg } from "../shared/protocol.ts";
+import { GROUP_LANE, type ServerMsg } from "../shared/protocol.ts";
 import {
   afterSend,
   appendSpoken,
@@ -169,6 +169,18 @@ test("after a reload the side panel shows the current map, not just the newest p
   ];
   expect(applyServer(initialState, { ...evening, chat } as ServerMsg).focusPicture).toBe("map");
   expect(applyServer(initialState, { ...evening, chat: [chat[1]] } as ServerMsg).focusPicture).toBe("pic");
+});
+
+test("what the whole table said goes first in the round, under 'Everyone'", () => {
+  let s = setRoundText(tableState, 2, "I duck.");
+  s = setRoundText(s, GROUP_LANE.id, " We run for the gate. ");
+  expect(roundEntries(s)).toEqual([
+    { laneId: 0, label: "Everyone", text: "We run for the gate." },
+    { laneId: 2, label: "Wolf", text: "I duck." },
+  ]);
+  expect(canSend(setRoundText(tableState, GROUP_LANE.id, "Go!"))).toBe(true);
+  expect(clearSent(s, roundEntries(s)).round).toEqual({ 0: "", 2: "" });
+  expect(appendSpoken(tableState, GROUP_LANE.id, "We wait.").round[0]).toBe("We wait.");
 });
 
 test("a notice message appends any kind of chat item", () => {
