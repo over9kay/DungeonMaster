@@ -13,7 +13,8 @@ test("picture addresses resolve only to pictures inside the campaign", () => {
   const dir = "C:\\Root\\Saga";
   expect(resolvePicture(dir, "/2026-11-26/210509-vault.jpg")).toBe("C:\\Root\\Saga\\pictures\\2026-11-26\\210509-vault.jpg");
   expect(resolvePicture(dir, "/heroes/Bear.jpg")).toBe("C:\\Root\\Saga\\pictures\\heroes\\Bear.jpg");
-  for (const bad of ["/../party.md", "/..%2Fgm-notes-SPOILERS.md", "/heroes/../../gm-notes-SPOILERS.md", "/x.md", "/a/b/c/d/e.jpg/..", "", "/", "/C:/Windows/x.jpg", "//server/share/x.jpg", "/heroes\\..\\..\\party.jpg"]) {
+  expect(resolvePicture(dir, "/2026-11-26/210509-map-the-kennels.svg")).toBe("C:\\Root\\Saga\\pictures\\2026-11-26\\210509-map-the-kennels.svg");
+  for (const bad of ["/2026-11-26/210509-map-the-kennels.json", "/../party.md", "/..%2Fgm-notes-SPOILERS.md", "/heroes/../../gm-notes-SPOILERS.md", "/x.md", "/a/b/c/d/e.jpg/..", "", "/", "/C:/Windows/x.jpg", "//server/share/x.jpg", "/heroes\\..\\..\\party.jpg"]) {
     expect(resolvePicture(dir, bad)).toBeNull();
   }
 });
@@ -576,6 +577,107 @@ test("painting after the evening ended does nothing", async () => {
   await table.handle({ type: "endEvening" });
   expect(await paint({ description: "x", caption: "x", heroes: [] })).toEqual({ ok: false, message: "The picture could not be painted." });
   expect(painted).toHaveLength(0);
+});
+
+// ---------- maps ----------
+
+const kennels = {
+  title: "The Kennels",
+  width: 8,
+  height: 6,
+  areas: [{ id: "cell", name: "The cell", terrain: "stone", x: 1, y: 1, w: 2, h: 2 }],
+  tokens: [{ id: "bear", name: "Bear", kind: "hero", x: 1, y: 1 }],
+};
+const itemUpdates = () => sent.filter((m) => m.type === "itemUpdate").map((m) => (m as any).item as Extract<ChatItem, { kind: "picture" }>);
+
+test("the GM's map tool draws the map, saves it in the campaign and shows it", async () => {
+  const table = makeTable();
+  await table.handle(start());
+  const out = await gms[0].opts.drawMap!(kennels);
+  expect(out.ok).toBe(true);
+  const item = pictureItems()[0];
+  expect(item.caption).toBe("The Kennels");
+  expect(item.url).toMatch(/^\/pictures\/\d{4}-\d{2}-\d{2}\/\d{6}-map-the-kennels\.svg\?v=\d+$/);
+  const file = path.join(root, SAGA, "pictures", ...item.url.split("?")[0].split("/").slice(2));
+  const svg = fs.readFileSync(file, "utf8");
+  expect(svg).toContain("The cell");
+  expect(svg.split('class="wall"').length - 1).toBe(8);
+  expect(JSON.parse(fs.readFileSync(file.replace(/\.svg$/, ".json"), "utf8")).tokens[0]).toMatchObject({ id: "bear", x: 1, y: 1 });
+  expect(painted).toHaveLength(0);
+});
+
+test("what had to be left out of a map is reported back to the GM", async () => {
+  const table = makeTable();
+  await table.handle(start());
+  const out = await gms[0].opts.drawMap!({ ...kennels, features: [{ x: 99, y: 99, kind: "chest" }] });
+  expect(out).toMatchObject({ ok: true });
+  expect((out as any).caption).toContain("1 feature left out");
+});
+
+test("updating the map redraws the same picture in place instead of adding a new one", async () => {
+  const table = makeTable();
+  await table.handle(start());
+  await gms[0].opts.drawMap!(kennels);
+  const first = pictureItems()[0];
+  const out = await gms[0].opts.updateMap!({ tokens: [{ id: "bear", x: 2, y: 2 }, { id: "guard", name: "Guard", kind: "foe", x: 1, y: 2 }] });
+  expect(out.ok).toBe(true);
+  expect(pictureItems()).toHaveLength(1);
+  const updated = itemUpdates().at(-1)!;
+  expect(updated.id).toBe(first.id);
+  expect(updated.url.split("?")[0]).toBe(first.url.split("?")[0]);
+  expect(updated.url).not.toBe(first.url);
+  const file = path.join(root, SAGA, "pictures", ...updated.url.split("?")[0].split("/").slice(2));
+  expect(JSON.parse(fs.readFileSync(file.replace(/\.svg$/, ".json"), "utf8")).tokens.map((t: any) => [t.id, t.x, t.y])).toEqual([["bear", 2, 2], ["guard", 1, 2]]);
+  expect(fs.readFileSync(file, "utf8")).toContain("Guard");
+  const snap = table.snapshot();
+  expect(snap.type === "evening" && snap.chat.filter((c) => c.kind === "picture")).toEqual([updated]);
+});
+
+test("updating without a map says so", async () => {
+  const table = makeTable();
+  await table.handle(start());
+  expect(await gms[0].opts.updateMap!({ tokens: [] })).toEqual({ ok: false, message: "There is no map yet. Draw one first with draw_map." });
+});
+
+test("a new map replaces the current one as the map that updates change", async () => {
+  const table = makeTable();
+  await table.handle(start());
+  await gms[0].opts.drawMap!(kennels);
+  await gms[0].opts.drawMap!({ ...kennels, title: "The Guardroom" });
+  await gms[0].opts.updateMap!({ tokens: [{ id: "bear", x: 2, y: 1 }] });
+  expect(pictureItems().map((i) => i.caption)).toEqual(["The Kennels", "The Guardroom"]);
+  expect(itemUpdates().at(-1)!.id).toBe(pictureItems()[1].id);
+});
+
+test("after resuming an evening the map can still be updated", async () => {
+  const first = makeTable();
+  await first.handle(start());
+  gms[0].emit("session", "s1");
+  await gms[0].opts.drawMap!(kennels);
+  await first.handle({ type: "endEvening" });
+  const second = makeTable();
+  await second.handle(start({ resume: true, heroes: [] }));
+  const out = await gms[1].opts.updateMap!({ tokens: [{ id: "bear", x: 2, y: 2 }] });
+  expect(out.ok).toBe(true);
+  expect(itemUpdates().at(-1)!.caption).toBe("The Kennels");
+});
+
+test("maps are available even without a painter", async () => {
+  const table = new Table({
+    root,
+    skillsDir: "C:\\skills",
+    settings: { model: null, sendImmediately: false },
+    makeGm: (opts) => {
+      const gm = new FakeGm(opts);
+      gms.push(gm);
+      return gm as unknown as GmSession;
+    },
+    broadcast: (msg) => sent.push(structuredClone(msg)),
+  });
+  await table.handle(start());
+  expect(gms[0].opts.paint).toBeUndefined();
+  expect((await gms[0].opts.drawMap!(kennels)).ok).toBe(true);
+  expect(gms[0].opts.tableNote).toContain("`draw_map`");
 });
 
 const says = () => sent.filter((m) => m.type === "say") as Extract<ServerMsg, { type: "say" }>[];

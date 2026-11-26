@@ -139,6 +139,29 @@ test("a say message changes nothing on screen", () => {
   expect(applyServer(tableState, { type: "say", gmId: "g1", seq: 1, text: "Hi there.", lang: "en" })).toBe(tableState);
 });
 
+test("an updated item replaces the one with the same id, in place", () => {
+  const map = { kind: "picture" as const, id: "m1", url: "/pictures/d/map.svg?v=1", caption: "Map" };
+  let s = applyServer(tableState, { type: "notice", item: map });
+  s = applyServer(s, { type: "notice", item: { kind: "notice", id: "n1", level: "info", text: "later" } });
+  s = applyServer(s, { type: "itemUpdate", item: { ...map, url: "/pictures/d/map.svg?v=2" } });
+  expect(s.chat.map((c) => c.id)).toEqual(["m1", "n1"]);
+  expect((s.chat[0] as typeof map).url).toBe("/pictures/d/map.svg?v=2");
+  expect(s.focusPicture).toBe("m1");
+});
+
+test("the side panel follows the newest picture or the map that just changed", () => {
+  const pic = (id: string) => ({ kind: "picture" as const, id, url: `/pictures/d/${id}.jpg`, caption: id });
+  let s = applyServer(tableState, { type: "notice", item: pic("a") });
+  expect(s.focusPicture).toBe("a");
+  s = applyServer(s, { type: "notice", item: pic("b") });
+  expect(s.focusPicture).toBe("b");
+  s = applyServer(s, { type: "itemUpdate", item: { ...pic("a"), url: "/pictures/d/a.jpg?v=2" } });
+  expect(s.focusPicture).toBe("a");
+  // An update for something that is not in the chat is simply added.
+  s = applyServer(s, { type: "itemUpdate", item: pic("c") });
+  expect(s.chat.map((c) => c.id)).toEqual(["a", "b", "c"]);
+});
+
 test("a notice message appends any kind of chat item", () => {
   let s = applyServer(tableState, {
     type: "notice",
