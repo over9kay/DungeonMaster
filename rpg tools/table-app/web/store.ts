@@ -1,7 +1,7 @@
 import { GROUP_LANE, type CampaignInfo, type ChatItem, type Lane, type Party, type RoundEntry, type PicturesInfo, type ServerMsg, type SpeechInfo, type VoicesInfo, type GmModelInfo, type AccountsInfo, type GalleryItem } from "../shared/protocol.ts";
 
 export interface UiState {
-  screen: "connecting" | "setup" | "table";
+  screen: "connecting" | "setup" | "table" | "closed";
   campaigns: CampaignInfo[];
   sendImmediately: boolean;
   setupError: string | null;
@@ -123,6 +123,8 @@ export function applyServer(state: UiState, msg: ServerMsg): UiState {
       return { ...state, voices: msg.voices };
     case "model":
       return { ...state, model: msg.model };
+    case "bye":
+      return { ...initialState, screen: "closed" };
     case "accounts":
       return { ...state, accounts: msg.accounts };
     case "say":

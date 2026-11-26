@@ -224,3 +224,11 @@ test("openSheet and closeSheet toggle the lane id", () => {
   expect(openSheet(tableState, 2).openSheet).toBe(2);
   expect(closeSheet(openSheet(tableState, 2)).openSheet).toBeNull();
 });
+
+test("after Quit the window shows the goodbye page, and a restarted Table brings the start page back", () => {
+  const closed = applyServer(tableState, { type: "bye" });
+  expect(closed.screen).toBe("closed");
+  expect(closed.chat).toEqual([]);
+  const again = applyServer(closed, { type: "campaigns", campaigns: [], settings: { sendImmediately: false }, speech: { status: "off", reason: "" }, pictures: null, voices: null, model: null });
+  expect(again.screen).toBe("setup");
+});

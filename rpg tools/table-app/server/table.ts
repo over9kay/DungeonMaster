@@ -37,6 +37,8 @@ export interface TableDeps {
     save: (msg: Extract<ClientMsg, { type: "saveKey" }>) => Promise<AccountsInfo>;
     remove: (service: unknown) => Promise<AccountsInfo>;
   };
+  /** Ends the program (the Quit button). Without it, Quit only says goodbye to the windows. */
+  quit?: () => void;
   /** Replaces how a campaign folder is removed (used by tests). By default it is moved to "deleted campaigns". */
   trash?: (dir: string) => Promise<void>;
   /** Makes pictures. Without it the GM gets no picture tools. */
@@ -214,6 +216,12 @@ export class Table {
         this.endEvening();
         this.deps.broadcast(this.snapshot());
         return;
+      case "quit":
+        // The evening is saved before anything ends.
+        this.endEvening();
+        this.deps.broadcast({ type: "bye" });
+        this.deps.quit?.();
+        return;
       case "deleteCampaign":
         return this.deleteCampaign(msg.folder);
       case "setVoice": {
@@ -244,7 +252,7 @@ export class Table {
       case "setPictureSource": {
         const painter = this.deps.painter;
         if (!painter?.setSource || !painter.info) return;
-        if (msg.source === "auto" || msg.source === "cloudflare" || msg.source === "local" || msg.source === "chatgpt" || msg.source === "claude") painter.setSource(msg.source);
+        if (msg.source === "auto" || msg.source === "cloudflare" || msg.source === "cloudflareFine" || msg.source === "local" || msg.source === "chatgpt" || msg.source === "claude") painter.setSource(msg.source);
         this.deps.broadcast({ type: "pictures", pictures: painter.info() });
         return;
       }

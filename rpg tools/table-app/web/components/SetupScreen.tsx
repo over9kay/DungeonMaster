@@ -11,6 +11,7 @@ const NEW = "\u0000new";
 export function SetupScreen({ state, send, speech }: { state: UiState; send: (msg: ClientMsg) => boolean; speech: Speech }) {
   const { campaigns } = state;
   const [accountsOpen, setAccountsOpen] = useState(false);
+  const [quitting, setQuitting] = useState(false);
   const [choice, setChoice] = useState<string>(campaigns[0]?.folder ?? NEW);
   const [heroes, setHeroes] = useState<string[]>(campaigns[0]?.heroes ?? []);
   const [players, setPlayers] = useState<string[]>([]);
@@ -89,6 +90,21 @@ export function SetupScreen({ state, send, speech }: { state: UiState; send: (ms
           >
             Accounts &amp; keys
           </button>
+          {quitting ? (
+            <>
+              <span class="leave-note">Stop the Table and close this window?</span>
+              <button type="button" class="btn btn-small btn-primary" onClick={() => send({ type: "quit" })}>
+                Yes, quit
+              </button>
+              <button type="button" class="btn btn-small" onClick={() => setQuitting(false)}>
+                Stay
+              </button>
+            </>
+          ) : (
+            <button type="button" class="btn btn-small" title="Stops the Table: closes this tab and the black window" onClick={() => setQuitting(true)}>
+              Quit
+            </button>
+          )}
         </OptionsBar>
       </header>
       {accountsOpen && <AccountsPanel accounts={state.accounts} send={send} onClose={() => setAccountsOpen(false)} />}

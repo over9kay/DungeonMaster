@@ -70,7 +70,7 @@ export function OptionsBar({ state, send, speech, children }: Props) {
       {pictures && (
         <label
           class="picture-source"
-          title="Where pictures come from. Automatic: Cloudflare, and ChatGPT for fine pictures. Cloudflare: quick, about 80 a day. ChatGPT: the best pictures, a minute or two each. This PC: simpler pictures, no limit. GM's own drawings: the GM draws the scene itself from simple shapes, at once and without any limit."
+          title="Where pictures come from. Automatic: Cloudflare, and ChatGPT for fine pictures. Cloudflare simple: quick, about 80 a day. Cloudflare fine: follows the scene more closely, about 6 a day. ChatGPT: the best pictures, a minute or two each. This PC: simpler pictures, no limit. GM's own drawings: the GM draws the scene itself from simple shapes, at once and without any limit."
         >
           Pictures
           <select
@@ -82,7 +82,10 @@ export function OptionsBar({ state, send, speech, children }: Props) {
               Automatic
             </option>
             <option value="cloudflare" disabled={!pictures.cloudflare}>
-              Cloudflare
+              Cloudflare simple (80 a day)
+            </option>
+            <option value="cloudflareFine" disabled={!pictures.cloudflare}>
+              Cloudflare fine (6 a day)
             </option>
             {pictures.chatgpt && <option value="chatgpt">ChatGPT (best, slow)</option>}
             <option value="local" disabled={!pictures.local}>

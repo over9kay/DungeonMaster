@@ -8,5 +8,6 @@ speech/__pycache__
 cloudflare.env
 azure.env
 azure-usage.json
+quit.flag
 pictures-local/.venv
 pictures-local/__pycache__

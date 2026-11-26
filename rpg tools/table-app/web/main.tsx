@@ -25,13 +25,18 @@ function App() {
   const speech = useSpeech(state, setState, send);
   speechRef.current = speech;
 
+  // Quit: the tab closes itself where the browser allows that; otherwise the goodbye page stays.
+  useEffect(() => {
+    if (state.screen === "closed") window.close();
+  }, [state.screen]);
+
   useEffect(() => {
     document.title = state.saga ? `${state.saga} – The Lemuria Table` : "The Lemuria Table";
   }, [state.saga]);
 
   return (
     <>
-      {!online && state.screen !== "connecting" && (
+      {!online && state.screen !== "connecting" && state.screen !== "closed" && (
         <div class="offline" role="status">
           Lost contact with the Table. Is the black window still open? Trying again…
         </div>
@@ -40,6 +45,12 @@ function App() {
         <div class="connecting">
           <h1>The Lemuria Table</h1>
           <p>Lighting the torches…</p>
+        </div>
+      )}
+      {state.screen === "closed" && (
+        <div class="connecting">
+          <h1>The Lemuria Table</h1>
+          <p>The Table is closed. You can close this tab.</p>
         </div>
       )}
       {state.screen === "setup" && <SetupScreen state={state} send={send} speech={speech} />}

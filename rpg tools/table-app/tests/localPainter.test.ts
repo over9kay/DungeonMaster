@@ -304,3 +304,21 @@ test("with the GM's own drawings chosen, a hero portrait is still painted by the
   expect(calls).toEqual(["cloud"]);
   expect(painter.waitNote({ quality: "fine" })).toBeNull();
 });
+
+test("Cloudflare fine paints every picture with the bigger model, a hero's portrait with the simple one, and nothing falls back", async () => {
+  const asked: (string | undefined)[] = [];
+  const painter = new SwitchingPainter({
+    source: "cloudflareFine",
+    cloud: { available: true, generate: async (r) => (asked.push(r.quality), Buffer.from("CLOUD")) },
+    local: { installed: true, generate: async () => Buffer.from("LOCAL") },
+  });
+  expect(painter.info().source).toBe("cloudflareFine");
+  expect(painter.metered()).toBe(true);
+  expect(String(await painter.generate(req()))).toBe("CLOUD");
+  await painter.generate(req({ portrait: true }));
+  expect(asked).toEqual(["fine", undefined]);
+  expect(painter.waitNote({})).toBeNull();
+  const failing = switching({ source: "cloudflareFine", cloudError: "Today's free pictures are used up. They come back tomorrow." });
+  await expect(failing.painter.generate(req())).rejects.toThrow("used up");
+  expect(failing.calls).toEqual(["cloud"]);
+});

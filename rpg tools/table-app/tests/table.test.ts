@@ -1269,3 +1269,33 @@ test("a picture that comes back as a PNG is saved as one, and a slow painter is 
   const day = fs.readdirSync(path.join(root, SAGA, "pictures")).find((d) => /^\d{4}-/.test(d))!;
   expect(fs.readdirSync(path.join(root, SAGA, "pictures", day)).sort().map((f) => f.replace(/^\d+-/, ""))).toEqual(["vault.png", "vault.prompt.txt"]);
 });
+
+test("Quit saves the evening, says goodbye to every window and ends the program", async () => {
+  let quits = 0;
+  const table = new Table({
+    root,
+    skillsDir: "C:\skills",
+    settings: { model: null, sendImmediately: false },
+    makeGm: (opts) => {
+      const gm = new FakeGm(opts);
+      gms.push(gm);
+      return gm as unknown as GmSession;
+    },
+    broadcast: (msg) => sent.push(structuredClone(msg)),
+    quit: () => void quits++,
+  });
+  await table.handle(start());
+  await table.handle({ type: "quit" });
+  expect(quits).toBe(1);
+  expect(sent.at(-1)).toEqual({ type: "bye" });
+  expect(gms[0].stopped).toBe(1);
+  expect(fs.existsSync(path.join(root, SAGA, "table-state.json"))).toBe(true);
+  expect(table.campaignDir).toBeNull();
+});
+
+test("the Cloudflare fine choice is accepted from the window", async () => {
+  const state = { source: "auto", note: null, metered: true };
+  const table = tableWithSwitch(state);
+  await table.handle({ type: "setPictureSource", source: "cloudflareFine" });
+  expect(state.source).toBe("cloudflareFine");
+});

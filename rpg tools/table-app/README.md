@@ -7,7 +7,10 @@ one screen and one keyboard.
 
 - **Start:** double-click `Start the Table.cmd` in the `rpg tools` folder. A black window opens
   and, a moment later, your browser shows the Table at http://localhost:4747.
-- **Stop:** close the black window. The evening is saved as you play, so nothing is lost.
+- **Quit:** press **Quit** at the top right of the start page and confirm. The Table stops,
+  the black window closes and the browser tab closes itself (in a browser that does not
+  allow a page to close its own tab, it shows "The Table is closed" and you close it).
+- **Stop:** or simply close the black window. The evening is saved as you play, so nothing is lost.
 - If the browser tab is closed by accident, open http://localhost:4747 again; the evening is still there.
 
 ## Playing
@@ -95,8 +98,12 @@ moment by itself now and then.
   - *GM's own drawings*: no painter at all; the GM draws each picture itself from simple
     shapes, in a clear storybook style (see "The GM's own drawings" below). At once, no
     limit, no account, and the only source that can put readable writing into a picture.
-  - *Cloudflare*: the better pictures, heroes stay recognisable, about 12 seconds each,
-    limited to the free daily allowance.
+  - *Cloudflare simple*: quick pictures, heroes stay recognisable, about 12 seconds each,
+    about 80 a day on the free allowance.
+  - *Cloudflare fine*: every picture with Cloudflare's bigger model, which follows the
+    described scene more closely. It costs about fourteen times as much of the same free
+    daily allowance, so only some six a day; when the day's allowance is used up the chat
+    says so, and you switch to another choice. Hero portraits still use the simple model.
   - *ChatGPT (best, slow)*: every picture is painted through Codex, OpenAI's assistant,
     on the ChatGPT sign-in of this PC. By far the best pictures and the most faithful to
     the scene, but each takes a minute or two (the chat says so while you wait). It counts

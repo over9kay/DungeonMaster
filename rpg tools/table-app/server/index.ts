@@ -110,6 +110,20 @@ const table = new Table({
   voices: voiceRouter,
   models: gmModels,
   accounts,
+  quit: () => {
+    // Tells the launcher window that this was Quit, so it closes instead of waiting for a key.
+    try {
+      fs.writeFileSync(path.join(APP, "quit.flag"), "quit\n");
+    } catch {
+      // the black window then simply stays open
+    }
+    console.log("Quit was pressed. Goodbye.");
+    // A moment for the goodbye to reach the windows.
+    setTimeout(() => {
+      stopSpeech();
+      process.exit(0);
+    }, 400);
+  },
   broadcast: (msg: ServerMsg) => {
     const data = JSON.stringify(msg);
     for (const s of sockets) if (s.readyState === WebSocket.OPEN) s.send(data);

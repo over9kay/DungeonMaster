@@ -81,13 +81,15 @@ export type ClientMsg =
   | { type: "saveKey"; service: "cloudflare"; accountId: string; token: string }
   | { type: "saveKey"; service: "azure"; key: string; region: string }
   | { type: "removeKey"; service: KeyService }
-  | { type: "endEvening" };
+  | { type: "endEvening" }
+  /** Stops the whole Table: every window says goodbye and the program ends. */
+  | { type: "quit" };
 
 /**
  * Where pictures come from: Cloudflare, this PC, ChatGPT, Cloudflare first with the others as
  * helpers ("auto"), or "claude": the GM draws them itself from basic shapes.
  */
-export type PictureSource = "auto" | "cloudflare" | "local" | "chatgpt" | "claude";
+export type PictureSource = "auto" | "cloudflare" | "cloudflareFine" | "local" | "chatgpt" | "claude";
 
 /** A picture, map or drawing made on an earlier evening of this campaign. */
 export interface GalleryItem {
@@ -179,6 +181,8 @@ export type ServerMsg =
   | { type: "voices"; voices: VoicesInfo | null }
   | { type: "model"; model: GmModelInfo | null }
   | { type: "accounts"; accounts: AccountsInfo }
+  /** The Table is shutting down because Quit was pressed. */
+  | { type: "bye" }
   /** One sentence of GM narration to read aloud. Broadcast live only, never stored or replayed. */
   | { type: "say"; gmId: string; seq: number; text: string; lang: "de" | "en" }
   | { type: "gmDelta"; id: string; text: string }

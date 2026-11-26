@@ -136,7 +136,7 @@ export class LocalPainter {
 }
 
 // With "claude" the GM draws the scenes itself; only hero portraits still come to a painter, as in automatic.
-const SOURCES: PictureSource[] = ["auto", "cloudflare", "local", "chatgpt", "claude"];
+const SOURCES: PictureSource[] = ["auto", "cloudflare", "cloudflareFine", "local", "chatgpt", "claude"];
 const CHAT_WAIT = "ChatGPT is painting this one. It takes a minute or two.";
 const CLOUD_PAUSE_MS = 30 * 60 * 1000;
 
@@ -211,7 +211,7 @@ export class SwitchingPainter {
   /** True when the next picture is expected to come out of Cloudflare's daily allowance. */
   metered(): boolean {
     if (this.source === "chatgpt" && this.usesChat({})) return false;
-    return this.source === "cloudflare" || (this.source !== "local" && this.cloud.available && !this.cloudPaused);
+    return this.source === "cloudflare" || this.source === "cloudflareFine" || (this.source !== "local" && this.cloud.available && !this.cloudPaused);
   }
 
   /** Something the players should be told about the last picture, once. */
@@ -236,6 +236,8 @@ export class SwitchingPainter {
       }
     }
     if (this.source === "cloudflare") return this.cloud.generate(req);
+    // Cloudflare's bigger model for every picture; a hero's portrait stays with the simple one.
+    if (this.source === "cloudflareFine") return this.cloud.generate(req.portrait ? req : { ...req, quality: "fine" });
     if (this.source === "local") return this.local.generate(req);
     return this.quick(req);
   }
