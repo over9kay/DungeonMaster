@@ -35,7 +35,7 @@ export function uniqueFolderName(root: string, saga: string): string {
 
 /** A campaign is a direct subfolder of root (not the tools folder) that contains party.md. */
 export function listCampaigns(root: string): CampaignInfo[] {
-  const out: CampaignInfo[] = [];
+  const out: { info: CampaignInfo; played: number }[] = [];
   for (const entry of fs.readdirSync(root, { withFileTypes: true })) {
     if (!entry.isDirectory() || entry.name.toLowerCase() === TOOLS_FOLDER) continue;
     const dir = path.join(root, entry.name);
@@ -47,14 +47,22 @@ export function listCampaigns(root: string): CampaignInfo[] {
     } catch {
       heroes = [];
     }
+    // When the campaign was last played, judged by its record and its saved evening.
+    let played = 0;
+    for (const name of ["party.md", "chronicle.md", STATE_FILE]) {
+      try {
+        played = Math.max(played, fs.statSync(path.join(dir, name)).mtimeMs);
+      } catch {
+        // that file does not exist in this campaign
+      }
+    }
     out.push({
-      folder: entry.name,
-      saga: entry.name,
-      heroes,
-      hasSavedEvening: fs.existsSync(path.join(dir, STATE_FILE)),
+      info: { folder: entry.name, saga: entry.name, heroes, hasSavedEvening: fs.existsSync(path.join(dir, STATE_FILE)) },
+      played,
     });
   }
-  return out.sort((a, b) => a.saga.localeCompare(b.saga));
+  // Most recently played first, so the start screen offers the saga the group is in the middle of.
+  return out.sort((a, b) => b.played - a.played || a.info.saga.localeCompare(b.info.saga)).map((c) => c.info);
 }
 
 /** Creates a new campaign folder and returns its name. Never touches an existing folder. */
@@ -67,6 +75,11 @@ export function createCampaign(root: string, saga: string, copyHeroesFrom: strin
   if (copyHeroesFrom) {
     const source = path.join(root, copyHeroesFrom, "party.md");
     if (fs.existsSync(source)) party = fs.readFileSync(source, "utf8");
+    // The heroes' looks and portraits travel with them, so they look the same in the new saga.
+    const looks = path.join(root, copyHeroesFrom, "looks.json");
+    if (fs.existsSync(looks)) fs.copyFileSync(looks, path.join(dir, "looks.json"));
+    const portraits = path.join(root, copyHeroesFrom, "pictures", "heroes");
+    if (fs.existsSync(portraits)) fs.cpSync(portraits, path.join(dir, "pictures", "heroes"), { recursive: true });
   }
   fs.writeFileSync(path.join(dir, "party.md"), party);
   return folder;

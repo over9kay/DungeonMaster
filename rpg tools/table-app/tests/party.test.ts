@@ -35,6 +35,15 @@ test("table rules are kept", () => {
   expect(parseParty(md).tableRules).not.toContain("# Party");
 });
 
+test("a 'Table rules' section is rules, not a hero", () => {
+  const p = parseParty(
+    "# Party\n\n## Table rules\n- Dice: the GM rolls everything openly.\n- Armour: static.\n\n## Metahex of Zalut  (player: Kay)\nLifeblood: 10/10   Hero Points: 4/5\n\n## House rules\nNo demons on Sundays.\n",
+  );
+  expect(p.heroes.map((h) => h.name)).toEqual(["Metahex"]);
+  expect(p.tableRules).toContain("the GM rolls everything openly");
+  expect(p.tableRules).toContain("No demons on Sundays.");
+});
+
 test("player name is read from the heading", () => {
   const p = parseParty("## Krongar of Valgard  (player: Anna)\nLifeblood: 12/12   Hero Points: 5/5\n");
   expect(p.heroes[0]).toMatchObject({ name: "Krongar", title: "Krongar of Valgard", player: "Anna" });

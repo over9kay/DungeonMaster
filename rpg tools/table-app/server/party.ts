@@ -47,7 +47,10 @@ export function parseParty(markdown: string): Party {
 
   const flush = () => {
     if (heading === null) return;
-    if (/^companion\s*:/i.test(heading)) {
+    // "## Table rules" and the like are the table's agreements, not a hero.
+    if (/^((table|house)\s+)?rules\b/i.test(heading)) {
+      preamble.push("", ...body);
+    } else if (/^companion\s*:/i.test(heading)) {
       party.companions.push({ title: heading, raw: body.join("\n").trim() });
     } else {
       party.heroes.push(parseHero(heading, body));

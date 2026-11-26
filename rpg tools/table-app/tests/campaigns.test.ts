@@ -59,6 +59,20 @@ test("listCampaigns finds only folders with party.md and skips rpg tools", () =>
   expect(list[0]).toEqual({ folder: "Real Saga", saga: "Real Saga", heroes: ["Bear"], hasSavedEvening: false });
 });
 
+test("the campaign played most recently is listed first", () => {
+  for (const [name, when] of [["Alpha", 1000], ["Zeta", 3000], ["Middle", 2000]] as const) {
+    fs.mkdirSync(path.join(root, name));
+    const file = path.join(root, name, "party.md");
+    fs.writeFileSync(file, "# Party\n");
+    fs.utimesSync(file, when, when);
+  }
+  // A saved evening counts as play too.
+  const state = path.join(root, "Alpha", "table-state.json");
+  fs.writeFileSync(state, "{}");
+  fs.utimesSync(state, 4000, 4000);
+  expect(listCampaigns(root).map((c) => c.folder)).toEqual(["Alpha", "Zeta", "Middle"]);
+});
+
 test("listCampaigns reports a saved evening", () => {
   fs.mkdirSync(path.join(root, "Saga"));
   fs.writeFileSync(path.join(root, "Saga", "party.md"), "# Party\n");
@@ -79,6 +93,22 @@ test("createCampaign copies heroes when asked", () => {
   fs.writeFileSync(path.join(root, old, "party.md"), "# Party\n\n## Wolf of Valgard\n");
   const fresh = createCampaign(root, "Fresh", old);
   expect(fs.readFileSync(path.join(root, fresh, "party.md"), "utf8")).toBe("# Party\n\n## Wolf of Valgard\n");
+});
+
+test("heroes brought along keep their looks and portraits", () => {
+  const old = createCampaign(root, "Old", null);
+  fs.writeFileSync(path.join(root, old, "looks.json"), '{"heroes":{"Bear":{"label":"x","looks":"y","portrait":"pictures/heroes/Bear.jpg"}}}');
+  fs.mkdirSync(path.join(root, old, "pictures", "heroes"), { recursive: true });
+  fs.writeFileSync(path.join(root, old, "pictures", "heroes", "Bear.jpg"), "PORTRAIT");
+  fs.mkdirSync(path.join(root, old, "pictures", "2026-11-26"));
+  fs.writeFileSync(path.join(root, old, "pictures", "2026-11-26", "scene.jpg"), "SCENE");
+  const fresh = createCampaign(root, "Fresh", old);
+  expect(fs.readFileSync(path.join(root, fresh, "looks.json"), "utf8")).toContain('"Bear"');
+  expect(fs.readFileSync(path.join(root, fresh, "pictures", "heroes", "Bear.jpg"), "utf8")).toBe("PORTRAIT");
+  // Only the heroes come along, not the old saga's scenes.
+  expect(fs.existsSync(path.join(root, fresh, "pictures", "2026-11-26"))).toBe(false);
+  // A saga without looks copies fine too.
+  expect(() => createCampaign(root, "Third", fresh)).not.toThrow();
 });
 
 test("createCampaign never reuses an existing folder", () => {
