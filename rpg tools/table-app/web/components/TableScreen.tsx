@@ -183,7 +183,13 @@ export function TableScreen({ state, setState, send, speech }: Props) {
   const sendButton = useRef<HTMLButtonElement>(null);
   const [leaving, setLeaving] = useState(false);
   const [zoomed, setZoomed] = useState<Picture | null>(null);
-  const latestPicture = state.chat.findLast((c): c is Picture => c.kind === "picture") ?? null;
+  // The side panel shows the map that just changed, or else the newest picture.
+  const latestPicture =
+    state.chat.find((c): c is Picture => c.kind === "picture" && c.id === state.focusPicture) ??
+    state.chat.findLast((c): c is Picture => c.kind === "picture") ??
+    null;
+  // A map that is open large keeps up with its updates.
+  const zoomedNow = zoomed ? (state.chat.find((c): c is Picture => c.kind === "picture" && c.id === zoomed.id) ?? zoomed) : null;
   // Always the newest state, so a key pressed right after typing never sends an older round.
   const latest = useRef(state);
   latest.current = state;
@@ -280,7 +286,7 @@ export function TableScreen({ state, setState, send, speech }: Props) {
       <Chat state={state} onZoom={setZoomed} />
 
       <aside class="side">
-        <h2>Latest picture</h2>
+        <h2>Map &amp; pictures</h2>
         {latestPicture ? (
           <figure class="side-picture">
             <button type="button" class="picture-button" onClick={() => setZoomed(latestPicture)} aria-label={`Enlarge picture: ${latestPicture.caption}`}>
@@ -291,11 +297,11 @@ export function TableScreen({ state, setState, send, speech }: Props) {
         ) : (
           <div class="side-empty">
             <p>No picture yet.</p>
-            <p class="hint">Ask the GM to paint a scene, a place or your hero. Maps come later.</p>
+            <p class="hint">Ask the GM for a map of where you are, or to paint a scene, a place or your hero.</p>
           </div>
         )}
       </aside>
-      {zoomed && <Lightbox picture={zoomed} onClose={() => setZoomed(null)} />}
+      {zoomedNow && <Lightbox picture={zoomedNow} onClose={() => setZoomed(null)} />}
 
       <section class="round" aria-label="This round">
         <h2>This round</h2>

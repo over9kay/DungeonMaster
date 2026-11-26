@@ -93,5 +93,7 @@ export type ServerMsg =
   | { type: "gmDone"; id: string; text: string }
   | { type: "busy"; busy: boolean }
   | { type: "party"; party: Party; lanes: Lane[] }
+  /** Replace the chat item with this id (a map that was redrawn); add it if it is not there. */
+  | { type: "itemUpdate"; item: ChatItem }
   /** "Append this chat item", whatever its kind. */
   | { type: "notice"; item: ChatItem };

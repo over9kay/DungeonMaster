@@ -98,7 +98,9 @@ app.get(/^\/pictures(\/.*)$/, (req, res) => {
   const dir = table.campaignDir;
   const file = dir ? resolvePicture(dir, req.path.slice("/pictures".length)) : null;
   if (!file || !fs.existsSync(file)) return void res.status(404).end();
-  res.set("Cache-Control", "private, max-age=3600").sendFile(file);
+  // Maps are SVG. They are only ever shown as pictures; the sandbox makes sure one opened by
+  // itself in a tab could not run anything either.
+  res.set({ "Cache-Control": "private, max-age=3600", "Content-Security-Policy": "sandbox; default-src 'none'; style-src 'unsafe-inline'", "X-Content-Type-Options": "nosniff" }).sendFile(file);
 });
 
 const dist = path.join(APP, "dist");

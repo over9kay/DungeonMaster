@@ -6,6 +6,8 @@ import { portraitFile } from "./pictures/files.ts";
 import { readLooks, setHeroLook } from "./pictures/looks.ts";
 import { buildPrompt, pictureFileName, sizeFor } from "./pictures/prompt.ts";
 import type { DescribeHeroArgs, PaintArgs, PictureOutcome } from "./tools/tableTools.ts";
+import { applyMapUpdate, sanitizeMap, type MapData } from "../shared/map.ts";
+import { renderMapSvg } from "../shared/mapRender.ts";
 import type { ChatItem, ClientMsg, Lane, Party, ServerMsg, SpeechInfo } from "../shared/protocol.ts";
 import type { Lang } from "./language.ts";
 import { SpeechStream, type Utterance } from "./speechStream.ts";
@@ -27,6 +29,7 @@ export interface TableDeps {
 }
 
 const PAINT_FAILED = "The picture could not be painted.";
+const MAP_FAILED = "The map could not be drawn.";
 /** A GM that paints in a loop must not use up the day's free allowance. */
 const MAX_PICTURES_PER_TURN = 3;
 const MAX_PICTURES_PER_EVENING = 40;
@@ -53,6 +56,10 @@ interface Evening {
   painting: Promise<unknown>;
   picturesThisTurn: number;
   picturesThisEvening: number;
+  /** The map that update_map changes: its chat item, its file and its data. */
+  map: { itemId: string; file: string; data: MapData; caption: string } | null;
+  /** Grows with every redraw, so the browser fetches the new drawing. */
+  mapVersion: number;
 }
 
 /** Reacts to what the browser sends and keeps the one running evening. */
@@ -219,6 +226,8 @@ export class Table {
         tableNote: buildTableNote({ campaignFolder: folder, lanes, pictures: canPaint }),
         sessionId: saved?.sessionId ?? undefined,
         model: this.deps.settings.model,
+        drawMap: withEvening<unknown>((e, raw) => this.drawMap(e, raw)),
+        updateMap: withEvening<unknown>((e, raw) => this.updateMap(e, raw)),
         ...(canPaint
           ? {
               paint: withEvening<PaintArgs>((e, args) => this.paint(e, args)),
@@ -230,7 +239,8 @@ export class Table {
       this.endEvening();
       const store = new EveningStore(dir, this.deps.now);
       store.begin(lanes, saved);
-      evening = { folder, dir, lanes, party, store, gm, partial: new Map(), streams: new Map(), lang: "en", saySeq: 0, painting: Promise.resolve(), picturesThisTurn: 0, picturesThisEvening: 0 };
+      evening = { folder, dir, lanes, party, store, gm, partial: new Map(), streams: new Map(), lang: "en", saySeq: 0, painting: Promise.resolve(), picturesThisTurn: 0, picturesThisEvening: 0, map: null, mapVersion: 0 };
+      evening.map = this.restoreMap(evening);
       holder.evening = evening;
     } catch (err) {
       console.error("Could not start the evening:", err);
@@ -364,6 +374,72 @@ export class Table {
     });
     if (out.ok) setHeroLook(e.dir, hero.name, { ...stored, portrait: file });
     return out;
+  }
+
+  /** Writes the drawing and its data next to each other, and returns the address the browser uses. */
+  private saveMap(e: Evening, file: string, data: MapData): string {
+    const target = path.join(e.dir, file);
+    fs.mkdirSync(path.dirname(target), { recursive: true });
+    fs.writeFileSync(target, renderMapSvg(data));
+    fs.writeFileSync(target.replace(/\.svg$/, ".json"), JSON.stringify(data, null, 2));
+    e.mapVersion = Math.max(Date.now(), e.mapVersion + 1);
+    return `/${file.split("/").map(encodeURIComponent).join("/")}?v=${e.mapVersion}`;
+  }
+
+  private async drawMap(e: Evening, raw: unknown): Promise<PictureOutcome> {
+    try {
+      const { map, warnings } = sanitizeMap(raw);
+      if (map.areas.length === 0) return { ok: false, message: "The map has no rooms or ground on it. Give at least one area inside the map." };
+      const at = (this.deps.now ?? (() => new Date()))();
+      let file = pictureFileName(`map ${map.title}`, at).replace(/\.jpg$/, ".svg");
+      const stem = file.slice(0, -4);
+      for (let n = 2; fs.existsSync(path.join(e.dir, file)); n++) file = `${stem}-${n}.svg`;
+      const url = this.saveMap(e, file, map);
+      const item: ChatItem = { kind: "picture", id: randomUUID(), url, caption: map.title };
+      e.map = { itemId: item.id, file, data: map, caption: map.title };
+      this.appendItem(e, item);
+      return { ok: true, caption: [map.title, ...warnings].join(". ") };
+    } catch (err) {
+      console.error("map failed:", err);
+      return { ok: false, message: MAP_FAILED };
+    }
+  }
+
+  private async updateMap(e: Evening, raw: unknown): Promise<PictureOutcome> {
+    if (!e.map) return { ok: false, message: "There is no map yet. Draw one first with draw_map." };
+    try {
+      const { map, warnings } = applyMapUpdate(e.map.data, raw);
+      const url = this.saveMap(e, e.map.file, map);
+      const item: ChatItem = { kind: "picture", id: e.map.itemId, url, caption: map.title };
+      e.map = { ...e.map, data: map, caption: map.title };
+      // Redrawn in place: the same picture in the chat changes, no new one is added.
+      if (!e.store.replace(item)) e.store.append(item);
+      this.deps.broadcast({ type: "itemUpdate", item });
+      return { ok: true, caption: [map.title, ...warnings].join(". ") };
+    } catch (err) {
+      console.error("map update failed:", err);
+      return { ok: false, message: MAP_FAILED };
+    }
+  }
+
+  /** After resuming an evening: the last map in the chat is the current map again. */
+  private restoreMap(e: Evening): Evening["map"] {
+    const chat = e.store.state?.chat ?? [];
+    for (let i = chat.length - 1; i >= 0; i--) {
+      const item = chat[i];
+      if (item.kind !== "picture") continue;
+      const address = item.url.split("?")[0];
+      if (!address.toLowerCase().endsWith(".svg")) continue;
+      try {
+        const file = address.split("/").slice(1).map(decodeURIComponent).join("/");
+        if (!/^pictures\/[A-Za-z0-9 _.()-]+\/[A-Za-z0-9 _.()-]+\.svg$/.test(file) || file.includes("..")) return null;
+        const data = sanitizeMap(JSON.parse(fs.readFileSync(path.join(e.dir, file.replace(/\.svg$/, ".json")), "utf8"))).map;
+        return { itemId: item.id, file, data, caption: item.caption };
+      } catch {
+        return null;
+      }
+    }
+    return null;
   }
 
   private appendItem(e: Evening, item: ChatItem): void {

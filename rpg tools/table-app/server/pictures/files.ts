@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import path from "node:path";
 
 const SEGMENT = "[A-Za-z0-9 _.()-]+";
-const PICTURE_PATH = new RegExp(`^(/${SEGMENT}){1,3}\\.(jpg|jpeg|png)$`, "i");
+const PICTURE_PATH = new RegExp(`^(/${SEGMENT}){1,3}\\.(jpg|jpeg|png|svg)$`, "i");
 
 /**
  * Turns the part of a picture address after "/pictures" into a file inside the campaign's

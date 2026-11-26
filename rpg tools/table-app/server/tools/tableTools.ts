@@ -1,5 +1,6 @@
 import { createSdkMcpServer, tool } from "@anthropic-ai/claude-agent-sdk";
 import { z } from "zod";
+import { DOOR_KINDS, FEATURE_KINDS, SIDES, TERRAINS, TOKEN_KINDS } from "../../shared/map.ts";
 import { rollDiceTool } from "./dice.ts";
 
 export interface PaintArgs {
@@ -18,6 +19,9 @@ export type PictureOutcome = { ok: true; caption: string } | { ok: false; messag
 export interface PictureHooks {
   paint?: (args: PaintArgs) => Promise<PictureOutcome>;
   describeHero?: (args: DescribeHeroArgs) => Promise<PictureOutcome>;
+  /** The arguments are passed on as the GM wrote them; the table cleans them up. */
+  drawMap?: (map: unknown) => Promise<PictureOutcome>;
+  updateMap?: (change: unknown) => Promise<PictureOutcome>;
 }
 
 const answer = (out: PictureOutcome, done: string) => ({
@@ -72,6 +76,77 @@ export function makeTableToolServer(hooks: PictureHooks) {
             .describe("Build, age, hair, face, skin, clothing, gear. Say 'human' (or the hero's people). Do NOT use the hero's name: a name like 'Bear' would be painted as the animal."),
         },
         async (args) => answer(await describeHero(args), "The look is stored and the portrait is painted; the players see it now."),
+      ),
+    );
+  }
+
+  if (hooks.drawMap && hooks.updateMap) {
+    const drawMap = hooks.drawMap;
+    const updateMap = hooks.updateMap;
+    const area = z.object({
+      id: z.string().describe("Short id. Rectangles that share an id are ONE room (use that for L-shapes); no wall is drawn between them."),
+      name: z.string().optional().describe("Name written in the room, e.g. 'Guardroom'."),
+      terrain: z.enum(TERRAINS).optional().describe("Ground. stone (default), wood and cave get walls; grass, sand, water, dirt and street are open country without walls."),
+      walls: z.boolean().optional().describe("Override: true to wall in open ground (a walled garden), false for a room without walls."),
+      x: z.number().int().describe("Left column, from 0."),
+      y: z.number().int().describe("Top row, from 0."),
+      w: z.number().int().min(1).describe("Width in squares."),
+      h: z.number().int().min(1).describe("Height in squares."),
+    });
+    const door = z.object({
+      x: z.number().int(),
+      y: z.number().int(),
+      side: z.enum(SIDES).describe("Which side of square (x,y) the door is on: n, e, s or w."),
+      kind: z.enum(DOOR_KINDS).optional().describe("door (default), open (an archway or gap), locked, secret (only once the heroes found it)."),
+    });
+    const feature = z.object({
+      x: z.number().int(),
+      y: z.number().int(),
+      kind: z.enum(FEATURE_KINDS).describe("What stands on that square. Use 'other' with a label for anything not listed."),
+      label: z.string().optional().describe("A word or two written under it."),
+    });
+    const token = z.object({
+      id: z.string().optional().describe("Short id to move it by later, e.g. 'bear', 'guard-1'."),
+      name: z.string().optional().describe("Name shown in the legend. Needed for a new token."),
+      kind: z.enum(TOKEN_KINDS).optional().describe("hero, ally, foe or neutral (colour of the marker)."),
+      x: z.number().int(),
+      y: z.number().int(),
+    });
+
+    tools.push(
+      tool(
+        "draw_map",
+        "Draws an accurate map and shows it to the players: a dungeon level, a building, a street, a ship's deck, a clearing. " +
+          "The map is drawn exactly from what you give: squares on a grid, x to the right and y downwards, both from 0, one square about 2 metres. " +
+          "Rooms and corridors are rectangles (`areas`); walls are drawn automatically around each room and between different rooms, so every way through a wall needs a door (kind 'open' for a plain opening). " +
+          "Put in ONLY what the heroes have seen or been told; leave out undiscovered rooms, secret doors and hidden enemies, and add them later with update_map. " +
+          "Use it when the players ask for a map, and at the start of a fight where positions matter. This replaces the current map; to change the current map use update_map instead.",
+        {
+          title: z.string().describe("Name of the place, in the players' language."),
+          width: z.number().int().min(3).max(40).describe("Squares across. Leave a little room to grow."),
+          height: z.number().int().min(3).max(40).describe("Squares down."),
+          areas: z.array(area).describe("Rooms, corridors, open ground."),
+          doors: z.array(door).optional(),
+          features: z.array(feature).optional().describe("Stairs, tables, chests, pillars, trees and so on."),
+          tokens: z.array(token).optional().describe("Where each hero, companion and visible enemy stands."),
+        },
+        async (args) => answer(await drawMap(args), "The map is drawn and the players see it now."),
+      ),
+      tool(
+        "update_map",
+        "Changes the current map in place: move heroes and enemies as a fight goes on, add or remove tokens, and add rooms, doors and features the heroes have just discovered. " +
+          "Send only what changes. A token is found by its id or name; give x and y to move it. A token that is not on the map yet is added (it then needs a name).",
+        {
+          tokens: z.array(token).optional().describe("Tokens to move or add."),
+          remove_tokens: z.array(z.string()).optional().describe("Ids or names of tokens to take off the map (fallen, fled, out of sight)."),
+          add_areas: z.array(area).optional().describe("Newly discovered rooms and corridors."),
+          add_doors: z.array(door).optional(),
+          add_features: z.array(feature).optional(),
+          title: z.string().optional(),
+          width: z.number().int().min(3).max(40).optional().describe("Only to make the map bigger."),
+          height: z.number().int().min(3).max(40).optional(),
+        },
+        async (args) => answer(await updateMap(args), "The map is updated and the players see the change."),
       ),
     );
   }

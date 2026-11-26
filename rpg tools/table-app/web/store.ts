@@ -16,6 +16,8 @@ export interface UiState {
   round: Record<number, string>;
   /** laneId whose character sheet is open */
   openSheet: number | null;
+  /** Id of the picture or map shown in the side panel: the newest, or the map that just changed. */
+  focusPicture: string | null;
   speech: SpeechInfo;
   /** The lane that is talking or whose words are being worked out. */
   talk: { laneId: number; phase: "listening" | "working" } | null;
@@ -36,6 +38,7 @@ export const initialState: UiState = {
   busy: false,
   round: {},
   openSheet: null,
+  focusPicture: null,
   speech: { status: "off", reason: "" },
   talk: null,
   talkNote: null,
@@ -90,7 +93,21 @@ export function applyServer(state: UiState, msg: ServerMsg): UiState {
         return msg.item.kind === "notice" ? { ...state, setupError: msg.item.text, setupErrorId: msg.item.id } : state;
       }
       if (state.chat.some((c) => c.id === msg.item.id)) return state;
-      return { ...state, chat: [...state.chat, msg.item] };
+      return {
+        ...state,
+        chat: [...state.chat, msg.item],
+        focusPicture: msg.item.kind === "picture" ? msg.item.id : state.focusPicture,
+      };
+    case "itemUpdate": {
+      if (state.screen !== "table") return state;
+      const item = msg.item;
+      const known = state.chat.some((c) => c.id === item.id);
+      return {
+        ...state,
+        chat: known ? state.chat.map((c) => (c.id === item.id ? item : c)) : [...state.chat, item],
+        focusPicture: item.kind === "picture" ? item.id : state.focusPicture,
+      };
+    }
   }
 }
 

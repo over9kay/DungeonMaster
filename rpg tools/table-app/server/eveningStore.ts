@@ -124,6 +124,16 @@ export class EveningStore {
     this.writeTranscript(item);
   }
 
+  /** Replaces the chat item with the same id (a redrawn map). Returns false when there is none. */
+  replace(item: ChatItem): boolean {
+    if (!this.state) return false;
+    const at = this.state.chat.findIndex((c) => c.id === item.id);
+    if (at === -1) return false;
+    this.state.chat[at] = item;
+    this.save();
+    return true;
+  }
+
   /** Saves the state now, including a half-written GM item. */
   flush(): void {
     if (this.state) this.save();
