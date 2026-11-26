@@ -16,7 +16,9 @@ one screen and one keyboard.
    confirm. Its folder is moved to `rpg tools\deleted campaigns`, so nothing is lost: to get
    a campaign back, move its folder from there into `BarbariansOfLemuria` again (and remove
    the "(deleted …)" part of its name). To free the space for good, delete it from there.
-1. Pick the saga and tick who is at the table tonight. A player without a hero is added by
+1. A new saga starts in English without the GM asking; write in German (or anything
+   else) and the GM carries on in your language.
+   Pick the saga and tick who is at the table tonight. A player without a hero is added by
    name; the GM creates the hero with them.
 2. **Start a new evening** begins with a recap. **Resume last evening** continues exactly
    where you stopped, with the chat restored.
@@ -66,6 +68,11 @@ Table uses and whether each one works right now:
 **Check again** asks all of them afresh. Nothing on this page costs anything.
 
 ## Pictures
+
+**The GM shows new things by itself.** When an important character, a notable item or a
+new area enters the story, the GM puts a picture of it into the same reply without being
+asked (one per reply, with whatever the *Pictures* switch is set to), and a map on top
+where positions matter. You can still ask for any picture yourself.
 
 Ask the GM for a picture in your own words ("paint the room", "show us the monster",
 "a picture of Wolf on the roof"). It takes about 15 seconds, then appears in the chat and in

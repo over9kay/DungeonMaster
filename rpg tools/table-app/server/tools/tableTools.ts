@@ -50,7 +50,7 @@ export function makeTableToolServer(hooks: PictureHooks) {
       tool(
         "paint",
         "Paints an illustration and shows it to the players in the chat: a scene, a place, a creature, a character, gear. " +
-          "Use it when the players ask for a picture, and at most once in a while on your own for a big moment; there is a daily allowance. " +
+          "Use it when the players ask for a picture, and on your own whenever you introduce a new important character, a notable item or a new area (one picture per reply for that); there is a daily allowance. " +
           "It takes about 15 seconds. The painter is simple-minded: it paints the first few things it reads and loses the rest, so give it the scene in pieces, each one short and concrete. " +
           "Write only what the eye would SEE at this one moment: things, people, positions, colours. No story, no names of places, no feelings, no sounds, nothing that happened before or will happen next, and nothing that is NOT there. " +
           "Three or four important things are plenty; leave out the rest. The art style is added for you. " +
@@ -204,7 +204,7 @@ export function makeTableToolServer(hooks: PictureHooks) {
       tool(
         "draw_picture",
         "Draws a picture yourself and shows it to the players: a scene, a place, a creature, a person, a thing, built by you from basic shapes in a clear storybook style. It appears at once, costs nothing and has no limit. " +
-          "Use it when the players ask you to draw or sketch something yourself, and for every picture while the table's pictures are switched to your own drawings. " +
+          "Use it when the players ask you to draw or sketch something yourself, and for every picture while the table's pictures are switched to your own drawings, also the ones you show on your own when a new important character, item or area appears. " +
           "The canvas is 160 wide and 100 high (format wide), 100 x 100 (square) or 100 wide and 140 high (tall); x runs to the right and y DOWN, from 0,0 at the top left. Shapes may run off the edge. " +
           "Later shapes lie on top of earlier ones, so work from the back to the front: sky (the background), far things, the ground, the middle, then the figures in front, then small details and highlights. " +
           "Build each figure from a handful of shapes: a body blob, a head circle, hair, limbs as thick lines or curves, a weapon as a line, a shield as a circle. Make the main subject big, a third of the picture or more. " +

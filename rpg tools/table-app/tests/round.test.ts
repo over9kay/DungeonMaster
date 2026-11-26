@@ -57,3 +57,20 @@ test("openingPrompt for continuing a saga names who is at the table today", () =
     "Continue our saga. At the table today: Bear, Wolf. Give us the recap and open the scene.",
   );
 });
+
+test("the GM is told to picture new important things unasked, with whatever makes pictures here", () => {
+  const withPainter = buildTableNote({ campaignFolder: "Saga", lanes: [], pictures: true });
+  expect(withPainter).toContain("12. Show new things without being asked.");
+  expect(withPainter).toContain("with `paint` (or `draw_picture` while pictures are switched to your own drawings)");
+  expect(withPainter).toMatch(/a character who matters.*a notable item.*a new area/s);
+  const without = buildTableNote({ campaignFolder: "Saga", lanes: [] });
+  expect(without).toContain("10. Show new things without being asked.");
+  expect(without).toContain("into the same reply with `draw_picture`:");
+  expect(without).not.toContain("`paint`");
+});
+
+test("a new saga starts in English without the question", () => {
+  for (const pictures of [true, false]) {
+    expect(buildTableNote({ campaignFolder: "Saga", lanes: [], pictures })).toMatch(/Start a new saga in English, without asking which language to play in\. If the players write in another language, simply carry on in theirs/);
+  }
+});
