@@ -229,6 +229,20 @@ test("features are drawn and labelled", () => {
   expect(svg).toContain(">Up<");
 });
 
+const nameY = (svg: string, name: string) => Number(new RegExp(`<text x="[\\d.]+" y="([\\d.]+)">${name}<`).exec(svg)![1]);
+
+test("a room's name moves out of the way of things standing in its top row", () => {
+  const big = room({ id: "hall", name: "Hall", x: 1, y: 1, w: 3, h: 3 });
+  const free = renderMapSvg(clean(base({ areas: [big] })));
+  const blocked = renderMapSvg(
+    clean(base({ areas: [big], features: [{ x: 2, y: 1, kind: "stairs" }], tokens: [{ name: "Wolf", x: 1, y: 1 }, { name: "Bear", x: 3, y: 1 }] })),
+  );
+  expect(nameY(blocked, "Hall")).toBeGreaterThan(nameY(free, "Hall"));
+  // With every row taken it falls back to the top rather than vanishing.
+  const full = renderMapSvg(clean(base({ areas: [room({ id: "nook", name: "Nook", w: 1, h: 1 })], tokens: [{ name: "Bear", x: 1, y: 1 }] })));
+  expect(full).toContain(">Nook<");
+});
+
 test("text from the GM can never become markup", () => {
   const svg = renderMapSvg(
     clean(base({ title: '<script>alert(1)</script> & "q"', areas: [room({ name: "<img onerror=x>" })], tokens: [{ name: "</svg><script>", x: 1, y: 1 }] })),

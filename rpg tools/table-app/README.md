@@ -46,7 +46,26 @@ moment by itself now and then.
 - **The key** for Cloudflare is in `rpg tools\table-app\cloudflare.env`. The GM cannot read
   that file. Without it, the Table works as before, just without pictures.
 
-Maps are not built yet.
+## Maps
+
+Ask the GM for a map ("draw a map of this place", "where is everyone standing?"). Unlike a
+picture, a map is drawn by the Table itself from what the GM knows, so rooms, walls and
+doors are exactly where the story says they are.
+
+- **What is on it:** rooms and corridors with their names, doors (a padlock dot for locked,
+  a dashed outline for a secret door you have found, a dotted line for an open archway),
+  things such as stairs, tables and chests, and a round marker for every hero, companion and
+  visible enemy. Blue is a hero, green an ally, red a foe, grey anyone else. The list at the
+  bottom says who each marker is.
+- **Only what you know:** undiscovered rooms and hidden enemies are not shown. The map grows
+  as you explore.
+- **It changes in place:** when people move or something is discovered, the same map is
+  redrawn; it does not fill the chat with copies. The *Map & pictures* panel always shows the
+  map that last changed, or the newest picture. Click it to see it large.
+- **Not only dungeons:** streets, ships' decks, clearings and beaches work too.
+- **Where they are kept:** next to the pictures, in `<campaign>\pictures\<date>\`, as a
+  drawing (`.svg`, opens in any browser) and its data (`.json`).
+- Maps cost nothing and have no daily limit.
 
 ## Speech
 

@@ -178,10 +178,27 @@ export function renderMapSvg(map: MapData): string {
   // Room names, once per room, at the top of its first rectangle.
   const named = new Set<string>();
   out.push(`<g class="names" font-size="14" font-style="italic" fill="${INK}" text-anchor="middle" paint-order="stroke" stroke="#eadfc4" stroke-opacity="0.75" stroke-width="3">`);
+  const taken = new Set([...map.features, ...map.tokens].map((t) => `${t.x},${t.y}`));
   for (const a of map.areas) {
     if (!a.name || named.has(a.id)) continue;
     named.add(a.id);
-    out.push(`<text x="${ox + (a.x + a.w / 2) * C}" y="${oy + a.y * C + 18}">${escapeXml(a.name)}</text>`);
+    // Find the first row with enough free squares in a run for the name, so it is not hidden
+    // behind a stair or a marker; with no such row, the top of the room has to do.
+    const need = Math.min(a.w, Math.max(1, Math.ceil((a.name.length * 7.5) / C)));
+    let cx = a.x + a.w / 2;
+    let row = a.y;
+    search: for (let y = a.y; y < a.y + a.h; y++) {
+      let run = 0;
+      for (let x = a.x; x < a.x + a.w; x++) {
+        run = taken.has(`${x},${y}`) || owner[y][x] !== a ? 0 : run + 1;
+        if (run >= need) {
+          cx = x + 1 - need / 2;
+          row = y;
+          break search;
+        }
+      }
+    }
+    out.push(`<text x="${ox + cx * C}" y="${oy + row * C + 18}">${escapeXml(a.name)}</text>`);
   }
   out.push(`</g>`);
 
