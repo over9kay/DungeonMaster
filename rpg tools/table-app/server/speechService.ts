@@ -86,12 +86,26 @@ export class SpeechService extends EventEmitter<{ status: [status: SpeechStatus,
     this.set("off", REASON.off);
   }
 
-  async speak(text: string, lang: "de" | "en"): Promise<Uint8Array> {
+  /** The standard voices found in the service's voices folder. */
+  async listVoices(): Promise<{ name: string; lang: "de" | "en"; speakers: string[] }[]> {
+    this.requireReady();
+    const res = await this.request("/voices", { method: "GET" });
+    const body = (await res.json().catch(() => null)) as { voices?: unknown } | null;
+    const list = Array.isArray(body?.voices) ? body.voices : [];
+    return list.flatMap((v: any) =>
+      typeof v?.name === "string" && (v.lang === "de" || v.lang === "en")
+        ? [{ name: v.name, lang: v.lang, speakers: Array.isArray(v.speakers) ? v.speakers.filter((s: unknown) => typeof s === "string") : [] }]
+        : [],
+    );
+  }
+
+  /** Speaks with the default voice of the language, or with one particular voice (and mood). */
+  async speak(text: string, lang: "de" | "en", voice?: { name: string; speaker: string | null }): Promise<Uint8Array> {
     this.requireReady();
     const res = await this.request("/speak", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ text, lang }),
+      body: JSON.stringify(voice ? { text, lang, voice: voice.name, speaker: voice.speaker } : { text, lang }),
     });
     return new Uint8Array(await res.arrayBuffer());
   }

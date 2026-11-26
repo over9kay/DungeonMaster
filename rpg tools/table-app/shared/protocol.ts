@@ -72,6 +72,7 @@ export type ClientMsg =
   /** Sends a campaign's folder to the recycle bin. The window asks "are you sure?" first. */
   | { type: "deleteCampaign"; folder: string }
   | { type: "setPictureSource"; source: PictureSource }
+  | { type: "setVoice"; lang: VoiceLang; voice: string }
   | { type: "endEvening" };
 
 /** Where pictures are painted: Cloudflare, this PC, or Cloudflare first and this PC when that fails. */
@@ -83,6 +84,21 @@ export interface PicturesInfo {
   local: boolean;
 }
 
+export type VoiceLang = "de" | "en";
+/** One narrator voice the players can choose. */
+export interface VoiceOption {
+  id: string;
+  label: string;
+  lang: VoiceLang;
+  /** standard: instant, plainer. natural: far more human, slower than it speaks, uses the graphics card. */
+  kind: "standard" | "natural";
+}
+/** The voices on offer and the one chosen for each language. */
+export interface VoicesInfo {
+  options: VoiceOption[];
+  chosen: { de: string; en: string };
+}
+
 /** Whether speech (talking and the GM's voice) can be used right now, and if not, why. */
 export interface SpeechInfo {
   status: "off" | "loading" | "ready" | "failed";
@@ -90,7 +106,7 @@ export interface SpeechInfo {
 }
 
 export type ServerMsg =
-  | { type: "campaigns"; campaigns: CampaignInfo[]; settings: { sendImmediately: boolean }; speech: SpeechInfo; pictures: PicturesInfo | null }
+  | { type: "campaigns"; campaigns: CampaignInfo[]; settings: { sendImmediately: boolean }; speech: SpeechInfo; pictures: PicturesInfo | null; voices: VoicesInfo | null }
   | {
       type: "evening";
       folder: string;
@@ -101,9 +117,11 @@ export type ServerMsg =
       busy: boolean;
       speech: SpeechInfo;
       pictures: PicturesInfo | null;
+      voices: VoicesInfo | null;
     }
   | { type: "speech"; speech: SpeechInfo }
   | { type: "pictures"; pictures: PicturesInfo | null }
+  | { type: "voices"; voices: VoicesInfo | null }
   /** One sentence of GM narration to read aloud. Broadcast live only, never stored or replayed. */
   | { type: "say"; gmId: string; seq: number; text: string; lang: "de" | "en" }
   | { type: "gmDelta"; id: string; text: string }

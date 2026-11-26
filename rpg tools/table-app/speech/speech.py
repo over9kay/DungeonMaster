@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import io
+import json
 import os
 import site
 import threading
@@ -11,7 +12,8 @@ from pathlib import Path
 
 HERE = Path(__file__).parent
 VOICES_DIR = HERE / "voices"
-VOICES = {"de": "de_DE-karlsson-low", "en": "en_GB-alan-medium"}
+# The voices used when the Table has not been told otherwise.
+DEFAULTS = {"de": "de_DE-karlsson-low", "en": "en_GB-alan-medium"}
 WHISPER_MODEL = "large-v3-turbo"
 
 
@@ -28,7 +30,7 @@ def _add_gpu_dlls() -> None:
 _add_gpu_dlls()
 
 from faster_whisper import WhisperModel  # noqa: E402
-from piper import PiperVoice  # noqa: E402
+from piper import PiperVoice, SynthesisConfig  # noqa: E402
 
 _whisper: WhisperModel | None = None
 _voices: dict[str, PiperVoice] = {}
@@ -39,12 +41,37 @@ _whisper_lock = threading.Lock()
 _piper_lock = threading.Lock()
 
 
+def list_voices() -> list[dict]:
+    """Every Piper voice in the voices folder: its name, language and (for some) its moods."""
+    out = []
+    for onnx in sorted(VOICES_DIR.glob("*.onnx")):
+        config = VOICES_DIR / (onnx.name + ".json")
+        lang = onnx.stem[:2].lower()
+        if lang not in ("de", "en") or not config.is_file():
+            continue
+        try:
+            speakers = json.loads(config.read_text(encoding="utf-8")).get("speaker_id_map") or {}
+        except (OSError, ValueError):
+            continue
+        out.append({"name": onnx.stem, "lang": lang, "speakers": sorted(speakers, key=speakers.get)})
+    return out
+
+
+def _voice(name: str) -> PiperVoice:
+    """Loads a voice the first time it is used (well under a second) and keeps it."""
+    if name not in _voices:
+        _voices[name] = PiperVoice.load(VOICES_DIR / f"{name}.onnx")
+    return _voices[name]
+
+
 def load_all() -> None:
-    """Loads the recognition model and both voices. Call once, in a background thread."""
+    """Loads the recognition model and the two default voices. Call once, in a background thread."""
     global _whisper, _ready, _error
     try:
-        for lang, name in VOICES.items():
-            _voices[lang] = PiperVoice.load(VOICES_DIR / f"{name}.onnx")
+        available = {v["name"] for v in list_voices()}
+        for name in DEFAULTS.values():
+            if name in available:
+                _voice(name)
         try:
             _whisper = WhisperModel(WHISPER_MODEL, device="cuda", compute_type="float16")
         except Exception as gpu_error:  # noqa: BLE001
@@ -86,11 +113,12 @@ def transcribe(audio, hints: str | None = None) -> dict:
     }
 
 
-def speak(text: str, lang: str) -> bytes:
-    """Returns WAV bytes at normal speed."""
-    voice = _voices[lang]
+def speak(text: str, voice: str, speaker: str | None = None) -> bytes:
+    """Returns WAV bytes at normal speed. voice is the name of a voice in the voices folder."""
     buf = io.BytesIO()
     with _piper_lock:
+        piper_voice = _voice(voice)
+        speaker_id = (piper_voice.config.speaker_id_map or {}).get(speaker) if speaker else None
         with wave.open(buf, "wb") as w:
-            voice.synthesize_wav(text, w)
+            piper_voice.synthesize_wav(text, w, syn_config=SynthesisConfig(speaker_id=speaker_id))
     return buf.getvalue()

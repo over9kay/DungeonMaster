@@ -8,3 +8,5 @@ speech/__pycache__
 cloudflare.env
 pictures-local/.venv
 pictures-local/__pycache__
+voice-natural/.venv
+voice-natural/__pycache__

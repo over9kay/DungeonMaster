@@ -6,6 +6,7 @@ import { heroForLane } from "../sheet.ts";
 import { canSend, clearSent, openSheet, roundEntries, setRoundText, type UiState } from "../store.ts";
 import { sendsRound } from "../talkKeys.ts";
 import type { Speech } from "../useSpeech.ts";
+import { VoicePanel } from "./VoicePanel.tsx";
 
 type SetState = (update: (s: UiState) => UiState) => void;
 interface Props {
@@ -226,6 +227,7 @@ function GroupBox({ state, setState, speech }: { state: UiState; setState: SetSt
 export function TableScreen({ state, setState, send, speech }: Props) {
   const sendButton = useRef<HTMLButtonElement>(null);
   const [leaving, setLeaving] = useState(false);
+  const [choosingVoices, setChoosingVoices] = useState(false);
   const [zoomed, setZoomed] = useState<Picture | null>(null);
   // The side panel shows the map that just changed, or else the newest picture.
   const latestPicture =
@@ -303,6 +305,17 @@ export function TableScreen({ state, setState, send, speech }: Props) {
           >
             GM voice: {speech.voiceOn ? "on" : "off"}
           </button>
+          {speech.ready && state.voices && state.voices.options.length > 0 && (
+            <button
+              type="button"
+              class={`btn btn-small btn-toggle ${choosingVoices ? "is-on" : ""}`}
+              aria-expanded={choosingVoices}
+              title="Choose the narrator's voice for German and for English"
+              onClick={() => setChoosingVoices(!choosingVoices)}
+            >
+              Voices
+            </button>
+          )}
           {speech.voiceOn && (
             <label class="speed" title="How fast the GM speaks">
               <input
@@ -353,6 +366,8 @@ export function TableScreen({ state, setState, send, speech }: Props) {
           )}
         </div>
       </header>
+
+      {choosingVoices && state.voices && <VoicePanel voices={state.voices} send={send} onClose={() => setChoosingVoices(false)} />}
 
       <Chat state={state} onZoom={setZoomed} />
 

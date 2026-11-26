@@ -156,6 +156,58 @@ test("pictures painted on this PC do not count against the evening's allowance",
   }
 });
 
+// ---------- choosing the narrator's voices ----------
+
+test("the window is told which voices exist and which are chosen, and can change them", async () => {
+  const chosen = { de: "piper:de_DE-karlsson-low", en: "piper:en_GB-alan-medium" };
+  const options = [
+    { id: "piper:de_DE-karlsson-low", label: "Karlsson", lang: "de" as const, kind: "standard" as const },
+    { id: "natural:de", label: "Natural voice", lang: "de" as const, kind: "natural" as const },
+  ];
+  const asked: string[] = [];
+  const table = new Table({
+    root,
+    skillsDir: "C:\\skills",
+    settings: { model: null, sendImmediately: false },
+    makeGm: (opts) => new FakeGm(opts) as unknown as GmSession,
+    broadcast: (msg) => sent.push(structuredClone(msg)),
+    voices: {
+      info: () => ({ options, chosen }),
+      choose: (lang, id) => {
+        asked.push(`${lang}=${id}`);
+        if (!options.some((o) => o.id === id && o.lang === lang)) return false;
+        chosen[lang] = id;
+        return true;
+      },
+    },
+  });
+  await table.handle({ type: "hello" });
+  expect(last("campaigns")!.voices).toEqual({ options, chosen });
+  await table.handle({ type: "setVoice", lang: "de", voice: "natural:de" });
+  expect(last("voices")!.voices!.chosen.de).toBe("natural:de");
+  // A refused choice still gets an answer, so the window can put its menu back.
+  await table.handle({ type: "setVoice", lang: "en", voice: "natural:de" });
+  expect(asked).toEqual(["de=natural:de", "en=natural:de"]);
+  expect(sent.filter((m) => m.type === "voices")).toHaveLength(2);
+  expect(last("voices")!.voices!.chosen.en).toBe("piper:en_GB-alan-medium");
+  // Junk from the browser never reaches the chooser.
+  await table.handle({ type: "setVoice", lang: "fr" as any, voice: 7 as any });
+  expect(asked).toHaveLength(2);
+  // The list can arrive later, when speech has warmed up.
+  table.announceVoices();
+  expect(sent.filter((m) => m.type === "voices")).toHaveLength(3);
+  await table.handle(start());
+  expect(last("evening")!.voices!.options).toHaveLength(2);
+});
+
+test("a table without voices to choose reports none", async () => {
+  const table = makeTable();
+  await table.handle({ type: "hello" });
+  expect(last("campaigns")!.voices).toBeNull();
+  await table.handle({ type: "setVoice", lang: "de", voice: "natural:de" });
+  expect(last("voices")).toBeUndefined();
+});
+
 // ---------- deleting a campaign ----------
 
 test("a campaign is deleted by sending its folder to the recycle bin, and the list is sent again", async () => {

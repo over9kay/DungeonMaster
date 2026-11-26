@@ -13,7 +13,7 @@ test("a setting is changed and the others are kept", () => {
   fs.writeFileSync(file, JSON.stringify({ model: "claude-haiku-5-5", sendImmediately: true, somethingElse: 7 }));
   saveSettings({ pictures: "local" }, file);
   expect(JSON.parse(fs.readFileSync(file, "utf8"))).toEqual({ model: "claude-haiku-5-5", sendImmediately: true, somethingElse: 7, pictures: "local" });
-  expect(loadSettings(file)).toEqual({ model: "claude-haiku-5-5", sendImmediately: true, pictures: "local" });
+  expect(loadSettings(file)).toEqual({ model: "claude-haiku-5-5", sendImmediately: true, pictures: "local", voices: { de: "piper:de_DE-karlsson-low", en: "piper:en_GB-alan-medium" } });
 });
 
 test("a missing settings file is created", () => {
@@ -30,9 +30,16 @@ test("a settings file that cannot be read is left exactly as it is", () => {
 
 test("a settings file saved by Notepad with a byte-order mark still reads", () => {
   fs.writeFileSync(file, "﻿" + JSON.stringify({ model: "claude-haiku-5-5", pictures: "local" }));
-  expect(loadSettings(file)).toEqual({ model: "claude-haiku-5-5", sendImmediately: false, pictures: "local" });
+  expect(loadSettings(file)).toEqual({ model: "claude-haiku-5-5", sendImmediately: false, pictures: "local", voices: { de: "piper:de_DE-karlsson-low", en: "piper:en_GB-alan-medium" } });
   saveSettings({ pictures: "auto" }, file);
-  expect(loadSettings(file)).toEqual({ model: "claude-haiku-5-5", sendImmediately: false, pictures: "auto" });
+  expect(loadSettings(file)).toEqual({ model: "claude-haiku-5-5", sendImmediately: false, pictures: "auto", voices: { de: "piper:de_DE-karlsson-low", en: "piper:en_GB-alan-medium" } });
+});
+
+test("the chosen voices are remembered", () => {
+  saveSettings({ voices: { de: "natural:de", en: "piper:en_US-ryan-high" } }, file);
+  expect(loadSettings(file).voices).toEqual({ de: "natural:de", en: "piper:en_US-ryan-high" });
+  fs.writeFileSync(file, JSON.stringify({ voices: { de: 7 } }));
+  expect(loadSettings(file).voices).toEqual({ de: "piper:de_DE-karlsson-low", en: "piper:en_GB-alan-medium" });
 });
 
 test("unknown values fall back to automatic", () => {

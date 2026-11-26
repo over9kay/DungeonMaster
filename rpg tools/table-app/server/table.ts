@@ -8,7 +8,7 @@ import { buildPrompt, pictureFileName, sizeFor } from "./pictures/prompt.ts";
 import type { DescribeHeroArgs, PaintArgs, PictureOutcome } from "./tools/tableTools.ts";
 import { applyMapUpdate, sanitizeMap, type MapData } from "../shared/map.ts";
 import { renderMapSvg } from "../shared/mapRender.ts";
-import { GROUP_LANE, type ChatItem, type ClientMsg, type Lane, type Party, type PictureSource, type PicturesInfo, type ServerMsg, type SpeechInfo } from "../shared/protocol.ts";
+import { GROUP_LANE, type ChatItem, type ClientMsg, type Lane, type Party, type PictureSource, type PicturesInfo, type ServerMsg, type SpeechInfo, type VoiceLang, type VoicesInfo } from "../shared/protocol.ts";
 import type { Lang } from "./language.ts";
 import { SpeechStream, type Utterance } from "./speechStream.ts";
 import { createCampaign, listCampaigns, setAsideCampaign } from "./campaigns.ts";
@@ -24,6 +24,8 @@ export interface TableDeps {
   makeGm: (opts: GmOptions) => GmSession;
   broadcast: (msg: ServerMsg) => void;
   now?: () => Date;
+  /** The narrator voices on offer and the choice per language. Without it there is nothing to choose. */
+  voices?: { info: () => VoicesInfo; choose: (lang: VoiceLang, id: string) => boolean };
   /** Replaces how a campaign folder is removed (used by tests). By default it is moved to "deleted campaigns". */
   trash?: (dir: string) => Promise<void>;
   /** Makes pictures. Without it the GM gets no picture tools. */
@@ -92,6 +94,15 @@ export class Table {
     this.deps = deps;
   }
 
+  private voices(): VoicesInfo | null {
+    return this.deps.voices?.info() ?? null;
+  }
+
+  /** Tells every window the current list of voices (it is only known once speech has warmed up). */
+  announceVoices(): void {
+    if (this.deps.voices) this.deps.broadcast({ type: "voices", voices: this.voices() });
+  }
+
   private pictures(): PicturesInfo | null {
     return this.deps.painter?.info?.() ?? null;
   }
@@ -127,6 +138,7 @@ export class Table {
         settings: { sendImmediately: this.deps.settings.sendImmediately },
         speech: this.speech,
         pictures: this.pictures(),
+        voices: this.voices(),
       };
     }
     return {
@@ -139,6 +151,7 @@ export class Table {
       busy: e.gm.busy,
       speech: this.speech,
       pictures: this.pictures(),
+      voices: this.voices(),
     };
   }
 
@@ -160,6 +173,14 @@ export class Table {
         return;
       case "deleteCampaign":
         return this.deleteCampaign(msg.folder);
+      case "setVoice": {
+        if (!this.deps.voices) return;
+        if ((msg.lang === "de" || msg.lang === "en") && typeof msg.voice === "string") this.deps.voices.choose(msg.lang, msg.voice);
+        else return;
+        // Answered either way, so a refused choice puts the window's menu back.
+        this.announceVoices();
+        return;
+      }
       case "setPictureSource": {
         const painter = this.deps.painter;
         if (!painter?.setSource || !painter.info) return;

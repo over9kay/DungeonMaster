@@ -13,6 +13,8 @@ export const SPEECH_PORT = 4749;
 export const SPEECH_DIR = path.join(APP, "speech");
 export const LOCAL_PICTURES_PORT = 4750;
 export const LOCAL_PICTURES_DIR = path.join(APP, "pictures-local");
+export const NATURAL_VOICE_PORT = 4751;
+export const NATURAL_VOICE_DIR = path.join(APP, "voice-natural");
 /** Folder under PROJECT_ROOT that is never a campaign and never visible to the GM. */
 export const TOOLS_FOLDER = "rpg tools";
 
@@ -21,6 +23,8 @@ export interface Settings {
   sendImmediately: boolean;
   /** Where pictures are painted: "auto", "cloudflare" or "local". */
   pictures: "auto" | "cloudflare" | "local";
+  /** The narrator voice chosen for each language (ids as in server/voices.ts). */
+  voices: { de: string; en: string };
 }
 
 /** Changes one or more settings in settings.json and leaves the rest of the file as it is. */
@@ -52,13 +56,18 @@ function readText(file: string): string {
 }
 
 export function loadSettings(file = path.join(APP, "settings.json")): Settings {
-  const defaults: Settings = { model: null, sendImmediately: false, pictures: "auto" };
+  const defaultVoices = { de: "piper:de_DE-karlsson-low", en: "piper:en_GB-alan-medium" };
+  const defaults: Settings = { model: null, sendImmediately: false, pictures: "auto", voices: defaultVoices };
   try {
     const raw = JSON.parse(readText(file));
     return {
       model: typeof raw.model === "string" && raw.model.trim() ? raw.model.trim() : null,
       sendImmediately: raw.sendImmediately === true,
       pictures: raw.pictures === "cloudflare" || raw.pictures === "local" ? raw.pictures : "auto",
+      voices: {
+        de: typeof raw.voices?.de === "string" ? raw.voices.de : defaultVoices.de,
+        en: typeof raw.voices?.en === "string" ? raw.voices.en : defaultVoices.en,
+      },
     };
   } catch {
     return defaults;

@@ -33,23 +33,40 @@ def _require_ready() -> None:
 
 @app.get("/health")
 def health():
-    return {"status": "ready" if speech.is_ready() else "loading", "voices": sorted(speech.VOICES), "error": speech.load_error()}
+    return {"status": "ready" if speech.is_ready() else "loading", "voices": sorted(speech.DEFAULTS), "error": speech.load_error()}
 
 
 class SpeakRequest(BaseModel):
     text: str
     lang: str
+    # A particular voice from the voices folder, and for voices that have them, a mood.
+    voice: str | None = None
+    speaker: str | None = None
+
+
+@app.get("/voices")
+def voices():
+    return {"voices": speech.list_voices(), "defaults": speech.DEFAULTS}
 
 
 @app.post("/speak")
 def speak(req: SpeakRequest):
     _require_ready()
-    if req.lang not in speech.VOICES:
+    if req.lang not in speech.DEFAULTS:
         raise HTTPException(400, "unknown language")
     text = req.text.strip()[:MAX_TEXT]
     if not text:
         raise HTTPException(400, "no text")
-    return Response(speech.speak(text, req.lang), media_type="audio/wav")
+    # Only voices that are really in the folder, matched by name: never a path.
+    known = {v["name"]: v for v in speech.list_voices()}
+    name = req.voice or speech.DEFAULTS[req.lang]
+    if name not in known:
+        raise HTTPException(400, "unknown voice")
+    speaker = req.speaker if req.speaker in known[name]["speakers"] else None
+    try:
+        return Response(speech.speak(text, name, speaker), media_type="audio/wav")
+    except Exception as e:  # noqa: BLE001
+        raise HTTPException(500, f"{type(e).__name__}: {e}") from e
 
 
 @app.post("/transcribe")
