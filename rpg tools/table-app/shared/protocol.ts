@@ -78,12 +78,14 @@ export type ClientMsg =
   | { type: "endEvening" };
 
 /** Where pictures are painted: Cloudflare, this PC, or Cloudflare first and this PC when that fails. */
-export type PictureSource = "auto" | "cloudflare" | "local";
+export type PictureSource = "auto" | "cloudflare" | "local" | "chatgpt";
 /** The current choice, and which of the two painters can be used at all. */
 export interface PicturesInfo {
   source: PictureSource;
   cloudflare: boolean;
   local: boolean;
+  /** The slow, best painter on this PC's ChatGPT sign-in. */
+  chatgpt?: boolean;
 }
 
 /** One Claude model that can play the Game Master. */

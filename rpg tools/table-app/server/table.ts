@@ -40,6 +40,8 @@ export interface TableDeps {
     setSource?: (source: PictureSource) => void;
     /** Something to tell the players about the last picture (e.g. it was painted locally instead). */
     takeNote?: () => string | null;
+    /** Something to tell the players before a picture that will take long. */
+    waitNote?: (req: { quality?: string; portrait?: boolean }) => string | null;
     /** False when the next picture does not come out of a daily allowance. */
     metered?: () => boolean;
   };
@@ -210,7 +212,7 @@ export class Table {
       case "setPictureSource": {
         const painter = this.deps.painter;
         if (!painter?.setSource || !painter.info) return;
-        if (msg.source === "auto" || msg.source === "cloudflare" || msg.source === "local") painter.setSource(msg.source);
+        if (msg.source === "auto" || msg.source === "cloudflare" || msg.source === "local" || msg.source === "chatgpt") painter.setSource(msg.source);
         this.deps.broadcast({ type: "pictures", pictures: painter.info() });
         return;
       }
@@ -434,19 +436,25 @@ export class Table {
           // A portrait that has gone missing: paint from the written looks alone.
         }
       }
+      const ask = { ...(fine ? { quality: "fine" as const } : {}), ...(spec.unique ? {} : { portrait: true }) };
+      const wait = this.deps.painter!.waitNote?.(ask) ?? null;
+      if (wait) this.appendItem(e, { kind: "notice", id: randomUUID(), level: "info", text: wait });
       const bytes = await this.deps.painter!.generate({
         prompt: spec.prompt,
         localPrompt: spec.localPrompt,
         width: spec.width,
         height: spec.height,
         references,
-        ...(fine ? { quality: "fine" as const } : {}),
+        ...ask,
       });
       if (this.evening !== e) return { ok: false, message: PAINT_FAILED };
       const note = this.deps.painter!.takeNote?.() ?? null;
       if (note) this.appendItem(e, { kind: "notice", id: randomUUID(), level: "info", text: note });
 
       let rel = spec.file;
+      // Some painters answer with a PNG: the file is then named so, and every program shows it properly.
+      const png = bytes.length > 8 && bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47;
+      if (png && spec.unique) rel = rel.replace(/\.jpg$/, ".png");
       if (spec.unique) {
         const ext = path.extname(rel);
         const stem = rel.slice(0, -ext.length);

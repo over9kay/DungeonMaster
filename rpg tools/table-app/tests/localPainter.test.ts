@@ -218,7 +218,7 @@ test("a passing failure of Cloudflare does not pause it", async () => {
 test("what is available, what counts against the allowance, and changing the choice", () => {
   const a = switching({ source: "auto" });
   expect(a.painter.available).toBe(true);
-  expect(a.painter.info()).toEqual({ source: "auto", cloudflare: true, local: true });
+  expect(a.painter.info()).toEqual({ source: "auto", cloudflare: true, local: true, chatgpt: false });
   expect(a.painter.metered()).toBe(true);
   a.painter.setSource("local");
   expect(a.painter.info().source).toBe("local");
@@ -228,4 +228,71 @@ test("what is available, what counts against the allowance, and changing the cho
   expect(a.painter.info().source).toBe("local");
   expect(switching({ source: "auto", cloudKey: false }).painter.metered()).toBe(false);
   expect(switching({ source: "auto", cloudKey: false, localInstalled: false }).painter.available).toBe(false);
+});
+
+// ---------- the ChatGPT painter in the switch ----------
+
+function withChat(opts: { source: PictureSource; chatError?: string; chatInstalled?: boolean; cloudKey?: boolean }) {
+  const calls: string[] = [];
+  let now = 1_000_000;
+  const painter = new SwitchingPainter({
+    source: opts.source,
+    now: () => now,
+    cloud: { available: opts.cloudKey ?? true, generate: async (r) => (calls.push(`cloud ${r.quality ?? "normal"}`), Buffer.from("CLOUD")) },
+    local: { installed: true, generate: async () => (calls.push("local"), Buffer.from("LOCAL")) },
+    chat: {
+      get installed() {
+        return opts.chatInstalled ?? true;
+      },
+      generate: async () => {
+        calls.push("chat");
+        if (opts.chatError) throw new PictureError(opts.chatError);
+        return Buffer.from("CHAT");
+      },
+    },
+  });
+  return { painter, calls, later: (ms: number) => void (now += ms) };
+}
+
+test("in automatic ChatGPT paints the fine pictures and Cloudflare the rest", async () => {
+  const a = withChat({ source: "auto" });
+  expect(a.painter.info().chatgpt).toBe(true);
+  expect(String(await a.painter.generate(req()))).toBe("CLOUD");
+  expect(a.painter.waitNote({})).toBeNull();
+  expect(a.painter.waitNote({ quality: "fine" })).toContain("ChatGPT is painting");
+  expect(String(await a.painter.generate(req({ quality: "fine" })))).toBe("CHAT");
+  expect(a.calls).toEqual(["cloud normal", "chat"]);
+  expect(a.painter.metered()).toBe(true);
+});
+
+test("chosen as the source, ChatGPT paints everything except hero portraits, and nothing counts against Cloudflare", async () => {
+  const c = withChat({ source: "chatgpt" });
+  expect(String(await c.painter.generate(req()))).toBe("CHAT");
+  expect(c.painter.metered()).toBe(false);
+  expect(c.painter.waitNote({ portrait: true })).toBeNull();
+  expect(String(await c.painter.generate(req({ portrait: true })))).toBe("CLOUD");
+});
+
+test("when ChatGPT cannot paint, a quick painter does, the players are told, and ChatGPT rests when its allowance is used up", async () => {
+  const c = withChat({ source: "chatgpt", chatError: "ChatGPT's allowance is used up for now." });
+  expect(String(await c.painter.generate(req()))).toBe("CLOUD");
+  expect(c.painter.takeNote()).toBe("ChatGPT's allowance is used up for now. This one was painted by the quick painter instead.");
+  await c.painter.generate(req());
+  expect(c.calls).toEqual(["chat", "cloud normal", "cloud normal"]);
+  expect(c.painter.takeNote()).toBeNull();
+  expect(c.painter.metered()).toBe(true);
+  c.later(31 * 60 * 1000);
+  await c.painter.generate(req());
+  expect(c.calls.at(-2)).toBe("chat");
+  // A fine picture that falls back is still painted by Cloudflare's better model.
+  const a = withChat({ source: "auto", chatError: "The ChatGPT painter could not paint this picture." });
+  await a.painter.generate(req({ quality: "fine" }));
+  expect(a.calls).toEqual(["chat", "cloud fine"]);
+});
+
+test("without the ChatGPT painter installed nothing changes", async () => {
+  const a = withChat({ source: "chatgpt", chatInstalled: false });
+  expect(a.painter.info().chatgpt).toBe(false);
+  expect(String(await a.painter.generate(req({ quality: "fine" })))).toBe("CLOUD");
+  expect(a.calls).toEqual(["cloud fine"]);
 });

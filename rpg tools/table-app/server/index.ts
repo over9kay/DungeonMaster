@@ -8,6 +8,7 @@ import type { ClientMsg, ServerMsg } from "../shared/protocol.ts";
 import { migrateLegacy } from "./campaigns.ts";
 import { APP, LOCAL_PICTURES_DIR, LOCAL_PICTURES_PORT, PORT, PROJECT_ROOT, SKILLS_DIR, SPEECH_DIR, SPEECH_PORT, loadSettings, saveSettings } from "./config.ts";
 import { LocalPainter, SwitchingPainter } from "./pictures/localPainter.ts";
+import { CodexPainter } from "./pictures/codexPainter.ts";
 import { VoiceRouter } from "./voices.ts";
 import { AzureVoice, readAzureKey } from "./azureVoice.ts";
 import { query } from "@anthropic-ai/claude-agent-sdk";
@@ -42,6 +43,8 @@ const painter = new SwitchingPainter({
   // The key file is read on every picture, so filling it in needs no restart.
   cloud: new CloudflarePainter({ key: () => readKey(path.join(APP, "cloudflare.env")) }),
   local: localPainter,
+  // The best pictures, slowly: OpenAI's Codex on this PC's ChatGPT sign-in.
+  chat: new CodexPainter({ bin: path.join(APP, "node_modules", "@openai", "codex", "bin", "codex.js") }),
   onSource: (pictures) => saveSettings({ pictures }),
 });
 process.on("exit", () => localPainter.stop());

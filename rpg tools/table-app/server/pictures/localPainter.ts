@@ -135,7 +135,8 @@ export class LocalPainter {
   }
 }
 
-const SOURCES: PictureSource[] = ["auto", "cloudflare", "local"];
+const SOURCES: PictureSource[] = ["auto", "cloudflare", "local", "chatgpt"];
+const CHAT_WAIT = "ChatGPT is painting this one. It takes a minute or two.";
 const CLOUD_PAUSE_MS = 30 * 60 * 1000;
 
 /** Paints with Cloudflare, with this PC, or with Cloudflare first and this PC when that fails. */
@@ -144,6 +145,8 @@ export class SwitchingPainter {
   private note: string | null = null;
   private readonly cloud: { readonly available: boolean; generate(req: PictureRequest): Promise<Buffer> };
   private readonly local: { readonly installed: boolean; generate(req: PictureRequest): Promise<Buffer> };
+  /** The slow, best painter on the ChatGPT sign-in. Absent when it is not installed. */
+  private readonly chat: { readonly installed: boolean; generate(req: PictureRequest): Promise<Buffer> } | null;
   private readonly onSource: (source: PictureSource) => void;
   private readonly now: () => number;
 
@@ -151,6 +154,7 @@ export class SwitchingPainter {
     source: PictureSource;
     cloud: SwitchingPainter["cloud"];
     local: SwitchingPainter["local"];
+    chat?: NonNullable<SwitchingPainter["chat"]>;
     onSource?: (source: PictureSource) => void;
     now?: () => number;
   }) {
@@ -158,22 +162,41 @@ export class SwitchingPainter {
     this.source = SOURCES.includes(opts.source) ? opts.source : "auto";
     this.cloud = opts.cloud;
     this.local = opts.local;
+    this.chat = opts.chat ?? null;
     this.onSource = opts.onSource ?? (() => {});
   }
 
   get available(): boolean {
-    return this.cloud.available || this.local.installed;
+    return this.cloud.available || this.local.installed || this.chatInstalled;
+  }
+
+  private get chatInstalled(): boolean {
+    return this.chat?.installed === true;
   }
 
   info(): PicturesInfo {
-    return { source: this.source, cloudflare: this.cloud.available, local: this.local.installed };
+    return { source: this.source, cloudflare: this.cloud.available, local: this.local.installed, chatgpt: this.chatInstalled };
   }
+
+  /** ChatGPT paints everything when it is the chosen source, and the fine pictures in automatic. */
+  private usesChat(req: { quality?: string; portrait?: boolean }): boolean {
+    if (!this.chatInstalled || req.portrait || this.now() < this.chatPausedUntil) return false;
+    return this.source === "chatgpt" || (this.source === "auto" && req.quality === "fine");
+  }
+
+  /** Something to tell the players before a picture that will take long. */
+  waitNote(req: { quality?: string; portrait?: boolean }): string | null {
+    return this.usesChat(req) ? CHAT_WAIT : null;
+  }
+
+  private chatPausedUntil = 0;
 
   setSource(source: PictureSource): void {
     if (!SOURCES.includes(source)) return;
     this.source = source;
     // Choosing again is a fresh start: Cloudflare gets another try.
     this.pausedUntil = 0;
+    this.chatPausedUntil = 0;
     this.onSource(source);
   }
 
@@ -186,7 +209,8 @@ export class SwitchingPainter {
 
   /** True when the next picture is expected to come out of Cloudflare's daily allowance. */
   metered(): boolean {
-    return this.source === "cloudflare" || (this.source === "auto" && this.cloud.available && !this.cloudPaused);
+    if (this.source === "chatgpt" && this.usesChat({})) return false;
+    return this.source === "cloudflare" || (this.source !== "local" && this.cloud.available && !this.cloudPaused);
   }
 
   /** Something the players should be told about the last picture, once. */
@@ -198,8 +222,25 @@ export class SwitchingPainter {
 
   async generate(req: PictureRequest): Promise<Buffer> {
     this.note = null;
+    if (this.usesChat(req)) {
+      try {
+        return await this.chat!.generate(req);
+      } catch (err) {
+        // ChatGPT could not: one of the quick painters takes over, and the players are told.
+        if (!(err instanceof PictureError) || !(this.cloud.available || this.local.installed)) throw err;
+        if (/used up|signed in/i.test(err.message)) this.chatPausedUntil = this.now() + CLOUD_PAUSE_MS;
+        const bytes = await this.quick(req);
+        this.note = `${err.message} This one was painted by the quick painter instead.`;
+        return bytes;
+      }
+    }
     if (this.source === "cloudflare") return this.cloud.generate(req);
     if (this.source === "local") return this.local.generate(req);
+    return this.quick(req);
+  }
+
+  /** Cloudflare, and this PC when Cloudflare cannot. */
+  private async quick(req: PictureRequest): Promise<Buffer> {
     if (!this.cloud.available || (this.cloudPaused && this.local.installed)) return this.local.generate(req);
     try {
       return await this.cloud.generate(req);

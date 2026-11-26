@@ -1147,3 +1147,27 @@ test("the GM can show what the heroes carry as a drawn sheet; it is saved and is
   // An empty sheet is refused with a plain sentence.
   expect((await gms[1].opts.drawInventory!({ groups: [] })).ok).toBe(false);
 });
+
+test("a picture that comes back as a PNG is saved as one, and a slow painter is announced first", async () => {
+  const PNG_BYTES = Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), Buffer.alloc(64, 1)]);
+  const table = new Table({
+    root,
+    skillsDir: "C:\\skills",
+    settings: { model: null, sendImmediately: false },
+    painter: { available: true, generate: async () => PNG_BYTES, waitNote: () => "ChatGPT is painting this one. It takes a minute or two.", metered: () => false },
+    makeGm: (opts) => {
+      const gm = new FakeGm(opts);
+      gms.push(gm);
+      return gm as unknown as GmSession;
+    },
+    broadcast: (msg) => sent.push(structuredClone(msg)),
+  });
+  await table.handle(start());
+  expect((await gms[0].opts.paint!({ description: "A drowned vault.", caption: "Vault", heroes: [] })).ok).toBe(true);
+  const items = sent.filter((m) => m.type === "notice").map((m) => (m as any).item);
+  expect(items.map((i: any) => i.kind)).toEqual(["notice", "picture"]);
+  expect(items[0].text).toContain("ChatGPT is painting");
+  expect(items[1].url).toMatch(/vault\.png$/);
+  const day = fs.readdirSync(path.join(root, SAGA, "pictures")).find((d) => /^\d{4}-/.test(d))!;
+  expect(fs.readdirSync(path.join(root, SAGA, "pictures", day)).sort().map((f) => f.replace(/^\d+-/, ""))).toEqual(["vault.png", "vault.prompt.txt"]);
+});

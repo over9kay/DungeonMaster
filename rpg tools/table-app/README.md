@@ -47,8 +47,8 @@ moment by itself now and then.
   who else is there, the viewpoint, the light and the mood) and will repaint it more simply.
   The painter manages three or four things in one picture; a crowded scene loses some.
 - **Fine pictures:** ask for "a fine picture" (or "an important picture") at a big moment.
-  A better painter on Cloudflare then follows the scene more closely. One fine picture uses
-  as much of the day's allowance as about fourteen normal ones, so there are four an evening.
+  In *Automatic* it is then painted by ChatGPT (a minute or two), or by Cloudflare's better
+  painter when ChatGPT cannot. There are four fine pictures an evening.
 - **What was asked for:** next to every picture lies a small text file with the same name
   ending in `.prompt.txt`. It holds the exact words sent to the painter, useful when a
   picture came out wrong.
@@ -57,11 +57,19 @@ moment by itself now and then.
 - **Where pictures are painted** (the *Pictures* switch in the top bar):
   - *Cloudflare*: the better pictures, heroes stay recognisable, about 12 seconds each,
     limited to the free daily allowance.
+  - *ChatGPT (best, slow)*: every picture is painted through Codex, OpenAI's assistant,
+    on the ChatGPT sign-in of this PC. By far the best pictures and the most faithful to
+    the scene, but each takes a minute or two (the chat says so while you wait). It counts
+    against your ChatGPT plan's own limits; nothing is billed. When ChatGPT cannot paint
+    (limit reached, not signed in), a quick painter takes over and the chat says so. Hero
+    portraits are still painted by the quick painters. Needs the Codex app signed in with
+    your ChatGPT account on this PC.
   - *This PC*: simpler pictures made on your own graphics card, about 4 seconds each (the
     first one of an evening takes about 20 seconds while it loads), no limit and no filter.
     Heroes are painted from their written looks only, so they look different each time.
-  - *Automatic* (the default): Cloudflare, and this PC whenever Cloudflare cannot paint, for
-    example when the day's allowance is used up. The chat says so when that happens.
+  - *Automatic* (the default): Cloudflare for ordinary pictures and ChatGPT for the fine
+    ones, and this PC whenever Cloudflare cannot paint, for example when the day's
+    allowance is used up. The chat says so when that happens.
 - **Free allowance:** roughly 70 to 95 pictures a day, from Cloudflare's free tier. It resets
   at 01:00. When it is used up the Table says so and the game goes on in words. Nothing is
   charged unless the Cloudflare account is upgraded to a paid plan.

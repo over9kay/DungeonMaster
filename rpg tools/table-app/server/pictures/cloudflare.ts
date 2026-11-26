@@ -36,6 +36,8 @@ export interface PictureRequest {
   references: Buffer[];
   /** "fine": the bigger model that follows the description more closely, at about 14 times the cost. */
   quality?: "normal" | "fine";
+  /** A hero's reference portrait: always painted by the quick painters, in the same file format. */
+  portrait?: boolean;
 }
 
 // The one model on Cloudflare's free tier that is cheap enough (about 100 Neurons a picture),

@@ -330,8 +330,8 @@ export function TableScreen({ state, setState, send, speech }: Props) {
               <span>{speech.speed.toFixed(2).replace(/0$/, "")}×</span>
             </label>
           )}
-          {state.pictures && (state.pictures.cloudflare || state.pictures.local) && (
-            <label class="picture-source" title="Where pictures are painted. Cloudflare: better, heroes stay recognisable, about 80 a day. This PC: simpler pictures, no limit.">
+          {state.pictures && (state.pictures.cloudflare || state.pictures.local || state.pictures.chatgpt) && (
+            <label class="picture-source" title="Where pictures are painted. Automatic: Cloudflare, and ChatGPT for fine pictures. Cloudflare: quick, about 80 a day. ChatGPT: the best pictures, a minute or two each. This PC: simpler pictures, no limit.">
               Pictures
               <select
                 value={state.pictures.source}
@@ -342,6 +342,7 @@ export function TableScreen({ state, setState, send, speech }: Props) {
                 <option value="cloudflare" disabled={!state.pictures.cloudflare}>
                   Cloudflare
                 </option>
+                {state.pictures.chatgpt && <option value="chatgpt">ChatGPT (best, slow)</option>}
                 <option value="local" disabled={!state.pictures.local}>
                   This PC
                 </option>
