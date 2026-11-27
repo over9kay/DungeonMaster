@@ -1,12 +1,34 @@
-// The widths of the table's three areas: the players on the left, the GM's story in the
-// middle (it takes what is left), maps and pictures on the right.
+// The sizes of the table's areas: the players on the left, the GM's story in the middle (it
+// takes what is left), maps and pictures on the right, and across the bottom the frame where
+// the whole table speaks as one.
 
 export interface Widths {
   players: number;
   side: number;
 }
 
+/** Everything the players can resize: the two side widths and the height of the bottom frame. */
+export interface Layout extends Widths {
+  group: number;
+}
+
 export const DEFAULT_WIDTHS: Widths = { players: 340, side: 380 };
+export const DEFAULT_LAYOUT: Layout = { ...DEFAULT_WIDTHS, group: 110 };
+const MIN_GROUP = 72;
+/** What must stay above the bottom frame: the bar at the top, the divider, and room to read and type. */
+const ABOVE_GROUP = 320;
+
+/** The height of the bottom frame as it fits into a window this high. */
+export function fitGroup(wanted: unknown, tableHeight: number): number {
+  const most = Math.max(MIN_GROUP, Math.round(tableHeight) - ABOVE_GROUP);
+  const want = typeof wanted === "number" && Number.isFinite(wanted) ? Math.round(wanted) : DEFAULT_LAYOUT.group;
+  return Math.min(most, Math.max(MIN_GROUP, want));
+}
+
+/** Dragging the divider above the bottom frame: moving it up (a negative distance) makes the frame higher. */
+export function dragGroup(start: number, by: number, tableHeight: number): number {
+  return fitGroup(fitGroup(start, tableHeight) - by, tableHeight);
+}
 export const SPLITTER = 8;
 const MIN = { players: 220, chat: 320, side: 200 };
 const KEY = "table.widths";
@@ -37,17 +59,27 @@ export function dragWidths(start: Widths, edge: keyof Widths, by: number, total:
   return { ...now, [edge]: Math.round(Math.min(most, Math.max(MIN[edge], wanted))) };
 }
 
-export function loadWidths(): Widths {
+/** What was remembered, piece by piece: a missing or broken piece gets its usual size. */
+export function readLayout(text: string | null): Layout {
+  let raw: any = null;
   try {
-    const raw = JSON.parse(localStorage.getItem(KEY) ?? "null");
-    if (raw && Number.isFinite(raw.players) && Number.isFinite(raw.side)) return { players: raw.players, side: raw.side };
+    raw = JSON.parse(text ?? "null");
   } catch {
-    // nothing remembered
+    // nothing usable remembered
   }
-  return DEFAULT_WIDTHS;
+  const piece = (name: keyof Layout) => (raw && typeof raw[name] === "number" && Number.isFinite(raw[name]) ? raw[name] : DEFAULT_LAYOUT[name]);
+  return { players: piece("players"), side: piece("side"), group: piece("group") };
 }
 
-export function saveWidths(w: Widths): void {
+export function loadLayout(): Layout {
+  try {
+    return readLayout(localStorage.getItem(KEY));
+  } catch {
+    return DEFAULT_LAYOUT;
+  }
+}
+
+export function saveLayout(w: Layout): void {
   try {
     localStorage.setItem(KEY, JSON.stringify(w));
   } catch {

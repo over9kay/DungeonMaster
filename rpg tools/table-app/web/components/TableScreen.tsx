@@ -6,7 +6,7 @@ import { heroForLane } from "../sheet.ts";
 import { canSend, choosePicture, clearSent, historyIdFor, openSheet, pictureHistory, roundEntries, setRoundText, type HistoryEntry, type UiState } from "../store.ts";
 import { sendsRound } from "../talkKeys.ts";
 import type { Speech } from "../useSpeech.ts";
-import { DEFAULT_WIDTHS, dragWidths, fitWidths, loadWidths, saveWidths, type Widths } from "../layout.ts";
+import { DEFAULT_LAYOUT, dragGroup, dragWidths, fitGroup, fitWidths, loadLayout, saveLayout, type Layout, type Widths } from "../layout.ts";
 import { OptionsBar } from "./OptionsBar.tsx";
 
 type SetState = (update: (s: UiState) => UiState) => void;
@@ -297,7 +297,7 @@ function GroupBox({ state, setState, speech }: { state: UiState; setState: SetSt
   const talking = state.talk?.laneId === GROUP_LANE.id ? state.talk.phase : null;
   const note = state.talkNote?.laneId === GROUP_LANE.id ? state.talkNote.text : null;
   return (
-    <section class={`group ${talking ? "is-talking" : ""}`}>
+    <section class={`group ${talking ? "is-talking" : ""}`} aria-label="The whole table">
       <button
         type="button"
         class="lane-key group-key"
@@ -375,39 +375,42 @@ function KeysPanel({ micOn, onClose }: { micOn: boolean; onClose: () => void }) 
   );
 }
 
-/** A divider between two areas: drag it, or focus it and use the arrow keys; a double click puts the widths back. */
-function Splitter({ edge, label, onDrag, onDone, onReset }: { edge: keyof Widths; label: string; onDrag: (edge: keyof Widths, by: number, fresh: boolean) => void; onDone: () => void; onReset: () => void }) {
+/**
+ * A divider between two areas: drag it, or focus it and use the arrow keys; a double click
+ * puts the sizes back. `axis` "x" is an upright bar moved sideways, "y" a lying bar moved up and down.
+ */
+function Splitter({ name, axis, label, onDrag, onDone, onReset }: { name: string; axis: "x" | "y"; label: string; onDrag: (by: number, fresh: boolean) => void; onDone: () => void; onReset: () => void }) {
   const from = useRef<number | null>(null);
+  const [less, more] = axis === "x" ? ["ArrowLeft", "ArrowRight"] : ["ArrowUp", "ArrowDown"];
+  const end = () => {
+    if (from.current === null) return;
+    from.current = null;
+    onDone();
+  };
   return (
     <div
-      class={`splitter splitter-${edge}`}
+      class={`splitter splitter-${name}`}
       role="separator"
-      aria-orientation="vertical"
+      aria-orientation={axis === "x" ? "vertical" : "horizontal"}
       aria-label={label}
       title={`${label}: drag to resize, double-click to reset`}
       tabIndex={0}
       onPointerDown={(e) => {
         e.preventDefault();
         (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
-        from.current = e.clientX;
-        onDrag(edge, 0, true);
+        from.current = axis === "x" ? e.clientX : e.clientY;
+        onDrag(0, true);
       }}
       onPointerMove={(e) => {
-        if (from.current !== null) onDrag(edge, e.clientX - from.current, false);
+        if (from.current !== null) onDrag((axis === "x" ? e.clientX : e.clientY) - from.current, false);
       }}
-      onPointerUp={() => {
-        from.current = null;
-        onDone();
-      }}
-      onPointerCancel={() => {
-        from.current = null;
-        onDone();
-      }}
+      onPointerUp={end}
+      onPointerCancel={end}
       onDblClick={onReset}
       onKeyDown={(e) => {
-        if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+        if (e.key !== less && e.key !== more) return;
         e.preventDefault();
-        onDrag(edge, e.key === "ArrowLeft" ? -24 : 24, true);
+        onDrag(e.key === less ? -24 : 24, true);
         onDone();
       }}
     />
@@ -416,30 +419,49 @@ function Splitter({ edge, label, onDrag, onDone, onReset }: { edge: keyof Widths
 
 export function TableScreen({ state, setState, send, speech }: Props) {
   const sendButton = useRef<HTMLButtonElement>(null);
-  // The three areas side by side: the widths the players chose, fitted into the window as it is now.
+  // The areas of the table: the sizes the players chose, fitted into the window as it is now.
   const tableEl = useRef<HTMLDivElement>(null);
-  const [wanted, setWanted] = useState<Widths>(loadWidths);
-  const [tableWidth, setTableWidth] = useState(() => window.innerWidth);
-  const dragStart = useRef<Widths>(wanted);
+  const [wanted, setWanted] = useState<Layout>(loadLayout);
+  const [tableSize, setTableSize] = useState(() => ({ width: window.innerWidth, height: window.innerHeight }));
+  const dragStart = useRef<Layout>(wanted);
   const wantedNow = useRef(wanted);
   wantedNow.current = wanted;
   useEffect(() => {
     const el = tableEl.current;
     if (!el) return;
-    const measure = () => setTableWidth(el.clientWidth);
+    const measure = () => setTableSize({ width: el.clientWidth, height: el.clientHeight });
     measure();
     const watcher = new ResizeObserver(measure);
     watcher.observe(el);
-    return () => watcher.disconnect();
+    // Belt and braces: the window's own signals too, in case the watcher is held back (a tab in the background).
+    window.addEventListener("resize", measure);
+    document.addEventListener("visibilitychange", measure);
+    return () => {
+      watcher.disconnect();
+      window.removeEventListener("resize", measure);
+      document.removeEventListener("visibilitychange", measure);
+    };
   }, []);
-  const widths = fitWidths(wanted, tableWidth);
-  const onDrag = (edge: keyof Widths, by: number, fresh: boolean) => {
-    if (fresh) dragStart.current = fitWidths(wantedNow.current, tableWidth);
-    setWanted(dragWidths(dragStart.current, edge, by, tableWidth));
+  const widths = fitWidths(wanted, tableSize.width);
+  const groupHeight = fitGroup(wanted.group, tableSize.height);
+  /** The sizes as they are on screen now: where a drag starts from. */
+  const fitted = (): Layout => ({ ...fitWidths(wantedNow.current, tableSize.width), group: fitGroup(wantedNow.current.group, tableSize.height) });
+  const change = (next: Layout) => {
+    wantedNow.current = next;
+    setWanted(next);
   };
-  const resetWidths = () => {
-    setWanted(DEFAULT_WIDTHS);
-    saveWidths(DEFAULT_WIDTHS);
+  const onDragWidth = (edge: keyof Widths) => (by: number, fresh: boolean) => {
+    if (fresh) dragStart.current = fitted();
+    change({ ...dragWidths(dragStart.current, edge, by, tableSize.width), group: dragStart.current.group });
+  };
+  const onDragGroup = (by: number, fresh: boolean) => {
+    if (fresh) dragStart.current = fitted();
+    change({ ...dragStart.current, group: dragGroup(dragStart.current.group, by, tableSize.height) });
+  };
+  const saveSizes = () => saveLayout(wantedNow.current);
+  const resetSizes = () => {
+    change(DEFAULT_LAYOUT);
+    saveLayout(DEFAULT_LAYOUT);
   };
   const [leaving, setLeaving] = useState(false);
   const [keysOpen, setKeysOpen] = useState(false);
@@ -496,7 +518,7 @@ export function TableScreen({ state, setState, send, speech }: Props) {
   }, []);
 
   return (
-    <div class="table" ref={tableEl} style={{ "--players-w": `${widths.players}px`, "--side-w": `${widths.side}px` } as any}>
+    <div class="table" ref={tableEl} style={{ "--players-w": `${widths.players}px`, "--side-w": `${widths.side}px`, "--group-h": `${groupHeight}px` } as any}>
       <header class="topbar">
         <div class="brand">The Lemuria Table</div>
         <h1 class="saga-title">{state.saga}</h1>
@@ -530,7 +552,6 @@ export function TableScreen({ state, setState, send, speech }: Props) {
 
       <section class="players" aria-label="The players">
         <div class="lanes">
-          <GroupBox state={state} setState={setState} speech={speech} />
           {state.lanes.map((lane, index) => (
             <LaneBox lane={lane} index={index} state={state} setState={setState} speech={speech} key={lane.id} />
           ))}
@@ -548,17 +569,19 @@ export function TableScreen({ state, setState, send, speech }: Props) {
           </div>
         </div>
       </section>
-      <Splitter edge="players" label="Between the players and the story" onDrag={onDrag} onDone={() => saveWidths(wantedNow.current)} onReset={resetWidths} />
+      <Splitter name="players" axis="x" label="Between the players and the story" onDrag={onDragWidth("players")} onDone={saveSizes} onReset={resetSizes} />
 
       <Chat state={state} onZoom={openLarge} />
 
-      <Splitter edge="side" label="Between the story and the pictures" onDrag={onDrag} onDone={() => saveWidths(wantedNow.current)} onReset={resetWidths} />
+      <Splitter name="side" axis="x" label="Between the story and the pictures" onDrag={onDragWidth("side")} onDone={saveSizes} onReset={resetSizes} />
       <aside class="side">
         <h2>
           Map &amp; pictures {history.length > 0 && <span class="count">{history.length}</span>}
         </h2>
         <PicturePanel history={history} shown={shown} onChoose={choose} onZoom={setZoomed} />
       </aside>
+      <Splitter name="group" axis="y" label="Above the whole table's box" onDrag={onDragGroup} onDone={saveSizes} onReset={resetSizes} />
+      <GroupBox state={state} setState={setState} speech={speech} />
       {large && <Lightbox history={history} id={large} onMove={setZoomed} onClose={() => setZoomed(null)} />}
     </div>
   );
