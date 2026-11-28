@@ -5,8 +5,15 @@ import path from "node:path";
 
 export type SpeechStatus = "off" | "loading" | "ready" | "failed";
 
+/** Where the speech helper runs from: its Python, its code, and its voices folder. */
+export interface SpeechPlace {
+  python: string;
+  codeDir: string;
+  voicesDir?: string;
+}
+
 export interface SpeechDeps {
-  spawn: (command: string, args: string[], cwd: string) => { on(event: "exit", cb: (code: number | null) => void): void; kill(): void };
+  spawn: (command: string, args: string[], cwd: string, env?: Record<string, string>) => { on(event: "exit", cb: (code: number | null) => void): void; kill(): void };
   fetch: typeof fetch;
   exists: (path: string) => boolean;
   setTimeout: (cb: () => void, ms: number) => unknown;
@@ -26,7 +33,7 @@ const REASON = {
 };
 
 const defaultDeps: SpeechDeps = {
-  spawn: (command, args, cwd) =>
+  spawn: (command, args, cwd, env = {}) =>
     // The service is told this process's id and ends itself when this process ends, so no
     // speech process is ever left behind.
     {
@@ -34,7 +41,7 @@ const defaultDeps: SpeechDeps = {
         cwd,
         stdio: "ignore",
         windowsHide: true,
-        env: { ...process.env, PYTHONIOENCODING: "utf-8", HF_HUB_DISABLE_SYMLINKS_WARNING: "1" },
+        env: { ...process.env, PYTHONIOENCODING: "utf-8", HF_HUB_DISABLE_SYMLINKS_WARNING: "1", ...env },
       });
       // A program that cannot even be started counts as one that ended; it must never crash the Table.
       return {
@@ -64,18 +71,22 @@ export class SpeechService extends EventEmitter<{ status: [status: SpeechStatus,
   /** Increases with every process, so an old process's timers and exits are ignored. */
   private generation = 0;
 
-  constructor(opts: { dir: string; port: number; deps?: Partial<SpeechDeps> }) {
+  private readonly locate: (() => SpeechPlace | null) | null;
+
+  /** `locate` finds the installed add-on; without it, the old hand-made `.venv` in `dir` is used. */
+  constructor(opts: { dir: string; port: number; deps?: Partial<SpeechDeps>; locate?: () => SpeechPlace | null }) {
     super();
     this.dir = opts.dir;
+    this.locate = opts.locate ?? null;
     this.base = `http://127.0.0.1:${opts.port}`;
     this.deps = { ...defaultDeps, ...opts.deps };
   }
 
   start(): void {
     this.stopped = false;
-    const python = path.join(this.dir, ".venv", "Scripts", "python.exe");
-    if (!this.deps.exists(python)) return this.set("off", REASON.off);
-    this.launch(python);
+    const where = this.locate ? this.locate() : this.oldPlace();
+    if (!where) return this.set("off", REASON.off);
+    this.launch(where);
   }
 
   stop(): void {
@@ -150,28 +161,33 @@ export class SpeechService extends EventEmitter<{ status: [status: SpeechStatus,
     }
   }
 
-  private launch(python: string): void {
+  private oldPlace(): SpeechPlace | null {
+    const python = path.join(this.dir, ".venv", "Scripts", "python.exe");
+    return this.deps.exists(python) ? { python, codeDir: this.dir } : null;
+  }
+
+  private launch(where: SpeechPlace): void {
     const generation = ++this.generation;
     this.set("loading", REASON.loading);
     let proc: ReturnType<SpeechDeps["spawn"]>;
     try {
-      proc = this.deps.spawn(python, ["service.py", "--parent-pid", String(process.pid)], this.dir);
+      proc = this.deps.spawn(where.python, ["service.py", "--parent-pid", String(process.pid)], where.codeDir, where.voicesDir ? { LEMURIA_VOICES: where.voicesDir } : {});
     } catch {
-      return this.onExit(generation, python);
+      return this.onExit(generation, where);
     }
     this.proc = proc;
-    proc.on("exit", () => this.onExit(generation, python));
+    proc.on("exit", () => this.onExit(generation, where));
     this.pollHealth(generation);
   }
 
-  private onExit(generation: number, python: string): void {
+  private onExit(generation: number, where: SpeechPlace): void {
     if (generation !== this.generation || this.stopped) return;
     this.proc = null;
     this.failedStarts++;
     if (this.failedStarts >= MAX_STARTS) return this.set("failed", REASON.gaveUp);
     this.set("failed", REASON.retrying);
     this.deps.setTimeout(() => {
-      if (generation === this.generation && !this.stopped) this.launch(python);
+      if (generation === this.generation && !this.stopped) this.launch(where);
     }, RESTART_AFTER_MS);
   }
 

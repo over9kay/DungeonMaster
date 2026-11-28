@@ -370,3 +370,6 @@ a.btn { text-decoration: none; display: inline-block; }
 @media (hover: none) {
   .go-back { opacity: 1; }
 }
+.addon { border-top: 1px solid var(--edge); padding-top: 0.5rem; display: grid; gap: 0.35rem; }
+.addon h4 { flex: 1; font-size: 0.95rem; color: var(--parchment); }
+.addon p { font-size: 0.85rem; }

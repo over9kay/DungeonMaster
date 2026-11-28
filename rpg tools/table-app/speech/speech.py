@@ -11,7 +11,8 @@ import wave
 from pathlib import Path
 
 HERE = Path(__file__).parent
-VOICES_DIR = HERE / "voices"
+# The Table says where the voices are (the add-on's own folder); otherwise they sit beside this file.
+VOICES_DIR = Path(os.environ.get("LEMURIA_VOICES") or HERE / "voices")
 # The voices used when the Table has not been told otherwise.
 DEFAULTS = {"de": "de_DE-karlsson-low", "en": "en_GB-alan-medium"}
 WHISPER_MODEL = "large-v3-turbo"

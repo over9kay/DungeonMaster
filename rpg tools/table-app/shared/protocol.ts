@@ -85,7 +85,10 @@ export type ClientMsg =
   /** Goes back to the point of this chat message: everything after it is undone. */
   | { type: "goBack"; itemId: string }
   /** Stops the whole Table: every window says goodbye and the program ends. */
-  | { type: "quit" };
+  | { type: "quit" }
+  /** Speech or pictures on this PC: install from the internet, or remove. */
+  | { type: "installAddon"; id: AddonInfo["id"] }
+  | { type: "removeAddon"; id: AddonInfo["id"] };
 
 /**
  * Where pictures come from: Cloudflare, this PC, ChatGPT, Cloudflare first with the others as
@@ -214,4 +217,5 @@ export type ServerMsg =
   /** Replace the chat item with this id (a map that was redrawn); add it if it is not there. */
   | { type: "itemUpdate"; item: ChatItem }
   /** "Append this chat item", whatever its kind. */
-  | { type: "notice"; item: ChatItem };
+  | { type: "notice"; item: ChatItem }
+  | { type: "addons"; addons: AddonInfo[] };

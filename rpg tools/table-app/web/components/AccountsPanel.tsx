@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "preact/hooks";
-import type { AccountLine, AccountsInfo, ClientMsg, KeyService } from "../../shared/protocol.ts";
+import type { AccountLine, AccountsInfo, AddonInfo, ClientMsg, KeyService } from "../../shared/protocol.ts";
 
 const STATE_WORD: Record<AccountLine["state"], string> = { ok: "Ready", missing: "Not set up", bad: "Problem", unknown: "Not checked" };
 
@@ -16,11 +16,67 @@ function Link({ href, children }: { href: string; children: string }) {
   );
 }
 
+const ADDON_STATE: Record<AddonInfo["status"], [string, AccountLine["state"]]> = {
+  installed: ["Installed", "ok"],
+  installing: ["Installing…", "unknown"],
+  missing: ["Not installed", "missing"],
+  failed: ["Did not install", "bad"],
+};
+
+/** Speech or pictures on this PC: what state it is in, and Install or Remove. */
+function AddonRow({ a, others, send }: { a: AddonInfo; others: boolean; send: (msg: ClientMsg) => boolean }) {
+  const [confirm, setConfirm] = useState(false);
+  const [word, cls] = ADDON_STATE[a.status];
+  return (
+    <div class="addon">
+      <div class="account-head">
+        <h4>{a.label}</h4>
+        <span class={`account-state is-${cls}`}>{word}</span>
+      </div>
+      {a.status === "installing" && (
+        <p>
+          {a.step} This takes a while (it downloads {a.size}); you can keep playing meanwhile.
+        </p>
+      )}
+      {a.status === "installed" && a.where === "program" && <p>Set up by hand in the Table's program folder. It is used as it is.</p>}
+      {a.status === "failed" && <p class="accounts-said is-error">{a.error}</p>}
+      {(a.status === "missing" || a.status === "failed") &&
+        (a.unavailable ? (
+          <p>{a.unavailable}</p>
+        ) : (
+          <p>
+            <button type="button" class="btn btn-small" disabled={others} onClick={() => send({ type: "installAddon", id: a.id })}>
+              {a.status === "failed" ? "Try again" : "Install"}
+            </button>{" "}
+            Downloads {a.size} from the internet. Nothing to sign up for.
+          </p>
+        ))}
+      {a.status === "installed" &&
+        a.where === "addon" &&
+        (confirm ? (
+          <span class="account-confirm" role="alertdialog" aria-label={`Remove ${a.label}?`}>
+            Remove it from this PC? It can be installed again later.
+            <button type="button" class="btn btn-small btn-danger" onClick={() => (send({ type: "removeAddon", id: a.id }), setConfirm(false))}>
+              Yes, remove it
+            </button>
+            <button type="button" class="btn btn-small" onClick={() => setConfirm(false)}>
+              Keep it
+            </button>
+          </span>
+        ) : (
+          <button type="button" class="btn btn-small" disabled={others} onClick={() => setConfirm(true)}>
+            Remove
+          </button>
+        ))}
+    </div>
+  );
+}
+
 /**
  * The page for every sign-in and key the Table uses. Keys can be typed in and stored here;
  * a stored key is never shown again, only whether it works.
  */
-export function AccountsPanel({ accounts, send, onClose }: { accounts: AccountsInfo | null; send: (msg: ClientMsg) => boolean; onClose: () => void }) {
+export function AccountsPanel({ accounts, addons, send, onClose }: { accounts: AccountsInfo | null; addons: AddonInfo[] | null; send: (msg: ClientMsg) => boolean; onClose: () => void }) {
   const [waiting, setWaiting] = useState(true);
   const [cf, setCf] = useState({ accountId: "", token: "" });
   const [az, setAz] = useState({ key: "", region: "" });
@@ -199,10 +255,10 @@ export function AccountsPanel({ accounts, send, onClose }: { accounts: AccountsI
             <h3>This PC</h3>
             <span class="account-use">no account needed</span>
           </div>
-          <p>
-            Pictures on this PC: {shown ? (shown.thisPc.pictures ? "installed" : "not installed") : "…"}. Listening and the standard voices:{" "}
-            {shown ? (shown.thisPc.speech ? "installed" : "not running") : "…"}. The GM's own drawings and maps need nothing at all.
-          </p>
+          {(addons ?? []).map((a) => (
+            <AddonRow key={a.id} a={a} others={(addons ?? []).some((o) => o.status === "installing")} send={send} />
+          ))}
+          <p>The GM's own drawings and maps need nothing at all.</p>
         </section>
       </div>
     </div>

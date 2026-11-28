@@ -189,3 +189,32 @@ test("stop kills the process and prevents a restart", async () => {
   expect(t.procs).toHaveLength(1);
   expect(t.service.status).toBe("off");
 });
+
+test("speech installed from the window runs its own Python, with the code from the program and its own voices", () => {
+  const spawns: { command: string; args: string[]; cwd: string; env?: Record<string, string> }[] = [];
+  let place: { python: string; codeDir: string; voicesDir?: string } | null = null;
+  const service = new SpeechService({
+    dir: "C:\app\speech",
+    port: 4749,
+    locate: () => place,
+    deps: {
+      exists: () => true,
+      spawn: (command, args, cwd, env) => {
+        spawns.push({ command, args, cwd, env });
+        return { on: () => {}, kill: () => {} };
+      },
+      setTimeout: () => {},
+      fetch: (async () => new Response("{}")) as unknown as typeof fetch,
+    },
+  });
+  // Not installed yet (the old place is not looked at once the Table says where add-ons are).
+  service.start();
+  expect(service.status).toBe("off");
+  expect(spawns).toEqual([]);
+  place = { python: "C:\addons\speech\venv\Scripts\python.exe", codeDir: "C:\app\speech", voicesDir: "C:\addons\speech\voices" };
+  service.start();
+  expect(spawns).toEqual([
+    { command: "C:\addons\speech\venv\Scripts\python.exe", args: ["service.py", "--parent-pid", String(process.pid)], cwd: "C:\app\speech", env: { LEMURIA_VOICES: "C:\addons\speech\voices" } },
+  ]);
+  service.stop();
+});

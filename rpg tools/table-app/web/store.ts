@@ -1,4 +1,4 @@
-import { GROUP_LANE, type CampaignInfo, type ChatItem, type Lane, type Party, type RoundEntry, type PicturesInfo, type ServerMsg, type SpeechInfo, type VoicesInfo, type GmModelInfo, type AccountsInfo, type GalleryItem } from "../shared/protocol.ts";
+import { GROUP_LANE, type CampaignInfo, type ChatItem, type Lane, type Party, type RoundEntry, type PicturesInfo, type ServerMsg, type SpeechInfo, type VoicesInfo, type GmModelInfo, type AccountsInfo, type GalleryItem, type AddonInfo } from "../shared/protocol.ts";
 
 export interface UiState {
   screen: "connecting" | "setup" | "table" | "closed";
@@ -11,6 +11,8 @@ export interface UiState {
   setupNote: string | null;
   /** The accounts and keys, once asked for. */
   accounts: AccountsInfo | null;
+  /** Speech and pictures on this PC: installed or not, and an install under way. */
+  addons: AddonInfo[] | null;
   /** Pictures of earlier evenings of the running campaign, oldest first. */
   gallery: GalleryItem[];
   /** The points the table can go back to (chat lengths at the end of finished GM turns). */
@@ -49,6 +51,7 @@ export const initialState: UiState = {
   setupErrorId: null,
   setupNote: null,
   accounts: null,
+  addons: null,
   gallery: [],
   points: [],
   browsing: false,
@@ -90,6 +93,7 @@ export function applyServer(state: UiState, msg: ServerMsg): UiState {
         voices: msg.voices,
         model: msg.model,
         accounts: state.accounts,
+        addons: state.addons,
       };
     case "evening":
       return {
@@ -141,6 +145,8 @@ export function applyServer(state: UiState, msg: ServerMsg): UiState {
       return { ...initialState, screen: "closed" };
     case "accounts":
       return { ...state, accounts: msg.accounts };
+    case "addons":
+      return { ...state, addons: msg.addons };
     case "say":
       // Spoken by the voice player, not part of what is shown.
       return state;

@@ -322,3 +322,25 @@ test("Cloudflare fine paints every picture with the bigger model, a hero's portr
   await expect(failing.painter.generate(req())).rejects.toThrow("used up");
   expect(failing.calls).toEqual(["cloud"]);
 });
+
+test("pictures installed from the window run their own Python with the code from the program", async () => {
+  const spawns: { command: string; cwd: string }[] = [];
+  let place: { python: string; codeDir: string } | null = null;
+  const painter = new LocalPainter({
+    dir: "C:\app\pictures-local",
+    port: 4750,
+    locate: () => place,
+    deps: {
+      exists: () => true,
+      spawn: (command, _args, cwd) => (spawns.push({ command, cwd }), { on: () => {}, kill: () => {} }),
+      sleep: async () => {},
+      fetch: (async () => new Response(jpeg, { status: 200 })) as unknown as typeof fetch,
+    },
+  });
+  expect(painter.installed).toBe(false);
+  await expect(painter.generate(req())).rejects.toThrow("Pictures on this PC are not installed.");
+  place = { python: "C:\addons\pictures\venv\Scripts\python.exe", codeDir: "C:\app\pictures-local" };
+  expect(painter.installed).toBe(true);
+  await painter.generate(req());
+  expect(spawns).toEqual([{ command: "C:\addons\pictures\venv\Scripts\python.exe", cwd: "C:\app\pictures-local" }]);
+});

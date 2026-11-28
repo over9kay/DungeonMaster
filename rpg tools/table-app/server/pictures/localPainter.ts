@@ -63,19 +63,24 @@ export class LocalPainter {
   private readonly deps: LocalDeps;
   private proc: ReturnType<LocalDeps["spawn"]> | null = null;
   private starting: Promise<void> | null = null;
+  private readonly locate: (() => { python: string; codeDir: string } | null) | null;
 
-  constructor(opts: { dir: string; port: number; deps?: Partial<LocalDeps> }) {
+  /** `locate` finds the installed add-on; without it, the old hand-made `.venv` in `dir` is used. */
+  constructor(opts: { dir: string; port: number; deps?: Partial<LocalDeps>; locate?: () => { python: string; codeDir: string } | null }) {
     this.dir = opts.dir;
     this.base = `http://127.0.0.1:${opts.port}`;
     this.deps = { ...defaultDeps, ...opts.deps };
+    this.locate = opts.locate ?? null;
   }
 
-  private get python(): string {
-    return path.win32.join(this.dir, ".venv", "Scripts", "python.exe");
+  private located(): { python: string; codeDir: string } | null {
+    if (this.locate) return this.locate();
+    const python = path.win32.join(this.dir, ".venv", "Scripts", "python.exe");
+    return this.deps.exists(python) ? { python, codeDir: this.dir } : null;
   }
 
   get installed(): boolean {
-    return this.deps.exists(this.python);
+    return this.located() !== null;
   }
 
   stop(): void {
@@ -109,9 +114,11 @@ export class LocalPainter {
   }
 
   private async start(): Promise<void> {
+    const where = this.located();
+    if (!where) throw new PictureError(MESSAGE.notInstalled);
     let proc: ReturnType<LocalDeps["spawn"]>;
     try {
-      proc = this.deps.spawn(this.python, ["service.py", "--parent-pid", String(process.pid)], this.dir);
+      proc = this.deps.spawn(where.python, ["service.py", "--parent-pid", String(process.pid)], where.codeDir);
     } catch {
       throw new PictureError(MESSAGE.noStart);
     }

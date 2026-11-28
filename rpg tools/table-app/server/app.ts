@@ -25,6 +25,10 @@ import { findGmSkill } from "./skill.ts";
 import { isLocalHost, isLocalOrigin } from "./origin.ts";
 import { acquireInstance, instancePipe, listenOnPort } from "./instance.ts";
 import { Table } from "./table.ts";
+import { locateAddon } from "./addons/locate.ts";
+import { hasNvidia, installAddon } from "./addons/install.ts";
+import { AddonManager } from "./addons/manager.ts";
+import { downloadFile, runQuietly } from "./addons/run.ts";
 import type { AppPaths } from "./paths.ts";
 
 export interface StartOptions {
@@ -79,7 +83,9 @@ export async function startTable(opts: StartOptions): Promise<RunningTable> {
   const settings = loadSettings(paths.settingsFile);
   // Pictures come from Cloudflare's free tier, from this PC's graphics card, or from Cloudflare
   // first and this PC when that fails. The choice is made in the window and remembered.
-  const localPainter = new LocalPainter({ dir: LOCAL_PICTURES_DIR, port: LOCAL_PICTURES_PORT });
+  // Speech and pictures on this PC: installed from the window into the add-ons folder, or made by hand the old way.
+  const locate = (id: "speech" | "pictures") => locateAddon(id, { addons: paths.addons, program: PROGRAM });
+  const localPainter = new LocalPainter({ dir: LOCAL_PICTURES_DIR, port: LOCAL_PICTURES_PORT, locate: () => locate("pictures") });
   const CLOUDFLARE_ENV = paths.cloudflareEnv;
   const AZURE_ENV = paths.azureEnv;
   const CODEX_BIN = path.join(PROGRAM, "node_modules", "@openai", "codex", "bin", "codex.js");
@@ -95,7 +101,7 @@ export async function startTable(opts: StartOptions): Promise<RunningTable> {
   });
 
   // Speech: a local Python service for listening and for the narrator's voices.
-  const speech = new SpeechService({ dir: SPEECH_DIR, port: SPEECH_PORT });
+  const speech = new SpeechService({ dir: SPEECH_DIR, port: SPEECH_PORT, locate: () => locate("speech") });
   const azureVoice = new AzureVoice({ key: () => readAzureKey(AZURE_ENV), usageFile: paths.azureUsage });
   const voiceRouter = new VoiceRouter({
     chosen: settings.voices,
@@ -160,11 +166,12 @@ export async function startTable(opts: StartOptions): Promise<RunningTable> {
       // A moment for the goodbye to reach the windows.
       setTimeout(() => opts.onQuit(), 400);
     },
-    broadcast: (msg: ServerMsg) => {
-      const data = JSON.stringify(msg);
-      for (const s of sockets) if (s.readyState === WebSocket.OPEN) s.send(data);
-    },
+    broadcast,
   });
+  function broadcast(msg: ServerMsg): void {
+    const data = JSON.stringify(msg);
+    for (const s of sockets) if (s.readyState === WebSocket.OPEN) s.send(data);
+  }
   // Claude is asked which models this login offers; until it answers a built-in list is shown.
   void fetchModels(query)
     .then((list) => {
@@ -194,6 +201,28 @@ export async function startTable(opts: StartOptions): Promise<RunningTable> {
     if (voiceRouter.info().options.length === 0 && triesLeft > 1) setTimeout(() => void refreshVoices(triesLeft - 1), 5000).unref();
   }
   speech.start();
+
+  // Installing and removing speech and pictures from the Accounts & keys page.
+  const UV = path.join(PROGRAM, "tools", "uv.exe");
+  const addons = new AddonManager({
+    addons: paths.addons,
+    nvidia: hasNvidia(),
+    locate,
+    install: (id, onStep) => installAddon(id, { uv: UV, addons: paths.addons, program: PROGRAM, run: runQuietly, download: downloadFile, onStep }),
+    remove: (dir) => fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 300 }),
+    onChange: (list) => broadcast({ type: "addons", addons: list }),
+    onInstalled: (id) => {
+      console.log(`${id === "speech" ? "Speech" : "Pictures on this PC"} installed.`);
+      if (id === "speech") speech.start();
+      else table.announcePictures();
+    },
+    // A helper that runs keeps its files open; it is stopped before its folder goes.
+    onRemoved: (id) => {
+      if (id === "speech") speech.stop();
+      else localPainter.stop();
+      if (id === "pictures") setTimeout(() => table.announcePictures(), 500);
+    },
+  });
   table.setSpeech({ status: speech.status, reason: speech.reason });
   const stopSpeech = () => {
     speech.stop();
@@ -260,6 +289,7 @@ export async function startTable(opts: StartOptions): Promise<RunningTable> {
   wss.on("connection", (ws) => {
     sockets.add(ws);
     ws.send(JSON.stringify(table.snapshot()));
+    ws.send(JSON.stringify({ type: "addons", addons: addons.info() } satisfies ServerMsg));
     ws.on("close", () => sockets.delete(ws));
     ws.on("message", (data) => {
       let msg: ClientMsg;
@@ -269,6 +299,13 @@ export async function startTable(opts: StartOptions): Promise<RunningTable> {
         return;
       }
       if (!msg || typeof msg.type !== "string") return;
+      // Installing takes many minutes and never blocks the table.
+      if (msg.type === "installAddon") return void addons.install(msg.id);
+      if (msg.type === "removeAddon") {
+        if (!addons.remove(msg.id)) table.tell("That cannot be removed here right now.");
+        return;
+      }
+      if (msg.type === "getAccounts") broadcast({ type: "addons", addons: addons.info() });
       // A reply can take minutes; sending a round must not block later messages such as "stop".
       if (msg.type === "sendRound" || msg.type === "startEvening" || msg.type === "getAccounts" || msg.type === "saveKey" || msg.type === "removeKey") {
         void table.handle(msg).catch((e) => console.error("table error:", e));
