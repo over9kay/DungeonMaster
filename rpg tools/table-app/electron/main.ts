@@ -1,7 +1,7 @@
 // The Table in its own window. The same server as in the browser runs inside this program and the
 // window shows its page; closing the window (or Quit) saves the evening and stops everything.
 import path from "node:path";
-import { app, BrowserWindow, dialog, Menu, session, shell } from "electron";
+import { app, BrowserWindow, clipboard, dialog, Menu, session, shell } from "electron";
 import { AlreadyRunning, startTable, type RunningTable } from "../server/app.ts";
 import { logToFile } from "./log.ts";
 
@@ -50,6 +50,8 @@ async function open(): Promise<void> {
         const result = win ? await dialog.showOpenDialog(win, options) : await dialog.showOpenDialog(options);
         return result.canceled || result.filePaths.length === 0 ? null : result.filePaths[0];
       },
+      // "Copy log": the end of the log goes on Windows' clipboard, to paste into a message.
+      copyText: (text) => clipboard.writeText(text),
     });
   } catch (e) {
     return fail(e);

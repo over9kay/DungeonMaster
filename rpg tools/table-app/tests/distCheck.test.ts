@@ -21,6 +21,7 @@ function goodBuild() {
   put("build/server.mjs");
   put("dist/index.html");
   put("gm-skill/SKILL.md");
+  put("THIRD-PARTY-NOTICES.txt");
   put("tools/uv.exe");
   put("speech/service.py");
   put("speech/voices/de_DE-karlsson-low.onnx.json");
@@ -65,7 +66,7 @@ test("anything private or not meant for the installer is refused", () => {
 });
 
 test("a build missing a part the Table needs is refused", () => {
-  for (const needed of ["tools/uv.exe", "gm-skill/SKILL.md", "build/electron-main.mjs", "dist/index.html", "node_modules/@anthropic-ai/claude-agent-sdk-win32-x64/claude.exe"]) {
+  for (const needed of ["tools/uv.exe", "THIRD-PARTY-NOTICES.txt", "gm-skill/SKILL.md", "build/electron-main.mjs", "dist/index.html", "node_modules/@anthropic-ai/claude-agent-sdk-win32-x64/claude.exe"]) {
     const file = path.join(app, needed);
     fs.renameSync(file, `${file}.away`);
     expect(checkTree(app).join(" "), needed).toContain(needed);

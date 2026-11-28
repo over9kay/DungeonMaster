@@ -32,6 +32,7 @@ import { downloadFile, runQuietly } from "./addons/run.ts";
 import { readConfig, readConfigStatus, type AppPaths } from "./paths.ts";
 import { Welcome, damagedConfigNotice, startupFolderPlan, welcomeStart } from "./welcome.ts";
 import { ClaudeSignIn, claudeAuthStatus, claudeExe } from "./claudeSignIn.ts";
+import { copyLog } from "./logTail.ts";
 
 export interface StartOptions {
   /** Called when Quit is pressed in the window, after the evening is saved and the windows said goodbye. */
@@ -40,6 +41,8 @@ export interface StartOptions {
   pickFolder?: (start: string) => Promise<string | null>;
   /** The PC's Documents folder (the window knows it, also when OneDrive moved it). */
   documentsDir?: string;
+  /** Puts text on the clipboard (the window only). Without it, "Copy log" points to the black window. */
+  copyText?: (text: string) => void;
 }
 
 export interface RunningTable {
@@ -387,6 +390,9 @@ export async function startTable(opts: StartOptions): Promise<RunningTable> {
         else if (msg.action === "code") signIn.sendCode(msg.code);
         return;
       }
+      // The log stays on this PC; this button is the only way it leaves, by the player's own paste.
+      // The answer goes only to the window that asked, and is shown in the Accounts page where the button is.
+      if (msg.type === "copyLog") return void ws.send(JSON.stringify({ type: "logCopied", text: copyLog(path.join(paths.appData, "logs", "table.log"), opts.copyText) } satisfies ServerMsg));
       // No saga starts before the campaigns folder is settled.
       if (msg.type === "startEvening" && welcome.active) return void table.tell("Finish the welcome first.");
       // A reply can take minutes; sending a round must not block later messages such as "stop".

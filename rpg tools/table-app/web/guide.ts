@@ -1,0 +1,223 @@
+// The "How to play" guide: a short first-evening help for players, kept as data so the tests
+// can check it against the real window (button labels) and the real keys (talkKeys.ts).
+//
+// Two marks inside the text: **Label** is a button or menu the player sees in the window,
+// [Key] is a key on the keyboard. Everything else is plain text.
+
+import { laneOfCode, sendsRound } from "./talkKeys.ts";
+
+export type GuideBlock = { kind: "text"; text: string } | { kind: "list"; items: string[] };
+
+export interface GuideSection {
+  id: string;
+  heading: string;
+  blocks: GuideBlock[];
+}
+
+/** One paragraph or list line may be at most this long: players read it during play. */
+export const MAX_TEXT_LENGTH = 300;
+
+const p = (text: string): GuideBlock => ({ kind: "text", text });
+const list = (...items: string[]): GuideBlock => ({ kind: "list", items });
+
+export const GUIDE: GuideSection[] = [
+  {
+    id: "what",
+    heading: "What the Table is",
+    blocks: [
+      p("Up to six people play Barbarians of Lemuria together at one screen and one keyboard. Claude is the Game Master (GM): it tells the story, plays everyone you meet and runs the rules."),
+      p("You say what your heroes do, by typing or by speaking. The GM answers, and shows pictures and maps along the way."),
+      p("Write or speak in German or English, and the GM answers in your language."),
+    ],
+  },
+  {
+    id: "start",
+    heading: "Starting an evening",
+    blocks: [
+      p("On the start page, choose your saga, or choose **Begin a new saga** and give it a name."),
+      p("Tick the heroes who play tonight. Someone without a hero types their name and presses **Add player**; the GM makes the hero with them."),
+      list(
+        "**Start a new evening** begins with a short recap of the story so far.",
+        "**Resume last evening** carries on exactly where you stopped. It is there only when an evening was left unfinished.",
+        "For a new saga the button is **Begin the saga**.",
+      ),
+      p("The bar at the top (**Mic**, **GM voice**, **Pictures**, **GM**) works on the start page too, so everything can be set before you begin."),
+    ],
+  },
+  {
+    id: "boxes",
+    heading: "Your box, and sending a round",
+    blocks: [
+      p("At the table every player has a box with their name and number. Type what your hero says or does."),
+      list(
+        "[Tab] moves to the next player's box.",
+        "[Shift+Enter] starts a new line.",
+        "The Everyone box at the bottom is for what the whole table says or does together.",
+        "[Enter] sends the round: everything in all the boxes goes to the GM at once. **Send to GM** does the same.",
+      ),
+      p("A Table can also be set to send each player's line on its own, as soon as they press [Enter] or finish speaking."),
+      p("After sending, the keyboard leaves the box by itself, so the talk keys work at once. **Keys** at the top of the table lists every key."),
+    ],
+  },
+  {
+    id: "talking",
+    heading: "Talking instead of typing",
+    blocks: [
+      p("Switch **Mic** on in the top bar. Then hold your number key, [1] to [6], while you speak, and let go when you are done. The top row and the number pad both work."),
+      p("Hold [Space] to speak for the whole table. The words land in the Everyone box, and the GM works out who does what."),
+      p("What you said appears in your box first. Correct it if needed, then press [Enter]."),
+      list(
+        "While you type in a box, the number keys type numbers. Press [Esc] to leave the box, and they are talk keys again.",
+        "With the mouse, hold the small number next to your name instead.",
+        "If you are asked whether the Table may use the microphone, allow it.",
+        "If **Mic** is greyed out, speech is not ready yet or not installed. Point at it to see why. Typing always works.",
+      ),
+    ],
+  },
+  {
+    id: "voice",
+    heading: "The GM's voice",
+    blocks: [
+      p("**GM voice** in the top bar makes the GM read the story aloud, in German or English to match the text. The slider next to it sets how fast it speaks, and **Voices** chooses the narrator."),
+      p("Holding a talk key pauses the GM's voice; it carries on when you let go."),
+    ],
+  },
+  {
+    id: "pictures",
+    heading: "Pictures, maps and drawings",
+    blocks: [
+      p("The GM shows important people, places and things by itself, and draws a map where positions matter. You can always ask in your own words: \"show us the monster\", \"draw a map of this place\"."),
+      p("They appear in the story and in the Map & pictures panel on the right. Click one to see it large; the arrow keys go through them, and [Esc] closes it. In a narrow window, **Pictures** at the top opens them."),
+      p("If a picture misses the scene, say what is wrong and the GM makes it again. Maps are drawn by the Table itself, cost nothing and have no limit."),
+      p("**Pictures** in the top bar chooses who paints:"),
+      list(
+        "**GM's own drawings**: the GM draws simple storybook pictures itself. Always there, at once, no limit.",
+        "**Automatic**: the painters that are set up on this PC (see **Accounts & keys**).",
+        "Choices that are greyed out are not set up on this PC.",
+      ),
+    ],
+  },
+  {
+    id: "goBack",
+    heading: "Going back to an earlier moment",
+    blocks: [
+      p("Move the mouse over a message in the story and press **↶ Go back to here**. The story returns to that point: everything after it is undone, also in the GM's memory."),
+      p("On one of your own messages, its words are put back into your boxes, to change and send again."),
+      p("The Table asks once more before it goes back. While the GM is answering it waits: press **Stop** first. What was undone is written down in the saga's folder, so nothing is lost for good."),
+    ],
+  },
+  {
+    id: "sheets",
+    heading: "Character sheets",
+    blocks: [
+      p("**Sheet** next to a hero's name opens their character sheet. [Esc] closes it."),
+      p("The sheet and the numbers under each name, Lifeblood (LB) and Hero Points (HP), update by themselves when the GM changes them."),
+    ],
+  },
+  {
+    id: "stop",
+    heading: "Stopping the GM",
+    blocks: [p("While the GM is answering, a **Stop** button appears under the players' boxes. Press it to interrupt the reply. It can take up to ten seconds to react.")],
+  },
+  {
+    id: "ending",
+    heading: "Ending the evening",
+    blocks: [
+      p("Everything is saved while you play, so nothing is lost, even in the middle of a scene."),
+      list(
+        "**Leave table** goes back to the start page. Next time choose the saga and press **Resume last evening**.",
+        "**Quit** on the start page closes the Table. Closing the window does the same.",
+      ),
+    ],
+  },
+  {
+    id: "sagas",
+    heading: "Where your sagas are kept",
+    blocks: [
+      p("Each saga has its own folder inside the campaigns folder you chose when the Table first started. It holds the heroes, the chronicle, the pictures and a transcript of every evening."),
+      p("To remove a saga, press **Delete** next to it on the start page. Its folder is moved aside, not destroyed, in case you want it back."),
+    ],
+  },
+  {
+    id: "accounts",
+    heading: "Accounts & keys",
+    blocks: [
+      p("**Accounts & keys** on the start page shows every sign-in and key the Table uses, and whether each one works right now."),
+      list(
+        "Claude, the Game Master, uses this PC's Claude sign-in. If it is not signed in, sign in there.",
+        "Keys for extra services, such as quick pictures or more natural voices, are typed in there too. A stored key stays on this PC and is never shown again.",
+      ),
+    ],
+  },
+  {
+    id: "limits",
+    heading: "Claude's usage limit",
+    blocks: [
+      p("The GM runs on this PC's Claude plan, which has a usage limit. If the limit is reached, the Table says so in the story. Everything is saved; continue when the limit resets."),
+      p("In the **GM** menu, bigger models tell richer stories but use the limit up faster; smaller ones are quicker and use less."),
+    ],
+  },
+];
+
+export type GuidePiece = { kind: "text" | "control" | "key"; text: string };
+
+/** "Press **Stop** or hold [Space]" -> text, a button, text, a key, text. */
+export function splitGuideText(text: string): GuidePiece[] {
+  const pieces: GuidePiece[] = [];
+  const mark = /\*\*([^*]+)\*\*|\[([^\]]+)\]/g;
+  let at = 0;
+  for (const m of text.matchAll(mark)) {
+    if (m.index! > at) pieces.push({ kind: "text", text: text.slice(at, m.index) });
+    pieces.push(m[1] !== undefined ? { kind: "control", text: m[1] } : { kind: "key", text: m[2] });
+    at = m.index! + m[0].length;
+  }
+  if (at < text.length) pieces.push({ kind: "text", text: text.slice(at) });
+  return pieces;
+}
+
+/** Every paragraph and list line of the guide. */
+export function guideTexts(sections: GuideSection[] = GUIDE): string[] {
+  return sections.flatMap((s) => s.blocks.flatMap((b) => (b.kind === "text" ? [b.text] : b.items)));
+}
+
+const marked = (kind: GuidePiece["kind"], sections: GuideSection[]) => [
+  ...new Set(guideTexts(sections).flatMap((t) => splitGuideText(t).filter((piece) => piece.kind === kind).map((piece) => piece.text))),
+];
+
+/** The keys the guide names, e.g. "Space", "1", "Shift+Enter". */
+export function guideKeys(sections: GuideSection[] = GUIDE): string[] {
+  return marked("key", sections);
+}
+
+/** The buttons and menus the guide names, e.g. "Leave table". */
+export function guideControls(sections: GuideSection[] = GUIDE): string[] {
+  return marked("control", sections);
+}
+
+// Keys the browser and the panels handle themselves, not talkKeys.ts: Tab moves between the
+// boxes (the browser's own), Esc leaves a box and closes a picture, a sheet or a panel.
+const HANDLED_ELSEWHERE = new Set(["Tab", "Esc"]);
+
+/** True when the key does what the guide says, checked against the Table's own key rules. */
+export function keyExists(name: string): boolean {
+  if (HANDLED_ELSEWHERE.has(name)) return true;
+  if (name === "Space") return laneOfCode("Space") === 0;
+  if (/^\d$/.test(name)) return laneOfCode(`Digit${name}`) === Number(name) && laneOfCode(`Numpad${name}`) === Number(name);
+  const enter = { key: "Enter", shift: false, ctrl: false, alt: false, composing: false, repeat: false, targetTag: "TEXTAREA", targetType: "" };
+  if (name === "Enter") return sendsRound(enter);
+  // Shift+Enter is a new line: it must not send.
+  if (name === "Shift+Enter") return !sendsRound({ ...enter, shift: true });
+  return false;
+}
+
+const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+/**
+ * The guide's buttons that are not a whole label anywhere in `source` (the components' code).
+ * A label counts when it stands on its own: after a tag or a quote, and before a tag, a quote,
+ * or a ":", "{" or "(" that starts a changing part such as "Mic: on" or "Pictures (3)".
+ */
+export function unknownControls(source: string, controls: string[] = guideControls()): string[] {
+  const text = source.replace(/&amp;/g, "&");
+  return controls.filter((label) => !new RegExp(`[>"'\`]\\s*${escape(label)}\\s*[<"'\`:{(]`).test(text));
+}

@@ -399,3 +399,14 @@ a.btn { text-decoration: none; display: inline-block; }
 @media (max-width: 30rem) {
   .welcome-typed, .signin-code { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* How to play: the first-evening guide, inside the same frame as Accounts & keys. */
+.guide { gap: 0.5rem; }
+.guide-section { padding-top: 0.7rem; border-top: 1px solid var(--edge); display: grid; gap: 0.4rem; }
+.guide-section h3 { font-family: var(--sans); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--bronze-bright); }
+.guide-section p, .guide-section li { font-size: 0.95rem; line-height: 1.5; color: var(--parchment); }
+.guide-section ul { margin: 0; padding-left: 1.2rem; display: grid; gap: 0.25rem; }
+.guide-control { color: var(--bronze-bright); font-weight: 600; }
+.guide-key { font-family: var(--sans); font-size: 0.75rem; padding: 0.05em 0.45em; border: 1px solid var(--edge); border-bottom-width: 2px; border-radius: 4px; background: var(--stone-2); color: var(--parchment); white-space: nowrap; }
+.addon-licences { margin: 0; padding-left: 1.1rem; font-size: 0.78rem; color: var(--parchment-dim); display: grid; gap: 0.2rem; }
+.addon-licences a { color: var(--bronze-bright); }

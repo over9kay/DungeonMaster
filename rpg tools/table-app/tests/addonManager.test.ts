@@ -103,3 +103,17 @@ test("nothing can be removed while an install runs", async () => {
   s.finish();
   await done;
 });
+
+test("every add-on names the terms of what it downloads, each with a link to the licence itself", () => {
+  const { manager } = setup();
+  for (const a of manager.info()) {
+    expect(a.licences.length, a.id).toBeGreaterThan(0);
+    for (const l of a.licences) {
+      expect(l.part.length).toBeGreaterThan(3);
+      expect(l.terms.length).toBeGreaterThan(10);
+      expect(l.url).toMatch(/^https:\/\//);
+    }
+  }
+  // Pictures say who made the model, as its licence asks.
+  expect(manager.info().find((a) => a.id === "pictures")!.licences.some((l) => /Stability AI/.test(l.part))).toBe(true);
+});

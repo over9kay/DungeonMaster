@@ -13,6 +13,8 @@ export interface UiState {
   accounts: AccountsInfo | null;
   /** Speech and pictures on this PC: installed or not, and an install under way. */
   addons: AddonInfo[] | null;
+  /** What the Table said about the last "Copy log". */
+  logNote: string | null;
   /** The welcome on a new PC (or the repair screen); null when none is pending. */
   welcome: WelcomeInfo | null;
   /** Whether this PC is signed in to Claude, and a sign-in under way; null until the server says. */
@@ -56,6 +58,7 @@ export const initialState: UiState = {
   setupNote: null,
   accounts: null,
   addons: null,
+  logNote: null,
   welcome: null,
   signIn: null,
   gallery: [],
@@ -156,6 +159,8 @@ export function applyServer(state: UiState, msg: ServerMsg): UiState {
       return { ...state, accounts: msg.accounts };
     case "addons":
       return { ...state, addons: msg.addons };
+    case "logCopied":
+      return { ...state, logNote: msg.text };
     case "welcome":
       return { ...state, welcome: msg.welcome };
     case "signIn":

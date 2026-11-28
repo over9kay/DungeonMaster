@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "preact/hooks";
 import type { AccountLine, AccountsInfo, AddonInfo, ClientMsg, KeyService, SignInInfo } from "../../shared/protocol.ts";
-import { ClaudeSignInBox } from "./WelcomeScreen.tsx";
+import { ClaudeSignInBox, PRIVACY_TEXT } from "./WelcomeScreen.tsx";
 
 const STATE_WORD: Record<AccountLine["state"], string> = { ok: "Ready", missing: "Not set up", bad: "Problem", unknown: "Not checked" };
 
@@ -45,12 +45,27 @@ export function AddonRow({ a, others, send }: { a: AddonInfo; others: boolean; s
         (a.unavailable ? (
           <p>{a.unavailable}</p>
         ) : (
-          <p>
-            <button type="button" class="btn btn-small" disabled={others} onClick={() => send({ type: "installAddon", id: a.id })}>
-              {a.status === "failed" ? "Try again" : "Install"}
-            </button>{" "}
-            Downloads {a.size} from the internet. Nothing to sign up for.
-          </p>
+          <>
+            {/* What will be downloaded and under which terms, before anything is. */}
+            {a.licences.length > 0 && (
+              <ul class="addon-licences">
+                {a.licences.map((l) => (
+                  <li key={l.part}>
+                    {l.part}: {l.terms}{" "}
+                    <a href={l.url} target="_blank" rel="noopener noreferrer">
+                      Licence
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <p>
+              <button type="button" class="btn btn-small" disabled={others} onClick={() => send({ type: "installAddon", id: a.id })}>
+                {a.status === "failed" ? "Try again" : "Install"}
+              </button>{" "}
+              Downloads {a.size} from the internet, each part from its own makers, under the terms above. Nothing to sign up for.
+            </p>
+          </>
         ))}
       {a.status === "installed" &&
         a.where === "addon" &&
@@ -77,11 +92,15 @@ export function AddonRow({ a, others, send }: { a: AddonInfo; others: boolean; s
  * The page for every sign-in and key the Table uses. Keys can be typed in and stored here;
  * a stored key is never shown again, only whether it works.
  */
-export function AccountsPanel({ accounts, addons, signIn, send, onClose }: { accounts: AccountsInfo | null; addons: AddonInfo[] | null; signIn: SignInInfo | null; send: (msg: ClientMsg) => boolean; onClose: () => void }) {
+export function AccountsPanel({ accounts, addons, signIn, logNote, send, onClose }: { accounts: AccountsInfo | null; addons: AddonInfo[] | null; signIn: SignInInfo | null; logNote?: string | null; send: (msg: ClientMsg) => boolean; onClose: () => void }) {
   const [waiting, setWaiting] = useState(true);
   const [cf, setCf] = useState({ accountId: "", token: "" });
   const [az, setAz] = useState({ key: "", region: "" });
   const [removing, setRemoving] = useState<KeyService | null>(null);
+  /** Copy log was pressed; its answer arrives as a note on the page behind this panel. */
+  const [logAsked, setLogAsked] = useState(false);
+  /** The answer that was there before this click: only a newer one is shown. */
+  const logBefore = useRef(logNote);
   const closeButton = useRef<HTMLButtonElement>(null);
   /** What was known before this visit: not shown, it may be long out of date. */
   const before = useRef(accounts);
@@ -272,6 +291,28 @@ export function AccountsPanel({ accounts, addons, signIn, send, onClose }: { acc
             <AddonRow key={a.id} a={a} others={(addons ?? []).some((o) => o.status === "installing")} send={send} />
           ))}
           <p>The GM's own drawings and maps need nothing at all.</p>
+        </section>
+
+        <section class="account">
+          <div class="account-head">
+            <h3>Help</h3>
+          </div>
+          <p>{PRIVACY_TEXT}</p>
+          <p class="account-how">
+            Something not working? The Table keeps a log on this PC. "Copy log" puts it on the clipboard so you can paste it into a message to whoever helps
+            you. Nothing is sent by itself.
+          </p>
+          <div class="account-actions">
+            {/* Not ask(): no accounts answer follows, so the page must not wait for one. */}
+            <button type="button" class="btn btn-small" onClick={() => {
+                logBefore.current = logNote ?? null;
+                setLogAsked(send({ type: "copyLog" }));
+              }}
+            >
+              Copy log
+            </button>
+          </div>
+          {logAsked && logNote && logNote !== logBefore.current && <p class="accounts-said">{logNote}</p>}
         </section>
       </div>
     </div>

@@ -107,7 +107,7 @@ export function SetupScreen({ state, send, speech }: { state: UiState; send: (ms
           )}
         </OptionsBar>
       </header>
-      {accountsOpen && <AccountsPanel accounts={state.accounts} addons={state.addons} signIn={state.signIn} send={send} onClose={() => setAccountsOpen(false)} />}
+      {accountsOpen && <AccountsPanel accounts={state.accounts} addons={state.addons} signIn={state.signIn} logNote={state.logNote} send={send} onClose={() => setAccountsOpen(false)} />}
     <main class="setup">
       <header class="setup-head">
         <h1>The Lemuria Table</h1>

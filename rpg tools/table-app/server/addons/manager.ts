@@ -48,6 +48,7 @@ export class AddonManager {
         unavailable: this.unavailable(id),
         step: this.busy === id ? this.step : null,
         error: status === "failed" ? error : null,
+        licences: ADDONS[id].licences,
       };
     });
   }

@@ -97,7 +97,9 @@ export type ClientMsg =
   | { type: "welcomeStep"; step: "folder" | "claude" | "addons" | "done" }
   /** Signing this PC in to Claude from the window. */
   | { type: "claudeSignIn"; action: "check" | "start" | "cancel" }
-  | { type: "claudeSignIn"; action: "code"; code: string };
+  | { type: "claudeSignIn"; action: "code"; code: string }
+  /** Puts the end of the Table's log on the clipboard (the window only), to send to whoever helps. */
+  | { type: "copyLog" };
 
 /**
  * Where pictures come from: Cloudflare, this PC, ChatGPT, Cloudflare first with the others as
@@ -133,6 +135,14 @@ export interface AddonInfo {
   step: string | null;
   /** After a failed install: what went wrong. */
   error: string | null;
+  /** The terms of what the install downloads, shown before Install (each from its original source). */
+  licences: AddonLicence[];
+}
+/** One downloaded part and its licence, in a plain sentence with a link to the licence itself. */
+export interface AddonLicence {
+  part: string;
+  terms: string;
+  url: string;
 }
 /** Every sign-in and key the Table uses. Keys themselves are never part of it. */
 export interface AccountsInfo {
@@ -230,7 +240,9 @@ export type ServerMsg =
   | { type: "addons"; addons: AddonInfo[] }
   /** Null when no welcome is pending. */
   | { type: "welcome"; welcome: WelcomeInfo | null }
-  | { type: "signIn"; signIn: SignInInfo };
+  | { type: "signIn"; signIn: SignInInfo }
+  /** The answer to "Copy log", for the window that asked. */
+  | { type: "logCopied"; text: string };
 
 /** The welcome shown on a new PC's first start (or when the campaigns folder cannot be found). */
 export interface WelcomeInfo {

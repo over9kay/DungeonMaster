@@ -12,6 +12,7 @@ files:
   - build/*.mjs
   - dist/**/*
   - gm-skill/SKILL.md
+  - THIRD-PARTY-NOTICES.txt
   - tools/uv.exe
   - speech/*.py
   - speech/requirements.txt

@@ -3,6 +3,7 @@ import { useState } from "preact/hooks";
 import type { ClientMsg, PictureSource } from "../../shared/protocol.ts";
 import type { UiState } from "../store.ts";
 import type { Speech } from "../useSpeech.ts";
+import { GuidePanel } from "./GuidePanel.tsx";
 import { VoicePanel } from "./VoicePanel.tsx";
 
 interface Props {
@@ -15,10 +16,11 @@ interface Props {
 
 /**
  * The options at the top of every screen: microphone, the GM's voice and its speed, the
- * narrator voices, where pictures come from and which Claude model plays the GM.
+ * narrator voices, where pictures come from, which Claude model plays the GM, and the guide.
  */
 export function OptionsBar({ state, send, speech, children }: Props) {
   const [choosingVoices, setChoosingVoices] = useState(false);
+  const [readingGuide, setReadingGuide] = useState(false);
   const pictures = state.pictures;
   return (
     <div class="topbar-actions">
@@ -117,8 +119,18 @@ export function OptionsBar({ state, send, speech, children }: Props) {
         </label>
       )}
       {!speech.ready && state.speech.status !== "off" && <span class="leave-note">{speech.reason}</span>}
+      {/* On every screen, so the guide is one click away on the start page and at the table. */}
+      <button
+        type="button"
+        class={`btn btn-small btn-toggle ${readingGuide ? "is-on" : ""}`}
+        title="A short guide for your first evening"
+        onClick={() => setReadingGuide(true)}
+      >
+        How to play
+      </button>
       {children}
       {choosingVoices && state.voices && <VoicePanel voices={state.voices} send={send} onClose={() => setChoosingVoices(false)} />}
+      {readingGuide && <GuidePanel onClose={() => setReadingGuide(false)} />}
     </div>
   );
 }

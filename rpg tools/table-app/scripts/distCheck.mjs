@@ -9,6 +9,7 @@ export const REQUIRED = [
   "build/server.mjs",
   "dist/index.html",
   "gm-skill/SKILL.md",
+  "THIRD-PARTY-NOTICES.txt",
   "tools/uv.exe",
   "speech/service.py",
   "pictures-local/service.py",

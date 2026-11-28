@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import type { AddonLicence } from "../../shared/protocol.ts";
 import { CODE_FOLDER, MARKER, addonDir, type AddonId } from "./locate.ts";
 
 const win = path.win32;
@@ -11,11 +12,43 @@ export interface AddonSpec {
   size: string;
   /** Offered only with an NVIDIA graphics card. */
   needsNvidia: boolean;
+  /** The terms of what is downloaded (checked against the original sources on 2026-11-28). */
+  licences: AddonLicence[];
 }
 
 export const ADDONS: Record<AddonId, AddonSpec> = {
-  speech: { id: "speech", label: "Listening and the standard voices", size: "about 3 GB", needsNvidia: false },
-  pictures: { id: "pictures", label: "Pictures on this PC", size: "about 5 GB, and about 7 GB more with the first picture", needsNvidia: true },
+  speech: {
+    id: "speech",
+    label: "Listening and the standard voices",
+    size: "about 3 GB",
+    needsNvidia: false,
+    licences: [
+      { part: "Whisper speech recognition (OpenAI, via faster-whisper)", terms: "MIT licence: free for any use.", url: "https://huggingface.co/mobiuslabsgmbh/faster-whisper-large-v3-turbo" },
+      { part: "Piper voice engine", terms: "GPL-3.0 licence: free for any use.", url: "https://github.com/OHF-Voice/piper1-gpl/blob/main/COPYING" },
+      {
+        part: "The two standard voices (Karlsson, German; Alan, English)",
+        terms: "Their terms are unclear: the sources only clearly allow private use at home, not commercial use. Credit: M-AILABS, Mycroft AI.",
+        url: "https://huggingface.co/rhasspy/piper-voices",
+      },
+      { part: "NVIDIA graphics-card libraries", terms: "Under NVIDIA's own terms, for use on this PC.", url: "https://docs.nvidia.com/cuda/eula/index.html" },
+    ],
+  },
+  pictures: {
+    id: "pictures",
+    label: "Pictures on this PC",
+    size: "about 5 GB, and about 7 GB more with the first picture",
+    needsNvidia: true,
+    licences: [
+      {
+        part: "SDXL-Turbo picture model (powered by Stability AI)",
+        terms: "Stability AI Community License: free for personal and non-commercial use; commercial use only under Stability AI's own conditions.",
+        url: "https://huggingface.co/stabilityai/sdxl-turbo/blob/main/LICENSE.md",
+      },
+      { part: "PyTorch", terms: "BSD-3-Clause licence: free for any use.", url: "https://github.com/pytorch/pytorch/blob/v2.6.0/LICENSE" },
+      { part: "Diffusers and Transformers (Hugging Face)", terms: "Apache 2.0 licence: free for any use.", url: "https://github.com/huggingface/diffusers/blob/main/LICENSE" },
+      { part: "NVIDIA graphics-card libraries", terms: "Under NVIDIA's own terms, for use on this PC.", url: "https://docs.nvidia.com/cuda/eula/index.html" },
+    ],
+  },
 };
 
 /** The voices a new speech install starts with. Others can be added to its voices folder. */

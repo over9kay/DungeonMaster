@@ -5,6 +5,10 @@ import { AddonRow } from "./AccountsPanel.tsx";
 
 type Send = (msg: ClientMsg) => boolean;
 
+/** What the Table sends where. Shown in the welcome and under Help in Accounts & keys, worded the same in both. */
+export const PRIVACY_TEXT =
+  "Nothing you play is sent anywhere except to the services you choose: Claude for the Game Master, and Cloudflare, Azure or ChatGPT only if you set them up. The Table collects no statistics.";
+
 /**
  * Signing this PC in to Claude, whatever state it is in. Shown on the welcome's second step and in
  * Accounts & keys, so a sign-in that was skipped has a way back.
@@ -226,6 +230,8 @@ function AddonsStep({ state, problem, send }: { state: UiState; problem: string 
           <AddonRow key={a.id} a={a} others={installing} send={send} />
         ))}
       </div>
+      <p class="welcome-small">Pictures from Cloudflare and natural voices from Azure are free but need their own keys; set them up later under Accounts &amp; keys.</p>
+      <p class="welcome-small">{PRIVACY_TEXT}</p>
       <div class="welcome-actions">
         <button type="button" class="btn" onClick={() => send({ type: "welcomeStep", step: "claude" })}>
           Back
