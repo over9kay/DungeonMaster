@@ -13,3 +13,4 @@ pictures-local/.venv
 pictures-local/__pycache__
 settings.json
 settings.json.tmp
+build
