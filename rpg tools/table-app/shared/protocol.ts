@@ -107,6 +107,21 @@ export interface AccountLine {
   /** One plain sentence for the window. Never holds a key. */
   detail: string;
 }
+/** Speech or pictures on this PC, installed from the window (or by hand, the old way). */
+export interface AddonInfo {
+  id: "speech" | "pictures";
+  label: string;
+  size: string;
+  status: "missing" | "installing" | "installed" | "failed";
+  /** "addon": installed from the window and removable there; "program": made by hand. */
+  where: "addon" | "program" | null;
+  /** Null when it can be installed on this PC, otherwise why not. */
+  unavailable: string | null;
+  /** While installing: the step under way. */
+  step: string | null;
+  /** After a failed install: what went wrong. */
+  error: string | null;
+}
 /** Every sign-in and key the Table uses. Keys themselves are never part of it. */
 export interface AccountsInfo {
   claude: AccountLine;
