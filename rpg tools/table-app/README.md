@@ -16,7 +16,7 @@ one screen and one keyboard.
 ## Playing
 
 0. To remove a campaign you no longer want, press **Delete** next to it on the start page and
-   confirm. Its folder is moved to `rpg tools\deleted campaigns`, so nothing is lost: to get
+   confirm. Its folder is moved to `deleted campaigns` in the Table's data folder (`%APPDATA%\Lemuria Table`), so nothing is lost: to get
    a campaign back, move its folder from there into `BarbariansOfLemuria` again (and remove
    the "(deleted …)" part of its name). To free the space for good, delete it from there.
 1. A new saga starts in English without the GM asking; write in German (or anything
@@ -72,7 +72,7 @@ chronicle, the GM's notes, the looks, the current map) as they were at that poin
 - **What was undone is kept.** Each time, an entry is added to `undone.md` in the campaign
   folder: when, back to which message, and the full text of everything taken back. The GM
   cannot read that file. The campaign files as they were just before going back are kept
-  too, in `rpg tools\undo-history\<campaign>\undone-…`.
+  too, in `%APPDATA%\Lemuria Table\undo-history\<campaign>\undone-…`.
 - **Pictures stay.** A picture painted in an undone scene remains in the pictures folder
   and in the history panel.
 - **Where the button is missing:** on the newest GM reply (nothing to undo), on a reply
@@ -111,7 +111,7 @@ Table uses and whether each one works right now:
   service accepts it, so a mistyped key never replaces one that works. It is used from
   then on, no restart needed. **Remove key** takes it off this PC again. A stored key is never shown
   again, in the window or anywhere else; the page only says whether it works. (The keys
-  live in `cloudflare.env` and `azure.env`, as before.) For Azure the page also shows how
+  live in `cloudflare.env` and `azure.env` in `%APPDATA%\Lemuria Table`.) For Azure the page also shows how
   much of the month's free allowance is used.
 - **This PC**: whether the picture maker and speech are installed. They need no account.
 
@@ -180,7 +180,7 @@ moment by itself now and then.
   SDXL-Turbo, about 7 GB, kept in Windows' Hugging Face cache). It starts only when a local
   picture is first wanted and uses the graphics card only while painting. To reinstall it,
   follow the two lines at the top of `pictures-local\requirements.txt`.
-- **The key** for Cloudflare is in `rpg tools\table-app\cloudflare.env`. The GM cannot read
+- **The key** for Cloudflare is in `%APPDATA%\Lemuria Table\cloudflare.env`. The GM cannot read
   that file. Without it, the Table works as before, just without pictures.
 
 ## Maps
@@ -295,7 +295,7 @@ appear in the *Voices* menu under "Online" once the key is filled in. Good to kn
      tier**, **Free F0**. Press **Review + create**, then **Create**.
   4. Open the new resource and choose **Keys and Endpoint** on the left. Copy **KEY 1** and
      note the **Location/Region**.
-  5. Open `rpg tools\table-app\azure.env` with Notepad, put the key after
+  5. Open `%APPDATA%\Lemuria Table\azure.env` with Notepad, put the key after
      `AZURE_SPEECH_KEY=` and the region after `AZURE_SPEECH_REGION=`, save, and restart
      the Table. Do not share the key or paste it anywhere else.
 - The GM cannot read `azure.env`.
@@ -311,20 +311,25 @@ after a restart. To reinstall the speech software, delete `speech\.venv` and run
 
 | What | Where |
 |---|---|
-| A campaign's heroes, chronicle and GM notes | its own folder in `BarbariansOfLemuria`, e.g. `The Dreamwine of Urceb` |
+| A campaign's heroes, chronicle and GM notes | its own folder in the campaigns folder (on this PC `BarbariansOfLemuria`), e.g. `The Dreamwine of Urceb` |
 | Transcript of each evening | `<campaign>\transcripts\` (one file per evening) |
-| Pictures and maps (later) | `<campaign>\pictures\` |
+| Pictures, maps and drawings | `<campaign>\pictures\` |
 | Saved state of the last evening | `<campaign>\table-state.json` |
-| Settings | `rpg tools\table-app\settings.json` |
+| Settings, keys, Azure usage | `%APPDATA%\Lemuria Table`: `settings.json`, `cloudflare.env`, `azure.env`, `azure-usage.json` |
+| Which folder holds the campaigns | `%APPDATA%\Lemuria Table\config.json` (`campaignsFolder`) |
+| Copies for going back, deleted campaigns | `%APPDATA%\Lemuria Table\undo-history`, `%APPDATA%\Lemuria Table\deleted campaigns` |
 
 `gm-notes-SPOILERS.md` in a campaign folder is for the GM only. The Table never shows it.
 
-## Settings (`settings.json`)
+## Settings (`settings.json` in `%APPDATA%\Lemuria Table`)
 
 - `"model"`: the GM's model. It is set by the **GM** menu in the window; `null` means the
   model this PC normally uses.
 - `"sendImmediately"`: `false` collects everybody's line and sends the round together.
   `true` sends each player's line the moment they press Enter.
+- `"pictures"`: where pictures come from (`auto`, `cloudflare`, `cloudflareFine`, `local`,
+  `chatgpt`, or `claude` for the GM's own drawings). Set by the **Pictures** choice in the window.
+- `"voices"`: the narrator voice for German (`de`) and English (`en`). Set in the voice panel.
 
 Restart the Table after changing settings.
 
@@ -332,11 +337,13 @@ Restart the Table after changing settings.
 
 - The GM runs on the Claude login of this PC and counts against that subscription's usage
   limits. If the limit is reached, the Table says so; continue when the limit resets.
-- The GM can only read and write inside the `BarbariansOfLemuria` folder (not `rpg tools`),
+- The GM can only read and write inside the campaigns folder (not `rpg tools`, nor the Table's data folder),
   can read its own skill, and has no other access to the PC.
 - Only this PC can open the Table; it is not reachable from other devices.
 
 ## For developers
 
 `npm test` runs the tests, `npm run build` builds the window, `npm start` builds and runs.
+Folders can be overridden with the environment variables `LEMURIA_DATA` (the data folder) and
+`LEMURIA_CAMPAIGNS` (the campaigns folder); see `server/paths.ts`.
 Design and plan are in `rpg tools\docs`.
