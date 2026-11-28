@@ -157,3 +157,20 @@ test("a mapped network drive, as its real path \\\\server\\share, is accepted; a
   expect(validateCampaignsFolder("\\\\nas\\games\\", opts, true)).not.toBeNull();
 });
 
+test("a network path that leads back to this PC is refused, so it cannot sneak past the folder checks", () => {
+  const opts = { home: HOME, program: PROGRAM, appData: `${APPDATA}\\Lemuria Table`, claudeDir: `${HOME}\\.claude`, thisPc: { names: ["KAYS-PC"], addresses: ["192.168.1.20"] } };
+  for (const loop of [
+    "\\\\localhost\\C$\\Users\\Kay\\.claude",
+    "\\\\127.0.0.1\\C$\\Users\\Kay",
+    "\\\\127.1.2.3\\share\\x",
+    "\\\\[::1]\\C$\\x",
+    "\\\\kays-pc\\Sagas",
+    "\\\\KAYS-PC.local\\Sagas",
+    "\\\\192.168.1.20\\Sagas",
+    "\\\\nas\\ADMIN$\\x",
+  ]) {
+    expect(validateCampaignsFolder(loop, opts, true), loop).toMatch(/leads back to this PC|cannot be the campaigns folder/);
+  }
+  expect(validateCampaignsFolder("\\\\nas\\games\\Sagas", opts, true)).toBeNull();
+});
+

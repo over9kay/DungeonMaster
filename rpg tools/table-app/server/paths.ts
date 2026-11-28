@@ -1,4 +1,5 @@
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 
 // Where everything lives. The program folder is only read; what the Table writes goes into the
@@ -103,15 +104,36 @@ export function legacyCampaignsFolder(program: string): string | null {
   return win.dirname(tools);
 }
 
+/** This PC's own names and network addresses. */
+function thisPc(): { names: string[]; addresses: string[] } {
+  const addresses = Object.values(os.networkInterfaces())
+    .flatMap((list) => list ?? [])
+    .map((a) => a.address);
+  return { names: [os.hostname()], addresses };
+}
+
+/** True when a \\server\share\… path points at this PC itself, or at an administrative share (C$, ADMIN$). */
+function leadsBackHere(folder: string, here: { names: string[]; addresses: string[] }): boolean {
+  const [server = "", share = ""] = folder.slice(2).split("\\");
+  const host = server.toLowerCase().replace(/^\[|\]$/g, "");
+  const name = host.split(".")[0];
+  if (share.endsWith("$")) return true;
+  if (host === "localhost" || host === "::1" || /^127\./.test(host)) return true;
+  if (here.names.some((n) => n.toLowerCase() === host || n.toLowerCase() === name)) return true;
+  return here.addresses.some((a) => a.toLowerCase() === host);
+}
+
 /** Null when the GM may have this folder as its world, otherwise the plain reason it may not. */
 export function validateCampaignsFolder(
   folder: string,
-  opts: { home: string; program: string; appData: string; claudeDir?: string },
+  opts: { home: string; program: string; appData: string; claudeDir?: string; thisPc?: { names: string[]; addresses: string[] } },
   /** True for where a folder really leads (realpath): a mapped network drive then shows as \\server\share\…, which is fine. */
   real = false,
 ): string | null {
   const unc = real && /^\\\\[^\\?.]/.test(folder);
   if (!unc && !/^[a-zA-Z]:[\\/]/.test(folder)) return "The campaigns folder must be a full path on a drive of this PC, like D:\\Sagas.";
+  // A network path back to this PC (\\localhost\C$\…) would be a second spelling of a local folder that the checks below compare by drive letter.
+  if (unc && leadsBackHere(folder, opts.thisPc ?? thisPc())) return "That network folder leads back to this PC. Choose the folder by its own drive path, like D:\\Sagas.";
   const full = win.resolve(folder);
   // Claude's own settings and sign-in live here; the GM must never be able to touch them.
   const claudeDir = opts.claudeDir ?? process.env.CLAUDE_CONFIG_DIR ?? win.join(opts.home, ".claude");
