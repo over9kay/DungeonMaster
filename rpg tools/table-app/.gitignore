@@ -11,3 +11,5 @@ azure-usage.json
 quit.flag
 pictures-local/.venv
 pictures-local/__pycache__
+settings.json
+settings.json.tmp

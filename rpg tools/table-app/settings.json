@@ -1,9 +1,0 @@
-{
-  "model": null,
-  "sendImmediately": false,
-  "pictures": "auto",
-  "voices": {
-    "de": "azure:de-DE-FlorianMultilingualNeural",
-    "en": "piper:en_GB-alan-medium"
-  }
-}

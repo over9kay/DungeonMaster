@@ -8,7 +8,8 @@ import type { ClientMsg, ServerMsg } from "../shared/protocol.ts";
 import { migrateLegacy } from "./campaigns.ts";
 import os from "node:os";
 import { LOCAL_PICTURES_DIR, LOCAL_PICTURES_PORT, PORT, PROGRAM, SKILLS_DIR, SPEECH_DIR, SPEECH_PORT, loadSettings, saveSettings, type Settings } from "./config.ts";
-import { resolvePaths } from "./paths.ts";
+import { migrateToAppData } from "./dataMigration.ts";
+import { legacyCampaignsFolder, resolvePaths } from "./paths.ts";
 import { LocalPainter, SwitchingPainter } from "./pictures/localPainter.ts";
 import { CodexPainter } from "./pictures/codexPainter.ts";
 import { VoiceRouter } from "./voices.ts";
@@ -36,6 +37,13 @@ process.on("warning", (w) => {
 
 // Where the program, the Table's own data and the campaigns are (see paths.ts).
 const paths = resolvePaths({ program: PROGRAM, env: process.env, home: os.homedir() });
+try {
+  // The first start after the update: settings, keys and undo copies come over from the old places.
+  const copied = migrateToAppData(paths, legacyCampaignsFolder(PROGRAM));
+  if (copied.length) console.log(`Copied into the Table's data folder: ${copied.join(", ")}.`);
+} catch (e) {
+  console.error("Could not copy the old settings into the Table's data folder:", e);
+}
 console.log(`Campaigns: ${paths.campaigns}`);
 console.log(`The Table's own data: ${paths.appData}`);
 fs.mkdirSync(paths.campaigns, { recursive: true });
