@@ -12,6 +12,8 @@ export interface AppPaths {
   appData: string;
   /** The folder whose subfolders are the campaigns; the GM's world. */
   campaigns: string;
+  /** Speech and pictures on this PC, installed from the window: %LOCALAPPDATA%\Lemuria Table\addons. */
+  addons: string;
   configFile: string;
   settingsFile: string;
   cloudflareEnv: string;
@@ -106,6 +108,7 @@ export function resolvePaths(opts: { program: string; env: Record<string, string
   const program = win.resolve(opts.program);
   const appData = win.resolve(opts.env.LEMURIA_DATA || win.join(opts.env.APPDATA || win.join(opts.home, "AppData", "Roaming"), APP_NAME));
   const configFile = win.join(appData, "config.json");
+  const addons = win.resolve(opts.env.LEMURIA_ADDONS || win.join(opts.env.LOCALAPPDATA || win.join(opts.home, "AppData", "Local"), APP_NAME, "addons"));
   const check = (f: string | undefined) => (f && validateCampaignsFolder(f, { home: opts.home, program, appData }) === null ? win.resolve(f) : null);
 
   const fromConfig = readConfig(configFile).campaignsFolder;
@@ -122,6 +125,7 @@ export function resolvePaths(opts: { program: string; env: Record<string, string
     program,
     appData,
     campaigns,
+    addons,
     configFile,
     settingsFile: win.join(appData, "settings.json"),
     cloudflareEnv: win.join(appData, "cloudflare.env"),
@@ -131,6 +135,6 @@ export function resolvePaths(opts: { program: string; env: Record<string, string
     undoHistory: win.join(appData, "undo-history"),
     deletedCampaigns: win.join(appData, "deleted campaigns"),
     skillBackup,
-    privateDirs: [program, appData],
+    privateDirs: [program, appData, addons],
   };
 }

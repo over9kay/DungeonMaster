@@ -32,7 +32,9 @@ test("files live in app data, never in the program folder", () => {
   expect(p.quitFlag).toBe(path.win32.join(tmp, "quit.flag"));
   expect(p.undoHistory).toBe(path.win32.join(tmp, "undo-history"));
   expect(p.deletedCampaigns).toBe(path.win32.join(tmp, "deleted campaigns"));
-  expect(p.privateDirs).toEqual([PROGRAM, tmp]);
+  expect(p.privateDirs).toEqual([PROGRAM, tmp, `${HOME}\\AppData\\Local\\Lemuria Table\\addons`]);
+  expect(resolvePaths({ program: PROGRAM, env: { LEMURIA_DATA: tmp, LOCALAPPDATA: "D:\\Local" }, home: HOME, exists: none }).addons).toBe("D:\\Local\\Lemuria Table\\addons");
+  expect(resolvePaths({ program: PROGRAM, env: { LEMURIA_DATA: tmp, LEMURIA_ADDONS: "E:\\Addons" }, home: HOME, exists: none }).addons).toBe("E:\\Addons");
 });
 
 test("the old layout is recognised from where the program sits", () => {
