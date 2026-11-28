@@ -65,6 +65,16 @@ def _voice(name: str) -> PiperVoice:
     return _voices[name]
 
 
+def _cuda_devices() -> int:
+    """How many NVIDIA graphics cards CTranslate2 (under faster-whisper) can use; 0 when none or unknown."""
+    try:
+        import ctranslate2
+
+        return int(ctranslate2.get_cuda_device_count())
+    except Exception:  # noqa: BLE001
+        return 0
+
+
 def load_all() -> None:
     """Loads the recognition model and the two default voices. Call once, in a background thread."""
     global _whisper, _ready, _error
@@ -73,11 +83,15 @@ def load_all() -> None:
         for name in DEFAULTS.values():
             if name in available:
                 _voice(name)
-        try:
-            _whisper = WhisperModel(WHISPER_MODEL, device="cuda", compute_type="float16")
-        except Exception as gpu_error:  # noqa: BLE001
-            # No usable graphics card: recognition still works, just slower.
-            print(f"speech: graphics card not usable ({gpu_error}); using the processor", flush=True)
+        _whisper = None
+        # The big model is only worth downloading (about 1.6 GB) on a PC with an NVIDIA graphics card.
+        if _cuda_devices() > 0:
+            try:
+                _whisper = WhisperModel(WHISPER_MODEL, device="cuda", compute_type="float16")
+            except Exception as gpu_error:  # noqa: BLE001
+                print(f"speech: graphics card not usable ({gpu_error}); using the processor", flush=True)
+        if _whisper is None:
+            # No usable graphics card: recognition still works with the small model, just slower.
             _whisper = WhisperModel("small", device="cpu", compute_type="int8")
         _ready = True
     except Exception as e:  # noqa: BLE001
