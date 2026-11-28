@@ -36,7 +36,11 @@ export function migrateToAppData(paths: AppPaths, legacyRoot: string | null, tod
     for (const [name, to] of folders) {
       const from = path.join(legacyRoot, TOOLS_FOLDER, name);
       if (!fs.existsSync(from) || fs.existsSync(to)) continue;
-      fs.cpSync(from, to, { recursive: true, errorOnExist: true, force: false });
+      // Copied under a temporary name first, so a copy cut off halfway is never taken for a whole one.
+      const partial = `${to}.partial`;
+      fs.rmSync(partial, { recursive: true, force: true });
+      fs.cpSync(from, partial, { recursive: true, errorOnExist: true, force: false });
+      fs.renameSync(partial, to);
       copied.push(name);
     }
   }

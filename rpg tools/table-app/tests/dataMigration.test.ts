@@ -66,6 +66,16 @@ test("it runs once: a second start copies nothing, even when the old files chang
   expect(fs.existsSync(paths.cloudflareEnv)).toBe(false);
 });
 
+test("a folder copy cut off halfway last time is thrown away and done again", () => {
+  oldFiles();
+  fs.mkdirSync(path.join(`${paths.undoHistory}.partial`, "Saga"), { recursive: true });
+  fs.writeFileSync(path.join(`${paths.undoHistory}.partial`, "Saga", "half.md"), "HALF");
+  expect(migrateToAppData(paths, project, DAY)).toContain("undo-history");
+  expect(fs.existsSync(`${paths.undoHistory}.partial`)).toBe(false);
+  expect(fs.existsSync(path.join(paths.undoHistory, "Saga", "half.md"))).toBe(false);
+  expect(fs.readFileSync(path.join(paths.undoHistory, "Saga", "point-0001", "party.md"), "utf8")).toBe("PARTY");
+});
+
 test("a campaigns folder already chosen is kept", () => {
   fs.mkdirSync(paths.appData, { recursive: true });
   fs.writeFileSync(paths.configFile, JSON.stringify({ campaignsFolder: "D:\\Sagas" }));

@@ -62,10 +62,10 @@ let painted: PictureRequest[];
 let paintError: string | null;
 let paintCrash: boolean;
 
-function makeTable(settings = { model: null as string | null, sendImmediately: false }) {
+function makeTable(settings = { model: null as string | null, sendImmediately: false }, dataDir = path.join(root, "rpg tools")) {
   return new Table({
     root,
-    dataDir: path.join(root, "rpg tools"),
+    dataDir,
     skillsDir: "C:\\skills",
     settings,
     painter: {
@@ -1330,6 +1330,26 @@ const historyRoot = () => path.join(root, "rpg tools", "undo-history", SAGA);
 const round = (text: string): ClientMsg => ({ type: "sendRound", entries: [{ laneId: 1, label: "Bear", text }] });
 const readState = () => JSON.parse(fs.readFileSync(path.join(root, SAGA, "table-state.json"), "utf8"));
 const lastNotice = () => sent.map((m) => (m.type === "notice" && m.item.kind === "notice" ? m.item : null)).filter(Boolean).at(-1);
+
+test("with the data folder outside the campaigns folder, going back keeps its copies there and nowhere else", async () => {
+  const data = fs.mkdtempSync(path.join(os.tmpdir(), "table-data-"));
+  const table = makeTable(undefined, data);
+  await table.handle(start());
+  const g1 = gms[0].turn("You stand before the gate.", "aaaaaaaa-0001");
+  const before = fs.readFileSync(partyFile(), "utf8");
+  await table.handle(round("I kick the gate in."));
+  fs.writeFileSync(partyFile(), before + "\nBear lost 5 Lifeblood.");
+  gms[0].turn("The gate falls on you.", "aaaaaaaa-0002");
+
+  await table.handle({ type: "goBack", itemId: g1 });
+  expect(fs.readFileSync(partyFile(), "utf8")).toBe(before);
+  const history = path.join(data, "undo-history", SAGA);
+  const aside = fs.readdirSync(history).filter((n) => n.startsWith("undone-"));
+  expect(aside.length).toBe(1);
+  expect(fs.readFileSync(path.join(history, aside[0], "party.md"), "utf8")).toContain("Bear lost 5 Lifeblood.");
+  expect(fs.readFileSync(path.join(root, SAGA, "undone.md"), "utf8")).toContain(path.join(history, aside[0]));
+  expect(fs.existsSync(path.join(root, "rpg tools"))).toBe(false);
+});
 
 test("the table can go back to an earlier message: chat, GM memory, campaign files and a note of what was undone", async () => {
   const table = makeTable();
