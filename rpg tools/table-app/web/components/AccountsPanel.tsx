@@ -92,7 +92,7 @@ export function AddonRow({ a, others, send }: { a: AddonInfo; others: boolean; s
  * The page for every sign-in and key the Table uses. Keys can be typed in and stored here;
  * a stored key is never shown again, only whether it works.
  */
-export function AccountsPanel({ accounts, addons, signIn, logNote, send, onClose }: { accounts: AccountsInfo | null; addons: AddonInfo[] | null; signIn: SignInInfo | null; logNote?: string | null; send: (msg: ClientMsg) => boolean; onClose: () => void }) {
+export function AccountsPanel({ accounts, addons, signIn, logNote, send, onClose }: { accounts: AccountsInfo | null; addons: AddonInfo[] | null; signIn: SignInInfo | null; logNote?: { text: string; seq: number } | null; send: (msg: ClientMsg) => boolean; onClose: () => void }) {
   const [waiting, setWaiting] = useState(true);
   const [cf, setCf] = useState({ accountId: "", token: "" });
   const [az, setAz] = useState({ key: "", region: "" });
@@ -299,8 +299,8 @@ export function AccountsPanel({ accounts, addons, signIn, logNote, send, onClose
           </div>
           <p>{PRIVACY_TEXT}</p>
           <p class="account-how">
-            Something not working? The Table keeps a log on this PC. "Copy log" puts it on the clipboard so you can paste it into a message to whoever helps
-            you. Nothing is sent by itself.
+            Something not working? In the Table's own window, "Copy log" puts the Table's log on the clipboard, so you can paste it into a message to
+            whoever helps you. When the Table runs in a web browser, the log is the text in the black window. Nothing is sent by itself.
           </p>
           <div class="account-actions">
             {/* Not ask(): no accounts answer follows, so the page must not wait for one. */}
@@ -312,7 +312,8 @@ export function AccountsPanel({ accounts, addons, signIn, logNote, send, onClose
               Copy log
             </button>
           </div>
-          {logAsked && logNote && logNote !== logBefore.current && <p class="accounts-said">{logNote}</p>}
+          {/* Each answer is new (its number grows), so pressing again shows the answer again. */}
+          {logAsked && logNote && logNote.seq !== logBefore.current?.seq && <p class="accounts-said">{logNote.text}</p>}
         </section>
       </div>
     </div>

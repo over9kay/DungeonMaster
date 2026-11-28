@@ -340,10 +340,25 @@ function LaneBox({ lane, index, state, setState, speech }: { lane: Lane; index: 
           // Esc hands the keyboard back to the table, so Space and the number keys are talk keys again.
           // (Enter is handled for the whole page: it sends the round.)
           if (e.key === "Escape") (e.target as HTMLTextAreaElement).blur();
+          tabToNextBox(e);
         }}
       />
     </section>
   );
+}
+
+/**
+ * [Tab] goes straight to the next player's box (and from the last one to the Everyone box), skipping the
+ * buttons in between; [Shift]+[Tab] goes back. From the last box, Tab leaves the boxes as usual.
+ */
+function tabToNextBox(e: KeyboardEvent): void {
+  if (e.key !== "Tab" || e.ctrlKey || e.altKey || e.metaKey) return;
+  const boxes = [...document.querySelectorAll<HTMLTextAreaElement>("textarea.lane-input")];
+  const at = boxes.indexOf(e.target as HTMLTextAreaElement);
+  const next = boxes[at + (e.shiftKey ? -1 : 1)];
+  if (at < 0 || !next) return;
+  e.preventDefault();
+  next.focus();
 }
 
 /** The whole table speaking as one: the group microphone (hold Space) and a box to type for everyone. */
@@ -382,6 +397,7 @@ function GroupBox({ state, setState, speech }: { state: UiState; setState: SetSt
         }}
         onKeyDown={(e) => {
           if (e.key === "Escape") (e.target as HTMLTextAreaElement).blur();
+          tabToNextBox(e);
         }}
       />
       <span class={`talk-state ${talking ? "is-live" : ""}`} role="status">

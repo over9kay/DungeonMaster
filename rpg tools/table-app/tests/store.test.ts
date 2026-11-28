@@ -261,3 +261,11 @@ test("sagasFoundText names the sagas in a chosen folder", () => {
   expect(sagasFoundText(["A"])).toBe("Found 1 saga here: A.");
   expect(sagasFoundText([])).toBe("No sagas here yet. Your first saga will be made here.");
 });
+
+test("every Copy log answer is a new one, also when the words are the same", () => {
+  let s = applyServer(initialState, { type: "logCopied", text: "There is no log yet." });
+  const first = s.logNote;
+  s = applyServer(s, { type: "logCopied", text: "There is no log yet." });
+  expect(s.logNote?.text).toBe("There is no log yet.");
+  expect(s.logNote?.seq).toBeGreaterThan(first!.seq);
+});

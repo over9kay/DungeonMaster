@@ -126,7 +126,7 @@ export const GUIDE: GuideSection[] = [
       p("Everything is saved while you play, so nothing is lost, even in the middle of a scene."),
       list(
         "**Leave table** goes back to the start page. Next time choose the saga and press **Resume last evening**.",
-        "**Quit** on the start page closes the Table. Closing the window does the same.",
+        "**Quit** on the start page closes the Table. In the Table's own window, closing the window does the same. When the Table runs in a web browser instead, use **Quit**: closing the browser tab leaves the Table running.",
       ),
     ],
   },

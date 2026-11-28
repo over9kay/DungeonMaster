@@ -14,7 +14,7 @@ export interface UiState {
   /** Speech and pictures on this PC: installed or not, and an install under way. */
   addons: AddonInfo[] | null;
   /** What the Table said about the last "Copy log". */
-  logNote: string | null;
+  logNote: { text: string; seq: number } | null;
   /** The welcome on a new PC (or the repair screen); null when none is pending. */
   welcome: WelcomeInfo | null;
   /** Whether this PC is signed in to Claude, and a sign-in under way; null until the server says. */
@@ -160,7 +160,7 @@ export function applyServer(state: UiState, msg: ServerMsg): UiState {
     case "addons":
       return { ...state, addons: msg.addons };
     case "logCopied":
-      return { ...state, logNote: msg.text };
+      return { ...state, logNote: { text: msg.text, seq: (state.logNote?.seq ?? 0) + 1 } };
     case "welcome":
       return { ...state, welcome: msg.welcome };
     case "signIn":

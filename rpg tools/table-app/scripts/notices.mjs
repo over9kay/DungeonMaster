@@ -76,7 +76,7 @@ function shippedPackages(appDir) {
     const from = json.name ?? dir;
     visit(dir, json.dependencies, true, from);
     visit(dir, json.optionalDependencies, false, from);
-    visit(dir, json.peerDependencies, false, from);
+    // Peer dependencies are not followed: npm installs them, but electron-builder does not ship them.
   };
   walk(appDir, { name: "the Table", dependencies: root.dependencies });
   const byText = (a, b) => (a < b ? -1 : a > b ? 1 : 0);

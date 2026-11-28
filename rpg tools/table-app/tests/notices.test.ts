@@ -134,3 +134,14 @@ test("two copies of the same version in different folders are listed once", () =
   const text = buildNotices(app);
   expect(text.split("shared 2.1.0").length - 1).toBe(1);
 });
+
+test("peer packages npm installed but the installer does not ship are not listed", () => {
+  // The agent SDK names a peer that npm put on disk; electron-builder leaves such peers out.
+  const sdk = JSON.parse(fs.readFileSync(path.join(app, "node_modules/@anthropic-ai/claude-agent-sdk/package.json"), "utf8"));
+  pkg("node_modules/@anthropic-ai/claude-agent-sdk", { ...sdk, peerDependencies: { "peer-only": "^1.0.0" } });
+  pkg("node_modules/peer-only", { name: "peer-only", version: "1.0.0", license: "MIT" });
+  put("node_modules/peer-only/LICENSE", "Peer licence text");
+  const text = buildNotices(app);
+  expect(text).not.toContain("peer-only");
+  expect(text).not.toContain("Peer licence text");
+});
