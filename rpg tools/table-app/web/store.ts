@@ -1,4 +1,4 @@
-import { GROUP_LANE, type CampaignInfo, type ChatItem, type Lane, type Party, type RoundEntry, type PicturesInfo, type ServerMsg, type SpeechInfo, type VoicesInfo, type GmModelInfo, type AccountsInfo, type GalleryItem, type AddonInfo } from "../shared/protocol.ts";
+import { GROUP_LANE, type CampaignInfo, type ChatItem, type Lane, type Party, type RoundEntry, type PicturesInfo, type ServerMsg, type SpeechInfo, type VoicesInfo, type GmModelInfo, type AccountsInfo, type GalleryItem, type AddonInfo, type WelcomeInfo, type SignInInfo } from "../shared/protocol.ts";
 
 export interface UiState {
   screen: "connecting" | "setup" | "table" | "closed";
@@ -13,6 +13,10 @@ export interface UiState {
   accounts: AccountsInfo | null;
   /** Speech and pictures on this PC: installed or not, and an install under way. */
   addons: AddonInfo[] | null;
+  /** The welcome on a new PC (or the repair screen); null when none is pending. */
+  welcome: WelcomeInfo | null;
+  /** Whether this PC is signed in to Claude, and a sign-in under way; null until the server says. */
+  signIn: SignInInfo | null;
   /** Pictures of earlier evenings of the running campaign, oldest first. */
   gallery: GalleryItem[];
   /** The points the table can go back to (chat lengths at the end of finished GM turns). */
@@ -52,6 +56,8 @@ export const initialState: UiState = {
   setupNote: null,
   accounts: null,
   addons: null,
+  welcome: null,
+  signIn: null,
   gallery: [],
   points: [],
   browsing: false,
@@ -94,6 +100,9 @@ export function applyServer(state: UiState, msg: ServerMsg): UiState {
         model: msg.model,
         accounts: state.accounts,
         addons: state.addons,
+        // The snapshot follows the welcome on connect and after every folder choice: the welcome stays.
+        welcome: state.welcome,
+        signIn: state.signIn,
       };
     case "evening":
       return {
@@ -147,6 +156,10 @@ export function applyServer(state: UiState, msg: ServerMsg): UiState {
       return { ...state, accounts: msg.accounts };
     case "addons":
       return { ...state, addons: msg.addons };
+    case "welcome":
+      return { ...state, welcome: msg.welcome };
+    case "signIn":
+      return { ...state, signIn: msg.signIn };
     case "say":
       // Spoken by the voice player, not part of what is shown.
       return state;
@@ -178,6 +191,12 @@ export function applyServer(state: UiState, msg: ServerMsg): UiState {
       };
     }
   }
+}
+
+/** What the welcome says about the sagas found in the chosen folder. */
+export function sagasFoundText(sagas: string[]): string {
+  if (sagas.length === 0) return "No sagas here yet. Your first saga will be made here.";
+  return `Found ${sagas.length} ${sagas.length === 1 ? "saga" : "sagas"} here: ${sagas.join(", ")}.`;
 }
 
 export function setRoundText(state: UiState, laneId: number, text: string): UiState {

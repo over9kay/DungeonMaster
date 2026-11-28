@@ -89,7 +89,10 @@ export async function checkAzure(key: AzureKey | null, usage: { used: number; li
   return { state: "unknown", detail: `A key is stored, but Azure could not be reached to check it. Is the region right? ${count}`, ...usage };
 }
 
-/** What Claude says about the sign-in the GM plays on. `ask` returns the SDK's account information. */
+/**
+ * What Claude says about the sign-in the GM plays on. `ask` returns either the SDK's account
+ * information or what "claude auth status --json" prints ({loggedIn, authMethod, subscriptionType}).
+ */
 export async function checkClaude(ask: () => Promise<unknown>): Promise<AccountLine> {
   let info: any;
   try {
@@ -97,16 +100,21 @@ export async function checkClaude(ask: () => Promise<unknown>): Promise<AccountL
   } catch {
     return { state: "unknown", detail: "Claude did not answer. If the GM does not reply either, sign in to Claude on this PC again." };
   }
+  const missing: AccountLine = { state: "missing", detail: "Claude is not signed in on this PC, so the GM cannot play." };
+  // "auth status" says plainly when no one is signed in.
+  if (info?.loggedIn === false) return missing;
   const plan = typeof info?.subscriptionType === "string" ? info.subscriptionType.trim().slice(0, 30) : "";
   // A developer key would be billed per use: the Table removes it from its own surroundings, and says so if Claude still reports one.
   const keySource = typeof info?.apiKeySource === "string" ? info.apiKeySource.trim().toLowerCase() : "";
-  if (keySource && keySource !== "none" && !plan) {
+  const authMethod = typeof info?.authMethod === "string" ? info.authMethod.trim().toLowerCase() : "";
+  const byKey = (keySource && keySource !== "none") || (authMethod && authMethod !== "claude.ai" && authMethod !== "none");
+  if (byKey && !plan) {
     return { state: "bad", detail: "Claude on this PC is set up with a developer key, which is billed per use. Sign in with your Claude subscription instead." };
   }
-  if (plan || info?.email || info?.tokenSource) {
+  if (plan || info?.email || info?.tokenSource || info?.loggedIn === true) {
     return { state: "ok", detail: `Signed in${plan ? ` on the ${plan[0].toUpperCase()}${plan.slice(1)} plan` : ""}. The GM plays on this sign-in; nothing is billed per reply.` };
   }
-  return { state: "missing", detail: "Claude is not signed in on this PC, so the GM cannot play." };
+  return missing;
 }
 
 /** What Codex says about the ChatGPT sign-in. `status` returns the words of "codex login status". */

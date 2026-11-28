@@ -33,6 +33,8 @@ export interface TableConfig {
   campaignsFolder?: string;
   /** Set once the old layout's files were copied into app data. */
   migrated?: string;
+  /** The welcome step to resume at on the next start; absent when no welcome is pending. */
+  welcome?: "claude" | "addons";
 }
 
 const APP_NAME = "Lemuria Table";
@@ -56,9 +58,21 @@ export function readConfig(file: string): TableConfig {
     const out: TableConfig = {};
     if (typeof raw.campaignsFolder === "string") out.campaignsFolder = raw.campaignsFolder;
     if (typeof raw.migrated === "string") out.migrated = raw.migrated;
+    if (raw.welcome === "claude" || raw.welcome === "addons") out.welcome = raw.welcome;
     return out;
   } catch {
     return {};
+  }
+}
+
+/** Whether config.json is there and readable. A damaged file is never overwritten, so the welcome cannot save into it. */
+export function readConfigStatus(file: string): "missing" | "ok" | "damaged" {
+  if (!fs.existsSync(file)) return "missing";
+  try {
+    const raw = JSON.parse(fs.readFileSync(file, "utf8").replace(/^﻿/, ""));
+    return raw && typeof raw === "object" && !Array.isArray(raw) ? "ok" : "damaged";
+  } catch {
+    return "damaged";
   }
 }
 

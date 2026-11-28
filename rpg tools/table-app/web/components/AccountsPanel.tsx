@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "preact/hooks";
-import type { AccountLine, AccountsInfo, AddonInfo, ClientMsg, KeyService } from "../../shared/protocol.ts";
+import type { AccountLine, AccountsInfo, AddonInfo, ClientMsg, KeyService, SignInInfo } from "../../shared/protocol.ts";
+import { ClaudeSignInBox } from "./WelcomeScreen.tsx";
 
 const STATE_WORD: Record<AccountLine["state"], string> = { ok: "Ready", missing: "Not set up", bad: "Problem", unknown: "Not checked" };
 
@@ -24,7 +25,7 @@ const ADDON_STATE: Record<AddonInfo["status"], [string, AccountLine["state"]]> =
 };
 
 /** Speech or pictures on this PC: what state it is in, and Install or Remove. */
-function AddonRow({ a, others, send }: { a: AddonInfo; others: boolean; send: (msg: ClientMsg) => boolean }) {
+export function AddonRow({ a, others, send }: { a: AddonInfo; others: boolean; send: (msg: ClientMsg) => boolean }) {
   const [confirm, setConfirm] = useState(false);
   const [word, cls] = ADDON_STATE[a.status];
   return (
@@ -76,7 +77,7 @@ function AddonRow({ a, others, send }: { a: AddonInfo; others: boolean; send: (m
  * The page for every sign-in and key the Table uses. Keys can be typed in and stored here;
  * a stored key is never shown again, only whether it works.
  */
-export function AccountsPanel({ accounts, addons, send, onClose }: { accounts: AccountsInfo | null; addons: AddonInfo[] | null; send: (msg: ClientMsg) => boolean; onClose: () => void }) {
+export function AccountsPanel({ accounts, addons, signIn, send, onClose }: { accounts: AccountsInfo | null; addons: AddonInfo[] | null; signIn: SignInInfo | null; send: (msg: ClientMsg) => boolean; onClose: () => void }) {
   const [waiting, setWaiting] = useState(true);
   const [cf, setCf] = useState({ accountId: "", token: "" });
   const [az, setAz] = useState({ key: "", region: "" });
@@ -106,6 +107,12 @@ export function AccountsPanel({ accounts, addons, send, onClose }: { accounts: A
     if (send(msg)) setWaiting(true);
     setRemoving(null);
   };
+  // Signed in right here: the Claude line above was checked before that, so it is asked for again.
+  const signInBefore = useRef(signIn?.state);
+  useEffect(() => {
+    if (signIn?.state === "ok" && signInBefore.current !== undefined && signInBefore.current !== "ok") ask({ type: "getAccounts" });
+    signInBefore.current = signIn?.state;
+  }, [signIn?.state]);
   // Until the first answer of this visit, an older answer is not shown as if it were fresh.
   const shown = accounts === before.current ? null : accounts;
   const line = (name: "claude" | "chatgpt" | "cloudflare" | "azure") => (waiting ? null : (shown?.[name] ?? null));
@@ -161,7 +168,8 @@ export function AccountsPanel({ accounts, addons, send, onClose }: { accounts: A
             <span class="account-use">the Game Master</span>
             <Status line={line("claude")} />
           </div>
-          <p>{detail("claude")}</p>
+          {/* Not signed in (or a sign-in skipped in the welcome): signing in happens right here. */}
+          {signIn && signIn.state !== "ok" ? <ClaudeSignInBox signIn={signIn} send={send} /> : <p>{detail("claude")}</p>}
           <p class="account-how">
             The Table uses the Claude sign-in of this PC; no developer key is used. Your plan and how much of it is left are on Claude's own page. Which model
             plays the GM is the "GM" menu in the bar at the top.

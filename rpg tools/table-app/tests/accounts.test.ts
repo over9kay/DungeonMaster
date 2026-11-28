@@ -150,8 +150,42 @@ test("the sign-ins are told apart from developer keys", async () => {
   expect((await checkClaude(async () => ({ apiKeySource: "ANTHROPIC_API_KEY" }))).state).toBe("bad");
   expect((await checkClaude(async () => ({}))).state).toBe("missing");
   expect((await checkClaude(async () => { throw new Error("x"); })).state).toBe("unknown");
+  expect((await checkClaude(async () => ({ tokenSource: "oauth" }))).state).toBe("ok");
   expect((await checkChatgpt(true, async () => "Logged in using ChatGPT")).state).toBe("ok");
   expect((await checkChatgpt(true, async () => "Logged in using an API key - sk-***")).state).toBe("bad");
   expect((await checkChatgpt(true, async () => "Not logged in")).state).toBe("missing");
   expect((await checkChatgpt(false, async () => "Logged in using ChatGPT")).state).toBe("missing");
+});
+
+test("claude auth status: not signed in → missing", async () => {
+  const line = await checkClaude(async () => ({ loggedIn: false, authMethod: "none", apiProvider: "firstParty" }));
+  expect(line).toEqual({ state: "missing", detail: "Claude is not signed in on this PC, so the GM cannot play." });
+});
+
+test("claude auth status: signed in with a subscription → ok, no email shown", async () => {
+  const line = await checkClaude(async () => ({ loggedIn: true, authMethod: "claude.ai", subscriptionType: "max", email: "someone@example.com" }));
+  expect(line).toEqual({ state: "ok", detail: "Signed in on the Max plan. The GM plays on this sign-in; nothing is billed per reply." });
+  expect(line.detail).not.toContain("someone@example.com");
+});
+
+test("claude auth status: signed in with claude.ai but no plan named → still ok", async () => {
+  expect(await checkClaude(async () => ({ loggedIn: true, authMethod: "claude.ai" }))).toEqual({
+    state: "ok",
+    detail: "Signed in. The GM plays on this sign-in; nothing is billed per reply.",
+  });
+});
+
+test("claude auth status: a developer key without a plan → bad", async () => {
+  for (const authMethod of ["api_key", "apiKey", "console"]) {
+    const line = await checkClaude(async () => ({ loggedIn: true, authMethod }));
+    expect(line.state).toBe("bad");
+    expect(line.detail).toBe("Claude on this PC is set up with a developer key, which is billed per use. Sign in with your Claude subscription instead.");
+  }
+});
+
+test("the SDK's account shapes are read as before", async () => {
+  expect((await checkClaude(async () => ({ subscriptionType: "pro", tokenSource: "claude.ai" }))).detail).toBe("Signed in on the Pro plan. The GM plays on this sign-in; nothing is billed per reply.");
+  expect((await checkClaude(async () => ({ apiKeySource: "ANTHROPIC_API_KEY" }))).state).toBe("bad");
+  expect((await checkClaude(async () => ({ apiKeySource: "none", email: "a@b.c" }))).state).toBe("ok");
+  expect((await checkClaude(async () => null)).state).toBe("missing");
 });

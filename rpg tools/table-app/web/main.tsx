@@ -5,6 +5,7 @@ import type { ClientMsg } from "../shared/protocol.ts";
 import { SetupScreen } from "./components/SetupScreen.tsx";
 import { SheetModal } from "./components/SheetModal.tsx";
 import { TableScreen } from "./components/TableScreen.tsx";
+import { WelcomeScreen } from "./components/WelcomeScreen.tsx";
 import { connect } from "./socket.ts";
 import { applyServer, initialState, type UiState } from "./store.ts";
 import "./styles.css";
@@ -53,7 +54,8 @@ function App() {
           <p>The Table is closed. You can close this tab.</p>
         </div>
       )}
-      {state.screen === "setup" && <SetupScreen state={state} send={send} speech={speech} />}
+      {/* A new PC (or a campaigns folder that cannot be found) gets the welcome before the start page. */}
+      {state.screen === "setup" && (state.welcome ? <WelcomeScreen state={state} send={send} /> : <SetupScreen state={state} send={send} speech={speech} />)}
       {state.screen === "table" && <TableScreen state={state} setState={setState} send={send} speech={speech} />}
       {state.screen === "table" && state.openSheet !== null && <SheetModal state={state} setState={setState} />}
     </>

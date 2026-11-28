@@ -29,11 +29,17 @@ import { locateAddon } from "./addons/locate.ts";
 import { hasNvidia, installAddon } from "./addons/install.ts";
 import { AddonManager } from "./addons/manager.ts";
 import { downloadFile, runQuietly } from "./addons/run.ts";
-import type { AppPaths } from "./paths.ts";
+import { readConfig, readConfigStatus, type AppPaths } from "./paths.ts";
+import { Welcome, damagedConfigNotice, startupFolderPlan, welcomeStart } from "./welcome.ts";
+import { ClaudeSignIn, claudeAuthStatus, claudeExe } from "./claudeSignIn.ts";
 
 export interface StartOptions {
   /** Called when Quit is pressed in the window, after the evening is saved and the windows said goodbye. */
   onQuit: () => void;
+  /** Opens a folder dialog (the window only). Without it, the welcome asks for a typed path. */
+  pickFolder?: (start: string) => Promise<string | null>;
+  /** The PC's Documents folder (the window knows it, also when OneDrive moved it). */
+  documentsDir?: string;
 }
 
 export interface RunningTable {
@@ -71,14 +77,36 @@ export async function startTable(opts: StartOptions): Promise<RunningTable> {
   } catch (e) {
     console.error("Could not copy the old settings into the Table's data folder:", e);
   }
-  console.log(`Campaigns: ${paths.campaigns}`);
+  // A new PC (or a campaigns folder that cannot be found) gets the welcome first; see welcome.ts.
+  const configStatus = readConfigStatus(paths.configFile);
+  const start = welcomeStart({
+    config: readConfig(paths.configFile),
+    status: configStatus,
+    env: process.env,
+    exists: fs.existsSync,
+    home: os.homedir(),
+    program: PROGRAM,
+    appData: paths.appData,
+  });
+  const legacyRoot = legacyCampaignsFolder(PROGRAM);
+  const plan = startupFolderPlan(start, paths.campaigns, legacyRoot);
+  console.log(`Campaigns: ${paths.campaigns}${start ? ` (welcome: ${start.repair ? "the folder cannot be found" : start.step})` : ""}`);
   console.log(`The Table's own data: ${paths.appData}`);
-  fs.mkdirSync(paths.campaigns, { recursive: true });
+  if (plan.mkdir) {
+    try {
+      fs.mkdirSync(paths.campaigns, { recursive: true });
+    } catch (e) {
+      console.error("Could not make the campaigns folder:", e);
+    }
+  }
   const save = (change: Partial<Settings>) => saveSettings(change, paths.settingsFile);
 
-  const FIRST_SAGA = "The Dreamwine of Urceb";
-  const migrated = migrateLegacy(paths.campaigns, FIRST_SAGA);
-  if (migrated) console.log(`Moved the original campaign into "${migrated}".`);
+  // Only this PC's old layout ever had a "campaign" folder to move; a folder chosen in the welcome is never touched.
+  if (plan.migrateLegacy) {
+    const FIRST_SAGA = "The Dreamwine of Urceb";
+    const migrated = migrateLegacy(paths.campaigns, FIRST_SAGA);
+    if (migrated) console.log(`Moved the original campaign into "${migrated}".`);
+  }
 
   const settings = loadSettings(paths.settingsFile);
   // Pictures come from Cloudflare's free tier, from this PC's graphics card, or from Cloudflare
@@ -173,12 +201,50 @@ export async function startTable(opts: StartOptions): Promise<RunningTable> {
     for (const s of sockets) if (s.readyState === WebSocket.OPEN) s.send(data);
   }
   // Claude is asked which models this login offers; until it answers a built-in list is shown.
-  void fetchModels(query)
-    .then((list) => {
-      gmModels.setList(list);
-      table.announceModels();
-    })
-    .catch((e) => console.error("Could not ask Claude for its list of models:", e instanceof Error ? e.message : e));
+  // Claude is asked which models this login offers; until it answers a built-in list is shown.
+  const askModels = () =>
+    void fetchModels(query)
+      .then((list) => {
+        gmModels.setList(list);
+        table.announceModels();
+      })
+      .catch((e) => console.error("Could not ask Claude for its list of models:", e instanceof Error ? e.message : e));
+  askModels();
+
+  // The welcome on a new PC: the campaigns folder, Claude, speech and pictures.
+  const welcome = new Welcome({
+    configFile: paths.configFile,
+    home: os.homedir(),
+    program: PROGRAM,
+    appData: paths.appData,
+    suggested: path.join(opts.documentsDir ?? path.join(os.homedir(), "Documents"), "Lemuria Table"),
+    campaigns: paths.campaigns,
+    start,
+    pickFolder: opts.pickFolder,
+    setRoot: (dir) => {
+      if (!table.setRoot(dir)) return false;
+      paths.campaigns = dir;
+      console.log(`Campaigns: ${dir}`);
+      return true;
+    },
+    broadcast,
+    announceSnapshot: () => broadcast(table.snapshot()),
+  });
+
+  // Signing this PC in to Claude from the window (a sign-in page opens in the browser).
+  const CLAUDE_EXE = claudeExe(PROGRAM);
+  const signIn = new ClaudeSignIn({
+    exe: CLAUDE_EXE,
+    status: () => checkClaude(() => claudeAuthStatus(CLAUDE_EXE)),
+    onChange: (info) => broadcast({ type: "signIn", signIn: info }),
+    // Once signed in, the list of models this sign-in offers can be asked for.
+    onSignedIn: () => {
+      console.log("Claude is signed in.");
+      askModels();
+    },
+  });
+  void signIn.check();
+  process.on("exit", () => signIn.stop());
 
   const app = express();
   // The port is known once the server listens; requests only arrive after that.
@@ -288,7 +354,14 @@ export async function startTable(opts: StartOptions): Promise<RunningTable> {
   let queue: Promise<void> = Promise.resolve();
   wss.on("connection", (ws) => {
     sockets.add(ws);
+    // The welcome comes first, so the start page never flashes before it.
+    ws.send(JSON.stringify({ type: "welcome", welcome: welcome.info() } satisfies ServerMsg));
+    ws.send(JSON.stringify({ type: "signIn", signIn: signIn.info() } satisfies ServerMsg));
     ws.send(JSON.stringify(table.snapshot()));
+    // A config.json that cannot be read: the Table plays from where it would look anyway, and says so.
+    if (configStatus === "damaged") {
+      ws.send(JSON.stringify({ type: "notice", item: { kind: "notice", id: `damaged-${Date.now()}`, level: "error", text: damagedConfigNotice(paths.campaigns) } } satisfies ServerMsg));
+    }
     ws.send(JSON.stringify({ type: "addons", addons: addons.info() } satisfies ServerMsg));
     ws.on("close", () => sockets.delete(ws));
     ws.on("message", (data) => {
@@ -306,6 +379,16 @@ export async function startTable(opts: StartOptions): Promise<RunningTable> {
         return;
       }
       if (msg.type === "getAccounts") broadcast({ type: "addons", addons: addons.info() });
+      if (msg.type === "welcomeFolder" || msg.type === "welcomeStep") return void welcome.handle(msg);
+      if (msg.type === "claudeSignIn") {
+        if (msg.action === "check") void signIn.check();
+        else if (msg.action === "start") signIn.start();
+        else if (msg.action === "cancel") signIn.cancel();
+        else if (msg.action === "code") signIn.sendCode(msg.code);
+        return;
+      }
+      // No saga starts before the campaigns folder is settled.
+      if (msg.type === "startEvening" && welcome.active) return void table.tell("Finish the welcome first.");
       // A reply can take minutes; sending a round must not block later messages such as "stop".
       if (msg.type === "sendRound" || msg.type === "startEvening" || msg.type === "getAccounts" || msg.type === "saveKey" || msg.type === "removeKey") {
         void table.handle(msg).catch((e) => console.error("table error:", e));
@@ -358,6 +441,7 @@ export async function startTable(opts: StartOptions): Promise<RunningTable> {
       closed = true;
       // The evening is saved before anything ends.
       table.close();
+      signIn.stop();
       clearInterval(watcher);
       stopSpeech();
       for (const s of sockets) s.terminate();

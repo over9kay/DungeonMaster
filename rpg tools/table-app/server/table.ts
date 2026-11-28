@@ -190,7 +190,7 @@ export class Table {
     if (!e) {
       return {
         type: "campaigns",
-        campaigns: listCampaigns(this.deps.root),
+        campaigns: this.campaignsOrNone(),
         settings: { sendImmediately: this.deps.settings.sendImmediately },
         speech: this.speech,
         pictures: this.pictures(),
@@ -390,6 +390,25 @@ export class Table {
       console.error("going back failed:", err);
       this.refuse("Going back did not work. Nothing was undone in the chat; look at the black window for details.");
     }
+  }
+
+  /** The campaigns folder may not exist yet (during the welcome) or be on a drive that is gone. */
+  private campaignsOrNone(): ReturnType<typeof listCampaigns> {
+    try {
+      return listCampaigns(this.deps.root);
+    } catch {
+      return [];
+    }
+  }
+
+  /**
+   * The campaigns folder chosen in the welcome. Only between evenings: a running GM keeps the
+   * folder it started with. Every later evening (and its GM's file access) uses the new one.
+   */
+  setRoot(dir: string): boolean {
+    if (this.evening) return false;
+    this.deps.root = dir;
+    return true;
   }
 
   /** The program is closing: the running evening is saved and its GM stopped. */

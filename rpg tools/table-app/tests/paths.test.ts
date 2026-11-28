@@ -2,7 +2,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { beforeEach, expect, test } from "vitest";
-import { legacyCampaignsFolder, readConfig, resolvePaths, validateCampaignsFolder, writeConfig } from "../server/paths.ts";
+import { legacyCampaignsFolder, readConfig, readConfigStatus, resolvePaths, validateCampaignsFolder, writeConfig } from "../server/paths.ts";
 
 const HOME = "C:\\Users\\Kay";
 const PROGRAM = "C:\\AIProjects\\BarbariansOfLemuria\\rpg tools\\table-app";
@@ -106,4 +106,37 @@ test("writeConfig keeps other keys and never overwrites a config.json it cannot 
   expect(readConfig(file)).toEqual({});
   writeConfig(file, { migrated: "later" });
   expect(fs.readFileSync(file, "utf8")).toBe("{ oops");
+});
+
+test("readConfig keeps welcome claude/addons and drops other values", () => {
+  const file = path.join(tmp, "config.json");
+  for (const step of ["claude", "addons"]) {
+    fs.writeFileSync(file, JSON.stringify({ campaignsFolder: "D:\\Sagas", welcome: step }));
+    expect(readConfig(file)).toEqual({ campaignsFolder: "D:\\Sagas", welcome: step });
+  }
+  for (const other of ["folder", "done", "", 3, true, null, { step: "claude" }]) {
+    fs.writeFileSync(file, JSON.stringify({ campaignsFolder: "D:\\Sagas", welcome: other }));
+    expect(readConfig(file), String(other)).toEqual({ campaignsFolder: "D:\\Sagas" });
+  }
+});
+
+test("writeConfig({welcome: undefined}) removes the key and keeps campaignsFolder", () => {
+  const file = path.join(tmp, "config.json");
+  writeConfig(file, { campaignsFolder: "D:\\Sagas", welcome: "claude" });
+  expect(readConfig(file).welcome).toBe("claude");
+  expect(writeConfig(file, { welcome: undefined })).toBe(true);
+  expect(JSON.parse(fs.readFileSync(file, "utf8"))).toEqual({ campaignsFolder: "D:\\Sagas" });
+});
+
+test("readConfigStatus missing/ok/damaged", () => {
+  const file = path.join(tmp, "config.json");
+  expect(readConfigStatus(file)).toBe("missing");
+  writeConfig(file, { migrated: "2026-11-28" });
+  expect(readConfigStatus(file)).toBe("ok");
+  fs.writeFileSync(file, "\uFEFF{}");
+  expect(readConfigStatus(file)).toBe("ok");
+  for (const bad of ["{ oops", "[]", "null", "3", ""]) {
+    fs.writeFileSync(file, bad);
+    expect(readConfigStatus(file), bad).toBe("damaged");
+  }
 });

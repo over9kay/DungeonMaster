@@ -40,7 +40,17 @@ function fail(e: unknown): void {
 
 async function open(): Promise<void> {
   try {
-    running = await startTable({ onQuit: () => app.quit() });
+    running = await startTable({
+      onQuit: () => app.quit(),
+      // The real Documents folder, also when OneDrive has moved it.
+      documentsDir: app.getPath("documents"),
+      // The welcome's "Choose another folder…": Windows' own folder dialog, over the Table's window.
+      pickFolder: async (start) => {
+        const options = { title: "Choose the folder for your sagas", defaultPath: start, properties: ["openDirectory", "createDirectory"] as ("openDirectory" | "createDirectory")[] };
+        const result = win ? await dialog.showOpenDialog(win, options) : await dialog.showOpenDialog(options);
+        return result.canceled || result.filePaths.length === 0 ? null : result.filePaths[0];
+      },
+    });
   } catch (e) {
     return fail(e);
   }

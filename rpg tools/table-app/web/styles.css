@@ -373,3 +373,29 @@ a.btn { text-decoration: none; display: inline-block; }
 .addon { border-top: 1px solid var(--edge); padding-top: 0.5rem; display: grid; gap: 0.35rem; }
 .addon h4 { flex: 1; font-size: 0.95rem; color: var(--parchment); }
 .addon p { font-size: 0.85rem; }
+
+/* ---------- welcome on a new PC ---------- */
+.welcome { height: 100%; overflow-y: auto; padding: 2.5rem 1rem 3rem; }
+.welcome > * { max-width: 40rem; margin-inline: auto; }
+.welcome-head { text-align: center; margin-bottom: 1.5rem; }
+.welcome-head h1 { font-size: 2.2rem; color: var(--bronze-bright); font-variant: small-caps; letter-spacing: 0.06em; }
+.welcome-step { font-family: var(--sans); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.14em; color: var(--bronze); margin-top: 0.3rem; }
+.welcome-panel { display: grid; gap: 0.8rem; }
+.welcome-panel h2 { font-family: var(--serif); font-size: 1.3rem; text-transform: none; letter-spacing: 0.02em; color: var(--parchment); margin: 0; display: block; }
+.welcome-path { font-family: var(--mono); font-size: 0.9rem; color: var(--bronze-bright); background: var(--stone-0); border: 1px solid var(--edge); border-radius: 4px; padding: 0.45em 0.7em; overflow-wrap: anywhere; }
+.welcome-path.is-inline { display: inline; padding: 0.1em 0.35em; }
+.welcome-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; }
+.welcome-typed { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.5rem; align-items: end; }
+.welcome-typed label, .signin-code label { font-family: var(--sans); font-size: 0.75rem; color: var(--parchment-dim); display: grid; gap: 0.25rem; }
+.welcome-typed input, .signin-code input { width: 100%; font-family: var(--mono); font-size: 0.85rem; }
+.welcome-small { font-family: var(--sans); font-size: 0.75rem; line-height: 1.5; color: var(--parchment-dim); }
+.welcome-problem { font-family: var(--sans); font-size: 0.85rem; color: var(--blood-bright); }
+.welcome .account { gap: 0.6rem; }
+.signin-box { display: grid; gap: 0.6rem; }
+.signin-box a:not(.btn) { color: var(--bronze-bright); }
+.signin-code { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.5rem; align-items: end; }
+.setup-warning { font-family: var(--sans); font-size: 0.85rem; padding: 0.5em 0.8em; margin-bottom: 1.25rem; border-radius: 4px; background: #3a1712; border: 1px solid var(--blood); color: #ffc9bd; }
+.link-button { background: none; border: none; padding: 0; color: var(--bronze-bright); text-decoration: underline; cursor: pointer; }
+@media (max-width: 30rem) {
+  .welcome-typed, .signin-code { grid-template-columns: minmax(0, 1fr); }
+}

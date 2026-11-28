@@ -107,12 +107,22 @@ export function SetupScreen({ state, send, speech }: { state: UiState; send: (ms
           )}
         </OptionsBar>
       </header>
-      {accountsOpen && <AccountsPanel accounts={state.accounts} addons={state.addons} send={send} onClose={() => setAccountsOpen(false)} />}
+      {accountsOpen && <AccountsPanel accounts={state.accounts} addons={state.addons} signIn={state.signIn} send={send} onClose={() => setAccountsOpen(false)} />}
     <main class="setup">
       <header class="setup-head">
         <h1>The Lemuria Table</h1>
         <p>Who sits down tonight?</p>
       </header>
+
+      {(state.signIn?.state === "missing" || state.signIn?.state === "bad" || state.signIn?.state === "failed") && (
+        <p class="setup-warning" role="status">
+          Claude is not signed in, so the Game Master cannot play. Sign in under{" "}
+          <button type="button" class="link-button" onClick={() => setAccountsOpen(true)}>
+            Accounts &amp; keys
+          </button>
+          .
+        </p>
+      )}
 
       <section class="panel">
         <h2>Saga</h2>

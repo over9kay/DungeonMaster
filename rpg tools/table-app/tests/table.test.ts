@@ -1495,3 +1495,24 @@ test("a new evening and a deleted campaign leave no old copies behind; the map o
   await table.handle({ type: "deleteCampaign", folder: SAGA });
   expect(fs.existsSync(historyRoot())).toBe(false);
 });
+
+// ---------- the campaigns folder chosen in the welcome ----------
+
+test("the campaigns folder can change between evenings, not during one; the next GM works in the new one", async () => {
+  const table = makeTable();
+  await table.handle(start());
+  const other = fs.mkdtempSync(path.join(os.tmpdir(), "table-root-"));
+  expect(table.setRoot(other)).toBe(false);
+  await table.handle({ type: "endEvening" });
+  expect(table.setRoot(other)).toBe(true);
+  await table.handle({ type: "startEvening", folder: null, newSaga: "Fresh", copyHeroesFrom: null, heroes: [], newPlayers: ["Ann"], resume: false });
+  expect(gms.at(-1)!.opts.projectRoot).toBe(other);
+  expect(fs.existsSync(path.join(other, "Fresh", "party.md"))).toBe(true);
+});
+
+test("a campaigns folder that does not exist (yet) lists no sagas instead of failing", () => {
+  const table = makeTable();
+  expect(table.setRoot(path.join(os.tmpdir(), "no-such-folder-for-the-table"))).toBe(true);
+  const snap = table.snapshot();
+  expect(snap.type === "campaigns" && snap.campaigns).toEqual([]);
+});

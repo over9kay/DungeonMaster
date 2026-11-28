@@ -13,6 +13,7 @@ import {
   openSheet,
   roundEntries,
   setRoundText,
+  sagasFoundText,
   type UiState,
 } from "../web/store.ts";
 
@@ -231,4 +232,32 @@ test("after Quit the window shows the goodbye page, and a restarted Table brings
   expect(closed.chat).toEqual([]);
   const again = applyServer(closed, { type: "campaigns", campaigns: [], settings: { sendImmediately: false }, speech: { status: "off", reason: "" }, pictures: null, voices: null, model: null });
   expect(again.screen).toBe("setup");
+});
+
+const welcomeInfo = { step: "folder" as const, repair: false, chosen: null, suggested: "C:\\Users\\Ann\\Documents\\Lemuria Table", canPick: true, sagas: [], problem: null, busy: false };
+const campaignsMsg: ServerMsg = { type: "campaigns", campaigns: [], settings: { sendImmediately: false }, speech: { status: "off", reason: "" }, pictures: null, voices: null, model: null };
+
+test("welcome survives a later campaigns message; welcome null clears it; signIn kept", () => {
+  expect(initialState.welcome).toBeNull();
+  expect(initialState.signIn).toBeNull();
+  let s = applyServer(initialState, { type: "welcome", welcome: welcomeInfo });
+  s = applyServer(s, { type: "signIn", signIn: { state: "missing", detail: "Not signed in.", url: null } });
+  expect(s.welcome).toEqual(welcomeInfo);
+  // The snapshot comes after the welcome on connect, and after every folder choice.
+  s = applyServer(s, campaignsMsg);
+  expect(s.screen).toBe("setup");
+  expect(s.welcome).toEqual(welcomeInfo);
+  expect(s.signIn?.state).toBe("missing");
+  s = applyServer(s, { type: "welcome", welcome: null });
+  expect(s.welcome).toBeNull();
+  expect(s.signIn?.state).toBe("missing");
+  s = applyServer(s, campaignsMsg);
+  expect(s.welcome).toBeNull();
+  expect(s.signIn?.detail).toBe("Not signed in.");
+});
+
+test("sagasFoundText names the sagas in a chosen folder", () => {
+  expect(sagasFoundText(["A", "B", "C"])).toBe("Found 3 sagas here: A, B, C.");
+  expect(sagasFoundText(["A"])).toBe("Found 1 saga here: A.");
+  expect(sagasFoundText([])).toBe("No sagas here yet. Your first saga will be made here.");
 });
