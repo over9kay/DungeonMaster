@@ -40,6 +40,8 @@ one screen and one keyboard.
    a new line.
 4. **Sheet** opens a hero's character sheet. It and the Lifeblood / Hero Point numbers update
    by themselves when the GM changes them.
+   After sending, the keyboard leaves the text box by itself (as after **Esc**), so the
+   talk keys work at once.
 5. **Stop** interrupts a GM reply (it can take up to ten seconds to react).
 6. **Leave table** goes back to the start screen. The evening stays saved.
 7. **GM** (top bar) chooses which Claude model plays the Game Master: Fable, Opus, Sonnet,
@@ -50,6 +52,33 @@ one screen and one keyboard.
    faster; smaller ones are quicker and more frugal. The choice is remembered.
 8. **The bar at the top** (Mic, GM voice, Voices, Pictures, GM) is the same on the start
    page and at the table, so everything can be set before the evening begins.
+
+## Going back
+
+Every message in the story has a **↶ Go back to here** button (move the mouse over the
+message). It takes the whole campaign back to that point, to continue from there:
+
+- On a **GM message**: the story stands as it did when the GM had finished that reply.
+  Everything after it is undone.
+- On a **players' message**: back to just before it was sent. The message and everything
+  after it is undone, and its words are put back into the players' boxes to change or send
+  again.
+
+The button asks once more before it acts, and it waits while the GM is answering (press
+**Stop** first). Going back undoes three things together: the chat, the GM's memory (it
+truly no longer knows what came after) and the campaign's files (`party.md`, the
+chronicle, the GM's notes, the looks, the current map) as they were at that point.
+
+- **What was undone is kept.** Each time, an entry is added to `undone.md` in the campaign
+  folder: when, back to which message, and the full text of everything taken back. The GM
+  cannot read that file. The campaign files as they were just before going back are kept
+  too, in `rpg tools\undo-history\<campaign>\undone-…`.
+- **Pictures stay.** A picture painted in an undone scene remains in the pictures folder
+  and in the history panel.
+- **Where the button is missing:** on the newest GM reply (nothing to undo), on a reply
+  that was stopped or failed, on pictures and notices, and on messages from evenings
+  played before this was added. **Start a new evening** begins a new chat and clears the
+  restore points of the last one; **Resume last evening** keeps them.
 
 ## Accounts & keys
 

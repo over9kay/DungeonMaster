@@ -32,8 +32,10 @@ test("there is no way back where there is no point, or nothing to undo", () => {
   // A stopped turn has no point of its own, and never borrows a later one.
   expect(pointFor(chat, points, "g3")).toBeNull();
   expect(pointFor([gm("a"), players("p"), gm("b")], [3], "a")).toBeNull();
-  // The newest finished turn: nothing comes after it.
+  // The newest finished turn: nothing comes after it, and a notice from the Table does not count.
   expect(pointFor(chat.slice(0, 5), points, "g2b")).toBeNull();
+  expect(pointFor([...chat.slice(0, 5), notice("went back")], points, "g2b")).toBeNull();
+  expect(pointFor([...chat.slice(0, 5), notice("went back")], points, "g1")).toBe(2);
   // Pictures and notices have no button; unknown ids and a players' message before any point neither.
   expect(pointFor(chat, points, "pic")).toBeNull();
   expect(pointFor(chat, points, "n")).toBeNull();

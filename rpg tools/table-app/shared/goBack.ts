@@ -18,7 +18,8 @@ export function pointFor(chat: ChatItem[], points: number[], itemId: string): nu
   const after = points.filter((p) => p > i);
   if (!after.length) return null;
   const p = Math.min(...after);
-  // The point must close this message's own turn, and something must come after it.
-  if (p >= chat.length || chat.slice(i + 1, p).some((c) => c.kind === "players")) return null;
+  // The point must close this message's own turn, and something of the story must come
+  // after it (a mere notice from the Table is nothing to undo).
+  if (!chat.slice(p).some((c) => c.kind !== "notice") || chat.slice(i + 1, p).some((c) => c.kind === "players")) return null;
   return p;
 }
