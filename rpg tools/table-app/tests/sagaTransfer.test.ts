@@ -248,7 +248,7 @@ test("a saga of the same name: ask first, keep both, or replace (the old one is 
   noLeftovers();
 
   const replaced = imp(file, "replace", `${SAGA} (2)`);
-  expect(replaced).toEqual({ status: "done", folder: SAGA.toUpperCase() });
+  expect(replaced).toEqual({ status: "done", folder: SAGA.toUpperCase(), replaced: SAGA.toUpperCase() });
   expect(fs.readFileSync(path.join(away, SAGA.toUpperCase(), "chronicle.md"), "utf8")).toBe("CHRONICLE");
   const aside = fs.readdirSync(bin);
   expect(aside).toEqual([`${SAGA.toUpperCase()} (deleted 2026-11-28 2105)`]);
@@ -293,4 +293,47 @@ test("party.md is written last, so a half-written folder never looks like a saga
     spy.mockRestore();
   }
   expect(written.at(-1)).toBe("party.md");
+});
+
+test("a file that names its saga .claude (or another name Claude reads) never becomes Claude's settings folder", () => {
+  for (const name of [".claude", ".Claude", "CLAUDE.md", ".mcp.json"]) {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "saga-claude-"));
+    const data = writeZip([
+      { name: "lemuria-saga.json", data: Buffer.from(JSON.stringify({ format: 1, saga: name })) },
+      { name: "party.md", data: Buffer.from("# Party\n") },
+      { name: "settings.json", data: Buffer.from("{}") },
+    ]);
+    const r = importSaga({ root, deletedDir: path.join(root, "bin"), data, mode: "keepBoth", playing: null });
+    expect(r.status, name).toBe("done");
+    const folder = (r as { folder: string }).folder;
+    expect(folder.startsWith("."), folder).toBe(false);
+    expect(["claude.md", "claude.local.md", ".claude", ".mcp.json"]).not.toContain(folder.toLowerCase());
+    expect(fs.existsSync(path.join(root, ".claude"))).toBe(false);
+  }
+});
+
+test("a saga file holding CLAUDE.md or a .claude folder is refused whole", () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "saga-claudefile-"));
+  for (const extra of ["CLAUDE.md", "notes/claude.local.md", ".claude/settings.json", "pictures/.Claude/x.json", ".mcp.json"]) {
+    const data = writeZip([
+      { name: "lemuria-saga.json", data: Buffer.from(JSON.stringify({ format: 1, saga: "Clean" })) },
+      { name: "party.md", data: Buffer.from("# Party\n") },
+      { name: extra, data: Buffer.from("instructions") },
+    ]);
+    expect(importSaga({ root, deletedDir: path.join(root, "bin"), data, mode: "keepBoth", playing: null }).status, extra).toBe("refused");
+  }
+  expect(fs.readdirSync(root).filter((n) => !n.startsWith("."))).toEqual([]);
+});
+
+test("a tiny file that claims to unpack to a huge size is refused before anything is unpacked", () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "saga-bomb-"));
+  // 200 MB of zeros packs into a few hundred KB.
+  const data = writeZip([
+    { name: "lemuria-saga.json", data: Buffer.from(JSON.stringify({ format: 1, saga: "Bomb" })) },
+    { name: "party.md", data: Buffer.from("# Party\n") },
+    { name: "pictures/zeros.bin", data: Buffer.alloc(200 * 1024 * 1024) },
+  ]);
+  expect(data.length).toBeLessThan(2 * 1024 * 1024);
+  expect(importSaga({ root, deletedDir: path.join(root, "bin"), data, mode: "keepBoth", playing: null }).status).toBe("refused");
+  expect(fs.readdirSync(root)).toEqual([]);
 });

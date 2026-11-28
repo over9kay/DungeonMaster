@@ -321,8 +321,10 @@ describe("refuses damaged or strange files", () => {
     expect(readZip(zip).map((e) => e.name)).toEqual(ok);
   });
 
-  test("a..b inside a name counts as dot dot and is refused", () => {
-    refuses(rawZip([{ name: "a..b.md", data: Buffer.from("x") }]));
+  test("two dots inside a name are an ordinary file name; only a whole \"..\" part is refused", () => {
+    const zip = rawZip([{ name: "a..b.md", data: Buffer.from("x") }, { name: "pictures/wait...png.jpg", data: Buffer.from("y") }]);
+    expect(readZip(zip).map((e) => e.name)).toEqual(["a..b.md", "pictures/wait...png.jpg"]);
+    refuses(rawZip([{ name: "pictures/../party.md", data: Buffer.from("x") }]));
   });
 
   test("duplicates, ignoring case", () => {

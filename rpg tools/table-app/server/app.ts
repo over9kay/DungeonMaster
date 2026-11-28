@@ -321,7 +321,9 @@ export async function startTable(opts: StartOptions): Promise<RunningTable> {
   });
   api.post("/transcribe", express.raw({ type: () => true, limit: "5mb" }), async (req, res) => {
     const body = req.body;
-    if (!Buffer.isBuffer(body) || body.length === 0) return void res.status(400).json({ error: "bad request" });
+    if (!Buffer.isBuffer(body) || body.length === 0) {
+      return void res.json({ status: "refused", reason: "This file is empty, so it is not a saga. Copy it onto the USB stick again." });
+    }
     try {
       const result = await speech.transcribe(body, String(req.headers["content-type"] ?? "audio/webm"), table.speechHints());
       res.json({ text: result.text });
@@ -361,7 +363,9 @@ export async function startTable(opts: StartOptions): Promise<RunningTable> {
         playing: table.campaignDir ? path.basename(table.campaignDir) : null,
       });
       if (result.status === "done") {
-        console.log(`A saga was brought in from a file as "${result.folder}"${mode === "replace" ? " (the old one is in deleted campaigns)" : ""}.`);
+        console.log(`A saga was brought in from a file as "${result.folder}"${result.replaced ? " (the old one is in deleted campaigns)" : ""}.`);
+        // The undo copies belonged to the saga that was replaced, as when a saga is deleted.
+        if (result.replaced) fs.rmSync(path.join(paths.appData, "undo-history", result.replaced), { recursive: true, force: true });
         broadcast(table.snapshot());
       } else if (result.status === "exists") {
         console.log(`A saga file was not brought in yet: "${result.saga}" is already here.`);
@@ -373,6 +377,11 @@ export async function startTable(opts: StartOptions): Promise<RunningTable> {
       console.error("Could not bring in the saga:", err);
       res.status(500).json({ error: "The saga could not be imported." });
     }
+  });
+  // A saga file over the limit is answered in plain words, not with the web server's own error page.
+  api.use((err: { type?: string; status?: number }, _req: express.Request, res: express.Response, next: express.NextFunction) => {
+    if (err?.type === "entity.too.large" || err?.status === 413) return void res.status(413).json({ error: "This saga file is too big to open (over 1 GB)." });
+    next(err);
   });
   app.use("/api", api);
 

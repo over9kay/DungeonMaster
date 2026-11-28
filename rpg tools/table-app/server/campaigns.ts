@@ -6,6 +6,9 @@ import { parseParty } from "./party.ts";
 
 const STATE_FILE = "table-state.json";
 
+/** Names Claude reads as its own instructions or settings when they sit in the campaigns folder: never a saga. */
+export const CLAUDE_NAMES = ["claude.md", "claude.local.md", ".claude", ".mcp.json"];
+
 /** Turns a saga name into a folder name Windows accepts. */
 export function safeFolderName(saga: string): string {
   const cleaned = saga
@@ -14,6 +17,8 @@ export function safeFolderName(saga: string): string {
     .replace(/\s+/g, " ")
     .slice(0, 80)
     .replace(/[. ]+$/g, "")
+    // A leading dot would make a hidden folder, such as ".claude", which Claude reads as its own settings.
+    .replace(/^[. ]+/g, "")
     .trim();
   if (!cleaned) return "Untitled Saga";
   // Windows keeps these names (with or without an extension) for devices.
@@ -25,7 +30,7 @@ export function safeFolderName(saga: string): string {
 export function uniqueFolderName(root: string, saga: string): string {
   const base = safeFolderName(saga);
   // "campaign" is the old layout's folder (moved away on start) and the tools folder is never a saga.
-  const taken = new Set(["campaign", TOOLS_FOLDER, ...fs.readdirSync(root).map((n) => n.toLowerCase())]);
+  const taken = new Set(["campaign", TOOLS_FOLDER, ...CLAUDE_NAMES, ...fs.readdirSync(root).map((n) => n.toLowerCase())]);
   if (!taken.has(base.toLowerCase())) return base;
   for (let n = 2; ; n++) {
     const candidate = `${base} (${n})`;

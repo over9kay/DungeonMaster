@@ -12,14 +12,17 @@ const MANIFEST = "lemuria-saga.json";
 const STATE_FILE = "table-state.json";
 const TEMP_PREFIX = ".lemuria-import-";
 // As many files as a saga file can hold; the size is what one PC can open at once.
-const LIMITS = { maxEntries: 65_535, maxTotalBytes: 2 * 1024 * 1024 * 1024 };
+const LIMITS = { maxEntries: 65_535, maxTotalBytes: 1024 * 1024 * 1024 };
+/** The largest saga file the Table takes in (the import route has the same limit), so every export can be imported. */
+export const MAX_SAGA_FILE = 1024 * 1024 * 1024;
+const TOO_BIG_TO_EXPORT = "This saga is too big to be saved as one file (over 1 GB). Remove some old pictures from it first.";
 
 const NOT_A_SAGA = "This file is not a saga from The Lemuria Table.";
 const ODD_INSIDE = "This file has something odd inside it, so nothing was brought in.";
 const NO_HEROES = "This file has no heroes in it, so it is not a saga.";
 const PLAYING = "You are playing this saga right now. Leave the table first, then bring the file in again.";
 
-export type ImportResult = { status: "done"; folder: string } | { status: "exists"; saga: string } | { status: "refused"; reason: string };
+export type ImportResult = { status: "done"; folder: string; replaced?: string } | { status: "exists"; saga: string } | { status: "refused"; reason: string };
 
 /** Every file of a saga, packed into one file to carry to another PC. */
 export function exportSaga(root: string, folder: string, now: Date = new Date()): { fileName: string; data: Buffer } {
@@ -51,7 +54,15 @@ export function exportSaga(root: string, folder: string, now: Date = new Date())
     }
   };
   walk(dir, "");
-  return { fileName: safeFolderName(folder) + SAGA_EXT, data: writeZip(entries) };
+  const data = writeZip(entries.filter((e) => !claudeFile(e.name)));
+  if (data.length > MAX_SAGA_FILE) throw new ZipError(TOO_BIG_TO_EXPORT);
+  return { fileName: safeFolderName(folder) + SAGA_EXT, data };
+}
+
+/** Files Claude would read as its own instructions or settings (CLAUDE.md, a .claude folder): never part of a saga. */
+function claudeFile(name: string): boolean {
+  const parts = name.toLowerCase().replace(/\/$/, "").split("/");
+  return parts.some((p) => p === ".claude") || ["claude.md", "claude.local.md", ".mcp.json"].includes(parts.at(-1) ?? "");
 }
 
 /** True when an entry's name is not a plain relative file path inside the saga. */
@@ -89,7 +100,9 @@ export function importSaga(o: {
 }): ImportResult {
   let entries: ZipEntry[];
   try {
-    entries = readZip(o.data, LIMITS);
+    // A real saga is mostly pictures that hardly shrink, so it never unpacks to far more than the file: a tiny file
+    // claiming gigabytes is refused before anything is unpacked.
+    entries = readZip(o.data, { ...LIMITS, maxTotalBytes: Math.min(LIMITS.maxTotalBytes, Math.max(64 * 1024 * 1024, o.data.length * 50)) });
   } catch (err) {
     if (err instanceof ZipError) return { status: "refused", reason: err.message };
     throw err;
@@ -111,7 +124,7 @@ export function importSaga(o: {
   const dirKeys = new Set<string>();
   for (const e of entries) {
     if (e.name === MANIFEST) continue;
-    if (badName(e.name)) return { status: "refused", reason: ODD_INSIDE };
+    if (badName(e.name) || claudeFile(e.name)) return { status: "refused", reason: ODD_INSIDE };
     if (e.name.endsWith("/")) continue; // a folder: made as the files need it
     const key = e.name.toLowerCase();
     // Windows does not tell "A.md" from "a.md", and a name can not be a file and a folder at once.
@@ -172,7 +185,7 @@ export function importSaga(o: {
       }
       throw err;
     }
-    return { status: "done", folder };
+    return { status: "done", folder, ...(replacing ? { replaced: replacing } : {}) };
   } catch (err) {
     fs.rmSync(tmp, { recursive: true, force: true });
     throw err;

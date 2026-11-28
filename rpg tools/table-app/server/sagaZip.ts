@@ -59,12 +59,13 @@ function nameProblem(name: string): string | null {
   if (name.length > MAX_NAME) return "a name that is too long";
   if (/[\u0000-\u001f\u007f]/.test(name)) return "a name with hidden control characters";
   if (name.startsWith("/") || name.startsWith("\\")) return "a name that points outside the saga";
-  if (name.includes("..")) return "a name that points outside the saga";
   if (name.includes("\\")) return "a name with a backslash";
   if (name.includes(":")) return "a name with a colon";
   if (/[<>"|?*]/.test(name)) return "a name with a character Windows does not allow";
   for (const seg of name.split("/")) {
     if (seg.length === 0) return "a name with an empty folder";
+    // Only a whole ".." points outside; a name like "wait...png" or "a..b.md" is an ordinary file.
+    if (seg === "..") return "a name that points outside the saga";
     if (seg.endsWith(".") || seg.endsWith(" ")) return "a name that ends in a dot or a space";
     const base = seg.split(".")[0].trimEnd().toLowerCase();
     if (RESERVED.has(base)) return "a name Windows keeps for itself";
