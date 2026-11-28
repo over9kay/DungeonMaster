@@ -6,7 +6,9 @@ import express from "express";
 import { WebSocket, WebSocketServer } from "ws";
 import type { ClientMsg, ServerMsg } from "../shared/protocol.ts";
 import { migrateLegacy } from "./campaigns.ts";
-import { APP, LOCAL_PICTURES_DIR, LOCAL_PICTURES_PORT, PORT, PROJECT_ROOT, SKILLS_DIR, SPEECH_DIR, SPEECH_PORT, loadSettings, saveSettings } from "./config.ts";
+import os from "node:os";
+import { LOCAL_PICTURES_DIR, LOCAL_PICTURES_PORT, PORT, PROGRAM, SKILLS_DIR, SPEECH_DIR, SPEECH_PORT, loadSettings, saveSettings, type Settings } from "./config.ts";
+import { resolvePaths } from "./paths.ts";
 import { LocalPainter, SwitchingPainter } from "./pictures/localPainter.ts";
 import { CodexPainter } from "./pictures/codexPainter.ts";
 import { VoiceRouter } from "./voices.ts";
@@ -32,17 +34,24 @@ process.on("warning", (w) => {
   if ((w as NodeJS.ErrnoException).code !== "CLAUDE_SDK_CAN_USE_TOOL_SHADOWED") console.warn(`${w.name}: ${w.message}`);
 });
 
+// Where the program, the Table's own data and the campaigns are (see paths.ts).
+const paths = resolvePaths({ program: PROGRAM, env: process.env, home: os.homedir() });
+console.log(`Campaigns: ${paths.campaigns}`);
+console.log(`The Table's own data: ${paths.appData}`);
+fs.mkdirSync(paths.campaigns, { recursive: true });
+const save = (change: Partial<Settings>) => saveSettings(change, paths.settingsFile);
+
 const FIRST_SAGA = "The Dreamwine of Urceb";
-const migrated = migrateLegacy(PROJECT_ROOT, FIRST_SAGA);
+const migrated = migrateLegacy(paths.campaigns, FIRST_SAGA);
 if (migrated) console.log(`Moved the original campaign into "${migrated}".`);
 
-const settings = loadSettings();
+const settings = loadSettings(paths.settingsFile);
 // Pictures come from Cloudflare's free tier, from this PC's graphics card, or from Cloudflare
 // first and this PC when that fails. The choice is made in the window and remembered.
 const localPainter = new LocalPainter({ dir: LOCAL_PICTURES_DIR, port: LOCAL_PICTURES_PORT });
-const CLOUDFLARE_ENV = path.join(APP, "cloudflare.env");
-const AZURE_ENV = path.join(APP, "azure.env");
-const CODEX_BIN = path.join(APP, "node_modules", "@openai", "codex", "bin", "codex.js");
+const CLOUDFLARE_ENV = paths.cloudflareEnv;
+const AZURE_ENV = paths.azureEnv;
+const CODEX_BIN = path.join(PROGRAM, "node_modules", "@openai", "codex", "bin", "codex.js");
 const codexPainter = new CodexPainter({ bin: CODEX_BIN });
 const painter = new SwitchingPainter({
   source: settings.pictures,
@@ -51,16 +60,16 @@ const painter = new SwitchingPainter({
   local: localPainter,
   // The best pictures, slowly: OpenAI's Codex on this PC's ChatGPT sign-in.
   chat: codexPainter,
-  onSource: (pictures) => saveSettings({ pictures }),
+  onSource: (pictures) => save({ pictures }),
 });
 process.on("exit", () => localPainter.stop());
 
 // Speech: a local Python service for listening and for the narrator's voices.
 const speech = new SpeechService({ dir: SPEECH_DIR, port: SPEECH_PORT });
-const azureVoice = new AzureVoice({ key: () => readAzureKey(AZURE_ENV), usageFile: path.join(APP, "azure-usage.json") });
+const azureVoice = new AzureVoice({ key: () => readAzureKey(AZURE_ENV), usageFile: paths.azureUsage });
 const voiceRouter = new VoiceRouter({
   chosen: settings.voices,
-  onChange: (voices) => saveSettings({ voices }),
+  onChange: (voices) => save({ voices }),
   piper: speech,
   // Natural-sounding voices from Microsoft Azure's free tier, offered once azure.env is filled in.
   online: azureVoice,
@@ -68,7 +77,7 @@ const voiceRouter = new VoiceRouter({
 });
 
 // Which Claude model plays the GM: chosen in the window, changeable while playing, remembered.
-const gmModels = new GmModels({ chosen: settings.model, onChange: (model) => saveSettings({ model }) });
+const gmModels = new GmModels({ chosen: settings.model, onChange: (model) => save({ model }) });
 
 /** What "codex login status" prints. The sign-in file itself is never read. */
 function codexLoginStatus(): Promise<string> {
@@ -103,7 +112,9 @@ const accounts = new Accounts({
 
 const sockets = new Set<WebSocket>();
 const table = new Table({
-  root: PROJECT_ROOT,
+  root: paths.campaigns,
+  dataDir: paths.appData,
+  privateDirs: paths.privateDirs,
   skillsDir: SKILLS_DIR,
   settings,
   makeGm: (opts) => new GmSession(opts),
@@ -111,12 +122,12 @@ const table = new Table({
   voices: voiceRouter,
   models: gmModels,
   accounts,
-  // The installed GM skill, or the backup copy the players keep in "rpg tools\GMSkill".
-  gmSkill: () => findGmSkill(SKILLS_DIR, path.join(PROJECT_ROOT, "rpg tools", "GMSkill")),
+  // The installed GM skill, or the Table's backup copy of it.
+  gmSkill: () => findGmSkill(SKILLS_DIR, paths.skillBackup),
   quit: () => {
     // Tells the launcher window that this was Quit, so it closes instead of waiting for a key.
     try {
-      fs.writeFileSync(path.join(APP, "quit.flag"), "quit\n");
+      fs.writeFileSync(paths.quitFlag, "quit\n");
     } catch {
       // the black window then simply stays open
     }
@@ -212,7 +223,7 @@ app.get(/^\/pictures(\/.*)$/, (req, res) => {
   res.set({ "Cache-Control": "private, max-age=3600", "Content-Security-Policy": "sandbox; default-src 'none'; style-src 'unsafe-inline'", "X-Content-Type-Options": "nosniff" }).sendFile(file);
 });
 
-const dist = path.join(APP, "dist");
+const dist = path.join(PROGRAM, "dist");
 app.use(express.static(dist));
 app.get("/", (_req, res) => {
   res.status(404).type("text/plain").send("The window has not been built yet. Run: npm run build");

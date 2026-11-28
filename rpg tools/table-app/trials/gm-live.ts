@@ -1,12 +1,16 @@
 // Throwaway live check of GmSession against the real GM.
-import { PROJECT_ROOT, SKILLS_DIR } from "../server/config.ts";
+import os from "node:os";
+import { PROGRAM, SKILLS_DIR } from "../server/config.ts";
 import { GmSession } from "../server/gm.ts";
+import { resolvePaths } from "../server/paths.ts";
 import { buildTableNote } from "../server/round.ts";
 
 delete process.env.ANTHROPIC_API_KEY;
+const paths = resolvePaths({ program: PROGRAM, env: process.env, home: os.homedir() });
 const gm = new GmSession({
-  projectRoot: PROJECT_ROOT,
+  projectRoot: paths.campaigns,
   skillsDir: SKILLS_DIR,
+  privateDirs: paths.privateDirs,
   tableNote: buildTableNote({ campaignFolder: "campaign", lanes: [] }),
 });
 gm.on("delta", (_id, t) => process.stdout.write(t));

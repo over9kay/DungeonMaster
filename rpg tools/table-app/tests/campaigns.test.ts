@@ -12,6 +12,7 @@ import {
 } from "../server/campaigns.ts";
 
 let root: string;
+const BIN = () => path.join(root, "rpg tools", "deleted campaigns");
 beforeEach(() => {
   root = fs.mkdtempSync(path.join(os.tmpdir(), "table-campaigns-"));
 });
@@ -112,13 +113,13 @@ test("heroes brought along keep their looks and portraits", () => {
   expect(() => createCampaign(root, "Third", fresh)).not.toThrow();
 });
 
-test("a deleted campaign is moved, whole, into the tools folder's deleted campaigns", () => {
+test("a deleted campaign is moved, whole, into the deleted campaigns folder", () => {
   const folder = createCampaign(root, "Old Saga", null);
   fs.writeFileSync(path.join(root, folder, "chronicle.md"), "CHRONICLE");
   fs.mkdirSync(path.join(root, folder, "pictures", "heroes"), { recursive: true });
   fs.writeFileSync(path.join(root, folder, "pictures", "heroes", "Bear.jpg"), "PORTRAIT");
   const at = new Date(2026, 10, 26, 3, 5);
-  const dest = setAsideCampaign(root, folder, at);
+  const dest = setAsideCampaign(root, folder, BIN(), at);
   expect(dest).toBe(path.join(root, "rpg tools", "deleted campaigns", "Old Saga (deleted 2026-11-26 0305)"));
   expect(fs.existsSync(path.join(root, folder))).toBe(false);
   expect(fs.readFileSync(path.join(dest, "chronicle.md"), "utf8")).toBe("CHRONICLE");
@@ -126,7 +127,7 @@ test("a deleted campaign is moved, whole, into the tools folder's deleted campai
   expect(listCampaigns(root)).toEqual([]);
   // The same name deleted twice in one minute does not overwrite the first.
   createCampaign(root, "Old Saga", null);
-  expect(setAsideCampaign(root, "Old Saga", at)).toBe(path.join(root, "rpg tools", "deleted campaigns", "Old Saga (deleted 2026-11-26 0305) (2)"));
+  expect(setAsideCampaign(root, "Old Saga", BIN(), at)).toBe(path.join(root, "rpg tools", "deleted campaigns", "Old Saga (deleted 2026-11-26 0305) (2)"));
 });
 
 test("only a real campaign folder, named plainly, can be set aside", () => {
@@ -135,7 +136,7 @@ test("only a real campaign folder, named plainly, can be set aside", () => {
   fs.mkdirSync(path.join(root, "rpg tools"), { recursive: true });
   fs.writeFileSync(path.join(root, "rpg tools", "party.md"), "# Party\n");
   for (const bad of ["rpg tools", "RPG TOOLS", "Just A Folder", "..", ".", "", "Real\\pictures", "Real/..", "..\\Real", "No Such", "Real.", "Real "]) {
-    expect(() => setAsideCampaign(root, bad, new Date())).toThrow();
+    expect(() => setAsideCampaign(root, bad, BIN(), new Date())).toThrow();
   }
   expect(fs.existsSync(path.join(root, "Real", "party.md"))).toBe(true);
   expect(fs.existsSync(path.join(root, "rpg tools", "party.md"))).toBe(true);
@@ -169,4 +170,24 @@ test("migrateLegacy moves campaign/ and the session transcript, deletes nothing"
 test("migrateLegacy returns null when there is no campaign/party.md", () => {
   expect(migrateLegacy(root, "X")).toBeNull();
   expect(fs.readdirSync(root)).toEqual([]);
+});
+
+test("a campaign on another drive than the deleted campaigns folder is copied, then removed", () => {
+  const folder = createCampaign(root, "Far Saga", null);
+  fs.writeFileSync(path.join(root, folder, "chronicle.md"), "CHRONICLE");
+  const otherDrive = (from: string, to: string) => {
+    throw Object.assign(new Error(`EXDEV: cross-device link not permitted, rename '${from}' -> '${to}'`), { code: "EXDEV" });
+  };
+  const dest = setAsideCampaign(root, folder, BIN(), new Date(2026, 10, 28, 9, 0), otherDrive);
+  expect(fs.readFileSync(path.join(dest, "chronicle.md"), "utf8")).toBe("CHRONICLE");
+  expect(fs.existsSync(path.join(root, folder))).toBe(false);
+});
+
+test("any other failure to move leaves the campaign where it is", () => {
+  const folder = createCampaign(root, "Busy Saga", null);
+  const busy = () => {
+    throw Object.assign(new Error("EBUSY"), { code: "EBUSY" });
+  };
+  expect(() => setAsideCampaign(root, folder, BIN(), new Date(), busy)).toThrow("EBUSY");
+  expect(fs.existsSync(path.join(root, folder, "party.md"))).toBe(true);
 });

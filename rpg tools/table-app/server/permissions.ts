@@ -45,14 +45,15 @@ function canonical(p: string): string {
   }
 }
 
-function insideProject(p: string, root: string): boolean {
+function insideProject(p: string, root: string, privateDirs: string[]): boolean {
   if (!isInside(p, root)) return false;
   if (PRIVATE_FOLDERS.some((name) => isInside(p, win.join(root, name)))) return false;
+  if (privateDirs.some((dir) => isInside(p, dir))) return false;
   // An 8.3 short name (RPGTOO~1) is another spelling of a folder; never trust one.
   return !win.relative(root, p).split(/[\\/]/).some((segment) => /~\d/.test(segment));
 }
 
-export function isPathAllowed(toolName: string, filePath: string, projectRoot: string, skillsDir: string): boolean {
+export function isPathAllowed(toolName: string, filePath: string, projectRoot: string, skillsDir: string, privateDirs: string[] = []): boolean {
   // No network shares or device paths.
   if (/^[\\/]{2}/.test(filePath)) return false;
   const resolved = win.resolve(projectRoot, filePath);
@@ -60,7 +61,7 @@ export function isPathAllowed(toolName: string, filePath: string, projectRoot: s
   // Both the path as written and the path as the disk resolves it must be allowed.
   // What the players undid did not happen: the GM may neither read nor change that record.
   if (FILE_TOOLS.has(toolName) && [resolved, real].some((p) => win.basename(p).toLowerCase() === UNDONE_FILE)) return false;
-  const inProject = insideProject(resolved, projectRoot) && insideProject(real, canonical(projectRoot));
+  const inProject = insideProject(resolved, projectRoot, privateDirs) && insideProject(real, canonical(projectRoot), privateDirs.map(canonical));
   if (WRITE_TOOLS.has(toolName)) return inProject;
   if (toolName === "Read" || SEARCH_TOOLS.has(toolName)) {
     return inProject || (isInside(resolved, skillsDir) && isInside(real, canonical(skillsDir)));
@@ -76,18 +77,18 @@ function isContainedPattern(pattern: unknown): boolean {
 }
 
 /** The one decision. Returns null when the call may go ahead, otherwise the reason it may not. */
-function denyReason(toolName: string, input: Record<string, unknown>, projectRoot: string, skillsDir: string): string | null {
+function denyReason(toolName: string, input: Record<string, unknown>, projectRoot: string, skillsDir: string, privateDirs: string[]): string | null {
   if (!ALLOWED_TOOLS.includes(toolName)) return DENIED;
   if (FILE_TOOLS.has(toolName)) {
     const target = input.file_path;
     if (typeof target !== "string" || target.length === 0) return DENIED;
-    return isPathAllowed(toolName, target, projectRoot, skillsDir) ? null : DENIED;
+    return isPathAllowed(toolName, target, projectRoot, skillsDir, privateDirs) ? null : DENIED;
   }
   if (SEARCH_TOOLS.has(toolName)) {
     // A search from the project root would sweep the private folders too, so a folder must be named.
     const target = input.path;
     if (typeof target !== "string" || target.length === 0) return SEARCH_NEEDS_FOLDER;
-    if (!isPathAllowed(toolName, target, projectRoot, skillsDir)) return DENIED;
+    if (!isPathAllowed(toolName, target, projectRoot, skillsDir, privateDirs)) return DENIED;
     if (win.relative(canonical(projectRoot).toLowerCase(), canonical(win.resolve(projectRoot, target)).toLowerCase()) === "") {
       return SEARCH_NEEDS_FOLDER;
     }
@@ -98,9 +99,9 @@ function denyReason(toolName: string, input: Record<string, unknown>, projectRoo
 }
 
 /** Permission callback for the Agent SDK. Only consulted for calls nothing else has decided. */
-export function makeCanUseTool(projectRoot: string, skillsDir: string): CanUseTool {
+export function makeCanUseTool(projectRoot: string, skillsDir: string, privateDirs: string[] = []): CanUseTool {
   return async (toolName, input) => {
-    const reason = denyReason(toolName, input, projectRoot, skillsDir);
+    const reason = denyReason(toolName, input, projectRoot, skillsDir, privateDirs);
     return reason === null ? { behavior: "allow", updatedInput: input } : { behavior: "deny", message: reason };
   };
 }
@@ -109,11 +110,11 @@ export function makeCanUseTool(projectRoot: string, skillsDir: string): CanUseTo
  * PreToolUse hook: the real gate. It runs before every tool call, including ones that
  * allowedTools would auto-approve without asking canUseTool.
  */
-export function makePreToolUseHook(projectRoot: string, skillsDir: string): HookCallback {
+export function makePreToolUseHook(projectRoot: string, skillsDir: string, privateDirs: string[] = []): HookCallback {
   return async (input) => {
     const call = input as { tool_name?: string; tool_input?: unknown };
     const toolInput = (call.tool_input && typeof call.tool_input === "object" ? call.tool_input : {}) as Record<string, unknown>;
-    const reason = denyReason(String(call.tool_name ?? ""), toolInput, projectRoot, skillsDir);
+    const reason = denyReason(String(call.tool_name ?? ""), toolInput, projectRoot, skillsDir, privateDirs);
     return reason === null
       ? { hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: "allow" } }
       : { hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: "deny", permissionDecisionReason: reason } };

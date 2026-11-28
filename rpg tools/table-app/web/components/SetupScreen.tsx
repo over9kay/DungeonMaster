@@ -128,7 +128,7 @@ export function SetupScreen({ state, send, speech }: { state: UiState; send: (ms
                 <div class="saga-confirm" role="alertdialog" aria-label={`Delete ${c.saga}?`}>
                   <p>
                     Are you sure? This deletes <b>{c.saga}</b> with its heroes, chronicle, pictures and transcripts. (The folder is moved to
-                    rpg tools\deleted campaigns, in case you ever want it back.)
+                    the Table's "deleted campaigns" folder, in case you ever want it back.)
                   </p>
                   <button
                     type="button"

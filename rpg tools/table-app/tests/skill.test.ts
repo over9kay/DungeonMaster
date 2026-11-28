@@ -94,6 +94,7 @@ function tableWith(source: ReturnType<typeof findGmSkill> | undefined) {
   const gms: FakeGm[] = [];
   const table = new Table({
     root,
+    dataDir: path.join(root, "rpg tools"),
     skillsDir: "C:\skills",
     settings: { model: null, sendImmediately: false },
     makeGm: (opts) => (gms.push(new FakeGm(opts)), gms.at(-1) as any),
@@ -120,7 +121,7 @@ test("an evening without the skill plays from the backup and tells the players s
   await t.start();
   expect(t.gms[0].opts.useSkill).toBe(false);
   expect(t.gms[0].opts.tableNote).toContain(`# Game Master instructions\n\n${BODY}`);
-  expect(t.notices()).toEqual([expect.objectContaining({ level: "info", text: "The GM skill is not installed on this PC, so the GM plays from the backup copy in rpg tools\GMSkill." })]);
+  expect(t.notices()).toEqual([expect.objectContaining({ level: "info", text: "The GM skill is not installed on this PC, so the GM plays from the Table's backup copy of it." })]);
 });
 
 test("with neither skill nor backup the evening still starts, with a clear warning", async () => {
@@ -128,5 +129,5 @@ test("with neither skill nor backup the evening still starts, with a clear warni
   await t.start();
   expect(t.gms[0].opts.useSkill).toBe(false);
   expect(t.gms[0].opts.tableNote).not.toContain("# Game Master instructions");
-  expect(t.notices()).toEqual([expect.objectContaining({ level: "error", text: expect.stringContaining("Neither the GM skill nor its backup copy") })]);
+  expect(t.notices()).toEqual([expect.objectContaining({ level: "error", text: expect.stringContaining("Neither the GM skill nor the Table's backup copy of it was found") })]);
 });

@@ -1,9 +1,9 @@
 import fs from "node:fs";
 import path from "node:path";
 import type { CampaignInfo } from "../shared/protocol.ts";
+import { TOOLS_FOLDER } from "./config.ts";
 import { parseParty } from "./party.ts";
 
-const TOOLS_FOLDER = "rpg tools";
 const STATE_FILE = "table-state.json";
 
 /** Turns a saga name into a folder name Windows accepts. */
@@ -88,23 +88,35 @@ export function createCampaign(root: string, saga: string, copyHeroesFrom: strin
 const pad = (n: number) => String(n).padStart(2, "0");
 
 /**
- * "Deletes" a campaign by moving its whole folder into `rpg tools/deleted campaigns`, where
- * it no longer shows up at the table but can be brought back by moving it out again.
+ * "Deletes" a campaign by moving its whole folder into `bin` (the Table's "deleted campaigns"),
+ * where it no longer shows up at the table but can be brought back by moving it out again.
  * Only a folder the Table itself lists as a campaign, named exactly, is accepted.
  * Returns where the folder went.
  */
-export function setAsideCampaign(root: string, folder: string, at: Date = new Date()): string {
+export function setAsideCampaign(root: string, folder: string, bin: string, at: Date = new Date(), rename: (from: string, to: string) => void = fs.renameSync): string {
   const known = listCampaigns(root).some((c) => c.folder === folder);
   if (!known || /[\\/]/.test(folder)) throw new Error("not a campaign folder");
-  const bin = path.join(root, TOOLS_FOLDER, "deleted campaigns");
   fs.mkdirSync(bin, { recursive: true });
   const stamp = `${at.getFullYear()}-${pad(at.getMonth() + 1)}-${pad(at.getDate())} ${pad(at.getHours())}${pad(at.getMinutes())}`;
   const base = `${folder} (deleted ${stamp})`;
   let name = base;
   for (let n = 2; fs.existsSync(path.join(bin, name)); n++) name = `${base} (${n})`;
   const dest = path.join(bin, name);
-  // A rename within the same drive: instant, and the folder is never half-moved.
-  fs.renameSync(path.join(root, folder), dest);
+  const source = path.join(root, folder);
+  try {
+    // A rename within the same drive: instant, and the folder is never half-moved.
+    rename(source, dest);
+  } catch (err) {
+    // The campaigns and the Table's data are on different drives: copy first, remove only once the copy is whole.
+    if ((err as NodeJS.ErrnoException).code !== "EXDEV") throw err;
+    try {
+      fs.cpSync(source, dest, { recursive: true, errorOnExist: true, force: false });
+    } catch (copyErr) {
+      fs.rmSync(dest, { recursive: true, force: true });
+      throw copyErr;
+    }
+    fs.rmSync(source, { recursive: true, force: true });
+  }
   return dest;
 }
 

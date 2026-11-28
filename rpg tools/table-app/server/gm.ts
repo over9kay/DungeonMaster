@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { EventEmitter } from "node:events";
 import { query } from "@anthropic-ai/claude-agent-sdk";
 import { ALLOWED_TOOLS, BUILTIN_TOOLS, makeCanUseTool, makePreToolUseHook } from "./permissions.ts";
+import { GM_SKILL } from "./skill.ts";
 import { makeTableToolServer, type PictureHooks } from "./tools/tableTools.ts";
 
 export type QueryFn = typeof query;
@@ -27,6 +28,8 @@ export interface GmEvents {
 export interface GmOptions {
   projectRoot: string;
   skillsDir: string;
+  /** Folders the GM may never touch even inside projectRoot (the Table's program and data folders). */
+  privateDirs?: string[];
   tableNote: string;
   /** False when the GM skill is not installed: its text is then part of tableNote, and no skill is asked for. */
   useSkill?: boolean;
@@ -46,7 +49,6 @@ export interface GmOptions {
   drawPicture?: PictureHooks["drawPicture"];
 }
 
-const GM_SKILL = "barbarians-of-lemuria-dungeon-master";
 const LIMIT_SENTENCE = "The Claude usage limit is reached. Everything is saved; continue when the limit resets.";
 const PAID_KEY_SENTENCE =
   "The Table stopped because Claude would have run on a paid API key instead of this PC's Claude login. Nothing was sent.";
@@ -140,8 +142,8 @@ export class GmSession extends EventEmitter<GmEvents> {
         ...(this.opts.useSkill === false ? {} : { skills: [GM_SKILL] }),
         tools: BUILTIN_TOOLS,
         allowedTools: ALLOWED_TOOLS,
-        canUseTool: makeCanUseTool(this.opts.projectRoot, this.opts.skillsDir),
-        hooks: { PreToolUse: [{ hooks: [makePreToolUseHook(this.opts.projectRoot, this.opts.skillsDir)] }] },
+        canUseTool: makeCanUseTool(this.opts.projectRoot, this.opts.skillsDir, this.opts.privateDirs),
+        hooks: { PreToolUse: [{ hooks: [makePreToolUseHook(this.opts.projectRoot, this.opts.skillsDir, this.opts.privateDirs)] }] },
         mcpServers: {
           table: makeTableToolServer({
             paint: this.opts.paint,

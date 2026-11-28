@@ -121,3 +121,31 @@ test("a folder link inside a campaign cannot lead into the app's folder", () => 
   expect(isPathAllowed("Write", path.join(root, "Saga", "link", "new.txt"), root, SK)).toBe(false);
   expect(isPathAllowed("Write", path.join(root, "Saga", "party.md"), root, SK)).toBe(true);
 });
+
+test("the Table's own folders are off limits even when they lie inside the campaigns folder", () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "table-private-"));
+  const data = path.join(root, "Lemuria Data");
+  fs.mkdirSync(data);
+  fs.writeFileSync(path.join(data, "cloudflare.env"), "x");
+  fs.mkdirSync(path.join(root, "Saga"));
+  fs.symlinkSync(data, path.join(root, "Saga", "link"), "junction");
+  const priv = [data];
+  for (const tool of ["Read", "Write", "Edit", "Glob", "Grep"]) {
+    expect(isPathAllowed(tool, path.join(data, "cloudflare.env"), root, SK, priv)).toBe(false);
+    expect(isPathAllowed(tool, data, root, SK, priv)).toBe(false);
+    expect(isPathAllowed(tool, path.join(root, "Saga", "link", "cloudflare.env"), root, SK, priv)).toBe(false);
+    expect(isPathAllowed(tool, path.join(root, "LEMURIA DATA", "settings.json"), root, SK, priv)).toBe(false);
+  }
+  expect(isPathAllowed("Write", path.join(root, "Saga", "party.md"), root, SK, priv)).toBe(true);
+});
+
+test("the permission callback and hook pass the private folders on", async () => {
+  const data = "C:\\Users\\Kay\\AppData\\Roaming\\Lemuria Table";
+  const root = "C:\\Users\\Kay\\AppData\\Roaming";
+  const can = makeCanUseTool(root, SK, [data]);
+  expect(await can("Read", { file_path: data + "\\azure.env" }, opts)).toMatchObject({ behavior: "deny" });
+  expect(await can("Read", { file_path: root + "\\Saga\\party.md" }, opts)).toMatchObject({ behavior: "allow" });
+  const hook = makePreToolUseHook(root, SK, [data]);
+  const out = (await hook({ tool_name: "Read", tool_input: { file_path: data + "\\azure.env" } } as any, undefined, opts)) as any;
+  expect(out.hookSpecificOutput.permissionDecision).toBe("deny");
+});
