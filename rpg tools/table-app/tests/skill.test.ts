@@ -69,7 +69,7 @@ test("with the backup, the GM's notes carry the instructions themselves and say 
 test("the GM asks Claude for the skill only when it is installed", async () => {
   const calls: any[] = [];
   const fn = ((params: any) => (calls.push(params), (async function* () {})())) as unknown as QueryFn;
-  const base = { projectRoot: "C:\P", skillsDir: "C:\S", tableNote: "NOTE", queryFn: fn };
+  const base = { projectRoot: "C:\\P", skillsDir: "C:\\S", tableNote: "NOTE", queryFn: fn };
   await new GmSession(base).send("a");
   await new GmSession({ ...base, useSkill: true }).send("a");
   await new GmSession({ ...base, useSkill: false }).send("a");
@@ -95,7 +95,7 @@ function tableWith(source: ReturnType<typeof findGmSkill> | undefined) {
   const table = new Table({
     root,
     dataDir: path.join(root, "rpg tools"),
-    skillsDir: "C:\skills",
+    skillsDir: "C:\\skills",
     settings: { model: null, sendImmediately: false },
     makeGm: (opts) => (gms.push(new FakeGm(opts)), gms.at(-1) as any),
     broadcast: (msg) => sent.push(structuredClone(msg)),

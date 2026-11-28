@@ -10,6 +10,8 @@ export interface SpeechPlace {
   python: string;
   codeDir: string;
   voicesDir?: string;
+  /** Where its models are downloaded to (an add-on's own folder); absent: the usual Hugging Face cache. */
+  modelsDir?: string;
 }
 
 export interface SpeechDeps {
@@ -171,7 +173,10 @@ export class SpeechService extends EventEmitter<{ status: [status: SpeechStatus,
     this.set("loading", REASON.loading);
     let proc: ReturnType<SpeechDeps["spawn"]>;
     try {
-      proc = this.deps.spawn(where.python, ["service.py", "--parent-pid", String(process.pid)], where.codeDir, where.voicesDir ? { LEMURIA_VOICES: where.voicesDir } : {});
+      proc = this.deps.spawn(where.python, ["service.py", "--parent-pid", String(process.pid)], where.codeDir, {
+        ...(where.voicesDir ? { LEMURIA_VOICES: where.voicesDir } : {}),
+        ...(where.modelsDir ? { HF_HOME: where.modelsDir } : {}),
+      });
     } catch {
       return this.onExit(generation, where);
     }

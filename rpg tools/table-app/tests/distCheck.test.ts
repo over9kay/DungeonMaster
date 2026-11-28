@@ -11,9 +11,11 @@ const put = (rel: string, text = "x") => {
   fs.writeFileSync(path.join(app, rel), text);
 };
 
-beforeEach(() => {
+beforeEach(() => goodBuild());
+
+/** A fresh folder holding what a good build holds. */
+function goodBuild() {
   app = fs.mkdtempSync(path.join(os.tmpdir(), "dist-check-"));
-  // What a good build holds.
   put("package.json", "{}");
   put("build/electron-main.mjs");
   put("build/server.mjs");
@@ -26,7 +28,7 @@ beforeEach(() => {
   put("node_modules/@anthropic-ai/claude-agent-sdk-win32-x64/claude.exe");
   put("node_modules/some-package/config.json");
   put("node_modules/some-package/index.d.ts");
-});
+}
 
 test("a good build passes", () => {
   expect(checkTree(app)).toEqual([]);
@@ -53,9 +55,12 @@ test("anything private or not meant for the installer is refused", () => {
     "node_modules/@openai/codex/bin/codex.js",
     "node_modules/x/secret.pdf",
   ]) {
+    // Every case starts from a good build, so only this one added file can be the problem found.
+    goodBuild();
     put(bad);
-    expect(checkTree(app).length, bad).toBeGreaterThan(0);
-    fs.rmSync(path.join(app, bad.split("/")[0]), { recursive: true, force: true });
+    const problems = checkTree(app);
+    expect(problems.length, bad).toBe(1);
+    expect(bad.toLowerCase().startsWith(problems[0].replace(/^[^:]+: /, "").toLowerCase()), `${bad} -> ${problems[0]}`).toBe(true);
   }
 });
 

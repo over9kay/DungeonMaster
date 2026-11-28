@@ -7,7 +7,7 @@ import { PictureError, type PictureRequest } from "./cloudflare.ts";
 export type { PictureSource } from "../../shared/protocol.ts";
 
 export interface LocalDeps {
-  spawn: (command: string, args: string[], cwd: string) => { on(event: "exit", cb: () => void): void; kill(): void };
+  spawn: (command: string, args: string[], cwd: string, env?: Record<string, string>) => { on(event: "exit", cb: () => void): void; kill(): void };
   fetch: typeof fetch;
   exists: (path: string) => boolean;
   sleep: (ms: number) => Promise<void>;
@@ -15,12 +15,12 @@ export interface LocalDeps {
 
 const defaultDeps: LocalDeps = {
   // The service is told this process's id and ends itself when this process ends.
-  spawn: (command, args, cwd) => {
+  spawn: (command, args, cwd, extraEnv = {}) => {
     const child = nodeSpawn(command, args, {
       cwd,
       stdio: "ignore",
       windowsHide: true,
-      env: { ...process.env, PYTHONIOENCODING: "utf-8", HF_HUB_DISABLE_SYMLINKS_WARNING: "1", HF_HUB_DISABLE_PROGRESS_BARS: "1" },
+      env: { ...process.env, PYTHONIOENCODING: "utf-8", HF_HUB_DISABLE_SYMLINKS_WARNING: "1", HF_HUB_DISABLE_PROGRESS_BARS: "1", ...extraEnv },
     });
     // A program that cannot even be started counts as one that ended; it must never crash the Table.
     return {
@@ -63,17 +63,17 @@ export class LocalPainter {
   private readonly deps: LocalDeps;
   private proc: ReturnType<LocalDeps["spawn"]> | null = null;
   private starting: Promise<void> | null = null;
-  private readonly locate: (() => { python: string; codeDir: string } | null) | null;
+  private readonly locate: (() => { python: string; codeDir: string; modelsDir?: string } | null) | null;
 
   /** `locate` finds the installed add-on; without it, the old hand-made `.venv` in `dir` is used. */
-  constructor(opts: { dir: string; port: number; deps?: Partial<LocalDeps>; locate?: () => { python: string; codeDir: string } | null }) {
+  constructor(opts: { dir: string; port: number; deps?: Partial<LocalDeps>; locate?: () => { python: string; codeDir: string; modelsDir?: string } | null }) {
     this.dir = opts.dir;
     this.base = `http://127.0.0.1:${opts.port}`;
     this.deps = { ...defaultDeps, ...opts.deps };
     this.locate = opts.locate ?? null;
   }
 
-  private located(): { python: string; codeDir: string } | null {
+  private located(): { python: string; codeDir: string; modelsDir?: string } | null {
     if (this.locate) return this.locate();
     const python = path.win32.join(this.dir, ".venv", "Scripts", "python.exe");
     return this.deps.exists(python) ? { python, codeDir: this.dir } : null;
@@ -118,7 +118,7 @@ export class LocalPainter {
     if (!where) throw new PictureError(MESSAGE.notInstalled);
     let proc: ReturnType<LocalDeps["spawn"]>;
     try {
-      proc = this.deps.spawn(where.python, ["service.py", "--parent-pid", String(process.pid)], where.codeDir);
+      proc = this.deps.spawn(where.python, ["service.py", "--parent-pid", String(process.pid)], where.codeDir, where.modelsDir ? { HF_HOME: where.modelsDir } : {});
     } catch {
       throw new PictureError(MESSAGE.noStart);
     }

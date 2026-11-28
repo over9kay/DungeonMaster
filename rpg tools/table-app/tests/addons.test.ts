@@ -11,6 +11,7 @@ test("an add-on installed from the window is used first", () => {
     python: `${ADDONS}\\speech\\venv\\Scripts\\python.exe`,
     codeDir: `${PROGRAM}\\speech`,
     voicesDir: `${ADDONS}\\speech\\voices`,
+    modelsDir: `${ADDONS}\\speech\\models`,
     where: "addon",
   });
 });
@@ -30,6 +31,7 @@ test("pictures have their code in pictures-local and no voices", () => {
   expect(locateAddon("pictures", { addons: ADDONS, program: PROGRAM, exists })).toEqual({
     python: `${ADDONS}\\pictures\\venv\\Scripts\\python.exe`,
     codeDir: `${PROGRAM}\\pictures-local`,
+    modelsDir: `${ADDONS}\\pictures\\models`,
     where: "addon",
   });
   expect(locateAddon("pictures", { addons: ADDONS, program: PROGRAM, exists: has(`${PROGRAM}\\pictures-local\\.venv\\Scripts\\python.exe`) })?.where).toBe("program");

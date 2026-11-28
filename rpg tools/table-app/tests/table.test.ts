@@ -1297,7 +1297,7 @@ test("Quit saves the evening, says goodbye to every window and ends the program"
   const table = new Table({
     root,
     dataDir: path.join(root, "rpg tools"),
-    skillsDir: "C:\skills",
+    skillsDir: "C:\\skills",
     settings: { model: null, sendImmediately: false },
     makeGm: (opts) => {
       const gm = new FakeGm(opts);

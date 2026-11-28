@@ -17,6 +17,8 @@ export interface Located {
   codeDir: string;
   /** Speech only: the folder with the Piper voices. */
   voicesDir?: string;
+  /** Installed from the window: its downloaded models live here too, so removing it frees them. */
+  modelsDir?: string;
   /** "addon": installed from the window; "program": made by hand in the program folder (the old way). */
   where: "addon" | "program";
 }
@@ -33,7 +35,7 @@ export function locateAddon(id: AddonId, opts: { addons: string; program: string
   const dir = addonDir(opts.addons, id);
   const python = win.join(dir, "venv", "Scripts", "python.exe");
   if (exists(win.join(dir, MARKER)) && exists(python)) {
-    return { python, codeDir, ...(id === "speech" ? { voicesDir: win.join(dir, "voices") } : {}), where: "addon" };
+    return { python, codeDir, ...(id === "speech" ? { voicesDir: win.join(dir, "voices") } : {}), modelsDir: win.join(dir, "models"), where: "addon" };
   }
   const old = win.join(codeDir, ".venv", "Scripts", "python.exe");
   if (exists(old)) return { python: old, codeDir, ...(id === "speech" ? { voicesDir: win.join(codeDir, "voices") } : {}), where: "program" };

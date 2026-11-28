@@ -327,7 +327,7 @@ test("pictures installed from the window run their own Python with the code from
   const spawns: { command: string; cwd: string }[] = [];
   let place: { python: string; codeDir: string } | null = null;
   const painter = new LocalPainter({
-    dir: "C:\app\pictures-local",
+    dir: "C:\\app\\pictures-local",
     port: 4750,
     locate: () => place,
     deps: {
@@ -339,8 +339,8 @@ test("pictures installed from the window run their own Python with the code from
   });
   expect(painter.installed).toBe(false);
   await expect(painter.generate(req())).rejects.toThrow("Pictures on this PC are not installed.");
-  place = { python: "C:\addons\pictures\venv\Scripts\python.exe", codeDir: "C:\app\pictures-local" };
+  place = { python: "C:\\addons\\pictures\\venv\\Scripts\\python.exe", codeDir: "C:\\app\\pictures-local" };
   expect(painter.installed).toBe(true);
   await painter.generate(req());
-  expect(spawns).toEqual([{ command: "C:\addons\pictures\venv\Scripts\python.exe", cwd: "C:\app\pictures-local" }]);
+  expect(spawns).toEqual([{ command: "C:\\addons\\pictures\\venv\\Scripts\\python.exe", cwd: "C:\\app\\pictures-local" }]);
 });
