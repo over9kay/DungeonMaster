@@ -34,8 +34,9 @@ function runCodex(bin: string): CodexDeps["run"] {
       let output = "";
       let timedOut = false;
       // Codex is a Node program: it is run with the same Node the Table runs on. No shell is
-      // involved, so nothing in the picture's description can be read as a command.
-      const child = spawn(process.execPath, [bin, ...args], { cwd, windowsHide: true, stdio: ["ignore", "pipe", "pipe"] });
+      // involved, so nothing in the picture's description can be read as a command. In the window,
+      // process.execPath is the window program; ELECTRON_RUN_AS_NODE makes it run as plain Node.
+      const child = spawn(process.execPath, [bin, ...args], { cwd, windowsHide: true, stdio: ["ignore", "pipe", "pipe"], env: { ...process.env, ELECTRON_RUN_AS_NODE: "1" } });
       const keep = (chunk: Buffer) => {
         if (output.length < 200_000) output += chunk.toString("utf8");
       };

@@ -392,6 +392,11 @@ export class Table {
     }
   }
 
+  /** The program is closing: the running evening is saved and its GM stopped. */
+  close(): void {
+    this.endEvening();
+  }
+
   private endEvening(): void {
     if (!this.evening) return;
     this.evening.store.flush();

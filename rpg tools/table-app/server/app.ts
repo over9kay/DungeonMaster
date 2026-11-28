@@ -1,0 +1,332 @@
+import { spawn } from "node:child_process";
+import fs from "node:fs";
+import http from "node:http";
+import path from "node:path";
+import express from "express";
+import { WebSocket, WebSocketServer } from "ws";
+import type { ClientMsg, ServerMsg } from "../shared/protocol.ts";
+import { migrateLegacy } from "./campaigns.ts";
+import os from "node:os";
+import { LOCAL_PICTURES_DIR, LOCAL_PICTURES_PORT, PORT, PROGRAM, SKILLS_DIR, SPEECH_DIR, SPEECH_PORT, loadSettings, saveSettings, type Settings } from "./config.ts";
+import { migrateToAppData } from "./dataMigration.ts";
+import { legacyCampaignsFolder, resolvePaths } from "./paths.ts";
+import { LocalPainter, SwitchingPainter } from "./pictures/localPainter.ts";
+import { CodexPainter } from "./pictures/codexPainter.ts";
+import { VoiceRouter } from "./voices.ts";
+import { AzureVoice, readAzureKey } from "./azureVoice.ts";
+import { query } from "@anthropic-ai/claude-agent-sdk";
+import { GmModels, fetchAccount, fetchModels } from "./models.ts";
+import { Accounts, checkChatgpt, checkClaude } from "./accounts.ts";
+import { SpeechService } from "./speechService.ts";
+import { CloudflarePainter, readKey } from "./pictures/cloudflare.ts";
+import { resolvePicture } from "./pictures/files.ts";
+import { GmSession } from "./gm.ts";
+import { findGmSkill } from "./skill.ts";
+import { isLocalHost, isLocalOrigin } from "./origin.ts";
+import { acquireLock, listenOnPort, releaseLock } from "./instance.ts";
+import { Table } from "./table.ts";
+import type { AppPaths } from "./paths.ts";
+
+export interface StartOptions {
+  /** Called when Quit is pressed in the window, after the evening is saved and the windows said goodbye. */
+  onQuit: () => void;
+}
+
+export interface RunningTable {
+  url: string;
+  paths: AppPaths;
+  /** Saves the evening, stops speech and pictures on this PC, closes the server and frees the lock. */
+  shutdown: () => Promise<void>;
+}
+
+/** Thrown when another Table is already running on this PC. */
+export class AlreadyRunning extends Error {}
+
+/** Starts the Table: the server, its helpers and the GM. Used by the browser launcher and by the window. */
+export async function startTable(opts: StartOptions): Promise<RunningTable> {
+
+  // The GM runs on the Claude login of this PC, never on a paid API key.
+  delete process.env.ANTHROPIC_API_KEY;
+
+  // The SDK warns that our tool list auto-approves before its permission callback; the pre-tool
+  // hook in permissions.ts is the real gate, so that one warning is noise in the launcher window.
+  process.removeAllListeners("warning");
+  process.on("warning", (w) => {
+    if ((w as NodeJS.ErrnoException).code !== "CLAUDE_SDK_CAN_USE_TOOL_SHADOWED") console.warn(`${w.name}: ${w.message}`);
+  });
+
+  // Where the program, the Table's own data and the campaigns are (see paths.ts).
+  const paths = resolvePaths({ program: PROGRAM, env: process.env, home: os.homedir() });
+  // Two Tables at once would write the same campaign files.
+  const lockFile = path.join(paths.appData, "table.lock");
+  if (!acquireLock(lockFile)) throw new AlreadyRunning("The Table is already running on this PC.");
+  try {
+    // The first start after the update: settings, keys and undo copies come over from the old places.
+    const copied = migrateToAppData(paths, legacyCampaignsFolder(PROGRAM));
+    if (copied.length) console.log(`Copied into the Table's data folder: ${copied.join(", ")}.`);
+  } catch (e) {
+    console.error("Could not copy the old settings into the Table's data folder:", e);
+  }
+  console.log(`Campaigns: ${paths.campaigns}`);
+  console.log(`The Table's own data: ${paths.appData}`);
+  fs.mkdirSync(paths.campaigns, { recursive: true });
+  const save = (change: Partial<Settings>) => saveSettings(change, paths.settingsFile);
+
+  const FIRST_SAGA = "The Dreamwine of Urceb";
+  const migrated = migrateLegacy(paths.campaigns, FIRST_SAGA);
+  if (migrated) console.log(`Moved the original campaign into "${migrated}".`);
+
+  const settings = loadSettings(paths.settingsFile);
+  // Pictures come from Cloudflare's free tier, from this PC's graphics card, or from Cloudflare
+  // first and this PC when that fails. The choice is made in the window and remembered.
+  const localPainter = new LocalPainter({ dir: LOCAL_PICTURES_DIR, port: LOCAL_PICTURES_PORT });
+  const CLOUDFLARE_ENV = paths.cloudflareEnv;
+  const AZURE_ENV = paths.azureEnv;
+  const CODEX_BIN = path.join(PROGRAM, "node_modules", "@openai", "codex", "bin", "codex.js");
+  const codexPainter = new CodexPainter({ bin: CODEX_BIN });
+  const painter = new SwitchingPainter({
+    source: settings.pictures,
+    // The key file is read on every picture, so filling it in needs no restart.
+    cloud: new CloudflarePainter({ key: () => readKey(CLOUDFLARE_ENV) }),
+    local: localPainter,
+    // The best pictures, slowly: OpenAI's Codex on this PC's ChatGPT sign-in.
+    chat: codexPainter,
+    onSource: (pictures) => save({ pictures }),
+  });
+
+  // Speech: a local Python service for listening and for the narrator's voices.
+  const speech = new SpeechService({ dir: SPEECH_DIR, port: SPEECH_PORT });
+  const azureVoice = new AzureVoice({ key: () => readAzureKey(AZURE_ENV), usageFile: paths.azureUsage });
+  const voiceRouter = new VoiceRouter({
+    chosen: settings.voices,
+    onChange: (voices) => save({ voices }),
+    piper: speech,
+    // Natural-sounding voices from Microsoft Azure's free tier, offered once azure.env is filled in.
+    online: azureVoice,
+    onProblem: (text) => table.tell(text),
+  });
+
+  // Which Claude model plays the GM: chosen in the window, changeable while playing, remembered.
+  const gmModels = new GmModels({ chosen: settings.model, onChange: (model) => save({ model }) });
+
+  /** What "codex login status" prints. The sign-in file itself is never read. */
+  function codexLoginStatus(): Promise<string> {
+    return new Promise((resolve, reject) => {
+      let out = "";
+      // In the window, process.execPath is the window program; ELECTRON_RUN_AS_NODE makes it plain Node.
+      const child = spawn(process.execPath, [CODEX_BIN, "login", "status"], { windowsHide: true, stdio: ["ignore", "pipe", "pipe"], env: { ...process.env, ELECTRON_RUN_AS_NODE: "1" } });
+      const keep = (chunk: Buffer) => {
+        if (out.length < 4000) out += chunk.toString("utf8");
+      };
+      child.stdout.on("data", keep);
+      child.stderr.on("data", keep);
+      const timer = setTimeout(() => child.kill(), 15_000);
+      child.once("error", (e) => (clearTimeout(timer), reject(e)));
+      child.once("exit", () => (clearTimeout(timer), resolve(out)));
+    });
+  }
+
+  // The "Accounts & keys" page: the two sign-ins, the two keys, and what runs on this PC.
+  const accounts = new Accounts({
+    cloudflareFile: CLOUDFLARE_ENV,
+    azureFile: AZURE_ENV,
+    claude: () => checkClaude(() => fetchAccount(query)),
+    chatgpt: () => checkChatgpt(codexPainter.installed, codexLoginStatus),
+    azureUsage: () => azureVoice.usage(),
+    thisPc: () => ({ pictures: localPainter.installed, speech: speech.status === "ready" || speech.status === "loading" }),
+    onChange: async (service) => {
+      if (service === "cloudflare") return table.announcePictures();
+      await voiceRouter.refresh();
+      table.announceVoices();
+    },
+  });
+
+  const sockets = new Set<WebSocket>();
+  const table = new Table({
+    root: paths.campaigns,
+    dataDir: paths.appData,
+    privateDirs: paths.privateDirs,
+    skillsDir: SKILLS_DIR,
+    settings,
+    makeGm: (opts) => new GmSession(opts),
+    painter,
+    voices: voiceRouter,
+    models: gmModels,
+    accounts,
+    // The installed GM skill, or the Table's backup copy of it.
+    gmSkill: () => findGmSkill(SKILLS_DIR, paths.skillBackup),
+    quit: () => {
+      console.log("Quit was pressed. Goodbye.");
+      // A moment for the goodbye to reach the windows.
+      setTimeout(() => opts.onQuit(), 400);
+    },
+    broadcast: (msg: ServerMsg) => {
+      const data = JSON.stringify(msg);
+      for (const s of sockets) if (s.readyState === WebSocket.OPEN) s.send(data);
+    },
+  });
+  // Claude is asked which models this login offers; until it answers a built-in list is shown.
+  void fetchModels(query)
+    .then((list) => {
+      gmModels.setList(list);
+      table.announceModels();
+    })
+    .catch((e) => console.error("Could not ask Claude for its list of models:", e instanceof Error ? e.message : e));
+
+  const app = express();
+  // The port is known once the server listens; requests only arrive after that.
+  let port = PORT;
+  app.use((req, res, next) => {
+    if (!isLocalHost(req.headers.host, port)) return void res.status(403).end();
+    next();
+  });
+  // ---- speech: a local Python service, reached only through this server ----
+  speech.on("status", (status, reason) => {
+    console.log(status === "ready" ? "Speech is ready." : `Speech: ${reason}`);
+    table.setSpeech({ status, reason });
+    // Which voices exist is only known once the speech service answers.
+    if (status === "ready") void refreshVoices(5);
+  });
+  /** Asks for the list of voices, and asks again a few times if it does not come. */
+  async function refreshVoices(triesLeft: number): Promise<void> {
+    await voiceRouter.refresh();
+    table.announceVoices();
+    if (voiceRouter.info().options.length === 0 && triesLeft > 1) setTimeout(() => void refreshVoices(triesLeft - 1), 5000).unref();
+  }
+  speech.start();
+  table.setSpeech({ status: speech.status, reason: speech.reason });
+  const stopSpeech = () => {
+    speech.stop();
+    localPainter.stop();
+  };
+  process.on("exit", stopSpeech);
+  process.on("exit", () => releaseLock(lockFile));
+
+  const api = express.Router();
+  api.use((req, res, next) => {
+    // Only the Table's own page may use speech.
+    if (!isLocalOrigin(req.headers.origin, port)) return void res.status(403).json({ error: "local only" });
+    next();
+  });
+  api.post("/speak", express.json({ limit: "10kb" }), async (req, res) => {
+    const text = typeof req.body?.text === "string" ? req.body.text.trim().slice(0, 600) : "";
+    const lang = req.body?.lang;
+    if (!text || (lang !== "de" && lang !== "en")) return void res.status(400).json({ error: "bad request" });
+    try {
+      // "voice" lets the window play one sentence with a voice before it is chosen.
+      const wav = await voiceRouter.speak(text, lang, typeof req.body?.voice === "string" ? req.body.voice : undefined);
+      res.type("audio/wav").send(Buffer.from(wav));
+    } catch {
+      res.status(503).json({ error: speech.reason || "Speech is not available right now." });
+    }
+  });
+  api.post("/transcribe", express.raw({ type: () => true, limit: "5mb" }), async (req, res) => {
+    const body = req.body;
+    if (!Buffer.isBuffer(body) || body.length === 0) return void res.status(400).json({ error: "bad request" });
+    try {
+      const result = await speech.transcribe(body, String(req.headers["content-type"] ?? "audio/webm"), table.speechHints());
+      res.json({ text: result.text });
+    } catch {
+      res.status(503).json({ error: speech.reason || "Speech is not available right now." });
+    }
+  });
+  app.use("/api", api);
+
+  // Pictures of the running campaign only, and only picture files.
+  app.get(/^\/pictures(\/.*)$/, (req, res) => {
+    const dir = table.campaignDir;
+    const file = dir ? resolvePicture(dir, req.path.slice("/pictures".length)) : null;
+    if (!file || !fs.existsSync(file)) return void res.status(404).end();
+    // Maps are SVG. They are only ever shown as pictures; the sandbox makes sure one opened by
+    // itself in a tab could not run anything either.
+    res.set({ "Cache-Control": "private, max-age=3600", "Content-Security-Policy": "sandbox; default-src 'none'; style-src 'unsafe-inline'", "X-Content-Type-Options": "nosniff" }).sendFile(file);
+  });
+
+  const dist = path.join(PROGRAM, "dist");
+  app.use(express.static(dist));
+  app.get("/", (_req, res) => {
+    res.status(404).type("text/plain").send("The window has not been built yet. Run: npm run build");
+  });
+
+  const server = http.createServer(app);
+  const wss = new WebSocketServer({ noServer: true });
+  server.on("upgrade", (req, socket, head) => {
+    const ok = req.url === "/ws" && isLocalHost(req.headers.host, port) && isLocalOrigin(req.headers.origin, port);
+    if (!ok) return void socket.destroy();
+    wss.handleUpgrade(req, socket, head, (ws) => wss.emit("connection", ws, req));
+  });
+
+  // Messages are handled one at a time so two quick clicks cannot overlap.
+  let queue: Promise<void> = Promise.resolve();
+  wss.on("connection", (ws) => {
+    sockets.add(ws);
+    ws.send(JSON.stringify(table.snapshot()));
+    ws.on("close", () => sockets.delete(ws));
+    ws.on("message", (data) => {
+      let msg: ClientMsg;
+      try {
+        msg = JSON.parse(String(data));
+      } catch {
+        return;
+      }
+      if (!msg || typeof msg.type !== "string") return;
+      // A reply can take minutes; sending a round must not block later messages such as "stop".
+      if (msg.type === "sendRound" || msg.type === "startEvening" || msg.type === "getAccounts" || msg.type === "saveKey" || msg.type === "removeKey") {
+        void table.handle(msg).catch((e) => console.error("table error:", e));
+      } else {
+        queue = queue.then(() => table.handle(msg)).catch((e) => console.error("table error:", e));
+      }
+    });
+  });
+
+  // Watch the active campaign's party.md so sheets and lane numbers stay live.
+  let watched = "";
+  let lastStamp = 0;
+  const watcher = setInterval(() => {
+    const dir = table.campaignDir;
+    if (!dir) return void (watched = "");
+    const file = path.join(dir, "party.md");
+    let stamp = 0;
+    try {
+      stamp = fs.statSync(file).mtimeMs;
+    } catch {
+      stamp = 0;
+    }
+    if (file !== watched) {
+      watched = file;
+      lastStamp = stamp;
+      return;
+    }
+    if (stamp !== lastStamp) {
+      lastStamp = stamp;
+      table.onPartyFileChanged();
+    }
+  }, 400);
+
+  try {
+    port = await listenOnPort(server, PORT);
+  } catch (e) {
+    stopSpeech();
+    releaseLock(lockFile);
+    throw e;
+  }
+  const url = `http://localhost:${port}`;
+  console.log(`The Lemuria Table is running at ${url}`);
+
+  let closed = false;
+  return {
+    url,
+    paths,
+    shutdown: async () => {
+      if (closed) return;
+      closed = true;
+      // The evening is saved before anything ends.
+      table.close();
+      clearInterval(watcher);
+      stopSpeech();
+      for (const s of sockets) s.terminate();
+      await new Promise<void>((resolve) => server.close(() => resolve()));
+      releaseLock(lockFile);
+    },
+  };
+}
