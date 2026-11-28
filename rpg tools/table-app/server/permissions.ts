@@ -13,6 +13,8 @@ const FILE_TOOLS = new Set(["Read", "Write", "Edit"]);
 const SEARCH_TOOLS = new Set(["Glob", "Grep"]);
 const WRITE_TOOLS = new Set(["Write", "Edit"]);
 const DENIED = "Not available at the table.";
+/** The Table's record of what the players took back (see history.ts). */
+const UNDONE_FILE = "undone.md";
 const SEARCH_NEEDS_FOLDER =
   "Not available at the table. Search inside one folder: pass `path` set to the campaign folder (or the skill's folder), and keep the pattern inside it.";
 
@@ -56,6 +58,8 @@ export function isPathAllowed(toolName: string, filePath: string, projectRoot: s
   const resolved = win.resolve(projectRoot, filePath);
   const real = canonical(resolved);
   // Both the path as written and the path as the disk resolves it must be allowed.
+  // What the players undid did not happen: the GM may neither read nor change that record.
+  if (FILE_TOOLS.has(toolName) && [resolved, real].some((p) => win.basename(p).toLowerCase() === UNDONE_FILE)) return false;
   const inProject = insideProject(resolved, projectRoot) && insideProject(real, canonical(projectRoot));
   if (WRITE_TOOLS.has(toolName)) return inProject;
   if (toolName === "Read" || SEARCH_TOOLS.has(toolName)) {

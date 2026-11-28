@@ -2,6 +2,17 @@ import fs from "node:fs";
 import path from "node:path";
 import type { ChatItem, Lane } from "../shared/protocol.ts";
 
+/** A point the table can go back to: the end of one finished GM turn. */
+export interface Checkpoint {
+  id: string;
+  /** How many chat items there were when the turn ended. */
+  chatCount: number;
+  /** The GM's own id of its last message of that turn: its memory is cut back to there. */
+  sessionAt: string;
+  /** The folder (inside the campaign's undo history) holding the campaign files as they were. */
+  snapshot: string;
+}
+
 export interface EveningState {
   sessionId: string | null;
   lanes: Lane[];
@@ -9,6 +20,9 @@ export interface EveningState {
   /** Relative to the campaign folder, with forward slashes. */
   transcriptFile: string;
   startedAt: string;
+  checkpoints: Checkpoint[];
+  /** Set after going back, until the GM has answered again: where its memory must be cut. */
+  resumeAt: string | null;
 }
 
 const STATE_FILE = "table-state.json";
@@ -41,6 +55,13 @@ export class EveningStore {
         chat: raw.chat,
         transcriptFile: String(raw.transcriptFile ?? ""),
         startedAt: String(raw.startedAt ?? ""),
+        // A file anyone could have edited: only well-formed points are kept.
+        checkpoints: (Array.isArray(raw.checkpoints) ? raw.checkpoints : []).filter(
+          (c: any) =>
+            c && typeof c.id === "string" && Number.isInteger(c.chatCount) && c.chatCount >= 0 && c.chatCount <= raw.chat.length &&
+            typeof c.sessionAt === "string" && /^[0-9a-f-]{8,64}$/i.test(c.sessionAt) && typeof c.snapshot === "string" && /^[A-Za-z0-9-]{1,60}$/.test(c.snapshot),
+        ),
+        resumeAt: typeof raw.resumeAt === "string" && /^[0-9a-f-]{8,64}$/i.test(raw.resumeAt) ? raw.resumeAt : null,
       };
     } catch {
       const stamp = this.now().toISOString().replace(/[:.]/g, "-");
@@ -85,6 +106,8 @@ export class EveningStore {
       chat,
       transcriptFile: `transcripts/${name}`,
       startedAt: d.toISOString(),
+      checkpoints: keep?.checkpoints ?? [],
+      resumeAt: keep?.resumeAt ?? null,
     };
     this.save();
     return this.state;
@@ -132,6 +155,41 @@ export class EveningStore {
     this.state.chat[at] = item;
     this.save();
     return true;
+  }
+
+  addCheckpoint(point: Checkpoint): void {
+    if (!this.state) return;
+    this.state.checkpoints.push(point);
+    this.save();
+  }
+
+  setResumeAt(at: string | null): void {
+    if (!this.state || this.state.resumeAt === at) return;
+    this.state.resumeAt = at;
+    this.save();
+  }
+
+  /**
+   * Goes back to a point: the chat is cut to its length and later points are dropped.
+   * Returns what was cut off and the dropped points. The transcript, which is only ever
+   * added to, gets a line saying so.
+   */
+  rewind(point: Checkpoint): { undone: ChatItem[]; dropped: Checkpoint[] } {
+    if (!this.state) return { undone: [], dropped: [] };
+    const undone = this.state.chat.splice(point.chatCount);
+    const dropped = this.state.checkpoints.filter((c) => c.chatCount > point.chatCount);
+    this.state.checkpoints = this.state.checkpoints.filter((c) => c.chatCount <= point.chatCount);
+    this.state.resumeAt = point.sessionAt;
+    this.save();
+    try {
+      fs.appendFileSync(
+        path.join(this.campaignDir, this.state.transcriptFile),
+        `\n> ⟲ The table went back to an earlier point. The last ${undone.length} message${undone.length === 1 ? "" : "s"} above did not happen; the story continues from before them. (See undone.md.)\n`,
+      );
+    } catch (e) {
+      console.error("Could not write the transcript:", e);
+    }
+    return { undone, dropped };
   }
 
   /** Saves the state now, including a half-written GM item. */

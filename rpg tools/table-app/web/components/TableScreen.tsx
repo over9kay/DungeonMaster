@@ -1,7 +1,9 @@
 import DOMPurify from "dompurify";
+import type { ComponentChildren } from "preact";
 import { marked } from "marked";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { GROUP_LANE, type ChatItem, type ClientMsg, type Lane } from "../../shared/protocol.ts";
+import { pointFor } from "../../shared/goBack.ts";
 import { heroForLane } from "../sheet.ts";
 import { canSend, choosePicture, clearSent, historyIdFor, openSheet, pictureHistory, roundEntries, setRoundText, type HistoryEntry, type UiState } from "../store.ts";
 import { sendsRound } from "../talkKeys.ts";
@@ -21,13 +23,48 @@ function renderMarkdown(text: string): string {
   return DOMPurify.sanitize(marked.parse(text, { async: false, breaks: true, gfm: true }) as string);
 }
 
-function GmMessage({ item }: { item: Extract<ChatItem, { kind: "gm" }> }) {
+function GmMessage({ item, back }: { item: Extract<ChatItem, { kind: "gm" }>; back?: ComponentChildren }) {
   const html = useMemo(() => renderMarkdown(item.text), [item.text]);
   return (
     <article class={`msg msg-gm ${item.done ? "" : "is-writing"}`}>
-      <div class="msg-who">GM</div>
+      <div class="msg-who">GM {back}</div>
       <div class="msg-body prose" dangerouslySetInnerHTML={{ __html: html }} />
     </article>
+  );
+}
+
+/**
+ * "Go back to here" on a chat message, with its question. Going back undoes everything after
+ * the message, so it is asked for twice; the safe answer has the focus.
+ */
+function GoBack({ asking, players, busy, onAsk, onCancel, onGo }: { asking: boolean; players: boolean; busy: boolean; onAsk: () => void; onCancel: () => void; onGo: () => void }) {
+  const stay = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (asking) stay.current?.focus();
+  }, [asking]);
+  if (!asking) {
+    return (
+      <button
+        type="button"
+        class="go-back"
+        disabled={busy}
+        title={busy ? "Wait until the GM has finished (or press Stop)" : players ? "Go back to just before this was sent: everything from here on is undone" : "Go back to this point: everything after it is undone"}
+        onClick={onAsk}
+      >
+        ↶ Go back to here
+      </button>
+    );
+  }
+  return (
+    <span class="go-back-ask" role="alertdialog" aria-label="Go back to this point?">
+      {players ? "Go back to before this was sent? It and everything after it is undone." : "Go back to this point? Everything after it is undone."}
+      <button type="button" class="btn btn-small btn-danger" disabled={busy} onClick={onGo}>
+        Yes, go back
+      </button>
+      <button type="button" class="btn btn-small" ref={stay} onClick={onCancel}>
+        No
+      </button>
+    </span>
   );
 }
 
@@ -161,7 +198,23 @@ function PicturePanel({ history, shown, onChoose, onZoom }: { history: HistoryEn
   );
 }
 
-function Chat({ state, onZoom }: { state: UiState; onZoom: (id: string) => void }) {
+function Chat({ state, onZoom, onGoBack }: { state: UiState; onZoom: (id: string) => void; onGoBack: (id: string) => void }) {
+  /** The message whose "go back?" question is showing. */
+  const [asking, setAsking] = useState<string | null>(null);
+  const backFor = (item: ChatItem) =>
+    pointFor(state.chat, state.points, item.id) === null ? null : (
+      <GoBack
+        asking={asking === item.id}
+        players={item.kind === "players"}
+        busy={state.busy}
+        onAsk={() => setAsking(item.id)}
+        onCancel={() => setAsking(null)}
+        onGo={() => {
+          setAsking(null);
+          onGoBack(item.id);
+        }}
+      />
+    );
   const box = useRef<HTMLDivElement>(null);
   const stick = useRef(true);
   const lastItem = state.chat.at(-1);
@@ -184,7 +237,7 @@ function Chat({ state, onZoom }: { state: UiState; onZoom: (id: string) => void 
     >
       {state.chat.length === 0 && !state.busy && <p class="chat-empty">The table is set. Say what your heroes do.</p>}
       {state.chat.map((item) => {
-        if (item.kind === "gm") return <GmMessage item={item} key={item.id} />;
+        if (item.kind === "gm") return <GmMessage item={item} key={item.id} back={backFor(item)} />;
         if (item.kind === "players") {
           return (
             <article class="msg msg-players" key={item.id}>
@@ -193,6 +246,7 @@ function Chat({ state, onZoom }: { state: UiState; onZoom: (id: string) => void 
                   <span class="msg-who">{e.label}</span> {e.text}
                 </p>
               ))}
+              {backFor(item)}
             </article>
           );
         }
@@ -486,6 +540,8 @@ export function TableScreen({ state, setState, send, speech }: Props) {
     if (chosen.length === 0) return;
     if (!send({ type: "sendRound", entries: chosen })) return;
     setState((s) => clearSent(s, chosen));
+    // Sent: the keyboard goes back to the table, as after Esc, so the talk keys work at once.
+    (document.activeElement as HTMLElement | null)?.blur?.();
   };
 
   // A picture or a sheet open on top: Enter belongs to that, not to the round.
@@ -571,7 +627,7 @@ export function TableScreen({ state, setState, send, speech }: Props) {
       </section>
       <Splitter name="players" axis="x" label="Between the players and the story" onDrag={onDragWidth("players")} onDone={saveSizes} onReset={resetSizes} />
 
-      <Chat state={state} onZoom={openLarge} />
+      <Chat state={state} onZoom={openLarge} onGoBack={(itemId) => send({ type: "goBack", itemId })} />
 
       <Splitter name="side" axis="x" label="Between the story and the pictures" onDrag={onDragWidth("side")} onDone={saveSizes} onReset={resetSizes} />
       <aside class="side">

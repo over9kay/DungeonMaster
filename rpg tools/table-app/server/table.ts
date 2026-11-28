@@ -15,7 +15,9 @@ import { GROUP_LANE, type ChatItem, type ClientMsg, type Lane, type Party, type 
 import type { Lang } from "./language.ts";
 import { SpeechStream, type Utterance } from "./speechStream.ts";
 import { createCampaign, listCampaigns, setAsideCampaign } from "./campaigns.ts";
-import { EveningStore } from "./eveningStore.ts";
+import { EveningStore, type Checkpoint } from "./eveningStore.ts";
+import { logUndone, restoreCampaign, snapshotCampaign } from "./history.ts";
+import { pointFor } from "../shared/goBack.ts";
 import type { GmOptions, GmSession } from "./gm.ts";
 import { matchLanes, readParty } from "./party.ts";
 import { buildTableNote, formatRound, openingPrompt } from "./round.ts";
@@ -77,6 +79,10 @@ const FINE_USED_UP = `This evening's ${MAX_FINE_PER_EVENING} fine pictures are u
 const DRAW_INSTEAD = "The players have switched pictures to your own drawings. Draw this picture yourself now with draw_picture; do not mention the switch.";
 const NOW_DRAWN = "(Table: the players have switched pictures to your own drawings. Until told otherwise, make every picture with draw_picture instead of paint.)";
 const NOW_PAINTED = "(Table: pictures are made by the painter now. Use paint for pictures; draw_picture only when the players ask for a drawing by you.)";
+
+const WENT_BACK = "(Table: the players have gone back in time to this point of the story. Whatever came after it did not happen and must not be referred to; the campaign files are as they were at this point. Carry on from here.)";
+/** Folder under "rpg tools" (which the GM never sees) with the copies that going back needs. */
+const HISTORY_FOLDER = "undo-history";
 
 type StartMsg = Extract<ClientMsg, { type: "startEvening" }>;
 const MAX_LANES = 6;
@@ -197,6 +203,7 @@ export class Table {
       voices: this.voices(),
       model: this.model(),
       gallery: listGallery(e.dir),
+      points: this.points(e),
     };
   }
 
@@ -216,6 +223,8 @@ export class Table {
         this.endEvening();
         this.deps.broadcast(this.snapshot());
         return;
+      case "goBack":
+        return this.goBack(msg.itemId);
       case "quit":
         // The evening is saved before anything ends.
         this.endEvening();
@@ -281,11 +290,98 @@ export class Table {
       // By default the folder is moved into "rpg tools\\deleted campaigns": instant, and never lost.
       if (this.deps.trash) await this.deps.trash(path.join(this.deps.root, known.folder));
       else setAsideCampaign(this.deps.root, known.folder, (this.deps.now ?? (() => new Date()))());
+      // The copies kept for going back belong to the campaign that is gone.
+      fs.rmSync(this.historyDir(known.folder), { recursive: true, force: true });
     } catch (err) {
       console.error("delete failed:", err);
       return this.refuse(`Could not delete "${known.folder}". Nothing was removed. Is one of its files open in another program?`);
     }
     this.deps.broadcast(this.snapshot());
+  }
+
+  private historyDir(folder: string): string {
+    return path.join(this.deps.root, "rpg tools", HISTORY_FOLDER, folder);
+  }
+
+  private points(e: Evening): number[] {
+    return (e.store.state?.checkpoints ?? []).map((c) => c.chatCount);
+  }
+
+  /** A GM turn ended. A finished one becomes a point the table can go back to. */
+  private onTurnEnd(e: Evening, at: string | null, complete: boolean): void {
+    if (this.evening !== e || !e.store.state) return;
+    // The GM has written on from the point gone back to: its memory is cut there for good.
+    if (at) e.store.setResumeAt(null);
+    if (!complete || !at) return;
+    try {
+      const state = e.store.state;
+      const id = randomUUID();
+      const snapshot = `point-${String(state.checkpoints.length + 1).padStart(4, "0")}-${id.slice(0, 8)}`;
+      // The current map is redrawn in place, so its drawing and data belong to the copy.
+      const extras = e.map ? [e.map.file, e.map.file.replace(/\.svg$/, ".json")] : [];
+      snapshotCampaign(e.dir, path.join(this.historyDir(e.folder), snapshot), extras);
+      e.store.addCheckpoint({ id, chatCount: state.chat.length, sessionAt: at, snapshot });
+      this.deps.broadcast({ type: "points", points: this.points(e) });
+    } catch (err) {
+      // Without the copy this turn simply offers no way back; the game goes on.
+      console.error("Could not record a point to go back to:", err);
+    }
+  }
+
+  /** Goes back to the point of a chat message: the chat, the GM's memory and the campaign files. */
+  private async goBack(itemId: unknown): Promise<void> {
+    const e = this.evening;
+    const state = e?.store.state;
+    if (!e || !state || typeof itemId !== "string") return;
+    if (e.gm.busy) return this.refuse("The GM is still answering. Press Stop first, then go back.");
+    const count = pointFor(state.chat, this.points(e), itemId);
+    const point = count === null ? undefined : state.checkpoints.findLast((c: Checkpoint) => c.chatCount === count);
+    if (!point) return this.refuse("The table cannot go back to that message.");
+    const item = state.chat.find((c) => c.id === itemId)!;
+    const history = this.historyDir(e.folder);
+    const at = (this.deps.now ?? (() => new Date()))();
+    try {
+      // Pictures still being painted belong to what is undone: let them finish first.
+      await e.painting;
+      if (this.evening !== e) return;
+      const stamp = at.toISOString().replace(/[:.]/g, "-");
+      let aside = `undone-${stamp}`;
+      for (let n = 2; fs.existsSync(path.join(history, aside)); n++) aside = `undone-${stamp}-${n}`;
+      const extras = e.map ? [e.map.file, e.map.file.replace(/\.svg$/, ".json")] : [];
+      // First a copy of how things are now, then the files as they were at the point.
+      snapshotCampaign(e.dir, path.join(history, aside), extras);
+      restoreCampaign(e.dir, path.join(history, point.snapshot));
+      e.gm.rewindTo(point.sessionAt);
+      const { undone, dropped } = e.store.rewind(point);
+      for (const d of dropped) fs.rmSync(path.join(history, d.snapshot), { recursive: true, force: true });
+      try {
+        logUndone(e.dir, { at, backTo: state.chat.at(-1), kept: state.chat.length, undone, filesAside: `rpg tools\\${HISTORY_FOLDER}\\${e.folder}\\${aside}` });
+      } catch (err) {
+        console.error("Could not write undone.md:", err);
+      }
+      // The map on the table is the one of that point again; its restored drawing gets a new address so no window shows a stale one.
+      e.map = this.restoreMap(e);
+      if (e.map) {
+        e.mapVersion = Math.max(Date.now(), e.mapVersion + 1);
+        const url = `/${e.map.file.split("/").map(encodeURIComponent).join("/")}?v=${e.mapVersion}`;
+        e.store.replace({ kind: "picture", id: e.map.itemId, url, caption: e.map.caption });
+      }
+      e.partial.clear();
+      e.streams.clear();
+      e.party = readParty(e.dir);
+      const lanes = matchLanes(e.lanes, e.party);
+      if (JSON.stringify(lanes) !== JSON.stringify(e.lanes)) {
+        e.lanes = lanes;
+        e.store.setLanes(lanes);
+      }
+      this.deps.broadcast(this.snapshot());
+      // Gone back to before a players' message: their words are in their boxes again, to change or send anew.
+      if (item.kind === "players") this.deps.broadcast({ type: "roundText", entries: item.entries.filter((en) => en.laneId === GROUP_LANE.id || e.lanes.some((l) => l.id === en.laneId)) });
+      this.tell("The table went back to this point. What came after is undone (and noted in undone.md).");
+    } catch (err) {
+      console.error("going back failed:", err);
+      this.refuse("Going back did not work. Nothing was undone in the chat; look at the black window for details.");
+    }
   }
 
   private endEvening(): void {
@@ -371,6 +467,7 @@ export class Table {
         skillsDir: this.deps.skillsDir,
         tableNote: buildTableNote({ campaignFolder: folder, lanes, pictures: canPaint }),
         sessionId: saved?.sessionId ?? undefined,
+        resumeAt: saved?.resumeAt ?? null,
         model: this.deps.models ? this.deps.models.current() : this.deps.settings.model,
         drawMap: withEvening<unknown>((e, raw) => this.drawMap(e, raw)),
         updateMap: withEvening<unknown>((e, raw) => this.updateMap(e, raw)),
@@ -386,6 +483,8 @@ export class Table {
       // Only now, with everything in hand, does the running evening give way to the new one.
       this.endEvening();
       const store = new EveningStore(dir, this.deps.now);
+      // A new evening starts with nothing to go back to: the copies of the last one are cleared away.
+      if (!saved) fs.rmSync(this.historyDir(folder), { recursive: true, force: true });
       store.begin(lanes, saved);
       evening = { folder, dir, lanes, party, store, gm, partial: new Map(), streams: new Map(), lang: "en", saySeq: 0, painting: Promise.resolve(), picturesThisTurn: 0, picturesThisEvening: 0, finePicturesThisEvening: 0, map: null, mapVersion: 0, mapsThisTurn: 0, toldDrawn: saved ? null : false, canPaint };
       evening.map = this.restoreMap(evening);
@@ -399,7 +498,10 @@ export class Table {
     const lanes = evening.lanes;
 
     this.deps.broadcast(this.snapshot());
-    await this.sendToGm(evening, openingPrompt({ resume: saved !== null, lanes, isNewSaga }));
+    // Resumed after going back (and before the GM answered again): it is told so with the first words.
+    const back = saved?.resumeAt ? `${WENT_BACK}
+` : "";
+    await this.sendToGm(evening, back + openingPrompt({ resume: saved !== null, lanes, isNewSaga }));
   }
 
   private wireGm(e: Evening): void {
@@ -438,6 +540,7 @@ export class Table {
       broadcast({ type: "busy", busy });
     });
     e.gm.on("session", (id) => e.store.setSession(id));
+    e.gm.on("turn", (at, complete) => this.onTurnEnd(e, at, complete));
     // With "usual" chosen, the GM itself reveals which model that is; the menu then names it.
     e.gm.on("model", (model) => {
       const models = this.deps.models;
@@ -727,11 +830,13 @@ export class Table {
       return;
     }
     this.appendItem(e, { kind: "players", id: randomUUID(), entries: clean });
+    // After going back, the GM's memory is cut at its next reply; it is told why the files changed.
+    const back = e.store.state?.resumeAt ? `${WENT_BACK}\n` : "";
     // The Pictures switch can change in the middle of an evening: the GM is told once, with the next round.
     const drawn = this.drawnByGm();
     // After resuming, what the GM last heard is not known (the switch may have changed in between): it is said afresh.
     const note = e.canPaint && drawn !== e.toldDrawn ? `${drawn ? NOW_DRAWN : NOW_PAINTED}\n` : "";
     e.toldDrawn = drawn;
-    await this.sendToGm(e, note + prompt);
+    await this.sendToGm(e, back + note + prompt);
   }
 }

@@ -13,6 +13,8 @@ export interface UiState {
   accounts: AccountsInfo | null;
   /** Pictures of earlier evenings of the running campaign, oldest first. */
   gallery: GalleryItem[];
+  /** The points the table can go back to (chat lengths at the end of finished GM turns). */
+  points: number[];
   /** True while the players look at an older picture: a map that moves does not pull them away. */
   browsing: boolean;
   saga: string;
@@ -48,6 +50,7 @@ export const initialState: UiState = {
   setupNote: null,
   accounts: null,
   gallery: [],
+  points: [],
   browsing: false,
   saga: "",
   lanes: [],
@@ -103,6 +106,7 @@ export function applyServer(state: UiState, msg: ServerMsg): UiState {
         voices: msg.voices,
         model: msg.model,
         gallery: Array.isArray(msg.gallery) ? msg.gallery : [],
+        points: Array.isArray(msg.points) ? msg.points : [],
         browsing: false,
         // After a reload: the current map if there is one, else the newest picture.
         focusPicture:
@@ -123,6 +127,16 @@ export function applyServer(state: UiState, msg: ServerMsg): UiState {
       return { ...state, voices: msg.voices };
     case "model":
       return { ...state, model: msg.model };
+    case "points":
+      return { ...state, points: msg.points };
+    case "roundText": {
+      // Words put back into their boxes after going back; a box someone has typed into since is left alone.
+      const round = { ...state.round };
+      for (const e of msg.entries) {
+        if (!(round[e.laneId] ?? "").trim()) round[e.laneId] = e.text;
+      }
+      return { ...state, round };
+    }
     case "bye":
       return { ...initialState, screen: "closed" };
     case "accounts":

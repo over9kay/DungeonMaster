@@ -17,6 +17,11 @@ export interface GmEvents {
   model: [model: string];
   /** One plain sentence for the players. */
   error: [message: string];
+  /**
+   * A turn is over. `at` is the GM's own id of the last message of the turn (null when it
+   * wrote none); `complete` is false when the turn was stopped or failed.
+   */
+  turn: [at: string | null, complete: boolean];
 }
 
 export interface GmOptions {
@@ -24,6 +29,8 @@ export interface GmOptions {
   skillsDir: string;
   tableNote: string;
   sessionId?: string;
+  /** The players went back in time: the session is resumed only up to this message. */
+  resumeAt?: string | null;
   model?: string | null;
   queryFn?: QueryFn;
   /** Paints a picture for the players. Absent when the table has no pictures. */
@@ -56,18 +63,30 @@ export class GmSession extends EventEmitter<GmEvents> {
   private readonly queryFn: QueryFn;
   private model: string | null;
   private answering = "";
+  /** Where the GM's memory must be cut at the next reply, after the players went back. */
+  private resumeAt: string | null;
 
   constructor(opts: GmOptions) {
     super();
     this.opts = opts;
     this.model = opts.model ?? null;
     this.sessionId = opts.sessionId;
+    this.resumeAt = opts.resumeAt ?? null;
     this.queryFn = opts.queryFn ?? query;
   }
 
   /** Changes which Claude model answers, from the next reply on. null is the PC's usual one. */
   setModel(model: string | null): void {
     this.model = model;
+  }
+
+  /**
+   * The players went back to an earlier point: from its next reply on the GM remembers
+   * nothing after the message with this id. Only between turns.
+   */
+  rewindTo(at: string): void {
+    if (this.running) throw new Error("busy");
+    this.resumeAt = at;
   }
 
   get busy(): boolean {
@@ -99,6 +118,9 @@ export class GmSession extends EventEmitter<GmEvents> {
     let limitHit = false;
     let paidKey = false;
     let failure: string | null = null;
+    /** The id of the last message of this turn, as the session stores it. */
+    let lastAt: string | null = null;
+    const cutAt = this.sessionId ? this.resumeAt : null;
 
     const finishCurrent = (text?: string) => {
       const full = text ?? currentText;
@@ -134,6 +156,7 @@ export class GmSession extends EventEmitter<GmEvents> {
         abortController: abort,
       };
       if (this.sessionId) options.resume = this.sessionId;
+      if (cutAt) options.resumeSessionAt = cutAt;
       if (this.model) options.model = this.model;
 
       const stream = this.queryFn({ prompt, options } as Parameters<QueryFn>[0]) as AsyncIterable<any>;
@@ -154,6 +177,8 @@ export class GmSession extends EventEmitter<GmEvents> {
           this.sessionId = m.session_id;
           this.fire("session", m.session_id);
         }
+        // Only the GM's own chain of messages counts, not what a helper inside a tool wrote.
+        if ((m?.type === "assistant" || m?.type === "user") && typeof m.uuid === "string" && !m.parent_tool_use_id) lastAt = m.uuid;
         if (m?.type === "stream_event") {
           const ev = m.event;
           if (ev?.type === "content_block_delta" && ev.delta?.type === "text_delta" && typeof ev.delta.text === "string") {
@@ -189,8 +214,13 @@ export class GmSession extends EventEmitter<GmEvents> {
           this.fire("error", limitHit || LIMIT_PATTERN.test(failure) ? LIMIT_SENTENCE : `The GM could not answer: ${failure}`);
         }
       } finally {
+        const complete = !paidKey && failure === null && !abort.signal.aborted;
+        // Once the GM has written on from the earlier point, that cut is done for good. Until
+        // then (a reply stopped before its first word) the next reply cuts at the same place.
+        if (cutAt && lastAt && this.resumeAt === cutAt) this.resumeAt = null;
         this.abort = null;
         this.running = false;
+        this.fire("turn", lastAt, complete);
         this.fire("busy", false);
       }
     }

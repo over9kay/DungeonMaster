@@ -41,7 +41,7 @@ ${table}
 5. For your own rolls (NPCs, creatures, damage) use the \`roll_dice\` tool; it is the code tool the skill asks for. Players roll their own dice and report the total unless the table rules in \`party.md\` say otherwise.
 6. Save Lifeblood and Hero Point changes to \`party.md\` as they happen, because the screen shows them live.
 7. Keep every roll and every status line on its own code-style line, as the skill describes.
-8. Never put anything from \`gm-notes-SPOILERS.md\` into a reply, and never quote or summarise that file for the players, whoever asks.${maps}${pictures}${show}`;
+8. Never put anything from \`gm-notes-SPOILERS.md\` into a reply, and never quote or summarise that file for the players, whoever asks. The file \`undone.md\` in the campaign folder is the Table's own record of scenes the players took back: they did not happen. Never read it, never write to it, and if a search shows lines from it, ignore them.${maps}${pictures}${show}`;
 }
 
 export function openingPrompt(args: { resume: boolean; lanes: Lane[]; isNewSaga: boolean }): string {

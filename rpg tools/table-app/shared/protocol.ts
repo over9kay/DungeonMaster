@@ -82,6 +82,8 @@ export type ClientMsg =
   | { type: "saveKey"; service: "azure"; key: string; region: string }
   | { type: "removeKey"; service: KeyService }
   | { type: "endEvening" }
+  /** Goes back to the point of this chat message: everything after it is undone. */
+  | { type: "goBack"; itemId: string }
   /** Stops the whole Table: every window says goodbye and the program ends. */
   | { type: "quit" };
 
@@ -175,12 +177,17 @@ export type ServerMsg =
       model: GmModelInfo | null;
       /** Pictures of earlier evenings, oldest first. */
       gallery?: GalleryItem[];
+      /** The points the table can go back to: the chat's length at the end of each finished GM turn. */
+      points?: number[];
     }
   | { type: "speech"; speech: SpeechInfo }
   | { type: "pictures"; pictures: PicturesInfo | null }
   | { type: "voices"; voices: VoicesInfo | null }
   | { type: "model"; model: GmModelInfo | null }
   | { type: "accounts"; accounts: AccountsInfo }
+  | { type: "points"; points: number[] }
+  /** After going back to before a players' message: their words are put back into their boxes. */
+  | { type: "roundText"; entries: RoundEntry[] }
   /** The Table is shutting down because Quit was pressed. */
   | { type: "bye" }
   /** One sentence of GM narration to read aloud. Broadcast live only, never stored or replayed. */
