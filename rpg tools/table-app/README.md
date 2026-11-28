@@ -5,6 +5,16 @@ one screen and one keyboard.
 
 ## Start and stop
 
+**In its own window (new):** double-click `The Lemuria Table` (the shortcut) in the `rpg tools`
+folder. The Table opens in a window of its own, with no black window. **Quit**, or closing the
+window, saves the evening and stops everything. Starting it again while it is open just brings
+the window to the front. What the Table writes to the black window goes to
+`%APPDATA%\Lemuria Table\logs\table.log` instead. The window keeps its own layout, zoom and
+microphone/voice choices, separate from the browser's. Only one Table runs at a time: in the
+window or in the browser, not both.
+
+**In the browser (as before):**
+
 - **Start:** double-click `Start the Table.cmd` in the `rpg tools` folder. A black window opens
   and, a moment later, your browser shows the Table at http://localhost:4747.
 - **Quit:** press **Quit** at the top right of the start page and confirm. The Table stops,
@@ -343,7 +353,10 @@ Restart the Table after changing settings.
 
 ## For developers
 
-`npm test` runs the tests, `npm run build` builds the window, `npm start` builds and runs.
+`npm test` runs the tests, `npm run typecheck` checks the types, `npm run build` builds the page
+and bundles the server and the window program into `build\`, `npm start` builds and runs in the
+browser, `npm run app` builds and opens the window. The shortcut runs what is in `build\`, so run
+`npm run build` after changing the code.
 Folders can be overridden with the environment variables `LEMURIA_DATA` (the data folder) and
 `LEMURIA_CAMPAIGNS` (the campaigns folder); see `server/paths.ts`.
 Design and plan are in `rpg tools\docs`.
