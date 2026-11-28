@@ -4,6 +4,7 @@ import type { UiState } from "../store.ts";
 import type { Speech } from "../useSpeech.ts";
 import { AccountsPanel } from "./AccountsPanel.tsx";
 import { OptionsBar } from "./OptionsBar.tsx";
+import { exportSagaFile, importSagaFile, saveFile, type ImportMode } from "../sagaTransfer.ts";
 
 const MAX_LANES = 6;
 const NEW = "\u0000new";
@@ -24,12 +25,30 @@ export function SetupScreen({ state, send, speech }: { state: UiState; send: (ms
   const keepButton = useRef<HTMLButtonElement>(null);
   // The safe answer has the focus, so a stray Enter keeps the campaign.
   useEffect(() => keepButton.current?.focus(), [deleting]);
+  /** The saga being exported right now, and the one whose export just failed. */
+  const [exporting, setExporting] = useState<string | null>(null);
+  const [exportFailed, setExportFailed] = useState<string | null>(null);
+  const [importing, setImporting] = useState(false);
+  const [importNote, setImportNote] = useState<{ text: string; error: boolean } | null>(null);
+  /** An imported file whose saga is already on this PC: replace it, keep both, or cancel. */
+  const [importClash, setImportClash] = useState<{ saga: string; file: File } | null>(null);
+  /** The saga just imported, picked as soon as the saga list shows it. */
+  const [pickAfterImport, setPickAfterImport] = useState<string | null>(null);
+  const fileInput = useRef<HTMLInputElement>(null);
+  const cancelImportButton = useRef<HTMLButtonElement>(null);
+  useEffect(() => cancelImportButton.current?.focus(), [importClash]);
   // When the chosen campaign is gone (it was just deleted), choose again from what is left.
   useEffect(() => {
     if (choice === NEW || campaigns.some((c) => c.folder === choice)) return;
     setChoice(campaigns[0]?.folder ?? NEW);
     setHeroes(campaigns[0]?.heroes ?? []);
   }, [campaigns]);
+  useEffect(() => {
+    if (pickAfterImport && campaigns.some((c) => c.folder === pickAfterImport)) {
+      pick(pickAfterImport);
+      setPickAfterImport(null);
+    }
+  }, [campaigns, pickAfterImport]);
 
   // A refusal from the server re-enables the button.
   useEffect(() => setStarting(false), [state.setupErrorId]);
@@ -58,6 +77,33 @@ export function SetupScreen({ state, send, speech }: { state: UiState; send: (ms
     const name = playerDraft.trim();
     if (name && !players.some((p) => p.toLowerCase() === name.toLowerCase())) setPlayers([...players, name]);
     setPlayerDraft("");
+  };
+
+  const exportSaga = async (folder: string) => {
+    if (exporting) return;
+    setExporting(folder);
+    setExportFailed(null);
+    const r = await exportSagaFile(folder);
+    setExporting(null);
+    if (r.ok) saveFile(r.blob, r.fileName);
+    else setExportFailed(folder);
+  };
+
+  const importSaga = async (file: File, mode: ImportMode) => {
+    if (importing) return;
+    setImporting(true);
+    setImportNote(null);
+    setImportClash(null);
+    const r = await importSagaFile(file, mode);
+    setImporting(false);
+    if (r.status === "done") {
+      setImportNote({ text: `Imported "${r.folder}".`, error: false });
+      setPickAfterImport(r.folder);
+    } else if (r.status === "exists") {
+      setImportClash({ saga: r.saga, file });
+    } else {
+      setImportNote({ text: r.reason, error: true });
+    }
   };
 
   const start = (resume: boolean) => {
@@ -154,9 +200,26 @@ export function SetupScreen({ state, send, speech }: { state: UiState; send: (ms
                   </button>
                 </div>
               ) : (
-                <button type="button" class="btn btn-small saga-delete" aria-label={`Delete ${c.saga}`} onClick={() => setDeleting(c.folder)}>
-                  Delete
-                </button>
+                <div class="saga-buttons">
+                  <button
+                    type="button"
+                    class="btn btn-small saga-export"
+                    aria-label={`Export ${c.saga}`}
+                    title="Save this saga as one file"
+                    disabled={exporting !== null}
+                    onClick={() => void exportSaga(c.folder)}
+                  >
+                    {exporting === c.folder ? "Exporting…" : "Export"}
+                  </button>
+                  <button type="button" class="btn btn-small saga-delete" aria-label={`Delete ${c.saga}`} onClick={() => setDeleting(c.folder)}>
+                    Delete
+                  </button>
+                </div>
+              )}
+              {exportFailed === c.folder && deleting !== c.folder && (
+                <p class="saga-export-failed" role="status">
+                  The saga could not be exported.
+                </p>
               )}
             </div>
           ))}
@@ -165,6 +228,49 @@ export function SetupScreen({ state, send, speech }: { state: UiState; send: (ms
             <span class="saga-name">Begin a new saga</span>
             <span class="saga-meta">gets its own folder; nothing existing is touched</span>
           </label>
+        </div>
+
+        <div class="saga-import">
+          <input
+            ref={fileInput}
+            type="file"
+            accept=".lemuria"
+            hidden
+            onChange={(e) => {
+              const input = e.target as HTMLInputElement;
+              const file = input.files?.[0];
+              input.value = "";
+              if (file) void importSaga(file, "ask");
+            }}
+          />
+          <button type="button" class="btn btn-small" disabled={importing} onClick={() => fileInput.current?.click()}>
+            {importing ? "Importing…" : "Import a saga…"}
+          </button>
+          <p class="saga-import-help">Export saves a saga as one file, for example on a USB stick, to play it on another PC.</p>
+          {importClash ? (
+            <div class="saga-confirm" role="alertdialog" aria-label={`${importClash.saga} is already here`}>
+              <p>
+                A saga called <b>"{importClash.saga}"</b> is already on this PC.
+                <br />
+                <small>The one on this PC is moved to deleted campaigns first.</small>
+              </p>
+              <button type="button" class="btn btn-small btn-danger" disabled={importing} onClick={() => void importSaga(importClash.file, "replace")}>
+                Replace it
+              </button>
+              <button type="button" class="btn btn-small" disabled={importing} onClick={() => void importSaga(importClash.file, "keepBoth")}>
+                Keep both
+              </button>
+              <button type="button" class="btn btn-small" ref={cancelImportButton} onClick={() => setImportClash(null)}>
+                Cancel
+              </button>
+            </div>
+          ) : (
+            importNote && (
+              <p class={`saga-import-note ${importNote.error ? "is-error" : ""}`} role="status">
+                {importNote.text}
+              </p>
+            )
+          )}
         </div>
 
         {isNew && (

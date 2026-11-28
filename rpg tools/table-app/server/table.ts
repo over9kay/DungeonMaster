@@ -545,7 +545,7 @@ export class Table {
     // Resumed after going back (and before the GM answered again): it is told so with the first words.
     const back = saved?.resumeAt ? `${WENT_BACK}
 ` : "";
-    await this.sendToGm(evening, back + openingPrompt({ resume: saved !== null, lanes, isNewSaga }));
+    await this.sendToGm(evening, back + openingPrompt({ resume: saved !== null, noMemory: saved !== null && saved.sessionId === null, lastTranscript: saved?.transcriptFile || null, lanes, isNewSaga }));
   }
 
   private wireGm(e: Evening): void {

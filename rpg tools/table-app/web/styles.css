@@ -410,3 +410,14 @@ a.btn { text-decoration: none; display: inline-block; }
 .guide-key { font-family: var(--sans); font-size: 0.75rem; padding: 0.05em 0.45em; border: 1px solid var(--edge); border-bottom-width: 2px; border-radius: 4px; background: var(--stone-2); color: var(--parchment); white-space: nowrap; }
 .addon-licences { margin: 0; padding-left: 1.1rem; font-size: 0.78rem; color: var(--parchment-dim); display: grid; gap: 0.2rem; }
 .addon-licences a { color: var(--bronze-bright); }
+
+/* Export and import a saga as one file. */
+.saga-buttons { display: flex; gap: 0.4rem; }
+.saga-export { color: var(--parchment-dim); background: none; }
+.saga-export:hover:not(:disabled) { color: var(--bronze-bright); border-color: var(--bronze); }
+.saga-export-failed { grid-column: 1 / -1; font-family: var(--sans); font-size: 0.8rem; color: var(--blood-bright); padding-inline: 0.8rem; }
+.saga-import { display: grid; justify-items: start; gap: 0.4rem; margin-top: 0.8rem; }
+.saga-import > .saga-confirm { justify-self: stretch; }
+.saga-import-help { font-family: var(--sans); font-size: 0.75rem; color: var(--parchment-dim); }
+.saga-import-note { font-family: var(--sans); font-size: 0.8rem; color: var(--parchment); }
+.saga-import-note.is-error { color: var(--blood-bright); }

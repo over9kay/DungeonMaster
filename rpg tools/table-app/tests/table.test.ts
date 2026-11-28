@@ -1516,3 +1516,25 @@ test("a campaigns folder that does not exist (yet) lists no sagas instead of fai
   const snap = table.snapshot();
   expect(snap.type === "campaigns" && snap.campaigns).toEqual([]);
 });
+
+test("a saved evening without the GM's memory (brought from another PC) resumes with a recap from the saga's files", async () => {
+  fs.writeFileSync(
+    path.join(root, SAGA, "table-state.json"),
+    JSON.stringify({
+      sessionId: null,
+      lanes: [{ id: 1, label: "Bear", heroName: "Bear", playerName: null }],
+      chat: [{ kind: "gm", id: "g1", text: "The cellar smells.", done: true }],
+      transcriptFile: "transcripts/old.md",
+      startedAt: "2026-11-01T20:00:00.000Z",
+      checkpoints: [],
+      resumeAt: null,
+    }),
+  );
+  const table = makeTable();
+  await table.handle(start({ resume: true, heroes: [] }));
+  expect(gms[0].opts.sessionId).toBeUndefined();
+  expect(gms[0].sent).toEqual([
+    "We are back at the table, on another PC or after a break: your memory of our last evening is not available here. Read the saga's chronicle and party, and the transcript of that evening (transcripts/old.md in the saga's folder), give us a short recap, then continue where we stopped.",
+  ]);
+  expect(last("evening")!.chat).toEqual([{ kind: "gm", id: "g1", text: "The cellar smells.", done: true }]);
+});

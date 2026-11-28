@@ -5,7 +5,9 @@ import path from "node:path";
 import express from "express";
 import { WebSocket, WebSocketServer } from "ws";
 import type { ClientMsg, ServerMsg } from "../shared/protocol.ts";
-import { migrateLegacy } from "./campaigns.ts";
+import { listCampaigns, migrateLegacy } from "./campaigns.ts";
+import { exportSaga, importSaga } from "./sagaTransfer.ts";
+import { ZipError } from "./sagaZip.ts";
 import os from "node:os";
 import { LOCAL_PICTURES_DIR, LOCAL_PICTURES_PORT, PORT, PROGRAM, SKILLS_DIR, SPEECH_DIR, SPEECH_PORT, loadSettings, saveSettings, type Settings } from "./config.ts";
 import { migrateToAppData } from "./dataMigration.ts";
@@ -325,6 +327,51 @@ export async function startTable(opts: StartOptions): Promise<RunningTable> {
       res.json({ text: result.text });
     } catch {
       res.status(503).json({ error: speech.reason || "Speech is not available right now." });
+    }
+  });
+  // A saga as one file, to carry to another PC (and to bring one in).
+  api.post("/export-saga", express.json({ limit: "10kb" }), (req, res) => {
+    const folder = req.body?.folder;
+    const root = paths.campaigns;
+    if (typeof folder !== "string" || !listCampaigns(root).some((c) => c.folder === folder)) {
+      return void res.status(404).json({ error: "That saga was not found." });
+    }
+    try {
+      const { fileName, data } = exportSaga(root, folder);
+      console.log(`Saga "${folder}" was packed into one file (${Math.round(data.length / 1024)} KB).`);
+      // encodeURIComponent leaves '()*! as they are; in a file name header they must be encoded too.
+      const encoded = encodeURIComponent(fileName).replace(/['()*!]/g, (c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`);
+      res.set({ "Content-Type": "application/octet-stream", "Content-Disposition": `attachment; filename*=UTF-8''${encoded}` }).send(data);
+    } catch (err) {
+      console.error("Could not pack the saga:", err);
+      res.status(500).json({ error: err instanceof ZipError ? err.message : "The saga could not be packed into a file." });
+    }
+  });
+  api.post("/import-saga", express.raw({ type: () => true, limit: "1gb" }), (req, res) => {
+    const mode = req.query.mode;
+    const body = req.body;
+    if (mode !== "ask" && mode !== "replace" && mode !== "keepBoth") return void res.status(400).json({ error: "bad request" });
+    if (!Buffer.isBuffer(body) || body.length === 0) return void res.status(400).json({ error: "bad request" });
+    try {
+      const result = importSaga({
+        root: paths.campaigns,
+        deletedDir: path.join(paths.appData, "deleted campaigns"),
+        data: body,
+        mode,
+        playing: table.campaignDir ? path.basename(table.campaignDir) : null,
+      });
+      if (result.status === "done") {
+        console.log(`A saga was brought in from a file as "${result.folder}"${mode === "replace" ? " (the old one is in deleted campaigns)" : ""}.`);
+        broadcast(table.snapshot());
+      } else if (result.status === "exists") {
+        console.log(`A saga file was not brought in yet: "${result.saga}" is already here.`);
+      } else {
+        console.log(`A saga file was not brought in: ${result.reason}`);
+      }
+      res.json(result);
+    } catch (err) {
+      console.error("Could not bring in the saga:", err);
+      res.status(500).json({ error: "The saga could not be imported." });
     }
   });
   app.use("/api", api);

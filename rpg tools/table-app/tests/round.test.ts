@@ -74,3 +74,20 @@ test("a new saga starts in English without the question", () => {
     expect(buildTableNote({ campaignFolder: "Saga", lanes: [], pictures })).toMatch(/Start a new saga in English, without asking which language to play in\. If the players write in another language, simply carry on in theirs/);
   }
 });
+
+test("openingPrompt for a resume without the GM's memory asks for a recap from the saga's files", () => {
+  expect(openingPrompt({ resume: true, noMemory: true, lanes: [bear], isNewSaga: false })).toBe(
+    "We are back at the table, on another PC or after a break: your memory of our last evening is not available here. Read the saga's chronicle and party, and the newest transcript in its transcripts folder that is not empty, give us a short recap, then continue where we stopped.",
+  );
+  // The evening that was stopped is named, since resuming starts a new, empty transcript.
+  expect(openingPrompt({ resume: true, noMemory: true, lastTranscript: "transcripts/2026-11-27-1957.md", lanes: [bear], isNewSaga: false })).toContain(
+    "the transcript of that evening (transcripts/2026-11-27-1957.md in the saga's folder)",
+  );
+  // The flag only matters when resuming.
+  expect(openingPrompt({ resume: false, noMemory: true, lanes: [bear, wolf], isNewSaga: false })).toBe(
+    "Continue our saga. At the table today: Bear, Wolf. Give us the recap and open the scene.",
+  );
+  expect(openingPrompt({ resume: true, noMemory: false, lanes: [bear], isNewSaga: false })).toBe(
+    "We are back at the table. Continue where we stopped.",
+  );
+});

@@ -1,0 +1,296 @@
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { beforeEach, expect, test, vi } from "vitest";
+import { listCampaigns } from "../server/campaigns.ts";
+import { readZip, writeZip, ZipError, type ZipEntry } from "../server/sagaZip.ts";
+import { SAGA_EXT, exportSaga, importSaga } from "../server/sagaTransfer.ts";
+
+// The real codec, with readZip watched so a test can hand the import entries no honest file would hold.
+vi.mock("../server/sagaZip.ts", async (original) => {
+  const real = await original<typeof import("../server/sagaZip.ts")>();
+  return { ...real, readZip: vi.fn(real.readZip) };
+});
+
+const SAGA = "The Dreamwine of Urceb";
+const NOW = new Date(2026, 10, 28, 21, 5);
+let home: string; // the PC the saga comes from
+let away: string; // the friend's PC
+let bin: string;
+let outside: string;
+
+beforeEach(() => {
+  vi.mocked(readZip).mockClear();
+  const base = fs.mkdtempSync(path.join(os.tmpdir(), "saga-transfer-"));
+  home = path.join(base, "home");
+  away = path.join(base, "away");
+  bin = path.join(base, "data", "deleted campaigns");
+  outside = path.join(base, "outside");
+  for (const d of [home, away, outside]) fs.mkdirSync(d, { recursive: true });
+  const dir = path.join(home, SAGA);
+  fs.mkdirSync(path.join(dir, "pictures", "heroes"), { recursive: true });
+  fs.mkdirSync(path.join(dir, "transcripts"), { recursive: true });
+  fs.writeFileSync(path.join(dir, "party.md"), "# Party\n## Bear (player: Ann)\n");
+  fs.writeFileSync(path.join(dir, "chronicle.md"), "CHRONICLE");
+  fs.writeFileSync(path.join(dir, "gm-notes-SPOILERS.md"), "SECRET");
+  fs.writeFileSync(path.join(dir, "looks.json"), "{}");
+  fs.writeFileSync(path.join(dir, "undone.md"), "UNDONE");
+  fs.writeFileSync(path.join(dir, "pictures", "heroes", "Bear.jpg"), Buffer.from([0xff, 0xd8, 0xff, 0x00, 0x01]));
+  fs.writeFileSync(path.join(dir, "transcripts", "2026-11-27-2000.md"), "# evening");
+  fs.writeFileSync(
+    path.join(dir, "table-state.json"),
+    JSON.stringify({
+      sessionId: "sess-1",
+      lanes: [{ id: 1, label: "Bear", heroName: "Bear", playerName: "Ann" }],
+      chat: [{ kind: "gm", id: "g1", text: "The cellar smells.", done: true }],
+      transcriptFile: "transcripts/2026-11-27-2000.md",
+      startedAt: "2026-11-27T20:00:00.000Z",
+      checkpoints: [{ id: "c1", chatCount: 1, sessionAt: "aaaaaaaa-0001", snapshot: "point-0001-aaaaaaaa" }],
+      resumeAt: "aaaaaaaa-0001",
+    }),
+  );
+});
+
+const filesUnder = (dir: string): string[] => {
+  const out: string[] = [];
+  const walk = (abs: string, rel: string) => {
+    for (const e of fs.readdirSync(abs, { withFileTypes: true })) {
+      const r = rel ? `${rel}/${e.name}` : e.name;
+      if (e.isDirectory()) walk(path.join(abs, e.name), r);
+      else out.push(r);
+    }
+  };
+  walk(dir, "");
+  return out.sort();
+};
+const manifest = (saga = SAGA): ZipEntry => ({ name: "lemuria-saga.json", data: Buffer.from(JSON.stringify({ format: 1, saga, exported: NOW.toISOString(), app: "The Lemuria Table" })) });
+const entry = (name: string, text = "x"): ZipEntry => ({ name, data: Buffer.from(text) });
+/** The import reads exactly these entries, whatever bytes it is given. */
+const fakeFile = (entries: ZipEntry[]): Buffer => {
+  vi.mocked(readZip).mockReturnValueOnce(entries);
+  return Buffer.from("fake");
+};
+const imp = (data: Buffer, mode: "ask" | "replace" | "keepBoth" = "ask", playing: string | null = null) =>
+  importSaga({ root: away, deletedDir: bin, data, mode, playing, now: NOW });
+const noLeftovers = () => {
+  expect(fs.readdirSync(away).filter((n) => n.startsWith(".lemuria-import-"))).toEqual([]);
+  expect(fs.readdirSync(outside)).toEqual([]);
+};
+
+// ---------- export ----------
+
+test("export packs every file of the saga plus a note saying what it is", () => {
+  const { fileName, data } = exportSaga(home, SAGA, NOW);
+  expect(fileName).toBe(`${SAGA}${SAGA_EXT}`);
+  expect(SAGA_EXT).toBe(".lemuria");
+  const entries = readZip(data);
+  expect(entries.map((e) => e.name).sort()).toEqual(
+    [
+      "chronicle.md",
+      "gm-notes-SPOILERS.md",
+      "lemuria-saga.json",
+      "looks.json",
+      "party.md",
+      "pictures/heroes/Bear.jpg",
+      "table-state.json",
+      "transcripts/2026-11-27-2000.md",
+      "undone.md",
+    ].sort(),
+  );
+  expect(JSON.parse(entries.find((e) => e.name === "lemuria-saga.json")!.data.toString())).toEqual({
+    format: 1,
+    saga: SAGA,
+    exported: NOW.toISOString(),
+    app: "The Lemuria Table",
+  });
+  expect(entries.find((e) => e.name === "pictures/heroes/Bear.jpg")!.data).toEqual(Buffer.from([0xff, 0xd8, 0xff, 0x00, 0x01]));
+});
+
+test("export refuses anything that is not a saga the Table lists, named exactly", () => {
+  fs.mkdirSync(path.join(home, "Not a saga"));
+  for (const bad of ["Nope", "Not a saga", `${SAGA}/..`, `..\\${path.basename(home)}`, "", SAGA.toLowerCase(), `${SAGA}\\pictures`]) {
+    expect(() => exportSaga(home, bad, NOW)).toThrow();
+  }
+});
+
+test("export leaves out links and junctions that lead out of the saga, and an old note of its own", () => {
+  fs.writeFileSync(path.join(outside, "private.txt"), "PRIVATE");
+  fs.symlinkSync(outside, path.join(home, SAGA, "pictures", "elsewhere"), "junction");
+  fs.writeFileSync(path.join(home, SAGA, "lemuria-saga.json"), "{\"format\":1,\"saga\":\"Other\"}");
+  const entries = readZip(exportSaga(home, SAGA, NOW).data);
+  expect(entries.some((e) => e.name.includes("private"))).toBe(false);
+  expect(entries.filter((e) => e.name === "lemuria-saga.json")).toHaveLength(1);
+  expect(JSON.parse(entries.find((e) => e.name === "lemuria-saga.json")!.data.toString()).saga).toBe(SAGA);
+});
+
+// ---------- import ----------
+
+test("a saga carried to another PC arrives whole, without the GM's memory and the undo points", () => {
+  const result = imp(exportSaga(home, SAGA, NOW).data);
+  expect(result).toEqual({ status: "done", folder: SAGA });
+  const dir = path.join(away, SAGA);
+  expect(filesUnder(dir)).toEqual(filesUnder(path.join(home, SAGA)));
+  for (const name of ["party.md", "chronicle.md", "gm-notes-SPOILERS.md", "undone.md", "pictures/heroes/Bear.jpg"]) {
+    expect(fs.readFileSync(path.join(dir, name))).toEqual(fs.readFileSync(path.join(home, SAGA, name)));
+  }
+  const state = JSON.parse(fs.readFileSync(path.join(dir, "table-state.json"), "utf8"));
+  expect(state.sessionId).toBeNull();
+  expect(state.resumeAt).toBeNull();
+  expect(state.checkpoints).toEqual([]);
+  expect(state.chat).toEqual([{ kind: "gm", id: "g1", text: "The cellar smells.", done: true }]);
+  expect(state.lanes).toEqual([{ id: 1, label: "Bear", heroName: "Bear", playerName: "Ann" }]);
+  expect(state.transcriptFile).toBe("transcripts/2026-11-27-2000.md");
+  expect(listCampaigns(away).map((c) => c.folder)).toEqual([SAGA]);
+  noLeftovers();
+});
+
+test("a saved evening that cannot be read is left out, and the saga still arrives", () => {
+  expect(imp(fakeFile([manifest(), entry("party.md", "# Party"), entry("table-state.json", "{not json")]))).toEqual({ status: "done", folder: SAGA });
+  expect(fs.existsSync(path.join(away, SAGA, "table-state.json"))).toBe(false);
+  expect(fs.existsSync(path.join(away, SAGA, "party.md"))).toBe(true);
+});
+
+test("a file that is not a saga is refused with a plain reason, and nothing is written", () => {
+  const cases: ZipEntry[][] = [
+    [entry("party.md")],
+    [{ name: "lemuria-saga.json", data: Buffer.from("{oops") }, entry("party.md")],
+    [{ name: "lemuria-saga.json", data: Buffer.from(JSON.stringify({ format: 2, saga: SAGA })) }, entry("party.md")],
+    [{ name: "lemuria-saga.json", data: Buffer.from(JSON.stringify({ format: 1, saga: 7 })) }, entry("party.md")],
+    [{ name: "lemuria-saga.json", data: Buffer.from(JSON.stringify({ format: 1, saga: "   " })) }, entry("party.md")],
+  ];
+  for (const entries of cases) {
+    const r = imp(fakeFile(entries));
+    expect(r.status).toBe("refused");
+    expect((r as { reason: string }).reason).toBe("This file is not a saga from The Lemuria Table.");
+  }
+  expect(imp(fakeFile([manifest(), entry("chronicle.md")]))).toEqual({ status: "refused", reason: "This file has no heroes in it, so it is not a saga." });
+  expect(fs.readdirSync(away)).toEqual([]);
+  noLeftovers();
+});
+
+test("a broken file is refused with the codec's own words", () => {
+  vi.mocked(readZip).mockImplementationOnce(() => {
+    throw new ZipError("This file is damaged.");
+  });
+  expect(imp(Buffer.from("junk"))).toEqual({ status: "refused", reason: "This file is damaged." });
+  // And the real codec, given junk, refuses too.
+  expect(imp(Buffer.from("certainly not a zip")).status).toBe("refused");
+  expect(fs.readdirSync(away)).toEqual([]);
+});
+
+test("entries that would land outside the saga, or that Windows cannot hold, refuse the whole file", () => {
+  const hostile = [
+    "../escape.txt",
+    "pictures/../../escape.txt",
+    "/abs.txt",
+    "C:/Windows/evil.txt",
+    "C:evil.txt",
+    "..\\escape.txt",
+    "pictures\\..\\..\\escape.txt",
+    "notes.md:stream",
+    "pictures//double.jpg",
+    "./party.md",
+    "con",
+    "pictures/nul.jpg",
+    "trailing.",
+    "trailing ",
+    "bad\u0001name",
+    "what?.md",
+  ];
+  for (const name of hostile) {
+    const r = imp(fakeFile([manifest(), entry("party.md"), entry(name, "EVIL")]));
+    expect(r.status, name).toBe("refused");
+  }
+  // Two names Windows sees as one, and a name that is both a file and a folder.
+  expect(imp(fakeFile([manifest(), entry("party.md"), entry("Notes.md"), entry("notes.md")])).status).toBe("refused");
+  expect(imp(fakeFile([manifest(), entry("party.md"), entry("pictures"), entry("pictures/a.jpg")])).status).toBe("refused");
+  expect(imp(fakeFile([manifest(), entry("party.md"), entry("pictures/a.jpg"), entry("Pictures")])).status).toBe("refused");
+  expect(fs.readdirSync(away)).toEqual([]);
+  expect(fs.existsSync(path.join(path.dirname(away), "escape.txt"))).toBe(false);
+  noLeftovers();
+});
+
+test("folder entries are fine; the folders are made as the files need them", () => {
+  expect(imp(fakeFile([manifest(), entry("pictures/"), entry("pictures/heroes/"), entry("pictures/heroes/Bear.jpg"), entry("party.md")]))).toEqual({ status: "done", folder: SAGA });
+  expect(filesUnder(path.join(away, SAGA))).toEqual(["party.md", "pictures/heroes/Bear.jpg"]);
+});
+
+test("the saga's name becomes a folder Windows accepts", () => {
+  const r = imp(fakeFile([manifest('Blood: The "Red" Jewel?'), entry("party.md")]));
+  expect(r).toEqual({ status: "done", folder: "Blood The Red Jewel" });
+  const r2 = imp(fakeFile([manifest("../../outside"), entry("party.md")]));
+  expect(r2.status).toBe("done");
+  expect(fs.readdirSync(outside)).toEqual([]);
+  expect(fs.existsSync(path.join(away, (r2 as { folder: string }).folder, "party.md"))).toBe(true);
+});
+
+test("a saga of the same name: ask first, keep both, or replace (the old one is set aside, not lost)", () => {
+  const file = exportSaga(home, SAGA, NOW).data;
+  fs.mkdirSync(path.join(away, SAGA.toUpperCase()));
+  fs.writeFileSync(path.join(away, SAGA.toUpperCase(), "party.md"), "OLD PARTY");
+  fs.writeFileSync(path.join(away, SAGA.toUpperCase(), "chronicle.md"), "OLD CHRONICLE");
+
+  expect(imp(file, "ask")).toEqual({ status: "exists", saga: SAGA.toUpperCase() });
+  expect(fs.readFileSync(path.join(away, SAGA.toUpperCase(), "party.md"), "utf8")).toBe("OLD PARTY");
+  noLeftovers();
+
+  const both = imp(file, "keepBoth");
+  expect(both).toEqual({ status: "done", folder: `${SAGA} (2)` });
+  expect(fs.readFileSync(path.join(away, SAGA.toUpperCase(), "party.md"), "utf8")).toBe("OLD PARTY");
+  expect(fs.readFileSync(path.join(away, `${SAGA} (2)`, "chronicle.md"), "utf8")).toBe("CHRONICLE");
+
+  // The saga being played can not be replaced.
+  expect(imp(file, "replace", SAGA)).toEqual({
+    status: "refused",
+    reason: "You are playing this saga right now. Leave the table first, then bring the file in again.",
+  });
+  expect(fs.readFileSync(path.join(away, SAGA.toUpperCase(), "party.md"), "utf8")).toBe("OLD PARTY");
+  noLeftovers();
+
+  const replaced = imp(file, "replace", `${SAGA} (2)`);
+  expect(replaced).toEqual({ status: "done", folder: SAGA.toUpperCase() });
+  expect(fs.readFileSync(path.join(away, SAGA.toUpperCase(), "chronicle.md"), "utf8")).toBe("CHRONICLE");
+  const aside = fs.readdirSync(bin);
+  expect(aside).toEqual([`${SAGA.toUpperCase()} (deleted 2026-11-28 2105)`]);
+  expect(fs.readFileSync(path.join(bin, aside[0], "chronicle.md"), "utf8")).toBe("OLD CHRONICLE");
+  noLeftovers();
+});
+
+test("a folder of that name that is not a saga is never touched, even when replacing", () => {
+  fs.mkdirSync(path.join(away, SAGA));
+  fs.writeFileSync(path.join(away, SAGA, "mine.txt"), "MINE");
+  const r = imp(exportSaga(home, SAGA, NOW).data, "replace");
+  expect(r).toEqual({ status: "done", folder: `${SAGA} (2)` });
+  expect(fs.readdirSync(path.join(away, SAGA))).toEqual(["mine.txt"]);
+  expect(fs.existsSync(bin)).toBe(false);
+});
+
+test("a write that fails half way leaves no half saga behind", () => {
+  // The last entry can not be written: a file already sits where its folder must go.
+  const entries = [manifest(), entry("party.md"), entry("a.txt"), entry("b/c.txt")];
+  const spy = vi.spyOn(fs, "writeFileSync").mockImplementation(((file: fs.PathOrFileDescriptor) => {
+    if (String(file).endsWith("c.txt")) throw new Error("disk full");
+  }) as typeof fs.writeFileSync);
+  try {
+    expect(() => imp(fakeFile(entries))).toThrow("disk full");
+  } finally {
+    spy.mockRestore();
+  }
+  expect(fs.readdirSync(away)).toEqual([]);
+  noLeftovers();
+});
+
+test("party.md is written last, so a half-written folder never looks like a saga", () => {
+  const written: string[] = [];
+  const real = fs.writeFileSync;
+  const spy = vi.spyOn(fs, "writeFileSync").mockImplementation(((file: fs.PathOrFileDescriptor, ...rest: unknown[]) => {
+    written.push(path.basename(String(file)));
+    return (real as (...a: unknown[]) => void)(file, ...rest);
+  }) as typeof fs.writeFileSync);
+  try {
+    expect(imp(fakeFile([manifest(), entry("party.md"), entry("a.txt"), entry("b/c.txt")])).status).toBe("done");
+  } finally {
+    spy.mockRestore();
+  }
+  expect(written.at(-1)).toBe("party.md");
+});

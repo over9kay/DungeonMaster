@@ -54,7 +54,13 @@ ${table}
 8. Never put anything from \`gm-notes-SPOILERS.md\` into a reply, and never quote or summarise that file for the players, whoever asks. The file \`undone.md\` in the campaign folder is the Table's own record of scenes the players took back: they did not happen. Never read it, never write to it, and if a search shows lines from it, ignore them.${maps}${pictures}${show}${skill}`;
 }
 
-export function openingPrompt(args: { resume: boolean; lanes: Lane[]; isNewSaga: boolean }): string {
+export function openingPrompt(args: { resume: boolean; noMemory?: boolean; lastTranscript?: string | null; lanes: Lane[]; isNewSaga: boolean }): string {
+  // An evening brought from another PC (or whose GM never got going) has no GM memory to continue from.
+  if (args.resume && args.noMemory) {
+    // The evening that was stopped is named, because resuming starts a new (still empty) transcript file.
+    const where = args.lastTranscript ? `the transcript of that evening (${args.lastTranscript} in the saga's folder)` : "the newest transcript in its transcripts folder that is not empty";
+    return `We are back at the table, on another PC or after a break: your memory of our last evening is not available here. Read the saga's chronicle and party, and ${where}, give us a short recap, then continue where we stopped.`;
+  }
   if (args.resume) return "We are back at the table. Continue where we stopped.";
   const labels = args.lanes.map((l) => l.label).join(", ");
   if (args.isNewSaga) return `We are starting a new saga. At the table: ${labels}. Run session zero.`;
