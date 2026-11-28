@@ -8,10 +8,12 @@
     "typecheck": "tsc -p .",
     "build": "vite build && node scripts/build-server.mjs",
     "start": "npm run build && node build/server.mjs",
-    "app": "npm run build && electron ."
+    "app": "npm run build && electron .",
+    "dist": "npm run build && node scripts/prepare-dist.mjs && electron-builder --win --x64 && node scripts/check-dist.mjs",
+    "icon": "electron scripts/render-icon.cjs"
   },
   "keywords": [],
-  "author": "",
+  "author": "The Lemuria Table",
   "license": "ISC",
   "type": "module",
   "dependencies": {
@@ -30,6 +32,7 @@
     "@types/node": "^26.6.10",
     "@types/ws": "^8.18.2",
     "electron": "^45.5.0",
+    "electron-builder": "^26.18.0",
     "esbuild": "^0.28.2",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",
