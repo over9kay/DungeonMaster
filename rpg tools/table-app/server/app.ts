@@ -321,9 +321,7 @@ export async function startTable(opts: StartOptions): Promise<RunningTable> {
   });
   api.post("/transcribe", express.raw({ type: () => true, limit: "5mb" }), async (req, res) => {
     const body = req.body;
-    if (!Buffer.isBuffer(body) || body.length === 0) {
-      return void res.json({ status: "refused", reason: "This file is empty, so it is not a saga. Copy it onto the USB stick again." });
-    }
+    if (!Buffer.isBuffer(body) || body.length === 0) return void res.status(400).json({ error: "bad request" });
     try {
       const result = await speech.transcribe(body, String(req.headers["content-type"] ?? "audio/webm"), table.speechHints());
       res.json({ text: result.text });
@@ -333,6 +331,8 @@ export async function startTable(opts: StartOptions): Promise<RunningTable> {
   });
   // A saga as one file, to carry to another PC (and to bring one in).
   api.post("/export-saga", express.json({ limit: "10kb" }), (req, res) => {
+    // Until the welcome has settled the campaigns folder, there is no saga to pack.
+    if (welcome.active) return void res.status(409).json({ error: "Finish the welcome first." });
     const folder = req.body?.folder;
     const root = paths.campaigns;
     if (typeof folder !== "string" || !listCampaigns(root).some((c) => c.folder === folder)) {
@@ -353,7 +353,11 @@ export async function startTable(opts: StartOptions): Promise<RunningTable> {
     const mode = req.query.mode;
     const body = req.body;
     if (mode !== "ask" && mode !== "replace" && mode !== "keepBoth") return void res.status(400).json({ error: "bad request" });
-    if (!Buffer.isBuffer(body) || body.length === 0) return void res.status(400).json({ error: "bad request" });
+    // A saga must never land in a folder the welcome has not settled yet.
+    if (welcome.active) return void res.json({ status: "refused", reason: "Finish the welcome first, then bring the saga in." });
+    if (!Buffer.isBuffer(body) || body.length === 0) {
+      return void res.json({ status: "refused", reason: "This file is empty, so it is not a saga. Copy it onto the USB stick again." });
+    }
     try {
       const result = importSaga({
         root: paths.campaigns,
