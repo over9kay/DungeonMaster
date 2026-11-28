@@ -88,7 +88,16 @@ export type ClientMsg =
   | { type: "quit" }
   /** Speech or pictures on this PC: install from the internet, or remove. */
   | { type: "installAddon"; id: AddonInfo["id"] }
-  | { type: "removeAddon"; id: AddonInfo["id"] };
+  | { type: "removeAddon"; id: AddonInfo["id"] }
+  /** The welcome on a new PC: choosing the campaigns folder (suggested, picked in a dialog, typed in the browser, or looked for again). */
+  | { type: "welcomeFolder"; choice: "suggested" }
+  | { type: "welcomeFolder"; choice: "pick" }
+  | { type: "welcomeFolder"; choice: "typed"; folder: string }
+  | { type: "welcomeFolder"; choice: "retry" }
+  | { type: "welcomeStep"; step: "folder" | "claude" | "addons" | "done" }
+  /** Signing this PC in to Claude from the window. */
+  | { type: "claudeSignIn"; action: "check" | "start" | "cancel" }
+  | { type: "claudeSignIn"; action: "code"; code: string };
 
 /**
  * Where pictures come from: Cloudflare, this PC, ChatGPT, Cloudflare first with the others as
@@ -218,4 +227,34 @@ export type ServerMsg =
   | { type: "itemUpdate"; item: ChatItem }
   /** "Append this chat item", whatever its kind. */
   | { type: "notice"; item: ChatItem }
-  | { type: "addons"; addons: AddonInfo[] };
+  | { type: "addons"; addons: AddonInfo[] }
+  /** Null when no welcome is pending. */
+  | { type: "welcome"; welcome: WelcomeInfo | null }
+  | { type: "signIn"; signIn: SignInInfo };
+
+/** The welcome shown on a new PC's first start (or when the campaigns folder cannot be found). */
+export interface WelcomeInfo {
+  step: "folder" | "claude" | "addons";
+  /** The campaigns folder was chosen before but cannot be found (a drive not plugged in). */
+  repair: boolean;
+  /** The folder chosen in this welcome, once there is one (in repair mode: the folder that is missing). */
+  chosen: string | null;
+  /** The folder offered: Documents\Lemuria Table. */
+  suggested: string;
+  /** True when a folder dialog can be opened (the Table's own window); false in the browser (the path is typed). */
+  canPick: boolean;
+  /** The sagas found in the chosen folder. */
+  sagas: string[];
+  /** Why the last choice was refused, in a sentence. */
+  problem: string | null;
+  /** A folder dialog is open or a choice is being checked. */
+  busy: boolean;
+}
+
+/** Whether this PC is signed in to Claude, and a sign-in under way. */
+export interface SignInInfo {
+  state: "checking" | "ok" | "missing" | "bad" | "unknown" | "signingIn" | "failed";
+  detail: string;
+  /** While signing in: the sign-in page, as a fallback link when the browser did not open by itself. */
+  url: string | null;
+}
