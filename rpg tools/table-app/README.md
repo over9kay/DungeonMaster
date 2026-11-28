@@ -80,6 +80,22 @@ chronicle, the GM's notes, the looks, the current map) as they were at that poin
   played before this was added. **Start a new evening** begins a new chat and clears the
   restore points of the last one; **Resume last evening** keeps them.
 
+## The GM skill and its backup
+
+The GM plays by the skill `barbarians-of-lemuria-dungeon-master`, installed for Claude on
+this PC (`C:\Users\<you>\.claude\skills\`). At the start of every evening the Table looks
+for it:
+
+- **Installed:** the GM uses it, as always.
+- **Not installed** (a new PC, or it was removed): the Table takes the backup copy in
+  `rpg tools\GMSkill\SKILL.md` and hands its instructions to the GM directly. The chat
+  says so in one line at the start of the evening. Play is the same.
+- **Neither found:** the evening still starts, with a red warning that the GM plays
+  without its rules.
+
+The backup is only read, never changed. When the skill is improved, copy the new
+`SKILL.md` into `rpg tools\GMSkill` yourself to keep the backup current.
+
 ## Accounts & keys
 
 **Accounts & keys**, at the top right of the start page, shows every sign-in and key the

@@ -18,6 +18,7 @@ import { SpeechService } from "./speechService.ts";
 import { CloudflarePainter, readKey } from "./pictures/cloudflare.ts";
 import { resolvePicture } from "./pictures/files.ts";
 import { GmSession } from "./gm.ts";
+import { findGmSkill } from "./skill.ts";
 import { isLocalHost, isLocalOrigin } from "./origin.ts";
 import { Table } from "./table.ts";
 
@@ -110,6 +111,8 @@ const table = new Table({
   voices: voiceRouter,
   models: gmModels,
   accounts,
+  // The installed GM skill, or the backup copy the players keep in "rpg tools\GMSkill".
+  gmSkill: () => findGmSkill(SKILLS_DIR, path.join(PROJECT_ROOT, "rpg tools", "GMSkill")),
   quit: () => {
     // Tells the launcher window that this was Quit, so it closes instead of waiting for a key.
     try {

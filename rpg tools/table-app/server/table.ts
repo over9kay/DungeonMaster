@@ -18,6 +18,7 @@ import { createCampaign, listCampaigns, setAsideCampaign } from "./campaigns.ts"
 import { EveningStore, type Checkpoint } from "./eveningStore.ts";
 import { logUndone, restoreCampaign, snapshotCampaign } from "./history.ts";
 import { pointFor } from "../shared/goBack.ts";
+import type { GmSkillSource } from "./skill.ts";
 import type { GmOptions, GmSession } from "./gm.ts";
 import { matchLanes, readParty } from "./party.ts";
 import { buildTableNote, formatRound, openingPrompt } from "./round.ts";
@@ -39,6 +40,8 @@ export interface TableDeps {
     save: (msg: Extract<ClientMsg, { type: "saveKey" }>) => Promise<AccountsInfo>;
     remove: (service: unknown) => Promise<AccountsInfo>;
   };
+  /** Where the GM's instructions come from: the installed skill, or its backup copy. Without it the installed skill is assumed. */
+  gmSkill?: () => GmSkillSource;
   /** Ends the program (the Quit button). Without it, Quit only says goodbye to the windows. */
   quit?: () => void;
   /** Replaces how a campaign folder is removed (used by tests). By default it is moved to "deleted campaigns". */
@@ -431,6 +434,7 @@ export class Table {
     }
 
     let evening: Evening;
+    let skillNote: string | null = null;
     try {
       const folder = isNewSaga ? createCampaign(root, msg.newSaga!, msg.copyHeroesFrom) : msg.folder!;
       const dir = path.join(root, folder);
@@ -460,12 +464,21 @@ export class Table {
           e.painting = turn.catch(() => {});
           return turn;
         };
+      // The GM's instructions: the installed skill, or the backup copy when that is missing.
+      const skill: GmSkillSource = this.deps.gmSkill?.() ?? { from: "installed" };
+      skillNote =
+        skill.from === "backup"
+          ? "The GM skill is not installed on this PC, so the GM plays from the backup copy in rpg tools\GMSkill."
+          : skill.from === "none"
+            ? "Neither the GM skill nor its backup copy (rpg tools\GMSkill\SKILL.md) was found. The GM plays without its rules: expect mistakes, and put the skill back before the next evening."
+            : null;
       // Pictures are offered only when a painter exists and has its key.
       const canPaint = Boolean(this.deps.painter) && this.deps.painter!.available !== false;
       const gm = this.deps.makeGm({
         projectRoot: root,
         skillsDir: this.deps.skillsDir,
-        tableNote: buildTableNote({ campaignFolder: folder, lanes, pictures: canPaint }),
+        tableNote: buildTableNote({ campaignFolder: folder, lanes, pictures: canPaint, ...(skill.from === "backup" ? { skillText: skill.text } : {}) }),
+        useSkill: skill.from === "installed",
         sessionId: saved?.sessionId ?? undefined,
         resumeAt: saved?.resumeAt ?? null,
         model: this.deps.models ? this.deps.models.current() : this.deps.settings.model,
@@ -498,6 +511,7 @@ export class Table {
     const lanes = evening.lanes;
 
     this.deps.broadcast(this.snapshot());
+    if (skillNote) this.appendItem(evening, { kind: "notice", id: randomUUID(), level: skillNote.startsWith("Neither") ? "error" : "info", text: skillNote });
     // Resumed after going back (and before the GM answered again): it is told so with the first words.
     const back = saved?.resumeAt ? `${WENT_BACK}
 ` : "";

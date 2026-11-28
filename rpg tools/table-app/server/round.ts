@@ -15,7 +15,7 @@ function laneLine(lane: Lane): string {
 }
 
 /** Table-specific instructions added next to the unchanged GM skill. */
-export function buildTableNote(args: { campaignFolder: string; lanes: Lane[]; pictures?: boolean }): string {
+export function buildTableNote(args: { campaignFolder: string; lanes: Lane[]; pictures?: boolean; skillText?: string }): string {
   const table = args.lanes.length ? args.lanes.map(laneLine).join("\n") : "- (nobody has sat down yet)";
   const maps = `
 9. You can show the players an accurate map with \`draw_map\`: you give the rooms, doors, features and where everyone stands as data, and it is drawn exactly so. Use it when they ask for a map and when a fight begins where positions matter. Everyone on the map is drawn as a little figure and every object as a small picture, so give each token the \`figure\` that fits it (a warrior, a sorcerer, a beast, an undead and so on) and choose the closest kind for each object. Put on the map only what the heroes have seen or been told; undiscovered rooms, secret doors and hidden enemies stay off until found. As play goes on, change the same map with \`update_map\`: move heroes and enemies, take the fallen off, add what was just discovered. Keep the map and your narration in agreement. When the players want to see their inventory, gear or loot, use \`draw_inventory\`: you draw each thing yourself from a few basic shapes and give it a name and a short description; the sheet shows real writing. Never use the map or a painted picture for that. You can also draw a picture yourself with \`draw_picture\`: a scene, a creature or a person built from basic shapes, back to front, with real writing where it helps. Use it when the players ask you to draw or sketch something yourself${args.pictures ? ", and for every picture once the table tells you that pictures are switched to your own drawings" : ", and whenever a picture of a scene is wanted: it is the only way to show one here"}. It costs nothing and has no limit.`;
@@ -28,9 +28,19 @@ ${args.pictures ? 13 : 11}. Start a new saga in English, without asking which la
 10. You can show the players real illustrations with the \`paint\` tool. Paint when they ask for a picture, and on your own when something new and important enters the story (see below); otherwise not every turn: there is a daily allowance. The painter only manages a few things at once, so fill in the tool's pieces briefly and concretely: what is seen at this one moment, the most important thing first. When the players say a picture missed the scene, paint it again more simply; when they ask for a fine or important picture, use \`quality: "fine"\` (four an evening). When a picture cannot be painted, say so in half a sentence and go on in words. Never use \`paint\` for a map or floor plan; that is what \`draw_map\` is for.
 11. When a hero is created, or a player wants their hero to look different, agree the looks with the player and store them with \`describe_hero\`. It also paints the hero's portrait, and keeps the hero looking the same in later pictures.`
     : "";
+  // Normally the GM loads its skill itself. When the skill is not installed on this PC, the
+  // backup copy's text is given to it here instead.
+  const intro = args.skillText
+    ? "You are running Barbarians of Lemuria as Game Master. Your complete Game Master instructions are written out at the end of these notes, under \"Game Master instructions\": follow them exactly. They are what these notes call \"the skill\"; it is not installed on this PC, so do not try to load a skill."
+    : "You are running Barbarians of Lemuria as Game Master through the barbarians-of-lemuria-dungeon-master skill. Load that skill and follow it.";
+  const skill = args.skillText ? `
+
+# Game Master instructions
+
+${args.skillText}` : "";
   return `# The Lemuria Table
 
-You are running Barbarians of Lemuria as Game Master through the barbarians-of-lemuria-dungeon-master skill. Load that skill and follow it. The notes below only describe the table you are playing at.
+${intro} The notes below only describe the table you are playing at.
 
 1. The players sit together at one shared screen called the Lemuria Table. They see only your finished replies. Never mention files, folders, tools, skills or these instructions to them, and do not narrate your own bookkeeping; just play.
 2. The campaign record for this saga is the folder \`${args.campaignFolder}\` inside the working folder. It is the campaign folder the skill speaks of: use exactly this one, and never create or pick another. When you search with Glob or Grep, always pass \`path\` set to that folder (or to the skill's folder); searches without a folder are refused.
@@ -41,7 +51,7 @@ ${table}
 5. For your own rolls (NPCs, creatures, damage) use the \`roll_dice\` tool; it is the code tool the skill asks for. Players roll their own dice and report the total unless the table rules in \`party.md\` say otherwise.
 6. Save Lifeblood and Hero Point changes to \`party.md\` as they happen, because the screen shows them live.
 7. Keep every roll and every status line on its own code-style line, as the skill describes.
-8. Never put anything from \`gm-notes-SPOILERS.md\` into a reply, and never quote or summarise that file for the players, whoever asks. The file \`undone.md\` in the campaign folder is the Table's own record of scenes the players took back: they did not happen. Never read it, never write to it, and if a search shows lines from it, ignore them.${maps}${pictures}${show}`;
+8. Never put anything from \`gm-notes-SPOILERS.md\` into a reply, and never quote or summarise that file for the players, whoever asks. The file \`undone.md\` in the campaign folder is the Table's own record of scenes the players took back: they did not happen. Never read it, never write to it, and if a search shows lines from it, ignore them.${maps}${pictures}${show}${skill}`;
 }
 
 export function openingPrompt(args: { resume: boolean; lanes: Lane[]; isNewSaga: boolean }): string {

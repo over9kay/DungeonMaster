@@ -28,6 +28,8 @@ export interface GmOptions {
   projectRoot: string;
   skillsDir: string;
   tableNote: string;
+  /** False when the GM skill is not installed: its text is then part of tableNote, and no skill is asked for. */
+  useSkill?: boolean;
   sessionId?: string;
   /** The players went back in time: the session is resumed only up to this message. */
   resumeAt?: string | null;
@@ -135,7 +137,7 @@ export class GmSession extends EventEmitter<GmEvents> {
         cwd: this.opts.projectRoot,
         settingSources: ["user", "project"],
         settings: { disableAllHooks: true },
-        skills: [GM_SKILL],
+        ...(this.opts.useSkill === false ? {} : { skills: [GM_SKILL] }),
         tools: BUILTIN_TOOLS,
         allowedTools: ALLOWED_TOOLS,
         canUseTool: makeCanUseTool(this.opts.projectRoot, this.opts.skillsDir),
