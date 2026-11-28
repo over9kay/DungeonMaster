@@ -53,12 +53,16 @@ export function welcomeStart(o: {
   if (o.status === "damaged") return null;
   // The developer's switch, to see the welcome from this checkout.
   if (o.env.LEMURIA_WELCOME === "1") return { step: "folder", repair: false };
-  // The welcome was left half-way: resume where it stopped.
-  if (o.config.welcome) return { step: o.config.welcome, repair: false };
   const folder = o.config.campaignsFolder;
   if (folder === undefined || validateCampaignsFolder(folder, o) !== null) return { step: "folder", repair: false };
-  // Chosen before but gone (an unplugged drive): ask, instead of making an empty folder there.
-  if (!o.exists(win.resolve(folder))) return { step: "folder", repair: true };
+  if (!o.exists(win.resolve(folder))) {
+    // Chosen in a welcome left half-way and gone since: choose again, and carry on with the welcome.
+    if (o.config.welcome) return { step: "folder", repair: false };
+    // Chosen before but gone (an unplugged drive): ask, instead of making an empty folder there.
+    return { step: "folder", repair: true };
+  }
+  // The welcome was left half-way: resume where it stopped.
+  if (o.config.welcome) return { step: o.config.welcome, repair: false };
   return null;
 }
 
@@ -102,7 +106,7 @@ export function prepareCampaignsFolder(
     if (!fs.existsSync(parent)) return { problem: NO_PARENT };
     // The folder around it may itself be a link into a place the GM must never roam.
     try {
-      const refusedParent = validateCampaignsFolder(win.join(realpath(parent), win.basename(dir)), o);
+      const refusedParent = validateCampaignsFolder(win.join(realpath(parent), win.basename(dir)), o, true);
       if (refusedParent) return { problem: refusedParent };
       fs.mkdirSync(dir);
     } catch {
@@ -117,7 +121,7 @@ export function prepareCampaignsFolder(
   } catch {
     return { problem: CANNOT_WRITE };
   }
-  const refusedReal = validateCampaignsFolder(real, o);
+  const refusedReal = validateCampaignsFolder(real, o, true);
   if (refusedReal) return { problem: refusedReal };
 
   if (fs.existsSync(win.join(dir, "party.md"))) return { problem: SAGA_FOLDER };
@@ -270,6 +274,7 @@ export class Welcome {
     if (this.repair || this.chosen === null || this.busy) return;
     if (step === "folder") {
       this.step = "folder";
+      this.problem = null;
     } else if (step === "done") {
       if (!save(this.deps.configFile, { welcome: undefined })) {
         this.problem = NOT_SAVED;

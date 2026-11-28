@@ -104,9 +104,18 @@ export function legacyCampaignsFolder(program: string): string | null {
 }
 
 /** Null when the GM may have this folder as its world, otherwise the plain reason it may not. */
-export function validateCampaignsFolder(folder: string, opts: { home: string; program: string; appData: string }): string | null {
-  if (!/^[a-zA-Z]:[\\/]/.test(folder)) return "The campaigns folder must be a full path on a drive of this PC, like D:\\Sagas.";
+export function validateCampaignsFolder(
+  folder: string,
+  opts: { home: string; program: string; appData: string; claudeDir?: string },
+  /** True for where a folder really leads (realpath): a mapped network drive then shows as \\server\share\…, which is fine. */
+  real = false,
+): string | null {
+  const unc = real && /^\\\\[^\\?.]/.test(folder);
+  if (!unc && !/^[a-zA-Z]:[\\/]/.test(folder)) return "The campaigns folder must be a full path on a drive of this PC, like D:\\Sagas.";
   const full = win.resolve(folder);
+  // Claude's own settings and sign-in live here; the GM must never be able to touch them.
+  const claudeDir = opts.claudeDir ?? process.env.CLAUDE_CONFIG_DIR ?? win.join(opts.home, ".claude");
+  if (within(full, claudeDir)) return "Claude's own settings folder cannot be the campaigns folder.";
   if (same(full, win.parse(full).root)) return "A whole drive cannot be the campaigns folder. Choose a folder on it.";
   if (within(opts.home, full)) return "Your user folder (or a folder above it) cannot be the campaigns folder. Choose a folder inside it.";
   const first = win.relative(win.parse(full).root, full).split("\\")[0].toLowerCase();
@@ -149,6 +158,7 @@ export function resolvePaths(opts: { program: string; env: Record<string, string
     undoHistory: win.join(appData, "undo-history"),
     deletedCampaigns: win.join(appData, "deleted campaigns"),
     skillBackup,
-    privateDirs: [program, appData, addons],
+    // Claude's own settings folder too, in case it lies inside the campaigns folder.
+    privateDirs: [program, appData, addons, win.resolve(opts.env.CLAUDE_CONFIG_DIR || win.join(opts.home, ".claude"))],
   };
 }

@@ -169,7 +169,12 @@ export function AccountsPanel({ accounts, addons, signIn, send, onClose }: { acc
             <Status line={line("claude")} />
           </div>
           {/* Not signed in (or a sign-in skipped in the welcome): signing in happens right here. */}
-          {signIn && signIn.state !== "ok" ? <ClaudeSignInBox signIn={signIn} send={send} /> : <p>{detail("claude")}</p>}
+          {signIn && signIn.state !== "ok" ? (
+            <ClaudeSignInBox signIn={signIn} send={send} />
+          ) : (
+            // Right after a sign-in the older account answer is not shown while a fresh one is on its way.
+            <p>{waiting && signIn?.state === "ok" ? signIn.detail : detail("claude")}</p>
+          )}
           <p class="account-how">
             The Table uses the Claude sign-in of this PC; no developer key is used. Your plan and how much of it is left are on Claude's own page. Which model
             plays the GM is the "GM" menu in the bar at the top.

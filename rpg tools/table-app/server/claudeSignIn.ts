@@ -83,7 +83,13 @@ export function claudeAuthStatus(exe: string, spawnFn: SpawnFn = defaultSpawn, t
   });
 }
 
-/** The first Claude sign-in page in what claude.exe printed; only https://claude.ai/oauth/authorize is trusted. */
+/** Claude's sign-in pages: the older address on claude.ai, and the one the current claude.exe has built in. */
+const SIGN_IN_PAGES: { host: string; path: string }[] = [
+  { host: "claude.ai", path: "/oauth/authorize" },
+  { host: "claude.com", path: "/cai/oauth/authorize" },
+];
+
+/** The first Claude sign-in page in what claude.exe printed; only Claude's own sign-in pages are trusted. */
 export function signInUrl(text: string): string | null {
   for (const match of text.matchAll(/https?:\/\/[^\s"'<>]+/g)) {
     let url: URL;
@@ -92,7 +98,8 @@ export function signInUrl(text: string): string | null {
     } catch {
       continue;
     }
-    if (url.protocol === "https:" && url.host === "claude.ai" && !url.username && !url.password && url.pathname.startsWith("/oauth/authorize")) return url.href;
+    const page = url.protocol === "https:" && !url.username && !url.password && SIGN_IN_PAGES.some((p) => url.host === p.host && url.pathname.startsWith(p.path));
+    if (page) return url.href;
   }
   return null;
 }

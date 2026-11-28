@@ -357,3 +357,11 @@ test("a check while a finished sign-in is being asked about does not announce it
   expect(signIn.info().state).toBe("ok");
   expect(onSignedIn).toHaveBeenCalledTimes(1);
 });
+
+test("the sign-in page the current claude.exe prints (claude.com/cai) is trusted too; look-alikes are not", () => {
+  const real = "https://claude.com/cai/oauth/authorize?code=true&client_id=abc&state=xyz";
+  expect(signInUrl(`Opening browser to sign in…\nIf the browser didn't open, visit:\n${real}\nPaste code here if prompted > `)).toBe(real);
+  expect(signInUrl("https://claude.com/oauth/authorize?x=1")).toBeNull();
+  expect(signInUrl("https://claude.com.evil.example/cai/oauth/authorize")).toBeNull();
+  expect(signInUrl("http://claude.com/cai/oauth/authorize")).toBeNull();
+});

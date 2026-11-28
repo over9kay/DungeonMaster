@@ -37,8 +37,11 @@ test("{migrated} only → folder", () => {
 test("marker claude → claude", () => {
   expect(start({ config: { campaignsFolder: "D:\\Sagas", welcome: "claude" } })).toEqual({ step: "claude", repair: false });
   expect(start({ config: { campaignsFolder: "D:\\Sagas", welcome: "addons" } })).toEqual({ step: "addons", repair: false });
-  // The marker wins over the folder checks: the folder was chosen in this welcome.
-  expect(start({ config: { campaignsFolder: "D:\\Sagas", welcome: "claude" }, exists: no })).toEqual({ step: "claude", repair: false });
+  // A folder chosen in a welcome left half-way and gone since is chosen again (never quietly made again at start).
+  expect(start({ config: { campaignsFolder: "D:\\Sagas", welcome: "claude" }, exists: no })).toEqual({ step: "folder", repair: false });
+  expect(startupFolderPlan(start({ config: { campaignsFolder: "D:\\Sagas", welcome: "claude" }, exists: no }), "D:\\Sagas", null).mkdir).toBe(false);
+  // A marker with a folder that is not allowed (a hand-edited config.json) also goes back to the folder step.
+  expect(start({ config: { campaignsFolder: "C:\\", welcome: "addons" } })).toEqual({ step: "folder", repair: false });
 });
 
 test("damaged → null", () => {

@@ -32,7 +32,7 @@ test("files live in app data, never in the program folder", () => {
   expect(p.quitFlag).toBe(path.win32.join(tmp, "quit.flag"));
   expect(p.undoHistory).toBe(path.win32.join(tmp, "undo-history"));
   expect(p.deletedCampaigns).toBe(path.win32.join(tmp, "deleted campaigns"));
-  expect(p.privateDirs).toEqual([PROGRAM, tmp, `${HOME}\\AppData\\Local\\Lemuria Table\\addons`]);
+  expect(p.privateDirs).toEqual([PROGRAM, tmp, `${HOME}\\AppData\\Local\\Lemuria Table\\addons`, `${HOME}\\.claude`]);
   expect(resolvePaths({ program: PROGRAM, env: { LEMURIA_DATA: tmp, LOCALAPPDATA: "D:\\Local" }, home: HOME, exists: none }).addons).toBe("D:\\Local\\Lemuria Table\\addons");
   expect(resolvePaths({ program: PROGRAM, env: { LEMURIA_DATA: tmp, LEMURIA_ADDONS: "E:\\Addons" }, home: HOME, exists: none }).addons).toBe("E:\\Addons");
 });
@@ -140,3 +140,20 @@ test("readConfigStatus missing/ok/damaged", () => {
     expect(readConfigStatus(file), bad).toBe("damaged");
   }
 });
+
+test("Claude's own settings folder (and anything in it) is never a campaigns folder", () => {
+  const opts = { home: HOME, program: PROGRAM, appData: `${APPDATA}\\Lemuria Table`, claudeDir: `${HOME}\\.claude` };
+  expect(validateCampaignsFolder(`${HOME}\\.claude`, opts)).toMatch(/Claude's own settings folder/);
+  expect(validateCampaignsFolder(`${HOME}\\.CLAUDE\\skills`, opts)).toMatch(/Claude's own settings folder/);
+  expect(validateCampaignsFolder("D:\\Elsewhere", { ...opts, claudeDir: "D:\\Elsewhere" })).toMatch(/Claude's own settings folder/);
+  expect(validateCampaignsFolder(`${HOME}\\.claudette`, opts)).toBeNull();
+});
+
+test("a mapped network drive, as its real path \\\\server\\share, is accepted; a typed one still needs a drive letter", () => {
+  const opts = { home: HOME, program: PROGRAM, appData: `${APPDATA}\\Lemuria Table`, claudeDir: `${HOME}\\.claude` };
+  expect(validateCampaignsFolder("\\\\nas\\games\\Sagas", opts, true)).toBeNull();
+  expect(validateCampaignsFolder("\\\\nas\\games\\Sagas", opts)).not.toBeNull();
+  expect(validateCampaignsFolder("\\\\?\\C:\\Windows", opts, true)).not.toBeNull();
+  expect(validateCampaignsFolder("\\\\nas\\games\\", opts, true)).not.toBeNull();
+});
+

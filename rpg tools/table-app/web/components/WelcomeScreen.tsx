@@ -29,6 +29,8 @@ export function ClaudeSignInBox({ signIn, send, onNext }: { signIn: SignInInfo |
     return (
       <div class="signin-box">
         <p>A Claude page opens in your web browser. Sign in there, then come back here. This screen moves on by itself.</p>
+        {/* A pasted code that was refused says so here. */}
+        {detail && <p class="accounts-said is-error">{detail}</p>}
         {signIn?.url && (
           <p>
             No page opened?{" "}
@@ -188,7 +190,7 @@ function RepairStep({ w, send }: { w: WelcomeInfo; send: Send }) {
   );
 }
 
-function ClaudeStep({ signIn, send }: { signIn: SignInInfo | null; send: Send }) {
+function ClaudeStep({ signIn, problem, send }: { signIn: SignInInfo | null; problem: string | null; send: Send }) {
   const ok = signIn?.state === "ok";
   return (
     <>
@@ -196,6 +198,8 @@ function ClaudeStep({ signIn, send }: { signIn: SignInInfo | null; send: Send })
       <p>Claude is the Game Master. It plays on this PC's Claude subscription; nothing is billed per reply.</p>
       <ClaudeSignInBox signIn={signIn} send={send} onNext={() => send({ type: "welcomeStep", step: "addons" })} />
       {!ok && <p class="welcome-small">The Game Master cannot play until Claude is signed in. You can sign in later under Accounts &amp; keys.</p>}
+      {/* Moving on can fail too (the Table's settings could not be saved): say so here. */}
+      <Problem text={problem} />
       <div class="welcome-actions">
         <button type="button" class="btn" onClick={() => send({ type: "welcomeStep", step: "folder" })}>
           Back
@@ -210,7 +214,7 @@ function ClaudeStep({ signIn, send }: { signIn: SignInInfo | null; send: Send })
   );
 }
 
-function AddonsStep({ state, send }: { state: UiState; send: Send }) {
+function AddonsStep({ state, problem, send }: { state: UiState; problem: string | null; send: Send }) {
   const addons = state.addons ?? [];
   const installing = addons.some((a) => a.status === "installing");
   return (
@@ -230,6 +234,7 @@ function AddonsStep({ state, send }: { state: UiState; send: Send }) {
           Start playing
         </button>
       </div>
+      <Problem text={problem} />
     </>
   );
 }
@@ -252,9 +257,9 @@ export function WelcomeScreen({ state, send }: { state: UiState; send: Send }) {
         ) : w.step === "folder" ? (
           <FolderStep w={w} send={send} />
         ) : w.step === "claude" ? (
-          <ClaudeStep signIn={state.signIn} send={send} />
+          <ClaudeStep signIn={state.signIn} problem={w.problem} send={send} />
         ) : (
-          <AddonsStep state={state} send={send} />
+          <AddonsStep state={state} problem={w.problem} send={send} />
         )}
       </section>
     </main>
