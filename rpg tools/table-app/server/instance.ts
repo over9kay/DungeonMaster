@@ -1,41 +1,29 @@
-import fs from "node:fs";
+import { createHash } from "node:crypto";
 import type http from "node:http";
+import net from "node:net";
 import path from "node:path";
 
-/** True when a process with this id is running. */
-export function processAlive(pid: number): boolean {
-  try {
-    process.kill(pid, 0);
-    return true;
-  } catch (e) {
-    // EPERM: it exists but belongs to someone else.
-    return (e as NodeJS.ErrnoException).code === "EPERM";
-  }
+/** The name of the pipe that marks a running Table for this data folder. */
+export function instancePipe(appData: string): string {
+  const id = createHash("sha1").update(path.resolve(appData).toLowerCase()).digest("hex").slice(0, 16);
+  return `\\\\.\\pipe\\lemuria-table-${id}`;
 }
 
 /**
  * Only one Table may run at a time, in a window or in the browser: two would write the same
- * campaign files. The lock is a file holding the running Table's process id.
+ * campaign files. A running Table holds a named pipe, which Windows frees the moment the
+ * Table ends, however it ends, so a crash can never lock the Table out.
+ * Resolves to a release function, or to null when another Table holds the pipe.
  */
-export function acquireLock(file: string, pid: number = process.pid, alive: (pid: number) => boolean = processAlive): boolean {
-  try {
-    const held = Number.parseInt(fs.readFileSync(file, "utf8").trim(), 10);
-    if (Number.isInteger(held) && held > 0 && held !== pid && alive(held)) return false;
-  } catch {
-    // no lock yet
-  }
-  fs.mkdirSync(path.dirname(file), { recursive: true });
-  fs.writeFileSync(file, `${pid}\n`);
-  return true;
-}
-
-/** Removes the lock, if it is ours. */
-export function releaseLock(file: string, pid: number = process.pid): void {
-  try {
-    if (Number.parseInt(fs.readFileSync(file, "utf8").trim(), 10) === pid) fs.rmSync(file, { force: true });
-  } catch {
-    // already gone
-  }
+export function acquireInstance(pipe: string): Promise<(() => void) | null> {
+  return new Promise((resolve, reject) => {
+    const holder = net.createServer((socket) => socket.end());
+    holder.once("error", (e: NodeJS.ErrnoException) => (e.code === "EADDRINUSE" ? resolve(null) : reject(e)));
+    holder.listen(pipe, () => {
+      holder.unref();
+      resolve(() => holder.close());
+    });
+  });
 }
 
 /** Listens on this PC only, on the preferred port, or on any free port when that one is taken. Returns the port. */

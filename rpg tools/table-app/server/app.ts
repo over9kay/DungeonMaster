@@ -23,7 +23,7 @@ import { resolvePicture } from "./pictures/files.ts";
 import { GmSession } from "./gm.ts";
 import { findGmSkill } from "./skill.ts";
 import { isLocalHost, isLocalOrigin } from "./origin.ts";
-import { acquireLock, listenOnPort, releaseLock } from "./instance.ts";
+import { acquireInstance, instancePipe, listenOnPort } from "./instance.ts";
 import { Table } from "./table.ts";
 import type { AppPaths } from "./paths.ts";
 
@@ -58,8 +58,8 @@ export async function startTable(opts: StartOptions): Promise<RunningTable> {
   // Where the program, the Table's own data and the campaigns are (see paths.ts).
   const paths = resolvePaths({ program: PROGRAM, env: process.env, home: os.homedir() });
   // Two Tables at once would write the same campaign files.
-  const lockFile = path.join(paths.appData, "table.lock");
-  if (!acquireLock(lockFile)) throw new AlreadyRunning("The Table is already running on this PC.");
+  const releaseLock = await acquireInstance(instancePipe(paths.appData));
+  if (!releaseLock) throw new AlreadyRunning("The Table is already running on this PC.");
   try {
     // The first start after the update: settings, keys and undo copies come over from the old places.
     const copied = migrateToAppData(paths, legacyCampaignsFolder(PROGRAM));
@@ -200,7 +200,6 @@ export async function startTable(opts: StartOptions): Promise<RunningTable> {
     localPainter.stop();
   };
   process.on("exit", stopSpeech);
-  process.on("exit", () => releaseLock(lockFile));
 
   const api = express.Router();
   api.use((req, res, next) => {
@@ -307,7 +306,7 @@ export async function startTable(opts: StartOptions): Promise<RunningTable> {
     port = await listenOnPort(server, PORT);
   } catch (e) {
     stopSpeech();
-    releaseLock(lockFile);
+    releaseLock();
     throw e;
   }
   const url = `http://localhost:${port}`;
@@ -326,7 +325,7 @@ export async function startTable(opts: StartOptions): Promise<RunningTable> {
       stopSpeech();
       for (const s of sockets) s.terminate();
       await new Promise<void>((resolve) => server.close(() => resolve()));
-      releaseLock(lockFile);
+      releaseLock();
     },
   };
 }

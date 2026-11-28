@@ -1,7 +1,7 @@
 // The Table in its own window. The same server as in the browser runs inside this program and the
 // window shows its page; closing the window (or Quit) saves the evening and stops everything.
 import path from "node:path";
-import { app, BrowserWindow, dialog, session, shell } from "electron";
+import { app, BrowserWindow, dialog, Menu, session, shell } from "electron";
 import { AlreadyRunning, startTable, type RunningTable } from "../server/app.ts";
 import { logToFile } from "./log.ts";
 
@@ -56,7 +56,14 @@ async function open(): Promise<void> {
   // The microphone (push to talk) and full screen, for the Table's own page only.
   const allowed = new Set(["media", "fullscreen"]);
   session.defaultSession.setPermissionRequestHandler((_wc, permission, done, details) => done(allowed.has(permission) && ours(details.requestingUrl)));
-  session.defaultSession.setPermissionCheckHandler((_wc, permission, requestingOrigin) => allowed.has(permission) && requestingOrigin === origin);
+  session.defaultSession.setPermissionCheckHandler((_wc, permission, requestingOrigin) => allowed.has(permission) && ours(requestingOrigin));
+
+  // A small menu (shown with Alt): zoom, full screen, reload. No Ctrl+W or Ctrl+Q, so a stray key never closes the Table.
+  Menu.setApplicationMenu(
+    Menu.buildFromTemplate([
+      { label: "View", submenu: [{ role: "zoomIn" }, { role: "zoomOut" }, { role: "resetZoom" }, { type: "separator" }, { role: "togglefullscreen" }, { role: "reload" }] },
+    ]),
+  );
 
   win = new BrowserWindow({
     title: TITLE,
