@@ -1,0 +1,107 @@
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { beforeEach, expect, test } from "vitest";
+import { legacyCampaignsFolder, readConfig, resolvePaths, validateCampaignsFolder, writeConfig } from "../server/paths.ts";
+
+const HOME = "C:\\Users\\Kay";
+const PROGRAM = "C:\\AIProjects\\BarbariansOfLemuria\\rpg tools\\table-app";
+const INSTALLED = "C:\\Users\\Kay\\AppData\\Local\\Programs\\Lemuria Table\\resources\\app";
+const APPDATA = "C:\\Users\\Kay\\AppData\\Roaming";
+
+let tmp: string;
+beforeEach(() => {
+  tmp = fs.mkdtempSync(path.join(os.tmpdir(), "lemuria-paths-"));
+});
+
+const none = () => false;
+
+test("app data defaults to %APPDATA%\\Lemuria Table, and LEMURIA_DATA overrides it", () => {
+  expect(resolvePaths({ program: INSTALLED, env: { APPDATA }, home: HOME, exists: none }).appData).toBe(`${APPDATA}\\Lemuria Table`);
+  expect(resolvePaths({ program: INSTALLED, env: {}, home: HOME, exists: none }).appData).toBe(`${HOME}\\AppData\\Roaming\\Lemuria Table`);
+  expect(resolvePaths({ program: INSTALLED, env: { APPDATA, LEMURIA_DATA: tmp }, home: HOME, exists: none }).appData).toBe(tmp);
+});
+
+test("files live in app data, never in the program folder", () => {
+  const p = resolvePaths({ program: PROGRAM, env: { LEMURIA_DATA: tmp }, home: HOME, exists: none });
+  expect(p.configFile).toBe(path.win32.join(tmp, "config.json"));
+  expect(p.settingsFile).toBe(path.win32.join(tmp, "settings.json"));
+  expect(p.cloudflareEnv).toBe(path.win32.join(tmp, "cloudflare.env"));
+  expect(p.azureEnv).toBe(path.win32.join(tmp, "azure.env"));
+  expect(p.azureUsage).toBe(path.win32.join(tmp, "azure-usage.json"));
+  expect(p.quitFlag).toBe(path.win32.join(tmp, "quit.flag"));
+  expect(p.undoHistory).toBe(path.win32.join(tmp, "undo-history"));
+  expect(p.deletedCampaigns).toBe(path.win32.join(tmp, "deleted campaigns"));
+  expect(p.privateDirs).toEqual([PROGRAM, tmp]);
+});
+
+test("the old layout is recognised from where the program sits", () => {
+  expect(legacyCampaignsFolder(PROGRAM)).toBe("C:\\AIProjects\\BarbariansOfLemuria");
+  expect(legacyCampaignsFolder("D:\\x\\RPG Tools\\table-app")).toBe("D:\\x");
+  expect(legacyCampaignsFolder(INSTALLED)).toBeNull();
+});
+
+test("campaigns folder: LEMURIA_CAMPAIGNS, then config.json, then the old layout, then Documents", () => {
+  const env = { LEMURIA_DATA: tmp };
+  expect(resolvePaths({ program: INSTALLED, env, home: HOME, exists: none }).campaigns).toBe(`${HOME}\\Documents\\Lemuria Table`);
+  expect(resolvePaths({ program: PROGRAM, env, home: HOME, exists: none }).campaigns).toBe("C:\\AIProjects\\BarbariansOfLemuria");
+  writeConfig(path.join(tmp, "config.json"), { campaignsFolder: "D:\\Sagas" });
+  expect(resolvePaths({ program: PROGRAM, env, home: HOME, exists: none }).campaigns).toBe("D:\\Sagas");
+  expect(resolvePaths({ program: PROGRAM, env: { ...env, LEMURIA_CAMPAIGNS: "E:\\Other" }, home: HOME, exists: none }).campaigns).toBe("E:\\Other");
+});
+
+test("a campaigns folder in config.json that is not allowed is ignored", () => {
+  for (const bad of ["C:\\", HOME, "C:\\Windows", tmp, `${tmp}\\sub`, "relative\\folder", ""]) {
+    writeConfig(path.join(tmp, "config.json"), { campaignsFolder: bad });
+    const p = resolvePaths({ program: INSTALLED, env: { LEMURIA_DATA: tmp }, home: HOME, exists: none });
+    expect(p.campaigns).toBe(`${HOME}\\Documents\\Lemuria Table`);
+  }
+});
+
+test("the GM skill backup: <program>\\gm-skill when it exists, otherwise the old rpg tools\\GMSkill", () => {
+  const withBundled = (p: string) => p === `${INSTALLED}\\gm-skill\\SKILL.md`;
+  expect(resolvePaths({ program: INSTALLED, env: { LEMURIA_DATA: tmp }, home: HOME, exists: withBundled }).skillBackup).toBe(`${INSTALLED}\\gm-skill`);
+  expect(resolvePaths({ program: PROGRAM, env: { LEMURIA_DATA: tmp }, home: HOME, exists: none }).skillBackup).toBe(
+    "C:\\AIProjects\\BarbariansOfLemuria\\rpg tools\\GMSkill",
+  );
+});
+
+test("validateCampaignsFolder refuses places the GM must never roam", () => {
+  const opts = { home: HOME, program: PROGRAM, appData: `${APPDATA}\\Lemuria Table` };
+  for (const bad of [
+    "C:\\",
+    "D:\\",
+    HOME,
+    "c:\\users\\kay\\",
+    "C:\\Users",
+    "C:\\Windows",
+    "C:\\Windows\\System32",
+    "C:\\Program Files",
+    "C:\\Program Files (x86)\\Thing",
+    "C:\\ProgramData",
+    PROGRAM,
+    `${PROGRAM}\\server`,
+    `${APPDATA}\\Lemuria Table`,
+    `${APPDATA}\\Lemuria Table\\x`,
+    "\\\\server\\share",
+    "relative",
+    "",
+  ]) {
+    expect(validateCampaignsFolder(bad, opts), bad).not.toBeNull();
+  }
+  for (const good of ["C:\\AIProjects\\BarbariansOfLemuria", `${HOME}\\Documents\\Lemuria Table`, "D:\\Sagas"]) {
+    expect(validateCampaignsFolder(good, opts), good).toBeNull();
+  }
+});
+
+test("writeConfig keeps other keys and never overwrites a config.json it cannot read", () => {
+  const file = path.join(tmp, "config.json");
+  expect(readConfig(file)).toEqual({});
+  writeConfig(file, { campaignsFolder: "D:\\Sagas" });
+  writeConfig(file, { migrated: "2026-11-28" });
+  expect(readConfig(file)).toEqual({ campaignsFolder: "D:\\Sagas", migrated: "2026-11-28" });
+  fs.writeFileSync(file, "{ oops");
+  expect(readConfig(file)).toEqual({});
+  writeConfig(file, { migrated: "later" });
+  expect(fs.readFileSync(file, "utf8")).toBe("{ oops");
+});
