@@ -18,6 +18,28 @@ export const MAX_SAGA_FILE = 1024 * 1024 * 1024;
 const TOO_BIG_TO_EXPORT = "This saga is too big to be saved as one file (over 1 GB). Remove some old pictures from it first.";
 
 const NOT_A_SAGA = "This file is not a saga from The Lemuria Table.";
+const MAX_MANIFEST_BYTES = 64 * 1024;
+const MAX_STATE_BYTES = 20 * 1024 * 1024;
+const MAX_DEPTH = 8;
+const MAX_FOLDERS = 5000;
+
+/** Removes hidden ".lemuria-import-…" folders an interrupted import left in the campaigns folder. */
+export function sweepUnfinishedImports(root: string): void {
+  let names: string[] = [];
+  try {
+    names = fs.readdirSync(root);
+  } catch {
+    return;
+  }
+  for (const name of names) {
+    if (!name.startsWith(TEMP_PREFIX)) continue;
+    try {
+      fs.rmSync(path.join(root, name), { recursive: true, force: true });
+    } catch (e) {
+      console.error(`Could not remove the unfinished import ${name}:`, e);
+    }
+  }
+}
 const ODD_INSIDE = "This file has something odd inside it, so nothing was brought in.";
 const NO_HEROES = "This file has no heroes in it, so it is not a saga.";
 const PLAYING = "You are playing this saga right now. Leave the table first, then bring the file in again.";
@@ -77,13 +99,17 @@ function badName(name: string): boolean {
 
 /** The saved evening without the GM's memory and the undo points: those stay on the other PC. */
 function sanitizeState(data: Buffer): Buffer | null {
+  // A real saved evening is well under a megabyte; a huge one would only be read into memory to harm the Table.
+  if (data.length > MAX_STATE_BYTES) return null;
   try {
     const state = JSON.parse(data.toString("utf8"));
     if (!state || typeof state !== "object" || Array.isArray(state)) return null;
     state.sessionId = null;
     state.resumeAt = null;
     state.checkpoints = [];
-    return Buffer.from(JSON.stringify(state, null, 2));
+    // Written without indenting, so a deeply nested file can not grow when it is written back.
+    const out = Buffer.from(JSON.stringify(state));
+    return out.length <= data.length + 1024 ? out : null;
   } catch {
     return null;
   }
@@ -108,8 +134,20 @@ export function importSaga(o: {
     throw err;
   }
 
+  // A half-finished import from an earlier crash is cleared away first (imports run one at a time).
+  sweepUnfinishedImports(o.root);
+
   // Everything is checked before anything is written.
   const manifestEntry = entries.find((e) => e.name === MANIFEST);
+  if (manifestEntry && manifestEntry.data.length > MAX_MANIFEST_BYTES) return { status: "refused", reason: NOT_A_SAGA };
+  // Real sagas nest a few folders deep at most (pictures/<day>/<file>); a file with thousands of deep folders is refused.
+  const folders = new Set<string>();
+  for (const e of entries) {
+    const parts = e.name.replace(/\/$/, "").split("/");
+    if (parts.length > MAX_DEPTH) return { status: "refused", reason: ODD_INSIDE };
+    for (let i = 1; i < parts.length; i++) folders.add(parts.slice(0, i).join("/").toLowerCase());
+  }
+  if (folders.size > MAX_FOLDERS) return { status: "refused", reason: ODD_INSIDE };
   let saga: unknown = null;
   try {
     const manifest = manifestEntry ? JSON.parse(manifestEntry.data.toString("utf8")) : null;

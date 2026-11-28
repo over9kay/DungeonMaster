@@ -6,7 +6,7 @@ import express from "express";
 import { WebSocket, WebSocketServer } from "ws";
 import type { ClientMsg, ServerMsg } from "../shared/protocol.ts";
 import { listCampaigns, migrateLegacy } from "./campaigns.ts";
-import { exportSaga, importSaga } from "./sagaTransfer.ts";
+import { exportSaga, importSaga, sweepUnfinishedImports } from "./sagaTransfer.ts";
 import { ZipError } from "./sagaZip.ts";
 import os from "node:os";
 import { LOCAL_PICTURES_DIR, LOCAL_PICTURES_PORT, PORT, PROGRAM, SKILLS_DIR, SPEECH_DIR, SPEECH_PORT, loadSettings, saveSettings, type Settings } from "./config.ts";
@@ -104,6 +104,8 @@ export async function startTable(opts: StartOptions): Promise<RunningTable> {
       console.error("Could not make the campaigns folder:", e);
     }
   }
+  // A saga import cut off by a crash leaves a hidden folder; it is cleared at every start.
+  if (!start) sweepUnfinishedImports(paths.campaigns);
   const save = (change: Partial<Settings>) => saveSettings(change, paths.settingsFile);
 
   // Only this PC's old layout ever had a "campaign" folder to move; a folder chosen in the welcome is never touched.

@@ -337,3 +337,30 @@ test("a tiny file that claims to unpack to a huge size is refused before anythin
   expect(importSaga({ root, deletedDir: path.join(root, "bin"), data, mode: "keepBoth", playing: null }).status).toBe("refused");
   expect(fs.readdirSync(root)).toEqual([]);
 });
+
+test("crafted files that would freeze the Table or flood the disk are refused, and leftovers of a crashed import are cleared", () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "saga-flood-"));
+  const base = (extra: ZipEntry[]) =>
+    writeZip([{ name: "lemuria-saga.json", data: Buffer.from(JSON.stringify({ format: 1, saga: "Flood" })) }, { name: "party.md", data: Buffer.from("# Party\n") }, ...extra]);
+  // Folders nested deeper than any real saga.
+  expect(importSaga({ root, deletedDir: path.join(root, "bin"), data: base([{ name: "a/b/c/d/e/f/g/h/i/j.md", data: Buffer.from("x") }]), mode: "keepBoth", playing: null }).status).toBe("refused");
+  // Thousands of folders.
+  const many = Array.from({ length: 6000 }, (_, i) => ({ name: `d${i}/f.md`, data: Buffer.alloc(0) }));
+  expect(importSaga({ root, deletedDir: path.join(root, "bin"), data: base(many), mode: "keepBoth", playing: null }).status).toBe("refused");
+  // A huge manifest is not even read.
+  const bigManifest = writeZip([
+    { name: "lemuria-saga.json", data: Buffer.from(JSON.stringify({ format: 1, saga: "Big", x: "y".repeat(100_000) })) },
+    { name: "party.md", data: Buffer.from("# Party\n") },
+  ]);
+  expect(importSaga({ root, deletedDir: path.join(root, "bin"), data: bigManifest, mode: "keepBoth", playing: null }).status).toBe("refused");
+  // A saved evening that would grow when written back is left out, the saga still comes in.
+  const nested = `{"x":${"[".repeat(500)}${Array.from({ length: 2000 }, () => "{}").join(",")}${"]".repeat(500)}}`;
+  const r = importSaga({ root, deletedDir: path.join(root, "bin"), data: base([{ name: "table-state.json", data: Buffer.from(nested) }]), mode: "keepBoth", playing: null });
+  expect(r.status).toBe("done");
+  const state = path.join(root, (r as { folder: string }).folder, "table-state.json");
+  expect(!fs.existsSync(state) || fs.statSync(state).size <= nested.length + 1024).toBe(true);
+  // An import that crashed half-way left a hidden folder: the next import clears it.
+  fs.mkdirSync(path.join(root, ".lemuria-import-deadbeef", "pictures"), { recursive: true });
+  importSaga({ root, deletedDir: path.join(root, "bin"), data: base([]), mode: "keepBoth", playing: null });
+  expect(fs.existsSync(path.join(root, ".lemuria-import-deadbeef"))).toBe(false);
+});

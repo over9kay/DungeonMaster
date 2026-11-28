@@ -191,3 +191,13 @@ test("any other failure to move leaves the campaign where it is", () => {
   expect(() => setAsideCampaign(root, folder, BIN(), new Date(), busy)).toThrow("EBUSY");
   expect(fs.existsSync(path.join(root, folder, "party.md"))).toBe(true);
 });
+
+test("saga folder names never look like Windows short names, never start with a dot, and never cut an emoji in half", () => {
+  expect(safeFolderName("LEMURI~1")).toBe("LEMURI-1");
+  expect(safeFolderName(".claude")).toBe("claude");
+  const long = "a".repeat(79) + "\u{1F600}" + "tail";
+  const name = safeFolderName(long);
+  expect(name).toBe("a".repeat(79) + "\u{1F600}");
+  expect(/[\uD800-\uDFFF]/.test(name.replace(/\u{1F600}/u, ""))).toBe(false);
+  expect(safeFolderName("Bad \uD83D half")).toBe("Bad half");
+});

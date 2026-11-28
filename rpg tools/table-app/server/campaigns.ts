@@ -11,11 +11,19 @@ export const CLAUDE_NAMES = ["claude.md", "claude.local.md", ".claude", ".mcp.js
 
 /** Turns a saga name into a folder name Windows accepts. */
 export function safeFolderName(saga: string): string {
-  const cleaned = saga
-    .replace(/[:?*"<>|/\\]/g, " ")
-    .replace(/[\u0000-\u001f]/g, " ")
-    .replace(/\s+/g, " ")
+  const cleaned = Array.from(
+    saga
+      // A lone half of an emoji can not be a file name.
+      .replace(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g, "")
+      // "~" followed by digits is how Windows writes short names (RPGTOO~1): never part of a saga's folder name.
+      .replace(/~/g, "-")
+      .replace(/[:?*"<>|/\\]/g, " ")
+      .replace(/[\u0000-\u001f]/g, " ")
+      .replace(/\s+/g, " "),
+  )
+    // Cut by whole characters, so an emoji at the cut is not split in half.
     .slice(0, 80)
+    .join("")
     .replace(/[. ]+$/g, "")
     // A leading dot would make a hidden folder, such as ".claude", which Claude reads as its own settings.
     .replace(/^[. ]+/g, "")
