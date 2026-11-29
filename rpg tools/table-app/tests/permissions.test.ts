@@ -101,6 +101,15 @@ test("Windows short names cannot sneak into the app's folder", () => {
   expect(isPathAllowed("Read", "C:\\AIPROJ~1\\BARBAR~1\\rpg tools\\x", ROOT, SK)).toBe(false);
 });
 
+test("the project's Installer folder is off limits, whatever its case", () => {
+  expect(isPathAllowed("Read", ROOT + "\\Installer\\The Lemuria Table Setup 1.0.0.exe", ROOT, SK)).toBe(false);
+  expect(isPathAllowed("Write", ROOT + "\\Installer\\x.exe", ROOT, SK)).toBe(false);
+  expect(isPathAllowed("Edit", "c:\\aiprojects\\barbariansoflemuria\\INSTALLER\\x", ROOT, SK)).toBe(false);
+  expect(isPathAllowed("Glob", ROOT + "\\installer", ROOT, SK)).toBe(false);
+  // Only that folder: a saga whose name merely starts with it stays open.
+  expect(isPathAllowed("Write", ROOT + "\\Installer Saga\\party.md", ROOT, SK)).toBe(true);
+});
+
 test("the project's .claude folder is off limits", () => {
   expect(isPathAllowed("Write", ROOT + "\\.claude\\settings.json", ROOT, SK)).toBe(false);
   expect(isPathAllowed("Read", ROOT + "\\.claude\\launch.json", ROOT, SK)).toBe(false);

@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import type { CanUseTool, HookCallback } from "@anthropic-ai/claude-agent-sdk";
+import { INSTALLER_FOLDER, TOOLS_FOLDER } from "./config.ts";
 
 /** Built-in tools the GM may use. */
 export const BUILTIN_TOOLS = ["Skill", "Read", "Write", "Edit", "Glob", "Grep"];
@@ -8,7 +9,7 @@ export const BUILTIN_TOOLS = ["Skill", "Read", "Write", "Edit", "Glob", "Grep"];
 export const ALLOWED_TOOLS = [...BUILTIN_TOOLS, "mcp__table__roll_dice", "mcp__table__paint", "mcp__table__describe_hero", "mcp__table__draw_map", "mcp__table__update_map", "mcp__table__draw_inventory", "mcp__table__draw_picture"];
 
 /** Folders directly under the project root that the GM may never touch. */
-const PRIVATE_FOLDERS = ["rpg tools", ".claude"];
+const PRIVATE_FOLDERS = [TOOLS_FOLDER, INSTALLER_FOLDER, ".claude"];
 const FILE_TOOLS = new Set(["Read", "Write", "Edit"]);
 const SEARCH_TOOLS = new Set(["Glob", "Grep"]);
 const WRITE_TOOLS = new Set(["Write", "Edit"]);

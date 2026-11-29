@@ -26,8 +26,10 @@ import { buildTableNote, formatRound, openingPrompt } from "./round.ts";
 export interface TableDeps {
   /** The campaigns folder. */
   root: string;
-  /** The Table's own data folder (app data): undo copies and deleted campaigns go here, where the GM never looks. */
-  dataDir: string;
+  /** Where the copies for going back are kept, one folder per campaign (in app data, where the GM never looks). */
+  undoDir: string;
+  /** Where a deleted campaign's folder is moved (in app data). */
+  deletedDir: string;
   /** Folders the GM may never touch even when they lie inside the campaigns folder (the program, the data folder). */
   privateDirs?: string[];
   skillsDir: string;
@@ -89,8 +91,6 @@ const NOW_DRAWN = "(Table: the players have switched pictures to your own drawin
 const NOW_PAINTED = "(Table: pictures are made by the painter now. Use paint for pictures; draw_picture only when the players ask for a drawing by you.)";
 
 const WENT_BACK = "(Table: the players have gone back in time to this point of the story. Whatever came after it did not happen and must not be referred to; the campaign files are as they were at this point. Carry on from here.)";
-/** Folder in the Table's data folder (which the GM never sees) with the copies that going back needs. */
-const HISTORY_FOLDER = "undo-history";
 
 type StartMsg = Extract<ClientMsg, { type: "startEvening" }>;
 const MAX_LANES = 6;
@@ -295,9 +295,9 @@ export class Table {
     if (!known) return this.refuse("That campaign was not found, so nothing was deleted.");
     if (this.evening?.folder === known.folder) return this.refuse("Leave the table before deleting the campaign you are playing.");
     try {
-      // By default the folder is moved into the data folder's "deleted campaigns", and never lost.
+      // By default the folder is moved into deletedDir, and never lost.
       if (this.deps.trash) await this.deps.trash(path.join(this.deps.root, known.folder));
-      else setAsideCampaign(this.deps.root, known.folder, path.join(this.deps.dataDir, "deleted campaigns"), (this.deps.now ?? (() => new Date()))());
+      else setAsideCampaign(this.deps.root, known.folder, this.deps.deletedDir, (this.deps.now ?? (() => new Date()))());
       // The copies kept for going back belong to the campaign that is gone.
       fs.rmSync(this.historyDir(known.folder), { recursive: true, force: true });
     } catch (err) {
@@ -308,7 +308,7 @@ export class Table {
   }
 
   private historyDir(folder: string): string {
-    return path.join(this.deps.dataDir, HISTORY_FOLDER, folder);
+    return path.join(this.deps.undoDir, folder);
   }
 
   private points(e: Evening): number[] {

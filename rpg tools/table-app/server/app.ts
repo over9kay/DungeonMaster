@@ -5,13 +5,12 @@ import path from "node:path";
 import express from "express";
 import { WebSocket, WebSocketServer } from "ws";
 import type { ClientMsg, ServerMsg } from "../shared/protocol.ts";
-import { listCampaigns, migrateLegacy } from "./campaigns.ts";
+import { listCampaigns } from "./campaigns.ts";
 import { exportSaga, importSaga, sweepUnfinishedImports } from "./sagaTransfer.ts";
 import { ZipError } from "./sagaZip.ts";
 import os from "node:os";
 import { LOCAL_PICTURES_DIR, LOCAL_PICTURES_PORT, PORT, PROGRAM, SKILLS_DIR, SPEECH_DIR, SPEECH_PORT, loadSettings, saveSettings, type Settings } from "./config.ts";
-import { migrateToAppData } from "./dataMigration.ts";
-import { legacyCampaignsFolder, resolvePaths } from "./paths.ts";
+import { resolvePaths } from "./paths.ts";
 import { LocalPainter, SwitchingPainter } from "./pictures/localPainter.ts";
 import { CodexPainter } from "./pictures/codexPainter.ts";
 import { VoiceRouter } from "./voices.ts";
@@ -75,13 +74,6 @@ export async function startTable(opts: StartOptions): Promise<RunningTable> {
   // Two Tables at once would write the same campaign files.
   const releaseLock = await acquireInstance(instancePipe(paths.appData));
   if (!releaseLock) throw new AlreadyRunning("The Table is already running on this PC.");
-  try {
-    // The first start after the update: settings, keys and undo copies come over from the old places.
-    const copied = migrateToAppData(paths, legacyCampaignsFolder(PROGRAM));
-    if (copied.length) console.log(`Copied into the Table's data folder: ${copied.join(", ")}.`);
-  } catch (e) {
-    console.error("Could not copy the old settings into the Table's data folder:", e);
-  }
   // A new PC (or a campaigns folder that cannot be found) gets the welcome first; see welcome.ts.
   const configStatus = readConfigStatus(paths.configFile);
   const start = welcomeStart({
@@ -93,8 +85,7 @@ export async function startTable(opts: StartOptions): Promise<RunningTable> {
     program: PROGRAM,
     appData: paths.appData,
   });
-  const legacyRoot = legacyCampaignsFolder(PROGRAM);
-  const plan = startupFolderPlan(start, paths.campaigns, legacyRoot);
+  const plan = startupFolderPlan(start);
   console.log(`Campaigns: ${paths.campaigns}${start ? ` (welcome: ${start.repair ? "the folder cannot be found" : start.step})` : ""}`);
   console.log(`The Table's own data: ${paths.appData}`);
   if (plan.mkdir) {
@@ -107,13 +98,6 @@ export async function startTable(opts: StartOptions): Promise<RunningTable> {
   // A saga import cut off by a crash leaves a hidden folder; it is cleared at every start.
   if (!start) sweepUnfinishedImports(paths.campaigns);
   const save = (change: Partial<Settings>) => saveSettings(change, paths.settingsFile);
-
-  // Only this PC's old layout ever had a "campaign" folder to move; a folder chosen in the welcome is never touched.
-  if (plan.migrateLegacy) {
-    const FIRST_SAGA = "The Dreamwine of Urceb";
-    const migrated = migrateLegacy(paths.campaigns, FIRST_SAGA);
-    if (migrated) console.log(`Moved the original campaign into "${migrated}".`);
-  }
 
   const settings = loadSettings(paths.settingsFile);
   // Pictures come from Cloudflare's free tier, from this PC's graphics card, or from Cloudflare
@@ -185,7 +169,8 @@ export async function startTable(opts: StartOptions): Promise<RunningTable> {
   const sockets = new Set<WebSocket>();
   const table = new Table({
     root: paths.campaigns,
-    dataDir: paths.appData,
+    undoDir: paths.undoHistory,
+    deletedDir: paths.deletedCampaigns,
     privateDirs: paths.privateDirs,
     skillsDir: SKILLS_DIR,
     settings,
@@ -207,7 +192,6 @@ export async function startTable(opts: StartOptions): Promise<RunningTable> {
     const data = JSON.stringify(msg);
     for (const s of sockets) if (s.readyState === WebSocket.OPEN) s.send(data);
   }
-  // Claude is asked which models this login offers; until it answers a built-in list is shown.
   // Claude is asked which models this login offers; until it answers a built-in list is shown.
   const askModels = () =>
     void fetchModels(query)
@@ -363,7 +347,7 @@ export async function startTable(opts: StartOptions): Promise<RunningTable> {
     try {
       const result = importSaga({
         root: paths.campaigns,
-        deletedDir: path.join(paths.appData, "deleted campaigns"),
+        deletedDir: paths.deletedCampaigns,
         data: body,
         mode,
         playing: table.campaignDir ? path.basename(table.campaignDir) : null,
@@ -371,7 +355,7 @@ export async function startTable(opts: StartOptions): Promise<RunningTable> {
       if (result.status === "done") {
         console.log(`A saga was brought in from a file as "${result.folder}"${result.replaced ? " (the old one is in deleted campaigns)" : ""}.`);
         // The undo copies belonged to the saga that was replaced, as when a saga is deleted.
-        if (result.replaced) fs.rmSync(path.join(paths.appData, "undo-history", result.replaced), { recursive: true, force: true });
+        if (result.replaced) fs.rmSync(path.join(paths.undoHistory, result.replaced), { recursive: true, force: true });
         broadcast(table.snapshot());
       } else if (result.status === "exists") {
         console.log(`A saga file was not brought in yet: "${result.saga}" is already here.`);

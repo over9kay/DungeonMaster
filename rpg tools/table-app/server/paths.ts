@@ -32,7 +32,7 @@ export interface AppPaths {
 
 export interface TableConfig {
   campaignsFolder?: string;
-  /** Set once the old layout's files were copied into app data. */
+  /** Written by the one-time move into app data (since removed). Still read, so old files stay valid; nothing depends on it. */
   migrated?: string;
   /** The welcome step to resume at on the next start; absent when no welcome is pending. */
   welcome?: "claude" | "addons";
@@ -163,8 +163,9 @@ export function resolvePaths(opts: { program: string; env: Record<string, string
   const campaigns =
     check(opts.env.LEMURIA_CAMPAIGNS) ?? check(fromConfig) ?? check(legacyCampaignsFolder(program) ?? undefined) ?? win.join(opts.home, "Documents", APP_NAME);
 
-  const bundledSkill = win.join(program, "gm-skill");
-  const skillBackup = exists(win.join(bundledSkill, "SKILL.md")) ? bundledSkill : win.join(win.dirname(program), "GMSkill");
+  // The source the owner edits (rpg tools\GMSkill, beside this checkout) wins; the copy bundled into the installer is the fallback.
+  const sourceSkill = win.join(win.dirname(program), "GMSkill");
+  const skillBackup = exists(win.join(sourceSkill, "SKILL.md")) ? sourceSkill : win.join(program, "gm-skill");
 
   return {
     program,

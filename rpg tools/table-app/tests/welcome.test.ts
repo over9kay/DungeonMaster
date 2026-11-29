@@ -39,7 +39,7 @@ test("marker claude → claude", () => {
   expect(start({ config: { campaignsFolder: "D:\\Sagas", welcome: "addons" } })).toEqual({ step: "addons", repair: false });
   // A folder chosen in a welcome left half-way and gone since is chosen again (never quietly made again at start).
   expect(start({ config: { campaignsFolder: "D:\\Sagas", welcome: "claude" }, exists: no })).toEqual({ step: "folder", repair: false });
-  expect(startupFolderPlan(start({ config: { campaignsFolder: "D:\\Sagas", welcome: "claude" }, exists: no }), "D:\\Sagas", null).mkdir).toBe(false);
+  expect(startupFolderPlan(start({ config: { campaignsFolder: "D:\\Sagas", welcome: "claude" }, exists: no })).mkdir).toBe(false);
   // A marker with a folder that is not allowed (a hand-edited config.json) also goes back to the folder step.
   expect(start({ config: { campaignsFolder: "C:\\", welcome: "addons" } })).toEqual({ step: "folder", repair: false });
 });
@@ -74,20 +74,12 @@ test("LEMURIA_WELCOME=1 → folder", () => {
 
 // ---- startupFolderPlan ----
 
-test("folder pending → no mkdir, no migrateLegacy", () => {
-  expect(startupFolderPlan({ step: "folder", repair: false }, LEGACY, LEGACY)).toEqual({ mkdir: false, migrateLegacy: false });
-  expect(startupFolderPlan({ step: "folder", repair: true }, "D:\\Sagas", LEGACY)).toEqual({ mkdir: false, migrateLegacy: false });
-});
-
-test("migrateLegacy only for the legacy root, also on the start after the welcome", () => {
-  expect(startupFolderPlan(null, LEGACY, LEGACY)).toEqual({ mkdir: true, migrateLegacy: true });
-  expect(startupFolderPlan(null, LEGACY.toLowerCase() + "\\", LEGACY)).toEqual({ mkdir: true, migrateLegacy: true });
-  expect(startupFolderPlan({ step: "claude", repair: false }, LEGACY, LEGACY)).toEqual({ mkdir: true, migrateLegacy: true });
-  expect(startupFolderPlan({ step: "addons", repair: false }, LEGACY, LEGACY)).toEqual({ mkdir: true, migrateLegacy: true });
-  // A folder chosen in the welcome is never touched.
-  expect(startupFolderPlan({ step: "claude", repair: false }, "D:\\Sagas", LEGACY)).toEqual({ mkdir: true, migrateLegacy: false });
-  expect(startupFolderPlan(null, "D:\\Sagas", LEGACY)).toEqual({ mkdir: true, migrateLegacy: false });
-  expect(startupFolderPlan(null, `${HOME}\\Documents\\Lemuria Table`, null)).toEqual({ mkdir: true, migrateLegacy: false });
+test("folder pending → no mkdir; otherwise the folder is made when missing", () => {
+  expect(startupFolderPlan({ step: "folder", repair: false })).toEqual({ mkdir: false });
+  expect(startupFolderPlan({ step: "folder", repair: true })).toEqual({ mkdir: false });
+  expect(startupFolderPlan(null)).toEqual({ mkdir: true });
+  expect(startupFolderPlan({ step: "claude", repair: false })).toEqual({ mkdir: true });
+  expect(startupFolderPlan({ step: "addons", repair: false })).toEqual({ mkdir: true });
 });
 
 // ---- prepareCampaignsFolder ----

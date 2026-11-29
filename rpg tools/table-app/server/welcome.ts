@@ -33,11 +33,7 @@ export function damagedConfigNotice(folder: string): string {
   return `The Table's settings file is damaged, so a folder cannot be chosen. Sagas are read from ${folder} for now.`;
 }
 
-function same(a: string, b: string): boolean {
-  return win.resolve(a).toLowerCase() === win.resolve(b).toLowerCase();
-}
-
-/** Whether a welcome is pending, and at which step. Runs after migrateToAppData; the rules are tried in order. */
+/** Whether a welcome is pending, and at which step. The rules are tried in order. */
 export function welcomeStart(o: {
   config: TableConfig;
   status: "missing" | "ok" | "damaged";
@@ -66,12 +62,10 @@ export function welcomeStart(o: {
   return null;
 }
 
-/** What the start may do to the campaigns folder: make it, and move the old layout's campaign\ into a saga. */
-export function startupFolderPlan(start: WelcomeStart | null, campaigns: string, legacyRoot: string | null): { mkdir: boolean; migrateLegacy: boolean } {
-  // While the folder is still to be chosen (or cannot be found), nothing is made or moved.
-  if (start?.step === "folder") return { mkdir: false, migrateLegacy: false };
-  // Only this PC's old layout is tidied; a folder chosen in the welcome is never touched.
-  return { mkdir: true, migrateLegacy: legacyRoot !== null && same(campaigns, legacyRoot) };
+/** What the start may do to the campaigns folder: make it when it is missing. */
+export function startupFolderPlan(start: WelcomeStart | null): { mkdir: boolean } {
+  // While the folder is still to be chosen (or cannot be found), nothing is made.
+  return { mkdir: start?.step !== "folder" };
 }
 
 /** Writes a small file and deletes it again; throws when the folder cannot be written. */

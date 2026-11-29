@@ -1,4 +1,4 @@
-# How Setup.exe is made (npm run dist). See rpg tools\docs\2026-11-28-installer-phase-5-setup.md.
+# How Setup.exe is made (npm run dist). See rpg tools\docs\DEVELOPING.md.
 appId: app.lemuria.table
 productName: The Lemuria Table
 directories:
@@ -14,7 +14,8 @@ files:
   - gm-skill/SKILL.md
   - THIRD-PARTY-NOTICES.txt
   - tools/uv.exe
-  - speech/*.py
+  - speech/service.py
+  - speech/speech.py
   - speech/requirements.txt
   - speech/voices/*.onnx.json
   - pictures-local/*.py

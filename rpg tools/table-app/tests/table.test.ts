@@ -65,7 +65,8 @@ let paintCrash: boolean;
 function makeTable(settings = { model: null as string | null, sendImmediately: false }, dataDir = path.join(root, "rpg tools")) {
   return new Table({
     root,
-    dataDir,
+    undoDir: path.join(dataDir, "undo-history"),
+    deletedDir: path.join(dataDir, "deleted campaigns"),
     skillsDir: "C:\\skills",
     settings,
     painter: {
@@ -98,7 +99,8 @@ let trashFails = false;
 function tableWithSwitch(state: { source: string; note: string | null; metered: boolean }) {
   return new Table({
     root,
-    dataDir: path.join(root, "rpg tools"),
+    undoDir: path.join(root, "rpg tools", "undo-history"),
+    deletedDir: path.join(root, "rpg tools", "deleted campaigns"),
     skillsDir: "C:\\skills",
     settings: { model: null, sendImmediately: false },
     painter: {
@@ -213,7 +215,8 @@ test("accounts and keys go through the table to every window", async () => {
   const info = (said: any = null) => ({ claude: { state: "ok", detail: "" }, chatgpt: { state: "ok", detail: "" }, cloudflare: { state: "ok", detail: "" }, azure: { state: "missing", detail: "" }, thisPc: { pictures: true, speech: true }, said }) as any;
   const table = new Table({
     root,
-    dataDir: path.join(root, "rpg tools"),
+    undoDir: path.join(root, "rpg tools", "undo-history"),
+    deletedDir: path.join(root, "rpg tools", "deleted campaigns"),
     skillsDir: "C:\\skills",
     settings: { model: null, sendImmediately: false },
     makeGm: (opts) => new FakeGm(opts) as unknown as GmSession,
@@ -239,7 +242,8 @@ test("accounts and keys go through the table to every window", async () => {
 test("a table without a painter reports no picture choice", async () => {
   const table = new Table({
     root,
-    dataDir: path.join(root, "rpg tools"),
+    undoDir: path.join(root, "rpg tools", "undo-history"),
+    deletedDir: path.join(root, "rpg tools", "deleted campaigns"),
     skillsDir: "C:\\skills",
     settings: { model: null, sendImmediately: false },
     makeGm: (opts) => new FakeGm(opts) as unknown as GmSession,
@@ -284,7 +288,8 @@ test("the window is told which voices exist and which are chosen, and can change
   const asked: string[] = [];
   const table = new Table({
     root,
-    dataDir: path.join(root, "rpg tools"),
+    undoDir: path.join(root, "rpg tools", "undo-history"),
+    deletedDir: path.join(root, "rpg tools", "deleted campaigns"),
     skillsDir: "C:\\skills",
     settings: { model: null, sendImmediately: false },
     makeGm: (opts) => new FakeGm(opts) as unknown as GmSession,
@@ -344,7 +349,8 @@ test("without a special delete routine the campaign is moved into the deleted ca
   fs.writeFileSync(path.join(root, "Old Saga", "party.md"), "# Party\n");
   const table = new Table({
     root,
-    dataDir: path.join(root, "rpg tools"),
+    undoDir: path.join(root, "rpg tools", "undo-history"),
+    deletedDir: path.join(root, "rpg tools", "deleted campaigns"),
     skillsDir: "C:\\skills",
     settings: { model: null, sendImmediately: false },
     makeGm: (opts) => new FakeGm(opts) as unknown as GmSession,
@@ -661,7 +667,8 @@ test("new saga can copy the heroes over", async () => {
 test("a start that fails is refused plainly and leaves no half-started evening", async () => {
   const table = new Table({
     root,
-    dataDir: path.join(root, "rpg tools"),
+    undoDir: path.join(root, "rpg tools", "undo-history"),
+    deletedDir: path.join(root, "rpg tools", "deleted campaigns"),
     skillsDir: "C:\\skills",
     settings: { model: null, sendImmediately: false },
     makeGm: () => {
@@ -894,7 +901,8 @@ test("a picture waiting its turn is not painted once the evening has ended", asy
 test("without a picture key the GM is not offered the picture tools", async () => {
   const table = new Table({
     root,
-    dataDir: path.join(root, "rpg tools"),
+    undoDir: path.join(root, "rpg tools", "undo-history"),
+    deletedDir: path.join(root, "rpg tools", "deleted campaigns"),
     skillsDir: "C:\\skills",
     settings: { model: null, sendImmediately: false },
     painter: { available: false, generate: async () => JPEG },
@@ -1045,7 +1053,8 @@ test("a GM that redraws maps in a loop is stopped after three in one turn", asyn
 test("maps are available even without a painter", async () => {
   const table = new Table({
     root,
-    dataDir: path.join(root, "rpg tools"),
+    undoDir: path.join(root, "rpg tools", "undo-history"),
+    deletedDir: path.join(root, "rpg tools", "deleted campaigns"),
     skillsDir: "C:\\skills",
     settings: { model: null, sendImmediately: false },
     makeGm: (opts) => {
@@ -1148,7 +1157,8 @@ test("the window is told which Claude models can play the GM, and can change it 
   ];
   const table = new Table({
     root,
-    dataDir: path.join(root, "rpg tools"),
+    undoDir: path.join(root, "rpg tools", "undo-history"),
+    deletedDir: path.join(root, "rpg tools", "deleted campaigns"),
     skillsDir: "C:\\skills",
     settings: { model: "ignored-when-there-is-a-menu", sendImmediately: false },
     makeGm: (opts) => {
@@ -1271,7 +1281,8 @@ test("a picture that comes back as a PNG is saved as one, and a slow painter is 
   const PNG_BYTES = Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), Buffer.alloc(64, 1)]);
   const table = new Table({
     root,
-    dataDir: path.join(root, "rpg tools"),
+    undoDir: path.join(root, "rpg tools", "undo-history"),
+    deletedDir: path.join(root, "rpg tools", "deleted campaigns"),
     skillsDir: "C:\\skills",
     settings: { model: null, sendImmediately: false },
     painter: { available: true, generate: async () => PNG_BYTES, waitNote: () => "ChatGPT is painting this one. It takes a minute or two.", metered: () => false },
@@ -1296,7 +1307,8 @@ test("Quit saves the evening, says goodbye to every window and ends the program"
   let quits = 0;
   const table = new Table({
     root,
-    dataDir: path.join(root, "rpg tools"),
+    undoDir: path.join(root, "rpg tools", "undo-history"),
+    deletedDir: path.join(root, "rpg tools", "deleted campaigns"),
     skillsDir: "C:\\skills",
     settings: { model: null, sendImmediately: false },
     makeGm: (opts) => {

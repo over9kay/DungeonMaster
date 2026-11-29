@@ -1,7 +1,8 @@
 // Going back in a campaign: after every finished GM turn the campaign's written record is
 // copied aside, so the table can later return to that point. The copies live outside the
-// campaign folder (under "rpg tools"), where the GM never looks; what was undone is written
-// into the campaign folder as undone.md, for the players to read later.
+// campaign folder, in the Table's data folder (%APPDATA%\Lemuria Table\undo-history), where
+// the GM never looks; what was undone is written into the campaign folder as undone.md, for
+// the players to read later.
 import fs from "node:fs";
 import path from "node:path";
 import type { ChatItem } from "../shared/protocol.ts";

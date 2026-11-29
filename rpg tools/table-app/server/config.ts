@@ -10,8 +10,13 @@ export const SPEECH_PORT = 4749;
 export const SPEECH_DIR = path.join(PROGRAM, "speech");
 export const LOCAL_PICTURES_PORT = 4750;
 export const LOCAL_PICTURES_DIR = path.join(PROGRAM, "pictures-local");
-/** In the old layout, the folder among the campaigns that is never a campaign and never visible to the GM. */
+/**
+ * Folders directly in the campaigns folder that are never a saga and never visible to the GM (lower case).
+ * On this PC the campaigns folder is the project folder, which also holds "rpg tools" (the program, docs and
+ * skill) and "Installer" (the current Setup.exe).
+ */
 export const TOOLS_FOLDER = "rpg tools";
+export const INSTALLER_FOLDER = "installer";
 
 export interface Settings {
   model: string | null;

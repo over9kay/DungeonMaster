@@ -1,7 +1,6 @@
 import { expect, test } from "vitest";
 import { GROUP_LANE, type ServerMsg } from "../shared/protocol.ts";
 import {
-  afterSend,
   appendSpoken,
   applyServer,
   setTalk,
@@ -98,10 +97,6 @@ test("canSend is false while busy or with an empty round", () => {
   expect(canSend(typed)).toBe(true);
   expect(canSend(applyServer(typed, { type: "busy", busy: true }))).toBe(false);
   expect(canSend(setRoundText(tableState, 1, "  "))).toBe(false);
-});
-
-test("afterSend clears the round", () => {
-  expect(afterSend(setRoundText(tableState, 1, "go")).round).toEqual({});
 });
 
 test("clearSent removes only the text that was actually sent", () => {

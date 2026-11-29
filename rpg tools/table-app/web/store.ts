@@ -220,10 +220,6 @@ export function canSend(state: UiState): boolean {
   return !state.busy && roundEntries(state).length > 0;
 }
 
-export function afterSend(state: UiState): UiState {
-  return { ...state, round: {} };
-}
-
 /** Empties the lanes whose text was sent. Text a player has changed since is kept. */
 export function clearSent(state: UiState, sent: RoundEntry[]): UiState {
   const round = { ...state.round };

@@ -5,15 +5,19 @@ one screen and one keyboard.
 
 ## Start and stop
 
-**In its own window (new):** double-click `The Lemuria Table` (the shortcut) in the `rpg tools`
+**In its own window (the usual way on this PC):** double-click `The Lemuria Table` (the shortcut) in the `rpg tools`
 folder. The Table opens in a window of its own, with no black window. **Quit**, or closing the
 window, saves the evening and stops everything. Starting it again while it is open just brings
-the window to the front. What the Table writes to the black window goes to
+the window to the front. What the Table would write to a black window goes to
 `%APPDATA%\Lemuria Table\logs\table.log` instead. The window keeps its own layout, zoom and
 microphone/voice choices, separate from the browser's. Only one Table runs at a time: in the
 window or in the browser, not both.
 
-**In the browser (as before):**
+**Installed with the Setup (for example at a friend's place):** start *The Lemuria Table* from the
+Start menu or the desktop icon. It is the same window. How to install it there:
+`rpg tools\Playing at a friend's place.md`.
+
+**In the browser:**
 
 - **Start:** double-click `Start the Table.cmd` in the `rpg tools` folder. A black window opens
   and, a moment later, your browser shows the Table at http://localhost:4747.
@@ -26,9 +30,10 @@ window or in the browser, not both.
 ## Playing
 
 0. To remove a campaign you no longer want, press **Delete** next to it on the start page and
-   confirm. Its folder is moved to `deleted campaigns` in the Table's data folder (`%APPDATA%\Lemuria Table`), so nothing is lost: to get
-   a campaign back, move its folder from there into `BarbariansOfLemuria` again (and remove
-   the "(deleted …)" part of its name). To free the space for good, delete it from there.
+   confirm. Its folder is moved to `%APPDATA%\Lemuria Table\deleted campaigns`, so nothing is
+   lost: to get a campaign back, move its folder from there into the campaigns folder again (on
+   this PC `BarbariansOfLemuria`, on a new PC usually `Documents\Lemuria Table`) and remove the
+   "(deleted …)" part of its name. To free the space for good, delete it from there.
 1. A new saga starts in English without the GM asking; write in German (or anything
    else) and the GM carries on in your language.
    Pick the saga and tick who is at the table tonight. A player without a hero is added by
@@ -60,8 +65,30 @@ window or in the browser, not both.
    *Usual* is the model this PC normally uses (the menu names it after the GM's first
    reply). Bigger models tell richer stories but use up the subscription's allowance
    faster; smaller ones are quicker and more frugal. The choice is remembered.
-8. **The bar at the top** (Mic, GM voice, Voices, Pictures, GM) is the same on the start
-   page and at the table, so everything can be set before the evening begins.
+8. **The bar at the top** (Mic, GM voice, Voices, Pictures, GM, **How to play** and
+   **Accounts & keys**) is the same on the start page and at the table, so everything can be
+   set before the evening begins. **How to play** explains the keys and buttons in short.
+
+## Taking a saga to another PC
+
+- **Export** next to a saga on the start page saves the whole saga (heroes, chronicle,
+  pictures, maps, transcripts) as one `.lemuria` file, for example onto a USB stick.
+- **Import a saga…** on the start page brings such a file in. If the saga is already there,
+  the Table asks: **Replace it** (the copy on this PC is moved to deleted campaigns first, so
+  nothing is lost) or **Keep both** (the imported one gets its own folder).
+- The GM's memory of the conversation stays on the PC where it was played. The first time a
+  saga is resumed on another PC, the GM reads the saga's files and gives a short recap first.
+- The whole how-to, step by step: `rpg tools\Playing at a friend's place.md`.
+
+## A new PC, and when the campaigns folder is missing
+
+- **Welcome:** the first time the Table starts on a PC, it asks where the sagas should be kept
+  (suggested: `Documents\Lemuria Table`), signs in to Claude from the window (**Sign in to
+  Claude**), and offers speech and pictures to install. Everything can be skipped and done
+  later in Accounts & keys.
+- **Repair:** if the campaigns folder cannot be found (for example a USB drive that is not
+  plugged in), the Table says so. Plug the drive in and press **Try again**, or press
+  **Choose another folder…**.
 
 ## Going back
 
@@ -97,14 +124,16 @@ this PC (`C:\Users\<you>\.claude\skills\`). At the start of every evening the Ta
 for it:
 
 - **Installed:** the GM uses it, as always.
-- **Not installed** (a new PC, or it was removed): the Table takes the backup copy in
-  `rpg tools\GMSkill\SKILL.md` and hands its instructions to the GM directly. The chat
-  says so in one line at the start of the evening. Play is the same.
+- **Not installed** (a new PC, or it was removed): the Table takes the backup copy and hands
+  its instructions to the GM directly. On this PC the backup is `rpg tools\GMSkill\SKILL.md`;
+  an installed copy of the Table carries its own copy (made from `GMSkill` when the Setup is
+  built). The chat says so in one line at the start of the evening. Play is the same.
 - **Neither found:** the evening still starts, with a red warning that the GM plays
   without its rules.
 
 The backup is only read, never changed. When the skill is improved, copy the new
-`SKILL.md` into `rpg tools\GMSkill` yourself to keep the backup current.
+`SKILL.md` into `rpg tools\GMSkill` yourself to keep the backup current. The next Setup that
+is built takes it along.
 
 ## Accounts & keys
 
@@ -123,7 +152,12 @@ Table uses and whether each one works right now:
   again, in the window or anywhere else; the page only says whether it works. (The keys
   live in `cloudflare.env` and `azure.env` in `%APPDATA%\Lemuria Table`.) For Azure the page also shows how
   much of the month's free allowance is used.
-- **This PC**: whether the picture maker and speech are installed. They need no account.
+- **This PC**: whether speech and the picture maker are installed, with **Install** and
+  **Remove** buttons. They need no account. Before installing, the page lists what will be
+  downloaded and under which licence. One install runs at a time; you can keep playing by
+  typing meanwhile. **Remove** takes away only what the window installed.
+- **Help**: **Copy log** copies the Table's log, to paste into a message to whoever helps you
+  when something goes wrong.
 
 **Check again** asks all of them afresh. Nothing on this page costs anything.
 
@@ -136,7 +170,7 @@ where positions matter. You can still ask for any picture yourself.
 
 Ask the GM for a picture in your own words ("paint the room", "show us the monster",
 "a picture of Wolf on the roof"). It takes about 15 seconds, then appears in the chat and in
-the *Latest picture* panel. Click a picture to see it large. The GM may also paint a big
+the *Map & pictures* panel. Click a picture to see it large. The GM may also paint a big
 moment by itself now and then.
 
 - **When a picture misses the scene:** say so ("the serpent is missing, paint it again").
@@ -167,13 +201,16 @@ moment by itself now and then.
     against your ChatGPT plan's own limits; nothing is billed. When ChatGPT cannot paint
     (limit reached, not signed in), a quick painter takes over and the chat says so. Hero
     portraits are still painted by the quick painters. Needs the Codex app signed in with
-    your ChatGPT account on this PC.
+    your ChatGPT account on this PC. Only on this PC: the installed copy of the Table (the
+    Setup) does not include the ChatGPT painter.
   - *This PC*: simpler pictures made on your own graphics card, about 4 seconds each (the
     first one of an evening takes about 20 seconds while it loads), no limit and no filter.
     Heroes are painted from their written looks only, so they look different each time.
+    Needs the picture maker installed (Accounts & keys → **Install**) and an NVIDIA graphics
+    card. It is not installed on this PC since 2026-11-29.
   - *Automatic* (the default): Cloudflare for ordinary pictures and ChatGPT for the fine
-    ones, and this PC whenever Cloudflare cannot paint, for example when the day's
-    allowance is used up. The chat says so when that happens.
+    ones, and this PC (if the picture maker is installed) whenever Cloudflare cannot paint,
+    for example when the day's allowance is used up. The chat says so when that happens.
 - **Free allowance:** roughly 70 to 95 pictures a day, from Cloudflare's free tier. It resets
   at 01:00. When it is used up the Table says so and the game goes on in words. Nothing is
   charged unless the Cloudflare account is upgraded to a paid plan.
@@ -186,12 +223,14 @@ moment by itself now and then.
   `<campaign>\pictures\heroes\`, looks and the art style in `<campaign>\looks.json`. The first
   line of `looks.json` ("style") is the art style used for every picture; edit it to change
   the look of the whole saga.
-- **The local picture maker** lives in `rpg tools\table-app\pictures-local` (model:
-  SDXL-Turbo, about 7 GB, kept in Windows' Hugging Face cache). It starts only when a local
-  picture is first wanted and uses the graphics card only while painting. To reinstall it,
-  follow the two lines at the top of `pictures-local\requirements.txt`.
+- **The local picture maker** (model: SDXL-Turbo, about 7 GB) is installed with **Install**
+  on Accounts & keys; the software and the model then live in
+  `%LOCALAPPDATA%\Lemuria Table\addons\pictures`, and **Remove** frees all of it. It starts
+  only when a local picture is first wanted and uses the graphics card only while painting.
+  (The older hand-made setup on this PC was removed on 2026-11-29; how it was made is in
+  `rpg tools\docs\DEVELOPING.md`.)
 - **The key** for Cloudflare is in `%APPDATA%\Lemuria Table\cloudflare.env`. The GM cannot read
-  that file. Without it, the Table works as before, just without pictures.
+  that file. Without it, the Table still works, just without Cloudflare pictures.
 
 ## Maps
 
@@ -275,10 +314,10 @@ out and say why. If speech ever fails, you can always keep playing by typing.
   German or English to match the text. Dice lines, status lines and tables are shown but
   not read.
 - **Speed slider** (next to GM voice): changes how fast the GM speaks, immediately.
-- **Voices** (top bar): choose the narrator for German and for English, each from all the
-  voices that were tried. Pick one in the menu and press **Listen** to hear it; it only
-  becomes the narrator when you press **Use** (the voice in use has a ✓). The choice is
-  remembered. "Thorsten Emotional" comes in several moods, such as whisper or angry.
+- **Voices** (top bar): choose the narrator for German and for English: the standard voice
+  on this PC, or an online Azure voice (see below). Pick one in the menu and press **Listen**
+  to hear it; it only becomes the narrator when you press **Use** (the voice in use has a ✓).
+  The choice is remembered.
 - **Interrupting:** holding a talk key pauses the GM; it carries on when you let go.
 - The first time you talk, the browser asks for permission to use the microphone. Allow it.
 - Use one browser tab for the Table. A second tab would read the GM aloud a second time.
@@ -305,17 +344,25 @@ appear in the *Voices* menu under "Online" once the key is filled in. Good to kn
      tier**, **Free F0**. Press **Review + create**, then **Create**.
   4. Open the new resource and choose **Keys and Endpoint** on the left. Copy **KEY 1** and
      note the **Location/Region**.
-  5. Open `%APPDATA%\Lemuria Table\azure.env` with Notepad, put the key after
-     `AZURE_SPEECH_KEY=` and the region after `AZURE_SPEECH_REGION=`, save, and restart
-     the Table. Do not share the key or paste it anywhere else.
-- The GM cannot read `azure.env`.
+  5. In the Table, open **Accounts & keys**, paste KEY 1 and the region under *Microsoft
+     Azure* and press **Store key**. It is checked first and works at once, no restart
+     needed. Do not share the key or paste it anywhere else.
+- The GM cannot read the key.
 
-The voices on this PC are in `rpg tools\table-app\speech\voices`; any other Piper voice put
-there (its `.onnx` and `.onnx.json` file, German or English) shows up in the *Voices* menu
-after a restart. To reinstall the speech software, delete `speech\.venv` and run, in
-`rpg tools\table-app\speech`:
-`"%LOCALAPPDATA%\Programs\Python\Python312\python.exe" -m venv .venv` and then
-`.venv\Scripts\python.exe -m pip install -r requirements.txt`.
+### Installing or reinstalling speech
+
+Speech is installed with **Install** under *Listening and the standard voices* on Accounts &
+keys (the welcome on a new PC offers the same button). It downloads about 1 to 3 GB, less on
+a PC without an NVIDIA card, and lives in `%LOCALAPPDATA%\Lemuria Table\addons\speech`, with
+its voices in `addons\speech\voices`. **Remove** takes it away again.
+
+**This PC is different:** its speech was set up by hand before the Install button existed. It
+lives in `rpg tools\table-app\speech\.venv`, with the two standard voices in
+`rpg tools\table-app\speech\voices`. It works as it is. How to rebuild it by hand is in
+`rpg tools\docs\DEVELOPING.md`; pressing Install instead would download everything again.
+
+Any other Piper voice put into the voices folder (its `.onnx` and `.onnx.json` file, German or
+English) shows up in the *Voices* menu after a restart.
 
 ## Where things are
 
@@ -328,6 +375,9 @@ after a restart. To reinstall the speech software, delete `speech\.venv` and run
 | Settings, keys, Azure usage | `%APPDATA%\Lemuria Table`: `settings.json`, `cloudflare.env`, `azure.env`, `azure-usage.json` |
 | Which folder holds the campaigns | `%APPDATA%\Lemuria Table\config.json` (`campaignsFolder`) |
 | Copies for going back, deleted campaigns | `%APPDATA%\Lemuria Table\undo-history`, `%APPDATA%\Lemuria Table\deleted campaigns` |
+| The Table's log | `%APPDATA%\Lemuria Table\logs\table.log` (Accounts & keys → Help → **Copy log**) |
+| Speech and pictures installed with **Install** | `%LOCALAPPDATA%\Lemuria Table\addons` (on this PC speech is in `rpg tools\table-app\speech` instead) |
+| The newest Setup, for another PC | `C:\AIProjects\BarbariansOfLemuria\Installer\` |
 
 `gm-notes-SPOILERS.md` in a campaign folder is for the GM only. The Table never shows it.
 
@@ -351,12 +401,13 @@ Restart the Table after changing settings.
   can read its own skill, and has no other access to the PC.
 - Only this PC can open the Table; it is not reachable from other devices.
 
+## Uninstalling an installed copy
+
+An installed copy (from the Setup) is removed in Windows' *Apps* settings. It first asks
+whether to remove speech and pictures too (No unless you say Yes). Sagas, settings and keys are
+always kept.
+
 ## For developers
 
-`npm test` runs the tests, `npm run typecheck` checks the types, `npm run build` builds the page
-and bundles the server and the window program into `build\`, `npm start` builds and runs in the
-browser, `npm run app` builds and opens the window. The shortcut runs what is in `build\`, so run
-`npm run build` after changing the code.
-Folders can be overridden with the environment variables `LEMURIA_DATA` (the data folder) and
-`LEMURIA_CAMPAIGNS` (the campaigns folder); see `server/paths.ts`.
-Design and plan are in `rpg tools\docs`.
+How to build, test and make the Setup, and where everything lives: `rpg tools\docs\DEVELOPING.md`.
+What is built and what is still open: `rpg tools\docs\STATUS.md`.

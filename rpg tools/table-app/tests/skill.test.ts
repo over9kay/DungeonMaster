@@ -94,7 +94,8 @@ function tableWith(source: ReturnType<typeof findGmSkill> | undefined) {
   const gms: FakeGm[] = [];
   const table = new Table({
     root,
-    dataDir: path.join(root, "rpg tools"),
+    undoDir: path.join(root, "rpg tools", "undo-history"),
+    deletedDir: path.join(root, "rpg tools", "deleted campaigns"),
     skillsDir: "C:\\skills",
     settings: { model: null, sendImmediately: false },
     makeGm: (opts) => (gms.push(new FakeGm(opts)), gms.at(-1) as any),

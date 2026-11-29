@@ -5,7 +5,6 @@ import { beforeEach, expect, test } from "vitest";
 import {
   createCampaign,
   listCampaigns,
-  migrateLegacy,
   safeFolderName,
   setAsideCampaign,
   uniqueFolderName,
@@ -39,9 +38,12 @@ test("very long names are shortened", () => {
   expect(safeFolderName("x".repeat(300)).length).toBeLessThanOrEqual(80);
 });
 
-test("a saga is never named campaign or rpg tools", () => {
-  expect(uniqueFolderName(root, "campaign")).toBe("campaign (2)");
+test("a saga is never named rpg tools or Installer, even before those folders exist", () => {
   expect(uniqueFolderName(root, "Rpg Tools")).toBe("Rpg Tools (2)");
+  expect(uniqueFolderName(root, "Installer")).toBe("Installer (2)");
+  expect(uniqueFolderName(root, "INSTALLER")).toBe("INSTALLER (2)");
+  // The old layout's "campaign" folder is gone, so that name is an ordinary saga name now.
+  expect(uniqueFolderName(root, "campaign")).toBe("campaign");
 });
 
 test("uniqueFolderName keeps counting past (2)", () => {
@@ -59,6 +61,14 @@ test("listCampaigns finds only folders with party.md and skips rpg tools", () =>
   const list = listCampaigns(root);
   expect(list).toHaveLength(1);
   expect(list[0]).toEqual({ folder: "Real Saga", saga: "Real Saga", heroes: ["Bear"], hasSavedEvening: false });
+});
+
+test("listCampaigns skips the Installer folder, whatever its case", () => {
+  fs.mkdirSync(path.join(root, "Real Saga"));
+  fs.writeFileSync(path.join(root, "Real Saga", "party.md"), "# Party\n");
+  fs.mkdirSync(path.join(root, "INSTALLER"));
+  fs.writeFileSync(path.join(root, "INSTALLER", "party.md"), "# Party\n");
+  expect(listCampaigns(root).map((c) => c.folder)).toEqual(["Real Saga"]);
 });
 
 test("the campaign played most recently is listed first", () => {
@@ -145,31 +155,6 @@ test("only a real campaign folder, named plainly, can be set aside", () => {
 test("createCampaign never reuses an existing folder", () => {
   createCampaign(root, "Twice", null);
   expect(createCampaign(root, "Twice", null)).toBe("Twice (2)");
-});
-
-test("migrateLegacy moves campaign/ and the session transcript, deletes nothing", () => {
-  fs.mkdirSync(path.join(root, "campaign"));
-  fs.writeFileSync(path.join(root, "campaign", "party.md"), "PARTY");
-  fs.writeFileSync(path.join(root, "campaign", "chronicle.md"), "CHRONICLE");
-  fs.writeFileSync(path.join(root, "campaign", "gm-notes-SPOILERS.md"), "SECRETS");
-  fs.writeFileSync(path.join(root, "session-01-transcript.md"), "TRANSCRIPT");
-
-  const folder = migrateLegacy(root, "The Dreamwine of Urceb");
-
-  expect(folder).toBe("The Dreamwine of Urceb");
-  const dir = path.join(root, "The Dreamwine of Urceb");
-  expect(fs.readFileSync(path.join(dir, "party.md"), "utf8")).toBe("PARTY");
-  expect(fs.readFileSync(path.join(dir, "chronicle.md"), "utf8")).toBe("CHRONICLE");
-  expect(fs.readFileSync(path.join(dir, "gm-notes-SPOILERS.md"), "utf8")).toBe("SECRETS");
-  expect(fs.readFileSync(path.join(dir, "transcripts", "session-01-transcript.md"), "utf8")).toBe("TRANSCRIPT");
-  expect(fs.existsSync(path.join(dir, "pictures"))).toBe(true);
-  expect(fs.existsSync(path.join(root, "campaign"))).toBe(false);
-  expect(fs.existsSync(path.join(root, "session-01-transcript.md"))).toBe(false);
-});
-
-test("migrateLegacy returns null when there is no campaign/party.md", () => {
-  expect(migrateLegacy(root, "X")).toBeNull();
-  expect(fs.readdirSync(root)).toEqual([]);
 });
 
 test("a campaign on another drive than the deleted campaigns folder is copied, then removed", () => {

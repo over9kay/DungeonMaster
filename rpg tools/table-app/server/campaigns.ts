@@ -1,13 +1,16 @@
 import fs from "node:fs";
 import path from "node:path";
 import type { CampaignInfo } from "../shared/protocol.ts";
-import { TOOLS_FOLDER } from "./config.ts";
+import { INSTALLER_FOLDER, TOOLS_FOLDER } from "./config.ts";
 import { parseParty } from "./party.ts";
 
 const STATE_FILE = "table-state.json";
 
 /** Names Claude reads as its own instructions or settings when they sit in the campaigns folder: never a saga. */
 export const CLAUDE_NAMES = ["claude.md", "claude.local.md", ".claude", ".mcp.json"];
+
+/** The project's own folders beside the sagas (lower case): never listed as a saga, never a new saga's name. */
+const RESERVED_FOLDERS = [TOOLS_FOLDER, INSTALLER_FOLDER];
 
 /** Turns a saga name into a folder name Windows accepts. */
 export function safeFolderName(saga: string): string {
@@ -37,8 +40,8 @@ export function safeFolderName(saga: string): string {
 /** A safe folder name that does not clash (ignoring case) with anything already in root. */
 export function uniqueFolderName(root: string, saga: string): string {
   const base = safeFolderName(saga);
-  // "campaign" is the old layout's folder (moved away on start) and the tools folder is never a saga.
-  const taken = new Set(["campaign", TOOLS_FOLDER, ...CLAUDE_NAMES, ...fs.readdirSync(root).map((n) => n.toLowerCase())]);
+  // The project's own folders are never a saga, even before they exist.
+  const taken = new Set([...RESERVED_FOLDERS, ...CLAUDE_NAMES, ...fs.readdirSync(root).map((n) => n.toLowerCase())]);
   if (!taken.has(base.toLowerCase())) return base;
   for (let n = 2; ; n++) {
     const candidate = `${base} (${n})`;
@@ -46,11 +49,11 @@ export function uniqueFolderName(root: string, saga: string): string {
   }
 }
 
-/** A campaign is a direct subfolder of root (not the tools folder) that contains party.md. */
+/** A campaign is a direct subfolder of root (not a reserved folder) that contains party.md. */
 export function listCampaigns(root: string): CampaignInfo[] {
   const out: { info: CampaignInfo; played: number }[] = [];
   for (const entry of fs.readdirSync(root, { withFileTypes: true })) {
-    if (!entry.isDirectory() || entry.name.toLowerCase() === TOOLS_FOLDER) continue;
+    if (!entry.isDirectory() || RESERVED_FOLDERS.includes(entry.name.toLowerCase())) continue;
     const dir = path.join(root, entry.name);
     const partyFile = path.join(dir, "party.md");
     if (!fs.existsSync(partyFile)) continue;
@@ -131,27 +134,4 @@ export function setAsideCampaign(root: string, folder: string, bin: string, at: 
     fs.rmSync(source, { recursive: true, force: true });
   }
   return dest;
-}
-
-/**
- * One-time move of the original layout (root/campaign + root/session-01-transcript.md)
- * into a named campaign folder. Returns the folder name, or null if there was nothing to move.
- */
-export function migrateLegacy(root: string, saga: string): string | null {
-  const legacy = path.join(root, "campaign");
-  if (!fs.existsSync(path.join(legacy, "party.md"))) return null;
-  const folder = uniqueFolderName(root, saga);
-  const dir = path.join(root, folder);
-  fs.mkdirSync(dir, { recursive: true });
-  for (const name of fs.readdirSync(legacy)) {
-    fs.renameSync(path.join(legacy, name), path.join(dir, name));
-  }
-  fs.mkdirSync(path.join(dir, "pictures"), { recursive: true });
-  fs.mkdirSync(path.join(dir, "transcripts"), { recursive: true });
-  const transcript = path.join(root, "session-01-transcript.md");
-  if (fs.existsSync(transcript)) {
-    fs.renameSync(transcript, path.join(dir, "transcripts", "session-01-transcript.md"));
-  }
-  fs.rmdirSync(legacy);
-  return folder;
 }

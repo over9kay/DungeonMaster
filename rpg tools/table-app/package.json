@@ -9,7 +9,7 @@
     "build": "vite build && node scripts/build-server.mjs",
     "start": "npm run build && node build/server.mjs",
     "app": "npm run build && electron .",
-    "dist": "npm run build && node scripts/prepare-dist.mjs && electron-builder --win --x64 && node scripts/check-dist.mjs",
+    "dist": "npm run build && node scripts/prepare-dist.mjs && electron-builder --win --x64 && node scripts/check-dist.mjs && node scripts/copy-setup.mjs",
     "icon": "electron scripts/render-icon.cjs"
   },
   "keywords": [],

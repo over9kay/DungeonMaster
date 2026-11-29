@@ -2,7 +2,7 @@ import { expect, test } from "vitest";
 import { GmSession, type QueryFn } from "../server/gm.ts";
 import { ALLOWED_TOOLS, BUILTIN_TOOLS } from "../server/permissions.ts";
 
-// Message factories shaped as recorded in trials/FINDINGS.md.
+// Message factories shaped as recorded in rpg tools/docs/reference/agent-sdk-findings.md.
 const initMsg = (sid: string) => ({ type: "system", subtype: "init", session_id: sid, skills: [], tools: [] });
 const textDelta = (text: string, sid = "s1") => ({
   type: "stream_event",

@@ -60,12 +60,18 @@ test("a campaigns folder in config.json that is not allowed is ignored", () => {
   }
 });
 
-test("the GM skill backup: <program>\\gm-skill when it exists, otherwise the old rpg tools\\GMSkill", () => {
-  const withBundled = (p: string) => p === `${INSTALLED}\\gm-skill\\SKILL.md`;
-  expect(resolvePaths({ program: INSTALLED, env: { LEMURIA_DATA: tmp }, home: HOME, exists: withBundled }).skillBackup).toBe(`${INSTALLED}\\gm-skill`);
-  expect(resolvePaths({ program: PROGRAM, env: { LEMURIA_DATA: tmp }, home: HOME, exists: none }).skillBackup).toBe(
-    "C:\\AIProjects\\BarbariansOfLemuria\\rpg tools\\GMSkill",
-  );
+test("the GM skill backup: rpg tools\\GMSkill (the source) when it has SKILL.md, otherwise the bundled <program>\\gm-skill", () => {
+  const GMSKILL = "C:\\AIProjects\\BarbariansOfLemuria\\rpg tools\\GMSkill";
+  // This checkout: the source wins, even while a bundled copy from the last build is there too.
+  const both = (p: string) => p === `${GMSKILL}\\SKILL.md` || p === `${PROGRAM}\\gm-skill\\SKILL.md`;
+  expect(resolvePaths({ program: PROGRAM, env: { LEMURIA_DATA: tmp }, home: HOME, exists: both }).skillBackup).toBe(GMSKILL);
+  // GMSkill without its SKILL.md does not count.
+  const onlyBundled = (p: string) => p === `${PROGRAM}\\gm-skill\\SKILL.md`;
+  expect(resolvePaths({ program: PROGRAM, env: { LEMURIA_DATA: tmp }, home: HOME, exists: onlyBundled }).skillBackup).toBe(`${PROGRAM}\\gm-skill`);
+  // Installed by Setup.exe: no GMSkill beside the program, so the bundled copy.
+  const installed = (p: string) => p === `${INSTALLED}\\gm-skill\\SKILL.md`;
+  expect(resolvePaths({ program: INSTALLED, env: { LEMURIA_DATA: tmp }, home: HOME, exists: installed }).skillBackup).toBe(`${INSTALLED}\\gm-skill`);
+  expect(resolvePaths({ program: INSTALLED, env: { LEMURIA_DATA: tmp }, home: HOME, exists: none }).skillBackup).toBe(`${INSTALLED}\\gm-skill`);
 });
 
 test("validateCampaignsFolder refuses places the GM must never roam", () => {
