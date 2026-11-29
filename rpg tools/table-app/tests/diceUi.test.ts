@@ -1,12 +1,19 @@
 import { expect, test } from "vitest";
-import type { TableRoll } from "../shared/protocol.ts";
+import type { Hero, TableRoll } from "../shared/protocol.ts";
 import {
   DEFAULT_DICE,
+  careerChoice,
+  choiceName,
+  chooseSheetValue,
+  combatChoices,
+  rollSummary,
+  roundTookRolls,
   damageRequest,
   diceFaces,
   extraLabel,
   naturalText,
   rollsFor,
+  secretRollText,
   signed,
   stepExtra,
   stepModifier,
@@ -31,7 +38,7 @@ function roll(over: Partial<TableRoll>): TableRoll {
 }
 
 test("the default dice are a plain Task Roll with no modifier", () => {
-  expect(DEFAULT_DICE).toEqual({ extra: 0, modifier: 0 });
+  expect(DEFAULT_DICE).toEqual({ extra: 0, modifier: 0, use: null });
 });
 
 test("bonus and penalty dice step from -3 to 3", () => {
@@ -40,7 +47,7 @@ test("bonus and penalty dice step from -3 to 3", () => {
   expect(s.extra).toBe(3);
   for (let i = 0; i < 9; i++) s = stepExtra(s, -1);
   expect(s.extra).toBe(-3);
-  expect(stepExtra({ extra: 0, modifier: 4 }, 1)).toEqual({ extra: 1, modifier: 4 });
+  expect(stepExtra({ extra: 0, modifier: 4, use: null }, 1)).toEqual({ extra: 1, modifier: 4, use: null });
 });
 
 test("the modifier steps from -10 to 15", () => {
@@ -49,7 +56,7 @@ test("the modifier steps from -10 to 15", () => {
   expect(s.modifier).toBe(15);
   for (let i = 0; i < 40; i++) s = stepModifier(s, -1);
   expect(s.modifier).toBe(-10);
-  expect(stepModifier({ extra: -2, modifier: 0 }, 1)).toEqual({ extra: -2, modifier: 1 });
+  expect(stepModifier({ extra: -2, modifier: 0, use: null }, 1)).toEqual({ extra: -2, modifier: 1, use: null });
 });
 
 test("extra dice are named in plain words", () => {
@@ -62,7 +69,7 @@ test("extra dice are named in plain words", () => {
 });
 
 test("a Task Roll request carries the extra dice and the modifier", () => {
-  expect(taskRequest({ extra: 1, modifier: 2 })).toEqual({ kind: "task", extra: 1, modifier: 2 });
+  expect(taskRequest({ extra: 1, modifier: 2, use: null })).toEqual({ kind: "task", extra: 1, modifier: 2 });
   expect(taskRequest(DEFAULT_DICE)).toEqual({ kind: "task", extra: 0, modifier: 0 });
 });
 
@@ -106,4 +113,102 @@ test("signed shows the sign, with a true minus", () => {
   expect(signed(2)).toBe("+2");
   expect(signed(0)).toBe("+0");
   expect(signed(-1)).toBe("−1");
+});
+
+
+// ---- quick choices from the hero's sheet ----
+function hero(over: Partial<Hero>): Hero {
+  return { name: "Bear", title: "Bear of Valgard", player: null, fields: {}, lifeblood: null, heroPoints: null, raw: "", ...over };
+}
+const BEAR = hero({
+  attributes: [
+    { name: "Strength", value: 3 },
+    { name: "Agility", value: 1 },
+    { name: "Mind", value: 0 },
+    { name: "Appeal", value: 0 },
+  ],
+  combat: [
+    { name: "Initiative", value: 0 },
+    { name: "Melee", value: 3 },
+    { name: "Ranged", value: 0 },
+    { name: "Defence", value: 1 },
+  ],
+  careers: [
+    { name: "Barbarian", value: 2 },
+    { name: "Hunter", value: 1 },
+  ],
+});
+
+test("combat choices pair each combat ability with its attribute, as the GM skill does (no Defence roll)", () => {
+  expect(combatChoices(BEAR)).toEqual([
+    { attribute: "Mind", with: "Initiative", value: 0 },
+    { attribute: "Agility", with: "Melee", value: 4 },
+    { attribute: "Strength", with: "Melee", value: 6, note: "brawling, grappling or an all-power blow" },
+    { attribute: "Agility", with: "Ranged", value: 1 },
+  ]);
+});
+
+test("combat choices skip what the sheet does not have; a sheet without the lines gives none", () => {
+  expect(combatChoices(hero({ attributes: [{ name: "Strength", value: 2 }], combat: [{ name: "Melee", value: 1 }] }))).toEqual([
+    { attribute: "Strength", with: "Melee", value: 3, note: "brawling, grappling or an all-power blow" },
+  ]);
+  expect(combatChoices(hero({}))).toEqual([]);
+  expect(combatChoices(null)).toEqual([]);
+});
+
+test("an attribute and a career make a non-combat choice", () => {
+  expect(careerChoice(BEAR, "Mind", "Hunter")).toEqual({ attribute: "Mind", with: "Hunter", value: 1 });
+  expect(careerChoice(BEAR, "Strength", "Barbarian")).toEqual({ attribute: "Strength", with: "Barbarian", value: 5 });
+  expect(careerChoice(BEAR, "Luck", "Hunter")).toBeNull();
+  expect(careerChoice(BEAR, "Mind", "Sailor")).toBeNull();
+});
+
+test("choiceName reads like the sheet", () => {
+  expect(choiceName({ attribute: "Strength", with: "Melee" })).toBe("Strength + Melee");
+});
+
+test("choosing a sheet value sets the modifier and names it; the extra dice stay", () => {
+  const s = chooseSheetValue({ extra: 1, modifier: 0, use: null }, { attribute: "Strength", with: "Melee", value: 6 });
+  expect(s).toEqual({ extra: 1, modifier: 6, use: { attribute: "Strength", with: "Melee" } });
+});
+
+test("a chosen sheet value is kept inside -10..15", () => {
+  expect(chooseSheetValue(DEFAULT_DICE, { attribute: "A", with: "B", value: 20 }).modifier).toBe(15);
+  expect(chooseSheetValue(DEFAULT_DICE, { attribute: "A", with: "B", value: -12 }).modifier).toBe(-10);
+});
+
+test("the player can still step the modifier after choosing; the choice stays", () => {
+  const s = stepModifier(chooseSheetValue(DEFAULT_DICE, { attribute: "Strength", with: "Melee", value: 6 }), -1);
+  expect(s).toEqual({ extra: 0, modifier: 5, use: { attribute: "Strength", with: "Melee" } });
+});
+
+test("a Task Roll request carries the chosen sheet values for the label", () => {
+  expect(taskRequest({ extra: 0, modifier: 6, use: { attribute: "Strength", with: "Melee" } })).toEqual({
+    kind: "task",
+    extra: 0,
+    modifier: 6,
+    sheet: { attribute: "Strength", with: "Melee" },
+  });
+});
+
+test("the roll summary names the sheet value, the extra dice and the modifier", () => {
+  expect(rollSummary(DEFAULT_DICE)).toBe("Normal, +0");
+  expect(rollSummary({ extra: 1, modifier: 2, use: null })).toBe("1 bonus die, +2");
+  expect(rollSummary({ extra: 0, modifier: 6, use: { attribute: "Strength", with: "Melee" } })).toBe("Strength + Melee, +6");
+  expect(rollSummary({ extra: -1, modifier: 1, use: { attribute: "Mind", with: "Hunter" } })).toBe("Mind + Hunter, 1 penalty die, +1");
+});
+
+// ---- the GM's secret rolls ----
+test("a secret GM roll is only ever shown as one sentence, without numbers", () => {
+  expect(secretRollText).toBe("The GM rolled in secret");
+});
+
+// ---- taking a roll back ----
+test("a lane's rolls going away means the round was sent, unless this window took them back", () => {
+  expect(roundTookRolls(["a", "b"], [], new Set())).toBe(true);
+  expect(roundTookRolls(["a", "b"], ["a"], new Set(["b"]))).toBe(false);
+  expect(roundTookRolls(["a"], [], new Set(["a"]))).toBe(false);
+  expect(roundTookRolls(["a", "b"], [], new Set(["b"]))).toBe(true);
+  expect(roundTookRolls([], ["a"], new Set())).toBe(false);
+  expect(roundTookRolls(["a"], ["a", "b"], new Set())).toBe(false);
 });

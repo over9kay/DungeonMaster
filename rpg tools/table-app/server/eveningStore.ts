@@ -297,7 +297,9 @@ export class EveningStore {
   }
 }
 
-/** A GM roll in the transcript and in undone.md: "> 🎲 GM – Chief attacks Bear: 2d6 (3,5) = 8". */
+/** A GM roll in the transcript and in undone.md: "> 🎲 GM – Chief attacks Bear: 2d6 (3,5) = 8", or "> 🎲 The GM rolled in secret". */
 export function gmRollText(roll: TableRoll): string {
+  // A secret roll has no numbers to show; it never had any outside the GM's own session.
+  if (roll.secret) return "> 🎲 The GM rolled in secret";
   return `> 🎲 GM${roll.label ? ` – ${roll.label}` : ""}: ${roll.text}`;
 }

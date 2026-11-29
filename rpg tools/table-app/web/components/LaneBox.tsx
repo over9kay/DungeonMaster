@@ -1,3 +1,4 @@
+import { useRef } from "preact/hooks";
 import type { ClientMsg, Lane } from "../../shared/protocol.ts";
 import { heroForLane } from "../sheet.ts";
 import { openSheet, setRoundText, type UiState } from "../store.ts";
@@ -12,6 +13,8 @@ export function LaneBox({ lane, index, state, setState, speech, send }: { lane: 
   const hero = heroForLane(lane, state.party);
   const talking = state.talk?.laneId === lane.id ? state.talk.phase : null;
   const note = state.talkNote?.laneId === lane.id ? state.talkNote.text : null;
+  /** The rolls this window took back with ✕: their going away is not the round being sent. */
+  const dropped = useRef(new Set<string>()).current;
   return (
     <section class={`lane ${talking ? "is-talking" : ""}`}>
       <header class="lane-head">
@@ -32,7 +35,7 @@ export function LaneBox({ lane, index, state, setState, speech, send }: { lane: 
           {lane.id}
         </button>
         <h3>{lane.label}</h3>
-        <LaneDice lane={lane} state={state} send={send} />
+        <LaneDice lane={lane} hero={hero} state={state} send={send} dropped={dropped} />
         <button type="button" class="btn btn-small" onClick={() => setState((s) => openSheet(s, lane.id))}>
           Sheet
         </button>
@@ -44,7 +47,7 @@ export function LaneBox({ lane, index, state, setState, speech, send }: { lane: 
         </span>
       </div>
       <LaneConditions lane={lane} hero={hero} state={state} send={send} />
-      <LaneRolls lane={lane} state={state} />
+      <LaneRolls lane={lane} state={state} send={send} dropped={dropped} />
       <textarea
         class="lane-input"
         data-lane-index={index}

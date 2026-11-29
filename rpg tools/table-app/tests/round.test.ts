@@ -148,3 +148,11 @@ test("the note explains the Table dice, button changes to party.md and the fight
     expect(note.indexOf(`${n - 1}. Start a new saga in English`)).toBeLessThan(note.indexOf(`${n}. When a fight begins`));
   }
 });
+
+test("the note tells the GM about secret rolls and modifiers that already hold the sheet's numbers", () => {
+  const note = buildTableNote({ campaignFolder: "Saga", lanes: [] });
+  expect(note).toContain("`secret: true`");
+  expect(note).toContain("the players see only that you rolled");
+  expect(note).toContain("e.g. `Task Roll: Strength + Melee, +6`");
+  expect(note).toContain("Never write a secret roll's dice, result or purpose in your reply");
+});

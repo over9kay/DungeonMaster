@@ -1,11 +1,13 @@
 import type { TableRoll } from "../../shared/protocol.ts";
-import { diceFaces, naturalText, signed } from "../dice.ts";
+import { diceFaces, naturalText, secretRollText, signed } from "../dice.ts";
 
 /**
  * One roll of the Table's dice: big (the newest roll of a lane, or a GM roll in the story) or as a small chip.
  * The Table never says success or failure here: the GM adds the difficulty. It only flags a natural 12 or 2.
  */
 export function RollCard({ roll, size }: { roll: TableRoll; size: "big" | "chip" }) {
+  // Never the numbers of a roll the GM made in secret, wherever it turns up.
+  if (roll.secret) return size === "chip" ? <span class="roll-chip roll-secret">{secretRollText}</span> : <p class="roll-secret">{secretRollText}</p>;
   const natural = naturalText(roll.natural);
   const naturalClass = roll.natural === 12 ? "is-mighty" : roll.natural === 2 ? "is-calamity" : "";
   const faces = (

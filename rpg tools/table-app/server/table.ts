@@ -15,7 +15,7 @@ import { buildTableNote, formatRound, openingPrompt } from "./round.ts";
 import { describeBoard, describeHeroConditions, loadBoard, saveBoard } from "./fightBoard.ts";
 import type { Rng } from "./tools/dice.ts";
 import { untoldLine } from "./untold.ts";
-import { gmRolled, onRoll } from "./table/dice.ts";
+import { gmRolled, onDropRoll, onRoll } from "./table/dice.ts";
 import { gmFight, onFightClick, onHeroStat } from "./table/fight.ts";
 import type { Evening } from "./table/evening.ts";
 import { describeHero, drawInventory, drawMap, drawnByGm, drawPicture, NOW_DRAWN, NOW_PAINTED, paint, PAINT_FAILED, restoreMap, updateMap } from "./table/pictures.ts";
@@ -197,6 +197,9 @@ export class Table {
         return goBack(this.host, this.evening, msg.itemId);
       case "roll":
         if (this.evening) onRoll(this.host, this.evening, msg.laneId, msg.request);
+        return;
+      case "dropRoll":
+        if (this.evening) onDropRoll(this.host, this.evening, msg.laneId, msg.rollId);
         return;
       case "heroStat":
         if (this.evening) onHeroStat(this.host, this.evening, msg);

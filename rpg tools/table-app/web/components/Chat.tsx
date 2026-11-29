@@ -4,6 +4,7 @@ import { marked } from "marked";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { ChatItem } from "../../shared/protocol.ts";
 import { pointFor } from "../../shared/goBack.ts";
+import { secretRollText } from "../dice.ts";
 import type { UiState } from "../store.ts";
 import { GoBack } from "./GoBack.tsx";
 import { RollCard } from "./RollCard.tsx";
@@ -113,6 +114,16 @@ export function Chat({
         }
         if (item.kind === "roll") {
           const r = item.roll;
+          // A secret roll: only the GM knows it. Nothing of it is shown: no label, no dice, no total.
+          if (r.secret) {
+            return (
+              <article class="msg msg-roll is-secret" key={item.id}>
+                <p class="roll-secret">
+                  <span aria-hidden="true">🎲</span> {secretRollText}
+                </p>
+              </article>
+            );
+          }
           return (
             <article class="msg msg-roll" key={item.id}>
               <div class="msg-who">

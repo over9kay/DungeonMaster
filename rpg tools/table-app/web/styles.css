@@ -474,6 +474,19 @@ a.btn { text-decoration: none; display: inline-block; }
 .roll-chip-natural { font-weight: 700; }
 .roll-chip.is-mighty .roll-chip-natural { color: var(--bronze-bright); }
 .roll-chip.is-calamity .roll-chip-natural { color: var(--blood-bright); }
+.roll-waiting { position: relative; display: inline-flex; align-items: center; gap: 0.25rem; }
+.roll-waiting.is-big { display: flex; align-items: flex-start; }
+.roll-waiting.is-big .roll-card { flex: 1; }
+.roll-drop { flex: none; width: 24px; height: 24px; padding: 0; border: 1px solid var(--edge); border-radius: 999px; background: var(--stone-3); color: var(--parchment-dim); font-size: 0.7rem; line-height: 1; cursor: pointer; }
+.roll-drop:hover { border-color: var(--blood-bright); color: var(--blood-bright); }
+.roll-secret { font-family: var(--sans); font-size: 0.75rem; font-style: italic; color: var(--parchment-dim); }
+.msg-roll.is-secret { padding-block: 0.1rem; }
+.dice-pick { min-height: 32px; padding: 0 0.55em; border: 1px solid var(--edge); border-radius: 4px; background: var(--stone-3); font-size: 0.75rem; cursor: pointer; white-space: nowrap; }
+.dice-pick b { font-variant-numeric: tabular-nums; color: var(--parchment-dim); }
+.dice-pick:hover:not(:disabled) { border-color: var(--bronze); color: var(--bronze-bright); }
+.dice-pick.is-on { border-color: var(--bronze); color: var(--bronze-bright); background: #33261a; }
+.dice-pick.is-on b { color: var(--bronze-bright); }
+.dice-pick:disabled { opacity: 0.4; cursor: not-allowed; }
 .roll-note { font-family: var(--sans); font-size: 0.65rem; color: var(--parchment-dim); font-style: italic; }
 
 /* The GM's rolls in the story: a centred dice card. */

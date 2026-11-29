@@ -117,3 +117,82 @@ test("the GM's own rolls appear in the chat and the transcript", async () => {
   old.opts.onRoll!(rollDice(args, () => 4), args);
   expect(last("notice")).toBeUndefined();
 });
+
+// ---------- secret GM rolls ----------
+
+test("a secret GM roll shows only that the GM rolled: no numbers or `for` text in windows, saved state, transcript or undone.md", async () => {
+  const table = makeTable();
+  await table.handle(start());
+  const g1 = gms[0].turn("You walk on.", "aaaaaaaa-0001");
+  await table.handle({ type: "sendRound", entries: [{ laneId: 1, label: "Bear", text: "I step forward." }] });
+  sent.length = 0;
+  const args = { count: 2, sides: 100, modifier: 41, for: "ZZTRAP pit", secret: true };
+  const result = rollDice(args, ((v) => () => v.shift()!)([97, 98]));
+  gms[0].opts.onRoll!(result, args);
+  const notice = last("notice")!;
+  expect(notice.item).toMatchObject({ kind: "roll", roll: { laneId: null, who: "GM", kind: "gm", secret: true, label: "", dice: [], kept: [], total: 0, text: "" } });
+  // Distinctive pieces of the roll: the dice, the sum, the modifier and the `for` text.
+  const leaks = (s: string) => ["97,98", "(97", "= 195", "+41", "= 236", "ZZTRAP"].filter((x) => s.includes(x));
+  expect(leaks(JSON.stringify(sent))).toEqual([]);
+  expect(leaks(JSON.stringify(readState().chat))).toEqual([]);
+  expect(leaks(JSON.stringify(table.snapshot()))).toEqual([]);
+  const transcript = fs.readFileSync(path.join(root, SAGA, readState().transcriptFile), "utf8");
+  expect(transcript).toContain("> 🎲 The GM rolled in secret");
+  expect(leaks(transcript)).toEqual([]);
+  gms[0].turn("Nothing happens.", "aaaaaaaa-0002");
+  // Going back writes the undone roll to undone.md: still without its numbers.
+  await table.handle({ type: "goBack", itemId: g1 });
+  const undone = fs.readFileSync(path.join(root, SAGA, "undone.md"), "utf8");
+  expect(undone).toContain("The GM rolled in secret");
+  expect(leaks(undone)).toEqual([]);
+});
+
+// ---------- taking a roll back ----------
+
+test("a waiting roll can be taken back from its own box; the GM is never told", async () => {
+  const table = makeTable();
+  await table.handle(start());
+  await table.handle(task(1));
+  await table.handle(task(1));
+  await table.handle(task(2));
+  const [a, b, w] = last("pendingRolls")!.rolls;
+  sent.length = 0;
+  // Not from another box, and not an unknown roll: nothing changes.
+  await table.handle({ type: "dropRoll", laneId: 1, rollId: w.id });
+  await table.handle({ type: "dropRoll", laneId: 1, rollId: "nope" });
+  await table.handle({ type: "dropRoll", laneId: 0, rollId: a.id });
+  await table.handle({ type: "dropRoll", laneId: "1", rollId: a.id } as any);
+  expect(readState().pendingRolls.map((r: any) => r.id)).toEqual([a.id, b.id, w.id]);
+  expect(lastError()).toBeUndefined();
+  // Taken back while the GM is answering, too.
+  gms[0].busy = true;
+  await table.handle({ type: "dropRoll", laneId: 1, rollId: a.id });
+  expect(last("pendingRolls")!.rolls.map((r) => r.id)).toEqual([b.id, w.id]);
+  expect(readState().pendingRolls.map((r: any) => r.id)).toEqual([b.id, w.id]);
+  gms[0].busy = false;
+  await table.handle({ type: "sendRound", entries: [{ laneId: 1, label: "Bear", text: "Go." }] });
+  // Only the roll still waiting goes, and nothing tells the GM a roll was taken back.
+  expect(gms[0].sent.at(-1)).toBe(`Bear: Go. [Table dice: Task Roll: ${b.text}]`);
+  // After the round was sent the roll is no longer waiting: taking it back changes nothing.
+  sent.length = 0;
+  await table.handle({ type: "dropRoll", laneId: 1, rollId: b.id });
+  expect(readState().chat.at(-1).entries[0].rolls.map((r: any) => r.id)).toEqual([b.id]);
+  expect(readState().pendingRolls.map((r: any) => r.id)).toEqual([w.id]);
+  const transcript = fs.readFileSync(path.join(root, SAGA, readState().transcriptFile), "utf8");
+  expect(transcript).toContain(b.text);
+});
+
+// ---------- the sheet's numbers ----------
+
+test("a roll from the hero's sheet is labelled from party.md, and the evening shows the sheet's numbers", async () => {
+  const table = makeTable();
+  await table.handle(start());
+  const bear = last("evening")!.party.heroes.find((h) => h.name === "Bear")!;
+  expect(bear.combat).toContainEqual({ name: "Melee", value: 3 });
+  dice.push(3, 4);
+  await table.handle({ type: "roll", laneId: 1, request: { kind: "task", extra: 0, modifier: 6, sheet: { attribute: "Strength", with: "Melee" } } });
+  expect(last("pendingRolls")!.rolls[0]).toMatchObject({ label: "Task Roll: Strength + Melee, +6", total: 13 });
+  // Wolf has no Mercenary career: Bear's career does not count for Wolf.
+  await table.handle({ type: "roll", laneId: 2, request: { kind: "task", extra: 0, modifier: 1, sheet: { attribute: "Mind", with: "Mercenary" } } });
+  expect(last("pendingRolls")!.rolls[1].label).toBe("Task Roll");
+});

@@ -1,6 +1,24 @@
 import { useEffect, useRef, useState } from "preact/hooks";
-import type { ClientMsg, DamageDie, Lane, RollRequest } from "../../shared/protocol.ts";
-import { DAMAGE_DICE, DEFAULT_DICE, damageRequest, extraLabel, rollsFor, signed, stepExtra, stepModifier, taskRequest, type DiceSettings } from "../dice.ts";
+import type { ClientMsg, DamageDie, Hero, Lane, RollRequest } from "../../shared/protocol.ts";
+import {
+  DAMAGE_DICE,
+  DEFAULT_DICE,
+  careerChoice,
+  choiceName,
+  chooseSheetValue,
+  combatChoices,
+  damageRequest,
+  extraLabel,
+  rollSummary,
+  rollsFor,
+  roundTookRolls,
+  signed,
+  stepExtra,
+  stepModifier,
+  taskRequest,
+  type DiceSettings,
+  type SheetChoice,
+} from "../dice.ts";
 import type { UiState } from "../store.ts";
 import { RollCard } from "./RollCard.tsx";
 
@@ -20,24 +38,37 @@ function blurred(run: () => void) {
  * arrow opens a tray (inside the box) for bonus and penalty dice, a modifier and damage dice.
  * Rolling is allowed while the GM is answering: the rolls wait and go with the next round.
  */
-export function LaneDice({ lane, state, send }: { lane: Lane; state: UiState; send: (m: ClientMsg) => boolean }) {
+export function LaneDice({ lane, hero, state, send, dropped }: { lane: Lane; hero: Hero | null; state: UiState; send: (m: ClientMsg) => boolean; dropped: Set<string> }) {
   const [settings, setSettings] = useState<DiceSettings>(DEFAULT_DICE);
   const [open, setOpen] = useState(false);
-  const waiting = rollsFor(state.pendingRolls, lane.id).length;
+  /** The attribute picked for a career roll ("Mind" before "Hunter"). */
+  const [attribute, setAttribute] = useState<string | null>(null);
+  const waitingIds = rollsFor(state.pendingRolls, lane.id).map((r) => r.id);
+  const waitingKey = waitingIds.join(",");
 
-  // The round was sent (this lane's rolls went from some to none): back to a plain roll.
-  const before = useRef(waiting);
+  // The round was sent (this lane's rolls left, and not by its ✕): back to a plain roll.
+  const before = useRef(waitingIds);
   useEffect(() => {
-    if (before.current > 0 && waiting === 0) setSettings(DEFAULT_DICE);
-    before.current = waiting;
-  }, [waiting]);
+    if (roundTookRolls(before.current, waitingIds, dropped)) {
+      setSettings(DEFAULT_DICE);
+      setAttribute(null);
+    }
+    before.current = waitingIds;
+  }, [waitingKey]);
+
+  const combat = combatChoices(hero);
+  const attributes = hero?.attributes ?? [];
+  const careers = hero?.careers ?? [];
+  const isUsed = (c: { attribute: string; with: string }) => settings.use?.attribute === c.attribute && settings.use.with === c.with;
+  /** A sheet value sets the modifier; choosing the one in use again lets go of it (back to +0). */
+  const pick = (c: SheetChoice) => setSettings((s) => (isUsed(c) ? { ...s, modifier: 0, use: null } : chooseSheetValue(s, c)));
 
   const roll = (request: RollRequest) => {
     send({ type: "roll", laneId: lane.id, request });
     setOpen(false);
   };
-  const changed = settings.extra !== 0 || settings.modifier !== 0;
-  const summary = `${extraLabel(settings.extra)}, ${signed(settings.modifier)}`;
+  const changed = settings.extra !== 0 || settings.modifier !== 0 || settings.use !== null;
+  const summary = rollSummary(settings);
 
   return (
     <>
@@ -50,7 +81,7 @@ export function LaneDice({ lane, state, send }: { lane: Lane; state: UiState; se
           onClick={blurred(() => roll(taskRequest(settings)))}
         >
           <span aria-hidden="true">🎲</span> Roll
-          {changed && <span class="dice-roll-set">{settings.extra !== 0 ? (settings.extra > 0 ? ` +${settings.extra}d` : ` −${-settings.extra}d`) : ""}{settings.modifier !== 0 ? ` ${signed(settings.modifier)}` : ""}</span>}
+          {changed && <span class="dice-roll-set">{settings.use ? ` ${choiceName(settings.use)}` : ""}{settings.extra !== 0 ? (settings.extra > 0 ? ` +${settings.extra}d` : ` −${-settings.extra}d`) : ""}{settings.modifier !== 0 ? ` ${signed(settings.modifier)}` : ""}</span>}
         </button>
         <button
           type="button"
@@ -75,12 +106,70 @@ export function LaneDice({ lane, state, send }: { lane: Lane; state: UiState; se
               +
             </button>
           </div>
+          {combat.length > 0 && (
+            <div class="dice-row">
+              <span class="dice-row-name">Fight</span>
+              {combat.map((c) => (
+                <button
+                  type="button"
+                  class={`dice-pick ${isUsed(c) ? "is-on" : ""}`}
+                  key={choiceName(c)}
+                  aria-pressed={isUsed(c)}
+                  title={`${choiceName(c)} = ${signed(c.value)}${c.note ? ` (${c.note})` : ""}`}
+                  onClick={blurred(() => pick(c))}
+                >
+                  {choiceName(c)} <b>{signed(c.value)}</b>
+                </button>
+              ))}
+            </div>
+          )}
+          {attributes.length > 0 && careers.length > 0 && (
+            <>
+              <div class="dice-row">
+                <span class="dice-row-name">Attribute</span>
+                {attributes.map((a) => (
+                  <button
+                    type="button"
+                    class={`dice-pick ${attribute === a.name ? "is-on" : ""}`}
+                    key={a.name}
+                    aria-pressed={attribute === a.name}
+                    title={`${a.name} ${signed(a.value)}: then choose a career`}
+                    onClick={blurred(() => setAttribute(attribute === a.name ? null : a.name))}
+                  >
+                    {a.name} <b>{signed(a.value)}</b>
+                  </button>
+                ))}
+              </div>
+              <div class="dice-row">
+                <span class="dice-row-name">Career</span>
+                {careers.map((c) => {
+                  const choice = attribute ? careerChoice(hero, attribute, c.name) : null;
+                  return (
+                    <button
+                      type="button"
+                      class={`dice-pick ${choice && isUsed(choice) ? "is-on" : ""}`}
+                      key={c.name}
+                      disabled={!choice}
+                      aria-pressed={choice ? isUsed(choice) : false}
+                      title={choice ? `${choiceName(choice)} = ${signed(choice.value)}` : `${c.name} ${signed(c.value)}: choose an attribute first`}
+                      onClick={blurred(() => choice && pick(choice))}
+                    >
+                      {c.name} <b>{choice ? signed(choice.value) : signed(c.value)}</b>
+                    </button>
+                  );
+                })}
+              </div>
+            </>
+          )}
           <div class="dice-row">
             <span class="dice-row-name">Modifier</span>
             <button type="button" class="dice-step" title="Modifier −1" aria-label="Modifier minus 1" disabled={settings.modifier <= -10} onClick={blurred(() => setSettings((s) => stepModifier(s, -1)))}>
               −
             </button>
-            <span class="dice-value">{signed(settings.modifier)}</span>
+            <span class="dice-value">
+              {settings.use ? `${choiceName(settings.use)}, ` : ""}
+              {signed(settings.modifier)}
+            </span>
             <button type="button" class="dice-step" title="Modifier +1" aria-label="Modifier plus 1" disabled={settings.modifier >= 15} onClick={blurred(() => setSettings((s) => stepModifier(s, 1)))}>
               +
             </button>
@@ -108,18 +197,40 @@ export function LaneDice({ lane, state, send }: { lane: Lane; state: UiState; se
   );
 }
 
-/** The lane's rolls waiting for the round: the newest big, the earlier ones as chips. Gone once sent. */
-export function LaneRolls({ lane, state }: { lane: Lane; state: UiState }) {
+/**
+ * The lane's rolls waiting for the round: the newest big, the earlier ones as chips, each with a ✕ that takes it
+ * back (the GM never hears of it). Gone once sent.
+ */
+export function LaneRolls({ lane, state, send, dropped }: { lane: Lane; state: UiState; send: (m: ClientMsg) => boolean; dropped: Set<string> }) {
   const rolls = rollsFor(state.pendingRolls, lane.id);
   if (rolls.length === 0) return null;
   const newest = rolls[rolls.length - 1];
+  const takeBack = (r: (typeof rolls)[number]) => (
+    <button
+      type="button"
+      class="roll-drop"
+      title="Take this roll back"
+      aria-label={`Take back ${lane.label}'s roll of ${r.total}`}
+      onClick={blurred(() => {
+        if (send({ type: "dropRoll", laneId: lane.id, rollId: r.id })) dropped.add(r.id);
+      })}
+    >
+      ✕
+    </button>
+  );
   return (
     <div class="lane-rolls" aria-live="polite">
-      <RollCard roll={newest} size="big" key={newest.id} />
+      <div class="roll-waiting is-big" key={newest.id}>
+        <RollCard roll={newest} size="big" />
+        {takeBack(newest)}
+      </div>
       {rolls.length > 1 && (
         <div class="roll-chips">
           {rolls.slice(0, -1).map((r) => (
-            <RollCard roll={r} size="chip" key={r.id} />
+            <span class="roll-waiting" key={r.id}>
+              <RollCard roll={r} size="chip" />
+              {takeBack(r)}
+            </span>
           ))}
         </div>
       )}

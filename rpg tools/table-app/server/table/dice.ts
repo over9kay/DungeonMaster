@@ -22,11 +22,26 @@ export function onRoll(host: TableHost, e: Evening, laneId: unknown, request: un
   if (state.pendingRolls.filter((r) => r.laneId === lane.id).length >= MAX_ROLLS_PER_LANE) return host.refuse(TOO_MANY_ROLLS);
   let roll;
   try {
-    roll = playerRoll(request as never, lane.label, lane.id, host.deps.rng, host.deps.now);
+    const hero = lane.heroName ? (e.party.heroes.find((h) => h.name === lane.heroName) ?? null) : null;
+    roll = playerRoll(request as never, lane.label, lane.id, host.deps.rng, host.deps.now, hero);
   } catch {
     return host.refuse(ROLL_FAILED);
   }
   e.store.setPendingRolls([...state.pendingRolls, roll]);
+  host.deps.broadcast({ type: "pendingRolls", rolls: e.store.state!.pendingRolls });
+}
+
+/**
+ * The ✕ on a roll still waiting in a player's box: it is taken back, as if never rolled. Only that lane's waiting rolls
+ * (a roll sent with a round is no longer waiting); anything else is quietly ignored. The GM is never told.
+ */
+export function onDropRoll(host: TableHost, e: Evening, laneId: unknown, rollId: unknown): void {
+  const state = e.store.state;
+  if (!state || typeof laneId !== "number" || typeof rollId !== "string") return;
+  if (!e.lanes.some((l) => l.id === laneId)) return;
+  const rest = state.pendingRolls.filter((r) => !(r.laneId === laneId && r.id === rollId));
+  if (rest.length === state.pendingRolls.length) return;
+  e.store.setPendingRolls(rest);
   host.deps.broadcast({ type: "pendingRolls", rolls: e.store.state!.pendingRolls });
 }
 

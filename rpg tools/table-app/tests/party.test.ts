@@ -2,7 +2,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { expect, test } from "vitest";
-import { matchLanes, parseParty, readParty } from "../server/party.ts";
+import { matchLanes, parseCareers, parseParty, parseSheetValues, readParty } from "../server/party.ts";
 
 const md = fs.readFileSync(path.join(import.meta.dirname, "fixtures", "party-session1.md"), "utf8");
 
@@ -97,4 +97,81 @@ test("matchLanes leaves lanes with a hero and unmatched players alone", () => {
     { id: 2, label: "Tom", heroName: null, playerName: "Tom" },
   ];
   expect(matchLanes(lanes, parseParty(md))).toEqual(lanes);
+});
+
+// ---------- the sheet's numbers for the dice tray ----------
+
+test("attributes, combat abilities and careers are read in sheet order", () => {
+  const [bear, wolf] = parseParty(md).heroes;
+  expect(bear.attributes).toEqual([
+    { name: "Strength", value: 3 },
+    { name: "Agility", value: 1 },
+    { name: "Mind", value: 0 },
+    { name: "Appeal", value: 0 },
+  ]);
+  expect(bear.combat).toEqual([
+    { name: "Initiative", value: 0 },
+    { name: "Melee", value: 3 },
+    { name: "Ranged", value: 0 },
+    { name: "Defence", value: 1 },
+  ]);
+  expect(bear.careers).toEqual([
+    { name: "Barbarian", value: 2 },
+    { name: "Hunter", value: 1 },
+    { name: "Mercenary", value: 1 },
+    { name: "Gladiator", value: 0 },
+  ]);
+  expect(wolf.careers!.map((c) => c.name)).toEqual(["Barbarian", "Hunter", "Thief", "Sailor"]);
+});
+
+test("negative numbers, a plus sign, two-word or hyphenated careers and notes after a rank are understood", () => {
+  const h = parseParty(
+    "## X of Y\nAttributes: Strength +2 Agility −1 Mind -1 Appeal 1\nCombat: Initiative 1  Melee 2  Ranged -1  Defence 2\nCareers: Sky-Pirate 2, Beast Tamer 1 (lapsed), Thief 0; Scholar 1\n",
+  ).heroes[0];
+  expect(h.attributes).toEqual([
+    { name: "Strength", value: 2 },
+    { name: "Agility", value: -1 },
+    { name: "Mind", value: -1 },
+    { name: "Appeal", value: 1 },
+  ]);
+  // Two spaces between combat abilities still read as one line.
+  expect(h.combat).toEqual([
+    { name: "Initiative", value: 1 },
+    { name: "Melee", value: 2 },
+    { name: "Ranged", value: -1 },
+    { name: "Defence", value: 2 },
+  ]);
+  expect(h.careers).toEqual([
+    { name: "Sky-Pirate", value: 2 },
+    { name: "Beast Tamer", value: 1 },
+    { name: "Thief", value: 0 },
+    { name: "Scholar", value: 1 },
+  ]);
+});
+
+test("a sheet without those lines, or with the template's blanks, still works and has no numbers", () => {
+  const none = parseParty("## Krongar of Valgard  (player: Anna)\nLifeblood: 12/12   Hero Points: 5/5\n").heroes[0];
+  expect(none.attributes).toBeUndefined();
+  expect(none.combat).toBeUndefined();
+  expect(none.careers).toBeUndefined();
+  expect(none.lifeblood).toEqual({ current: 12, max: 12 });
+  const blank = parseParty(
+    "## New of Here\nAttributes: Strength _ Agility _ Mind _ Appeal _\nCombat: Initiative _ Melee _ Ranged _ Defence _\nCareers: <career rank>, <career rank>\n",
+  ).heroes[0];
+  expect(blank.attributes).toBeUndefined();
+  expect(blank.combat).toBeUndefined();
+  expect(blank.careers).toBeUndefined();
+});
+
+test("notes in brackets on a sheet line never become values of their own", () => {
+  expect(parseSheetValues("Strength 3 (4 when raging) Agility 1 Mind 0 Appeal 0")).toEqual([
+    { name: "Strength", value: 3 },
+    { name: "Agility", value: 1 },
+    { name: "Mind", value: 0 },
+    { name: "Appeal", value: 0 },
+  ]);
+  expect(parseCareers("Barbarian 2 (Valgard 1), Hunter 1")).toEqual([
+    { name: "Barbarian", value: 2 },
+    { name: "Hunter", value: 1 },
+  ]);
 });

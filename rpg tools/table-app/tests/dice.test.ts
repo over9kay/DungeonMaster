@@ -1,5 +1,6 @@
 import { expect, test } from "vitest";
 import { gmRoll, makeRollDiceTool, naturalOf, playerRoll, rollDice } from "../server/tools/dice.ts";
+import { parseParty } from "../server/party.ts";
 
 const fixed = (values: number[]) => () => values.shift()!;
 
@@ -166,4 +167,56 @@ test("the roll_dice tool tells the table about each roll it makes, with its `for
   expect((await broken.handler({ count: 1, sides: 6 }, {})).isError).toBeUndefined();
   // Without a hook it is the plain dice tool; the players are told in its description that they see the rolls.
   expect(t.description).toContain("The players see every roll you make on their screen, with your `for` text.");
+});
+
+// ---------- secret GM rolls and the sheet's numbers ----------
+
+test("a secret GM roll keeps no numbers and no `for` text for the players", () => {
+  const args = { count: 3, sides: 100, modifier: 7, for: "ZZTRAP pit", task: true, secret: true };
+  const r = gmRoll(rollDice(args, fixed([97, 98, 96])), args, at);
+  expect(r).toMatchObject({ laneId: null, who: "GM", kind: "gm", secret: true, label: "", dice: [], kept: [], modifier: 0, total: 0, text: "", at: "2026-11-29T20:00:00.000Z" });
+  expect(r.natural).toBeUndefined();
+  const open = gmRoll(rollDice({ count: 2, sides: 6 }, fixed([6, 6])), { count: 2, sides: 6, task: true, secret: false }, at);
+  expect(open.secret).toBeUndefined();
+  expect(open.natural).toBe(12);
+});
+
+test("roll_dice takes an optional secret flag; the GM still gets the whole result", async () => {
+  const seen: unknown[] = [];
+  const t = makeRollDiceTool((_result, args) => seen.push(args)) as any;
+  expect(t.inputSchema.secret.description).toBe("true for a roll the players must not see, e.g. a hidden trap check");
+  expect(t.inputSchema.secret.safeParse(undefined).success).toBe(true);
+  const res = await t.handler({ count: 2, sides: 6, secret: true, for: "trap" }, {});
+  expect(res.content[0].text).toMatch(/^2d6 \(\d,\d\) = \d+$/);
+  expect(seen[0]).toMatchObject({ secret: true });
+  expect(t.description).toContain("secret: true");
+});
+
+const sheetHero = parseParty(
+  "## Bear of Valgard\nAttributes: Strength 3 Agility 1 Mind 0 Appeal 0\nCombat: Initiative 0 Melee 3 Ranged 0 Defence 1\nCareers: Barbarian 2, Hunter 1\n",
+).heroes[0];
+
+test("a Task Roll from the sheet is labelled with the attribute and the ability or career", () => {
+  const melee = playerRoll({ kind: "task", extra: 0, modifier: 6, sheet: { attribute: "Strength", with: "Melee" } }, "Bear", 1, fixed([3, 4]), at, sheetHero);
+  expect(melee).toMatchObject({ label: "Task Roll: Strength + Melee, +6", modifier: 6, total: 13 });
+  const bonus = playerRoll({ kind: "task", extra: 1, modifier: 1, sheet: { attribute: "mind", with: "hunter" } }, "Bear", 1, fixed([3, 4, 5]), at, sheetHero);
+  expect(bonus.label).toBe("Task Roll, 1 bonus die: Mind + Hunter, +1");
+  const init = playerRoll({ kind: "task", extra: 0, modifier: -1, sheet: { attribute: "Mind", with: "Initiative" } }, "Bear", 1, fixed([3, 4]), at, sheetHero);
+  expect(init.label).toBe("Task Roll: Mind + Initiative, -1");
+  const zero = playerRoll({ kind: "task", extra: 0, modifier: 0, sheet: { attribute: "Agility", with: "Ranged" } }, "Bear", 1, fixed([3, 4]), at, sheetHero);
+  expect(zero.label).toBe("Task Roll: Agility + Ranged, +0");
+});
+
+test("sheet names that are not on the hero's sheet, or a pairing the rules do not have, leave the plain label", () => {
+  const plain = (sheet: unknown, hero: typeof sheetHero | null = sheetHero) =>
+    playerRoll({ kind: "task", extra: 0, modifier: 2, sheet } as never, "Bear", 1, fixed([3, 4]), at, hero).label;
+  expect(plain({ attribute: "Strength", with: "Sorcerer" })).toBe("Task Roll");
+  expect(plain({ attribute: "Luck", with: "Hunter" })).toBe("Task Roll");
+  expect(plain({ attribute: "Mind", with: "Melee" })).toBe("Task Roll");
+  expect(plain({ attribute: "Agility", with: "Defence" })).toBe("Task Roll");
+  expect(plain({ attribute: "Strength <b>", with: "Melee" })).toBe("Task Roll");
+  expect(plain("Strength + Melee")).toBe("Task Roll");
+  expect(plain({ attribute: "Strength", with: "Melee" }, null)).toBe("Task Roll");
+  // A damage roll never carries a sheet label.
+  expect(playerRoll({ kind: "damage", die: "d6", modifier: 0, sheet: { attribute: "Strength", with: "Melee" } } as never, "Bear", 1, fixed([3]), at, sheetHero).label).toBe("Damage d6");
 });

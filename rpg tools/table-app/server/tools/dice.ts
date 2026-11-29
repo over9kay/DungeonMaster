@@ -1,7 +1,7 @@
 import { randomInt, randomUUID } from "node:crypto";
 import { tool } from "@anthropic-ai/claude-agent-sdk";
 import { z } from "zod";
-import type { DamageDie, RollRequest, TableRoll } from "../../shared/protocol.ts";
+import { COMBAT_ROLLS, type DamageDie, type Hero, type RollRequest, type SheetValue, type TableRoll } from "../../shared/protocol.ts";
 
 export interface RollSpec {
   count: number;
@@ -70,8 +70,30 @@ function extraLabel(extra: number): string {
   return `Task Roll, ${n} ${extra > 0 ? "bonus" : "penalty"} ${n === 1 ? "die" : "dice"}`;
 }
 
-/** A player's dice button, rolled by the Table. Throws a RangeError on a request it cannot roll. */
-export function playerRoll(req: RollRequest, who: string, laneId: number, rng: Rng = defaultRng, now: () => Date = () => new Date()): TableRoll {
+const findOn = (list: SheetValue[] | undefined, name: string) => list?.find((v) => v.name.toLowerCase() === name.trim().toLowerCase());
+
+/**
+ * "Strength + Melee" when the attribute and the combat ability or career the player picked are on this hero's sheet
+ * (a combat ability only with the attribute the rules pair it with, see COMBAT_ROLLS); null otherwise. The names come
+ * from the sheet, never from the browser.
+ */
+export function sheetPair(hero: Hero | null | undefined, sheet: unknown): string | null {
+  if (!hero || !sheet || typeof sheet !== "object") return null;
+  const { attribute, with: other } = sheet as Record<string, unknown>;
+  if (typeof attribute !== "string" || typeof other !== "string" || attribute.length > 40 || other.length > 40) return null;
+  const attr = findOn(hero.attributes, attribute);
+  if (!attr) return null;
+  const combat = findOn(hero.combat, other);
+  if (combat) {
+    const ok = COMBAT_ROLLS.some((c) => c.attribute.toLowerCase() === attr.name.toLowerCase() && c.ability.toLowerCase() === combat.name.toLowerCase());
+    return ok ? `${attr.name} + ${combat.name}` : null;
+  }
+  const career = findOn(hero.careers, other);
+  return career ? `${attr.name} + ${career.name}` : null;
+}
+
+/** A player's dice button, rolled by the Table. Throws a RangeError on a request it cannot roll. `hero`: the lane's hero, for a roll from the sheet. */
+export function playerRoll(req: RollRequest, who: string, laneId: number, rng: Rng = defaultRng, now: () => Date = () => new Date(), hero: Hero | null = null): TableRoll {
   const r = req as unknown as Record<string, unknown> | null;
   if (!r || typeof r !== "object") throw new RangeError("not a roll");
   if (!okModifier(r.modifier)) throw new RangeError("modifier must be a whole number from -10 to 15");
@@ -82,7 +104,9 @@ export function playerRoll(req: RollRequest, who: string, laneId: number, rng: R
     if (!isInt(extra) || extra < -3 || extra > 3) throw new RangeError("extra must be a whole number from -3 to 3");
     const res = rollDice(extra === 0 ? { count: 2, sides: 6, modifier } : { count: 2 + Math.abs(extra), sides: 6, keep: extra > 0 ? "highest" : "lowest", keepCount: 2, modifier }, rng);
     const natural = naturalOf(res.kept, 6);
-    return { ...base, kind: "task", label: extraLabel(extra), dice: res.dice, kept: res.kept, total: res.total, ...(natural ? { natural } : {}), text: res.text };
+    const pair = sheetPair(hero, r.sheet);
+    const label = pair ? `${extraLabel(extra)}: ${pair}, ${modifier < 0 ? "-" : "+"}${Math.abs(modifier)}` : extraLabel(extra);
+    return { ...base, kind: "task", label, dice: res.dice, kept: res.kept, total: res.total, ...(natural ? { natural } : {}), text: res.text };
   }
   if (r.kind === "damage") {
     const die = r.die as DamageDie;
@@ -109,10 +133,16 @@ export interface GmRollArgs {
   for?: string;
   /** A Task Roll: only then is a 6+6 or 1+1 a natural 12 or 2. */
   task?: boolean;
+  /** Only the GM may know the result: the players see just that the GM rolled. */
+  secret?: boolean;
 }
 
 /** A roll the GM made, as the players see it. */
 export function gmRoll(result: RollResult, args: GmRollArgs, now: () => Date = () => new Date()): TableRoll {
+  // A secret roll keeps nothing the players must not see: it is saved and shown like this everywhere.
+  if (args.secret === true) {
+    return { id: randomUUID(), laneId: null, who: "GM", kind: "gm", label: "", dice: [], kept: [], modifier: 0, total: 0, text: "", at: now().toISOString(), secret: true };
+  }
   // A reaction or a random table on 2d6 is not a Task Roll, so 1+1 there is no "always fails".
   const natural = args.task === true ? naturalOf(result.kept, args.sides) : undefined;
   return {
@@ -138,7 +168,8 @@ export function makeRollDiceTool(onRoll?: (result: RollResult, args: GmRollArgs)
     "The Game Master's dice. Use it for every roll you make yourself: NPC and creature attacks, damage, random tables. " +
       "Gives genuinely random results. Examples: Task Roll 2d6 -> {count:2,sides:6,task:true}; bonus die -> {count:3,sides:6,keep:'highest',keepCount:2,task:true}; " +
       "penalty die -> {count:3,sides:6,keep:'lowest',keepCount:2,task:true}; d6H -> {count:2,sides:6,keep:'highest'}; d6L -> {count:2,sides:6,keep:'lowest'}. " +
-      "The players see every roll you make on their screen, with your `for` text.",
+      "The players see every roll you make on their screen, with your `for` text. " +
+      "For a roll they must not see (a hidden trap check, a lie noticed or not), add secret: true: you still get the whole result, they see only that you rolled. Never write a secret roll's dice, result or purpose in your reply.",
     {
       count: z.number().int().min(1).max(10).describe("How many dice to roll"),
       sides: z.number().int().min(2).max(100).describe("Sides per die, 6 for a d6"),
@@ -147,6 +178,7 @@ export function makeRollDiceTool(onRoll?: (result: RollResult, args: GmRollArgs)
       modifier: z.number().int().optional().describe("Flat number added to the kept dice"),
       for: z.string().max(80).optional().describe("What the roll is for, shown to the players with the dice, e.g. 'Chief attacks Bear'."),
       task: z.boolean().optional().describe("true when this is a Task Roll"),
+      secret: z.boolean().optional().describe("true for a roll the players must not see, e.g. a hidden trap check"),
     },
     async (args) => {
       let result: RollResult;

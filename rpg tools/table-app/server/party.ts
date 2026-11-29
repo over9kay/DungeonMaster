@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import type { Hero, Lane, Party, Stat } from "../shared/protocol.ts";
+import type { Hero, Lane, Party, SheetValue, Stat } from "../shared/protocol.ts";
 
 const KEY = "[A-Z][A-Za-z /-]*";
 /** One "Key: value" pair; group 1 is the key, group 2 the value. */
@@ -52,10 +52,38 @@ function parseFields(lines: string[]): Record<string, string> {
   return fields;
 }
 
+/** One "Name 3" (also "Name -1", "Name −1", "Name +2"); names may be two words or hyphenated. */
+const SHEET_VALUE = /([A-Za-z][A-Za-z'-]*(?:\s+[A-Za-z][A-Za-z'-]*)*)\s+([+\-−]?\d{1,2})(?![\d/])/g;
+const sheetNumber = (s: string) => Number(s.replace("−", "-").replace("+", ""));
+
+/** "Strength 3 Agility 1 Mind 0 Appeal 0" in order; undefined when nothing is filled in (a missing line, or the template's "_"). */
+/** The line without notes in brackets. */
+const withoutNotes = (value: string): string => value.replace(/\([^)]*\)/g, " ");
+
+export function parseSheetValues(value: string | undefined): SheetValue[] | undefined {
+  if (!value) return undefined;
+  // A note in brackets ("Strength 3 (4 when raging)") is not a value of its own.
+  const out = [...withoutNotes(value).matchAll(SHEET_VALUE)].map((m) => ({ name: m[1].trim(), value: sheetNumber(m[2]) }));
+  return out.length ? out : undefined;
+}
+
+/** "Barbarian 2, Beast Tamer 1 (lapsed); Thief 0": one career per comma or semicolon, notes after the rank ignored. */
+export function parseCareers(value: string | undefined): SheetValue[] | undefined {
+  if (!value) return undefined;
+  const out = withoutNotes(value).split(/[,;]/).flatMap((part) => {
+    const m = [...part.matchAll(SHEET_VALUE)][0];
+    return m ? [{ name: m[1].trim(), value: sheetNumber(m[2]) }] : [];
+  });
+  return out.length ? out : undefined;
+}
+
 function parseHero(heading: string, body: string[]): Hero {
   const playerMatch = heading.match(/\(player:\s*([^)]+)\)/i);
   const title = heroTitle(heading);
   const fields = parseFields(body);
+  const attributes = parseSheetValues(fields["Attributes"]);
+  const combat = parseSheetValues(fields["Combat"]);
+  const careers = parseCareers(fields["Careers"]);
   return {
     name: heroNameOf(heading),
     title,
@@ -63,6 +91,9 @@ function parseHero(heading: string, body: string[]): Hero {
     fields,
     lifeblood: parseStat(fields["Lifeblood"]),
     heroPoints: parseStat(fields["Hero Points"]),
+    ...(attributes ? { attributes } : {}),
+    ...(combat ? { combat } : {}),
+    ...(careers ? { careers } : {}),
     raw: [`## ${heading}`, ...body].join("\n").trim(),
   };
 }
