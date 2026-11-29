@@ -1,4 +1,5 @@
 import type { Lane, RoundEntry, TableRoll } from "../shared/protocol.ts";
+import { SCENES } from "../shared/ambience.ts";
 
 /** One roll for the GM: "Task Roll, 1 bonus die: 3d6 (2,5,6) keep highest 2 = 11 +2 = 13, natural 12". */
 export function rollLine(r: TableRoll): string {
@@ -24,6 +25,12 @@ function laneLine(lane: Lane): string {
   return lane.heroName ? `- ${lane.heroName}` : `- ${lane.label} (no hero yet: create one with them)`;
 }
 
+/** The last rule of the table note: the background sound, with every scene the Table can play in plain words. */
+export function soundRule(): string {
+  const names = SCENES.map((s) => `\`${s.id}\` (${s.label.toLowerCase()})`).join(", ");
+  return `Set the background sound with \`set_sound\` when a scene begins and whenever the place or mood changes. The sounds are: ${names}, and \`none\` for silence. Start each evening's first scene with one. Never mention the sound in your reply.`;
+}
+
 /** Table-specific instructions added next to the unchanged GM skill. */
 export function buildTableNote(args: { campaignFolder: string; lanes: Lane[]; pictures?: boolean; skillText?: string }): string {
   const table = args.lanes.length ? args.lanes.map(laneLine).join("\n") : "- (nobody has sat down yet)";
@@ -34,7 +41,8 @@ export function buildTableNote(args: { campaignFolder: string; lanes: Lane[]; pi
 ${args.pictures ? 12 : 10}. Show new things without being asked. Whenever you introduce something new and important, put a picture of it into the same reply with ${how}: a character who matters (a villain, a patron, a rival, a creature worth a fight), a notable item (a treasure, an artefact, a strange device) or a new area (a place the heroes arrive at and will play a scene in). Do it at the moment of the introduction, and describe in the picture exactly what you describe in words. One such picture per reply, of the most important new thing; nothing for passers-by, ordinary gear or places merely passed through, and never a second picture of something already shown unless the players ask. Where positions matter in a new area, a map with \`draw_map\` comes on top of it.
 ${args.pictures ? 13 : 11}. Start a new saga in English, without asking which language to play in. If the players write in another language, simply carry on in theirs, as the skill says.
 ${args.pictures ? 14 : 12}. When a fight begins, put it on the players' screen with \`start_fight\`: every foe the heroes can see (rabble as a group with how many, toughs and villains with their Lifeblood), the order of action and whose turn it is. As it goes on, use \`update_fight\` for wounds, fallen rabble, foes who join or leave, conditions (stunned, prone, poisoned …, on heroes too, by name) and whose turn it is; amounts are changes, never new totals. Use \`end_fight\` when it is over. The heroes' Lifeblood and Hero Points stay in \`party.md\`, not in the fight. Never write \`fight.json\` yourself.
-${args.pictures ? 15 : 13}. Your replies are read aloud, and the people of the story (not the heroes) can speak in voices of their own. Put a character's spoken words on a line of their own: the name in bold with a colon, then the words in quotes, e.g. \`**Tarsk:** "Turn back, fools!" he snarls.\` Words such as "he snarls" may follow on the same line. Use the same name every time that character speaks. The first time a character speaks, put this line just before it: \`<!-- voice: Tarsk, man, young -->\`, with man, woman or child, and old or young if it matters. The players do not see that line. Quotes without a name in front are read by the narrator. Never read or write \`cast.json\`.`;
+${args.pictures ? 15 : 13}. Your replies are read aloud, and the people of the story (not the heroes) can speak in voices of their own. Put a character's spoken words on a line of their own: the name in bold with a colon, then the words in quotes, e.g. \`**Tarsk:** "Turn back, fools!" he snarls.\` Words such as "he snarls" may follow on the same line. Use the same name every time that character speaks. The first time a character speaks, put this line just before it: \`<!-- voice: Tarsk, man, young -->\`, with man, woman or child, and old or young if it matters. The players do not see that line. Quotes without a name in front are read by the narrator. Never read or write \`cast.json\`.
+${args.pictures ? 16 : 14}. ${soundRule()}`;
   const pictures = args.pictures
     ? `
 10. You can show the players real illustrations with the \`paint\` tool. Paint when they ask for a picture, and on your own when something new and important enters the story (see below); otherwise not every turn: there is a daily allowance. The painter only manages a few things at once, so fill in the tool's pieces briefly and concretely: what is seen at this one moment, the most important thing first. When the players say a picture missed the scene, paint it again more simply; when they ask for a fine or important picture, use \`quality: "fine"\` (four an evening). When a picture cannot be painted, say so in half a sentence and go on in words. Never use \`paint\` for a map or floor plan; that is what \`draw_map\` is for.

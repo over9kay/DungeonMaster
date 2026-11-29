@@ -9,7 +9,7 @@ import { CAST_FILE } from "./cast.ts";
 /** Built-in tools the GM may use. */
 export const BUILTIN_TOOLS = ["Skill", "Read", "Write", "Edit", "Glob", "Grep"];
 /** Everything the GM may use: the built-ins plus the table's own dice. */
-export const ALLOWED_TOOLS = [...BUILTIN_TOOLS, "mcp__table__roll_dice", "mcp__table__paint", "mcp__table__describe_hero", "mcp__table__draw_map", "mcp__table__update_map", "mcp__table__draw_inventory", "mcp__table__draw_picture", "mcp__table__start_fight", "mcp__table__update_fight", "mcp__table__end_fight"];
+export const ALLOWED_TOOLS = [...BUILTIN_TOOLS, "mcp__table__roll_dice", "mcp__table__set_sound", "mcp__table__paint", "mcp__table__describe_hero", "mcp__table__draw_map", "mcp__table__update_map", "mcp__table__draw_inventory", "mcp__table__draw_picture", "mcp__table__start_fight", "mcp__table__update_fight", "mcp__table__end_fight"];
 
 /** Folders directly under the project root that the GM may never touch. */
 const PRIVATE_FOLDERS = [TOOLS_FOLDER, INSTALLER_FOLDER, ".claude"];

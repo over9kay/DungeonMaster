@@ -117,7 +117,9 @@ input[type="text"]::placeholder, textarea::placeholder { color: #7c6e5a; font-st
 .topbar { grid-area: top; display: flex; align-items: center; gap: 1rem; padding: 0.5rem 1rem; background: var(--stone-1); border-bottom: 1px solid var(--edge); }
 .brand { font-family: var(--sans); font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.16em; color: var(--parchment-dim); white-space: nowrap; }
 .saga-title { flex: 1; min-width: 0; text-align: center; font-size: 1.25rem; font-variant: small-caps; letter-spacing: 0.05em; color: var(--bronze-bright); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.topbar-actions { display: flex; gap: 0.4rem; align-items: center; }
+.topbar-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; row-gap: 0.3rem; min-width: 0; gap: 0.4rem; align-items: center; }
+/* A crowded bar wraps onto a second line rather than running off the window; each button stays on one line. */
+.topbar-actions > .btn, .topbar-actions > label { white-space: nowrap; }
 .leave-note { font-family: var(--sans); font-size: 0.7rem; color: var(--parchment-dim); }
 .topbar-actions .btn-primary { font-size: 0.7rem; }
 
@@ -198,6 +200,7 @@ input[type="text"]::placeholder, textarea::placeholder { color: #7c6e5a; font-st
 .speed { display: inline-flex; align-items: center; gap: 0.4rem; font-family: var(--sans); font-size: 0.7rem; color: var(--parchment-dim); font-variant-numeric: tabular-nums; }
 .speed input { width: 6rem; accent-color: var(--bronze); }
 .speed span { min-width: 2.6em; }
+.sound-volume input { width: 5rem; }
 button.lane-key { cursor: pointer; touch-action: none; user-select: none; padding: 0; font-size: 0.7rem; }
 button.lane-key:disabled { cursor: default; opacity: 0.6; }
 button.lane-key:hover:not(:disabled) { border-color: var(--bronze); color: var(--bronze-bright); }

@@ -1,5 +1,6 @@
 import { render } from "preact";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
+import { useAmbience } from "./useAmbience.ts";
 import { useSpeech, type Speech } from "./useSpeech.ts";
 import type { ClientMsg } from "../shared/protocol.ts";
 import { SetupScreen } from "./components/SetupScreen.tsx";
@@ -25,6 +26,8 @@ function App() {
   const send = (msg: ClientMsg) => socket.send(msg);
   const speech = useSpeech(state, setState, send);
   speechRef.current = speech;
+  // Made here, not at the table, so the sound can still fade out after leaving it.
+  const ambience = useAmbience(state, speech, send);
 
   // Quit: the tab closes itself where the browser allows that; otherwise the goodbye page stays.
   useEffect(() => {
@@ -56,7 +59,7 @@ function App() {
       )}
       {/* A new PC (or a campaigns folder that cannot be found) gets the welcome before the start page. */}
       {state.screen === "setup" && (state.welcome ? <WelcomeScreen state={state} send={send} /> : <SetupScreen state={state} send={send} speech={speech} />)}
-      {state.screen === "table" && <TableScreen state={state} setState={setState} send={send} speech={speech} />}
+      {state.screen === "table" && <TableScreen state={state} setState={setState} send={send} speech={speech} ambience={ambience} />}
       {state.screen === "table" && state.openSheet !== null && <SheetModal state={state} setState={setState} />}
     </>
   );

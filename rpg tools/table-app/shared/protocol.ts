@@ -1,4 +1,5 @@
 // Types shared by the server and the browser window.
+import type { SceneId } from "./ambience.ts";
 
 export interface Stat {
   current: number;
@@ -184,6 +185,8 @@ export type ClientMsg =
   | { type: "setCharacterVoice"; key: string; lang: VoiceLang; voice: string | null }
   /** Whether the story's characters speak in their own voices or everything is the narrator's. */
   | { type: "setCharacterVoices"; on: boolean }
+  /** The players pick the background sound (shared by every window); null for silence. Checked with isSceneId. */
+  | { type: "setScene"; scene: string | null }
   /** Which Claude model plays the GM, from the next reply on. */
   | { type: "setModel"; model: string }
   /** Asks for the state of every account and key the Table uses. */
@@ -354,6 +357,8 @@ export type ServerMsg =
       pendingRolls?: TableRoll[];
       /** The fight on screen and the heroes' conditions. */
       board?: Board;
+      /** The background sound now, or null for silence. */
+      scene?: SceneId | null;
     }
   | { type: "speech"; speech: SpeechInfo }
   | { type: "pictures"; pictures: PicturesInfo | null }
@@ -391,7 +396,9 @@ export type ServerMsg =
   /** All lanes' rolls not yet sent, after every change. */
   | { type: "pendingRolls"; rolls: TableRoll[] }
   /** After every change to the fight (a GM tool or a click). */
-  | { type: "board"; board: Board };
+  | { type: "board"; board: Board }
+  /** The background sound changed (set by the GM or the players); null for silence. */
+  | { type: "scene"; scene: SceneId | null };
 
 /** The automatic backups: their folder, and the newest backup's time (ISO), or null when there is none yet. */
 export interface BackupInfo {

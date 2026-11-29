@@ -234,7 +234,7 @@ test("the fight tools pass the GM's call on and mark a refusal as an error", asy
   expect(await run("end_fight", {})).toMatchObject({ isError: false });
   expect(calls.map((c) => c.op)).toEqual(["start", "update", "end"]);
   // Without the hook there are no fight tools.
-  expect(Object.keys((makeTableToolServer({}) as any).instance._registeredTools)).toEqual(["roll_dice"]);
+  expect(Object.keys((makeTableToolServer({}) as any).instance._registeredTools)).toEqual(["roll_dice", "set_sound"]);
 });
 
 test("a click that cannot be done is explained in the players' words", () => {

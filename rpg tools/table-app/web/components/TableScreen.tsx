@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { ClientMsg } from "../../shared/protocol.ts";
 import { canSend, choosePicture, clearSent, historyIdFor, pictureHistory, roundEntries, type UiState } from "../store.ts";
 import { sendsRound } from "../talkKeys.ts";
+import type { Ambience } from "../useAmbience.ts";
 import type { Speech } from "../useSpeech.ts";
 import { DEFAULT_LAYOUT, dragGroup, dragWidths, fitGroup, fitWidths, loadLayout, saveLayout, type Layout, type Widths } from "../layout.ts";
 import { Chat } from "./Chat.tsx";
@@ -20,9 +21,10 @@ interface Props {
   setState: SetState;
   send: (msg: ClientMsg) => boolean;
   speech: Speech;
+  ambience: Ambience;
 }
 
-export function TableScreen({ state, setState, send, speech }: Props) {
+export function TableScreen({ state, setState, send, speech, ambience }: Props) {
   const sendButton = useRef<HTMLButtonElement>(null);
   // The areas of the table: the sizes the players chose, fitted into the window as it is now.
   const tableEl = useRef<HTMLDivElement>(null);
@@ -129,7 +131,7 @@ export function TableScreen({ state, setState, send, speech }: Props) {
       <header class="topbar">
         <div class="brand">The Lemuria Table</div>
         <h1 class="saga-title">{state.saga}</h1>
-        <OptionsBar state={state} send={send} speech={speech}>
+        <OptionsBar state={state} send={send} speech={speech} ambience={ambience}>
           {history.length > 0 && (
             <button type="button" class="btn btn-small only-narrow" title="Look through the maps and pictures" onClick={() => setZoomed((shown ?? history.at(-1)!).id)}>
               Pictures ({history.length})

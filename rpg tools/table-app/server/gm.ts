@@ -51,6 +51,8 @@ export interface GmOptions {
   onRoll?: PictureHooks["onRoll"];
   /** The fight on the players' screen (start_fight, update_fight, end_fight). */
   fight?: PictureHooks["fight"];
+  /** Sets the background sound the players hear (set_sound). */
+  scene?: PictureHooks["scene"];
 }
 
 const LIMIT_SENTENCE = "The Claude usage limit is reached. Everything is saved; continue when the limit resets.";
@@ -158,6 +160,7 @@ export class GmSession extends EventEmitter<GmEvents> {
             drawPicture: this.opts.drawPicture,
             onRoll: this.opts.onRoll,
             fight: this.opts.fight,
+            scene: this.opts.scene,
           }),
         },
         strictMcpConfig: true,

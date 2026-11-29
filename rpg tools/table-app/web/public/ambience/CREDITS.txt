@@ -1,0 +1,36 @@
+Background sounds of the Lemuria Table
+
+Every sound here comes from Freesound (https://freesound.org) and was released by its maker under
+Creative Commons 0 (public domain, https://creativecommons.org/publicdomain/zero/1.0/). No credit is
+required; it is given here as thanks. The Table uses Freesound's preview versions, cut to about one
+or two minutes, turned into seamless loops and set to a similar loudness
+(scripts/make-ambience-loops.sh).
+
+tavern.ogg    "Tavern_Ambience_Inside_Laughter.WAV" by ivolipa
+              https://freesound.org/people/ivolipa/sounds/326313/
+village.ogg   "medieval_village_atmosphere.wav" by ramonmineiro
+              https://freesound.org/people/ramonmineiro/sounds/578072/
+forest.ogg    "Mystic Forest Ambient.wav" by szegvari
+              https://freesound.org/people/szegvari/sounds/559389/
+swamp.ogg     "forest swamp" by Kostrava
+              https://freesound.org/people/Kostrava/sounds/548629/
+desert.ogg    "Wind blowing into some cactus spine, on the top of the mountain, in the desert of Atacama (Chile)." by felix.blume
+              https://freesound.org/people/felix.blume/sounds/156414/
+night.ogg     "FrogsAndCrickets_ExcerptB_JMA_24Bit_48k.wav" by greysound
+              https://freesound.org/people/greysound/sounds/32655/
+campfire.ogg  "campfire in a forest at night.wav" by Duophonic
+              https://freesound.org/people/Duophonic/sounds/248303/
+rain.ogg      "Rain Slowly Passing TREATED LOOP_Edgewater_06192020.wav" by speakwithanimals
+              https://freesound.org/people/speakwithanimals/sounds/525046/
+storm.ogg     "Rain and Thunder 4" by FlatHill
+              https://freesound.org/people/FlatHill/sounds/237729/
+cave.ogg      "Water Dripping in Cave.wav" by Sclolex
+              https://freesound.org/people/Sclolex/sounds/177958/
+crypt.ogg     "Dark Castle Hall - Haunted Horror Ambience" by LilMati
+              https://freesound.org/people/LilMati/sounds/657538/
+castle.ogg    "Night in Castle.wav" by szegvari
+              https://freesound.org/people/szegvari/sounds/571360/
+ship.ogg      "LargeWoodenShip.mp3" by PimFeijen
+              https://freesound.org/people/PimFeijen/sounds/195193/
+battle.ogg    "SwordBattle2.wav" by freefire66
+              https://freesound.org/people/freefire66/sounds/175951/

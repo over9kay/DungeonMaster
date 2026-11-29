@@ -1,6 +1,8 @@
 import type { ComponentChildren } from "preact";
 import { useState } from "preact/hooks";
+import { isSceneId, SCENES } from "../../shared/ambience.ts";
 import type { ClientMsg, PictureSource } from "../../shared/protocol.ts";
+import type { Ambience } from "../useAmbience.ts";
 import type { UiState } from "../store.ts";
 import type { Speech } from "../useSpeech.ts";
 import { GuidePanel } from "./GuidePanel.tsx";
@@ -10,6 +12,8 @@ interface Props {
   state: UiState;
   send: (msg: ClientMsg) => boolean;
   speech: Speech;
+  /** The background sound; given at the table only. */
+  ambience?: Ambience;
   /** Buttons that belong to one screen only (Leave table, Accounts & keys). */
   children?: ComponentChildren;
 }
@@ -18,7 +22,7 @@ interface Props {
  * The options at the top of every screen: microphone, the GM's voice and its speed, the
  * narrator voices, where pictures come from, which Claude model plays the GM, and the guide.
  */
-export function OptionsBar({ state, send, speech, children }: Props) {
+export function OptionsBar({ state, send, speech, ambience, children }: Props) {
   const [choosingVoices, setChoosingVoices] = useState(false);
   const [readingGuide, setReadingGuide] = useState(false);
   const pictures = state.pictures;
@@ -68,6 +72,55 @@ export function OptionsBar({ state, send, speech, children }: Props) {
           />
           <span>{speech.speed.toFixed(2).replace(/0$/, "")}×</span>
         </label>
+      )}
+      {ambience && state.screen === "table" && (
+        <button
+          type="button"
+          class={`btn btn-small btn-toggle ${ambience.on ? "is-on" : ""}`}
+          aria-pressed={ambience.on}
+          title={
+            speech.speaker
+              ? "Background sound for the scene. The GM sets it; you can change it here."
+              : "Background sound for the scene. Another tab of the Table plays it."
+          }
+          onClick={() => ambience.setOn(!ambience.on)}
+        >
+          Sound: {ambience.on ? "on" : "off"}
+        </button>
+      )}
+      {ambience && ambience.on && state.screen === "table" && (
+        <>
+          <label class="speed sound-volume" title="How loud the background sound is in this window">
+            <input
+              type="range"
+              min="0"
+              max="1"
+              step="0.05"
+              value={ambience.volume}
+              aria-label="Background sound volume"
+              onInput={(e) => ambience.setVolume(Number((e.target as HTMLInputElement).value))}
+            />
+            <span>{Math.round(ambience.volume * 100)}%</span>
+          </label>
+          <label class="picture-source" title="Background sound for the scene. The GM sets it; you can change it here.">
+            Scene
+            <select
+              value={state.scene ?? ""}
+              aria-label="Background sound for the scene"
+              onChange={(e) => {
+                const value = (e.target as HTMLSelectElement).value;
+                ambience.setScene(isSceneId(value) ? value : null);
+              }}
+            >
+              <option value="">None</option>
+              {SCENES.map((s) => (
+                <option value={s.id} key={s.id}>
+                  {s.label}
+                </option>
+              ))}
+            </select>
+          </label>
+        </>
       )}
       {pictures && (
         <label

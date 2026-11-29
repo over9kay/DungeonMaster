@@ -4,6 +4,7 @@ import { composeScene } from "../pictures/prompt.ts";
 import { DOOR_KINDS, FEATURE_KINDS, FIGURES, SIDES, TERRAINS, TOKEN_KINDS } from "../../shared/map.ts";
 import { makeRollDiceTool, type GmRollArgs, type RollResult } from "./dice.ts";
 import type { GmFightCall } from "../fightBoard.ts";
+import { SCENE_IDS, sceneLabel, type SceneId } from "../../shared/ambience.ts";
 
 export interface PaintArgs {
   description: string;
@@ -38,6 +39,26 @@ export interface PictureHooks {
   onRoll?: (result: RollResult, args: GmRollArgs) => void;
   /** Changes the fight on the players' screen; the text answers the GM (the whole fight, or why not). */
   fight?: (call: GmFightCall) => Promise<{ ok: boolean; text: string }>;
+  /** Sets the background sound the players hear; null for silence. */
+  scene?: (scene: SceneId | null) => void;
+}
+
+export const SET_SOUND_DESCRIPTION =
+  "Sets the background sound the players hear: the place or mood of the scene. Call it without being asked whenever the scene moves somewhere that sounds different " +
+  "(a tavern, a forest, a storm, a fight breaking out), and with `none` for silence. One call per change; it is not shown in the story.";
+
+/** set_sound: the background sound for the scene, always offered (it costs nothing). */
+function makeSetSoundTool(onScene?: (scene: SceneId | null) => void) {
+  return tool(
+    "set_sound",
+    SET_SOUND_DESCRIPTION,
+    { scene: z.enum([...SCENE_IDS, "none"]).describe("The kind of place or mood, or none for silence.") },
+    async (args) => {
+      const scene = args.scene === "none" ? null : args.scene;
+      onScene?.(scene);
+      return { content: [{ type: "text" as const, text: scene ? `Background sound: ${sceneLabel(scene)}.` : "Background sound off." }] };
+    },
+  );
 }
 
 const answer = (out: PictureOutcome, done: string) => ({
@@ -45,9 +66,9 @@ const answer = (out: PictureOutcome, done: string) => ({
   isError: !out.ok,
 });
 
-/** The GM's own tools at the Table: dice always, pictures when the table offers them. */
+/** The GM's own tools at the Table: dice and the background sound always, pictures when the table offers them. */
 export function makeTableToolServer(hooks: PictureHooks) {
-  const tools: any[] = [makeRollDiceTool(hooks.onRoll)];
+  const tools: any[] = [makeRollDiceTool(hooks.onRoll), makeSetSoundTool(hooks.scene)];
 
   if (hooks.fight) {
     const fight = hooks.fight;

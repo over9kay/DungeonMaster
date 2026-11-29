@@ -10,7 +10,7 @@ const opts = { signal: new AbortController().signal } as any;
 
 test("the allowed tools are exactly the file tools, the skill and the table's own tools", () => {
   expect([...ALLOWED_TOOLS].sort()).toEqual(
-    ["Edit", "Glob", "Grep", "Read", "Skill", "Write", "mcp__table__roll_dice", "mcp__table__paint", "mcp__table__describe_hero", "mcp__table__draw_map", "mcp__table__update_map", "mcp__table__draw_inventory", "mcp__table__draw_picture", "mcp__table__start_fight", "mcp__table__update_fight", "mcp__table__end_fight"].sort(),
+    ["Edit", "Glob", "Grep", "Read", "Skill", "Write", "mcp__table__roll_dice", "mcp__table__set_sound", "mcp__table__paint", "mcp__table__describe_hero", "mcp__table__draw_map", "mcp__table__update_map", "mcp__table__draw_inventory", "mcp__table__draw_picture", "mcp__table__start_fight", "mcp__table__update_fight", "mcp__table__end_fight"].sort(),
   );
 });
 

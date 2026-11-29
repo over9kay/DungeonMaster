@@ -3,7 +3,8 @@ import fs from "node:fs";
 import path from "node:path";
 import type { PictureRequest } from "./pictures/cloudflare.ts";
 import { listGallery } from "./pictures/gallery.ts";
-import type { DescribeHeroArgs, PaintArgs, PictureOutcome } from "./tools/tableTools.ts";
+import type { DescribeHeroArgs, PaintArgs, PictureHooks, PictureOutcome } from "./tools/tableTools.ts";
+import { isSceneId, type SceneId } from "../shared/ambience.ts";
 import { GROUP_LANE, type RoundEntry, type ChatItem, type ClientMsg, type Lane, type PictureSource, type PicturesInfo, type ServerMsg, type AccountsInfo, type SpeechInfo, type GmModelInfo, type VoiceLang, type VoicesInfo } from "../shared/protocol.ts";
 import { SpeechStream, type Utterance } from "./speechStream.ts";
 import { Cast, castOptions, normalizeName } from "./cast.ts";
@@ -223,6 +224,7 @@ export class Table {
       points: points(e),
       pendingRolls: e.store.state?.pendingRolls ?? [],
       board: e.board,
+      scene: e.store.state?.scene ?? null,
     };
   }
 
@@ -255,6 +257,10 @@ export class Table {
         return;
       case "fightClick":
         if (this.evening) onFightClick(this.host, this.evening, msg.click);
+        return;
+      case "setScene":
+        // Allowed while the GM is answering: it touches no saga file, and the GM is not told.
+        if (this.evening && (msg.scene === null || isSceneId(msg.scene))) this.setScene(this.evening, msg.scene, "players");
         return;
       case "quit":
         // The evening is saved before anything ends.
@@ -307,6 +313,16 @@ export class Table {
         return;
       }
     }
+  }
+
+  /**
+   * The background sound every window plays: stored with the evening and shown to everyone.
+   * `by` says who chose it; either way the GM hears nothing of it.
+   */
+  setScene(e: Evening, scene: SceneId | null, _by: "gm" | "players"): void {
+    if (this.evening !== e || !e.store.state) return;
+    e.store.setScene(scene);
+    this.deps.broadcast({ type: "scene", scene });
   }
 
   /** The players chose a character's voice, or Automatic (null). Anything else from the browser is ignored. */
@@ -482,6 +498,14 @@ export class Table {
           : skill.from === "none"
             ? "Neither the GM skill nor the Table's backup copy of it was found. The GM plays without its rules: expect mistakes, and put the skill back before the next evening."
             : null;
+      // set_sound: not through withEvening, so the sound never waits for a picture being painted.
+      // Spread in, so GmOptions may take it as one of its hooks (gm.ts passes it on to the tool server).
+      const soundHook: Pick<PictureHooks, "scene"> = {
+        scene: (scene) => {
+          const ev = holder.evening;
+          if (ev) this.setScene(ev, scene, "gm");
+        },
+      };
       // Pictures are offered only when a painter exists and has its key.
       const canPaint = Boolean(this.deps.painter) && this.deps.painter!.available !== false;
       const gm = this.deps.makeGm({
@@ -507,6 +531,7 @@ export class Table {
           if (!ev || this.evening !== ev) return { ok: false, text: "The table is not ready." };
           return gmFight(this.host, ev, call);
         },
+        ...soundHook,
         ...(canPaint
           ? {
               paint: withEvening<PaintArgs>((e, args) => paint(this.host, e, args)),

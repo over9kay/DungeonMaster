@@ -38,6 +38,11 @@ export interface Speech {
   setMicOn: (on: boolean) => void;
   startTalk: (laneId: number) => void;
   stopTalk: () => void;
+  /** The GM voice is reading a sentence aloud or one is waiting, or a player is talking into the microphone:
+   *  the background sound is turned down. */
+  speaking: boolean;
+  /** This tab is the one that reads aloud (and plays the background sound). */
+  speaker: boolean;
   /** Feed every server message through here. */
   onServer: (msg: ServerMsg) => void;
 }
@@ -219,6 +224,8 @@ export function useSpeech(state: UiState, setState: SetState, send: (msg: Client
     setMicOn,
     startTalk: (laneId) => void startTalk(laneId),
     stopTalk: () => void stopTalk(),
+    speaking: voice.playing !== null || voice.queue.length > 0 || voice.held,
+    speaker,
     onServer: (msg) => {
       if (msg.type === "say") setVoice((v) => enqueue(v, msg));
       else if (msg.type === "campaigns") setVoice(resetVoice);

@@ -318,3 +318,16 @@ test("the model can be changed between two replies of the same conversation", as
   await gm.send("three");
   expect("model" in calls[2].options).toBe(false);
 });
+
+test("the background sound hook reaches set_sound, and the GM may call it", async () => {
+  const { fn, calls } = fake([[initMsg("s1"), resultOk()]]);
+  const heard: unknown[] = [];
+  const gm = new GmSession({ ...base, queryFn: fn, scene: (s) => void heard.push(s) });
+  await gm.send("x");
+  const o = calls[0].options;
+  expect(o.allowedTools).toContain("mcp__table__set_sound");
+  const t = (o.mcpServers.table as any).instance._registeredTools.set_sound;
+  await (t.handler ?? t.callback)({ scene: "tavern" }, {});
+  await (t.handler ?? t.callback)({ scene: "none" }, {});
+  expect(heard).toEqual(["tavern", null]);
+});

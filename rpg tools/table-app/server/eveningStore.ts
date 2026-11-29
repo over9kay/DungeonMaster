@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import type { ChatItem, Lane, TableRoll } from "../shared/protocol.ts";
+import { isSceneId, type SceneId } from "../shared/ambience.ts";
 import { rollsText } from "./round.ts";
 import { mergeUntold, type Untold } from "./untold.ts";
 
@@ -29,6 +30,8 @@ export interface EveningState {
   pendingRolls: TableRoll[];
   /** Changes made with the buttons that the GM has not been told about yet. */
   untold: Untold[];
+  /** The background sound now, or null for silence. Kept when the evening is resumed. */
+  scene: SceneId | null;
 }
 
 const MAX_PENDING = 36;
@@ -98,6 +101,7 @@ export class EveningStore {
         resumeAt: typeof raw.resumeAt === "string" && /^[0-9a-f-]{8,64}$/i.test(raw.resumeAt) ? raw.resumeAt : null,
         pendingRolls: kept(raw.pendingRolls, cleanRoll, MAX_PENDING),
         untold: kept(raw.untold, cleanUntold, MAX_UNTOLD),
+        scene: isSceneId(raw.scene) ? raw.scene : null,
       };
     } catch {
       const stamp = this.now().toISOString().replace(/[:.]/g, "-");
@@ -146,6 +150,8 @@ export class EveningStore {
       resumeAt: keep?.resumeAt ?? null,
       pendingRolls: keep?.pendingRolls ?? [],
       untold: keep?.untold ?? [],
+      // A resumed evening keeps its sound; a new one starts silent.
+      scene: keep?.scene ?? null,
     };
     this.save();
     return this.state;
@@ -222,6 +228,13 @@ export class EveningStore {
     this.state.untold = [];
     this.save();
     return list;
+  }
+
+  /** The background sound (set by the GM or the players); null for silence. */
+  setScene(scene: SceneId | null): void {
+    if (!this.state || this.state.scene === scene) return;
+    this.state.scene = scene;
+    this.save();
   }
 
   setResumeAt(at: string | null): void {

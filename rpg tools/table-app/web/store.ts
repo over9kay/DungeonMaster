@@ -1,3 +1,4 @@
+import { isSceneId, type SceneId } from "../shared/ambience.ts";
 import { GROUP_LANE, type CampaignInfo, type ChatItem, type Lane, type Party, type RoundEntry, type PicturesInfo, type ServerMsg, type SpeechInfo, type VoicesInfo, type GmModelInfo, type AccountsInfo, type GalleryItem, type AddonInfo, type WelcomeInfo, type SignInInfo, type BackupInfo, type Board, type TableRoll } from "../shared/protocol.ts";
 
 export interface UiState {
@@ -55,6 +56,8 @@ export interface UiState {
   pendingRolls: TableRoll[];
   /** The fight on screen and the heroes' conditions; null until the Table says. */
   board: Board | null;
+  /** The background sound of the scene (shared by every window); null for silence. */
+  scene: SceneId | null;
 }
 
 export const initialState: UiState = {
@@ -90,6 +93,7 @@ export const initialState: UiState = {
   talkNote: null,
   pendingRolls: [],
   board: null,
+  scene: null,
 };
 
 function upsertGm(chat: ChatItem[], id: string, change: (old: string) => string, done: boolean): ChatItem[] {
@@ -137,6 +141,7 @@ export function applyServer(state: UiState, msg: ServerMsg): UiState {
         points: Array.isArray(msg.points) ? msg.points : [],
         pendingRolls: Array.isArray(msg.pendingRolls) ? msg.pendingRolls : [],
         board: msg.board ?? null,
+        scene: isSceneId(msg.scene) ? msg.scene : null,
         browsing: false,
         // After a reload: the current map if there is one, else the newest picture.
         focusPicture:
@@ -163,6 +168,10 @@ export function applyServer(state: UiState, msg: ServerMsg): UiState {
       return { ...state, pendingRolls: Array.isArray(msg.rolls) ? msg.rolls : [] };
     case "board":
       return { ...state, board: msg.board };
+    case "scene":
+      // Only the table has a sound; a late message must not follow the players to the start page.
+      if (state.screen !== "table") return state;
+      return { ...state, scene: isSceneId(msg.scene) ? msg.scene : null };
     case "roundText": {
       // Words put back into their boxes after going back; a box someone has typed into since is left alone.
       const round = { ...state.round };
