@@ -1,4 +1,5 @@
 import fs from "node:fs";
+import { readEnv } from "./envFile.ts";
 import type { VoiceLang } from "../shared/protocol.ts";
 
 export interface AzureKey {
@@ -8,17 +9,8 @@ export interface AzureKey {
 
 /** Reads azure.env. Null when the file is missing or not filled in. */
 export function readAzureKey(file: string): AzureKey | null {
-  let text: string;
-  try {
-    text = fs.readFileSync(file, "utf8");
-  } catch {
-    return null;
-  }
-  const values: Record<string, string> = {};
-  for (const line of text.split(/\r?\n/)) {
-    const m = line.match(/^\s*([A-Z_]+)\s*=\s*(.*)$/);
-    if (m) values[m[1]] = m[2].trim().replace(/^["']|["']$/g, "");
-  }
+  const values = readEnv(file);
+  if (!values) return null;
   const key = values.AZURE_SPEECH_KEY ?? "";
   // "West Europe" and "westeurope" are the same place; anything else in there is refused,
   // because the region becomes part of the address the key is sent to.

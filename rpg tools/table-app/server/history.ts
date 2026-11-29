@@ -7,6 +7,7 @@ import fs from "node:fs";
 import path from "node:path";
 import type { ChatItem } from "../shared/protocol.ts";
 
+/** The Table's record of what the players took back; the GM may neither read nor change it (see permissions.ts). */
 export const UNDONE_FILE = "undone.md";
 const MANIFEST = "record-files.json";
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];

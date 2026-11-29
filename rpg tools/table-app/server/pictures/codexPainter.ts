@@ -1,14 +1,10 @@
-import { spawn } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { runCodex, type CodexRun } from "../codexRun.ts";
 import { PictureError, type PictureRequest } from "./cloudflare.ts";
 
-export interface CodexRun {
-  code: number | null;
-  output: string;
-  timedOut: boolean;
-}
+export type { CodexRun } from "../codexRun.ts";
 
 export interface CodexDeps {
   /** Runs the Codex program with these arguments in this folder. */
@@ -28,33 +24,6 @@ const MESSAGE = {
 const TIMEOUT_MS = 300_000;
 const OUT_FILE = "picture.png";
 
-function runCodex(bin: string): CodexDeps["run"] {
-  return (args, cwd, timeoutMs) =>
-    new Promise((resolve) => {
-      let output = "";
-      let timedOut = false;
-      // Codex is a Node program: it is run with the same Node the Table runs on. No shell is
-      // involved, so nothing in the picture's description can be read as a command. In the window,
-      // process.execPath is the window program; ELECTRON_RUN_AS_NODE makes it run as plain Node.
-      const child = spawn(process.execPath, [bin, ...args], { cwd, windowsHide: true, stdio: ["ignore", "pipe", "pipe"], env: { ...process.env, ELECTRON_RUN_AS_NODE: "1" } });
-      const keep = (chunk: Buffer) => {
-        if (output.length < 200_000) output += chunk.toString("utf8");
-      };
-      child.stdout.on("data", keep);
-      child.stderr.on("data", keep);
-      const timer = setTimeout(() => {
-        timedOut = true;
-        child.kill();
-      }, timeoutMs);
-      const done = (code: number | null) => {
-        clearTimeout(timer);
-        resolve({ code, output, timedOut });
-      };
-      child.once("error", () => done(null));
-      child.once("exit", (code) => done(code));
-    });
-}
-
 /**
  * Paints through Codex, OpenAI's assistant, on the ChatGPT sign-in of this PC: the best
  * pictures the Table can get, but each one takes a minute or two and counts against the
@@ -67,7 +36,7 @@ export class CodexPainter {
   constructor(opts: { bin: string; deps?: Partial<CodexDeps> }) {
     this.bin = opts.bin;
     this.deps = {
-      run: runCodex(opts.bin),
+      run: (args, cwd, timeoutMs) => runCodex(opts.bin, args, { cwd, timeoutMs, maxOutput: 200_000 }),
       exists: (f) => fs.existsSync(f),
       makeTemp: () => fs.mkdtempSync(path.join(os.tmpdir(), "lemuria-picture-")),
       removeTemp: (dir) => fs.rmSync(dir, { recursive: true, force: true }),

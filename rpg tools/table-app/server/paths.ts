@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { mergeJsonObject, readJsonObject } from "./jsonFile.ts";
 
 // Where everything lives. The program folder is only read; what the Table writes goes into the
 // app-data folder, and the campaigns live in a folder of their own that the GM may roam.
@@ -55,49 +56,27 @@ function within(child: string, parent: string): boolean {
 
 /** Reads app data's config.json. A missing or unreadable file counts as empty. */
 export function readConfig(file: string): TableConfig {
-  try {
-    const raw = JSON.parse(fs.readFileSync(file, "utf8").replace(/^\uFEFF/, ""));
-    if (!raw || typeof raw !== "object" || Array.isArray(raw)) return {};
-    const out: TableConfig = {};
-    if (typeof raw.campaignsFolder === "string") out.campaignsFolder = raw.campaignsFolder;
-    if (typeof raw.migrated === "string") out.migrated = raw.migrated;
-    if (raw.welcome === "claude" || raw.welcome === "addons") out.welcome = raw.welcome;
-    if (typeof raw.backupFolder === "string") out.backupFolder = raw.backupFolder;
-    return out;
-  } catch {
-    return {};
-  }
+  const read = readJsonObject(file);
+  if (read.status !== "ok") return {};
+  const raw = read.value;
+  const out: TableConfig = {};
+  if (typeof raw.campaignsFolder === "string") out.campaignsFolder = raw.campaignsFolder;
+  if (typeof raw.migrated === "string") out.migrated = raw.migrated;
+  if (raw.welcome === "claude" || raw.welcome === "addons") out.welcome = raw.welcome;
+  if (typeof raw.backupFolder === "string") out.backupFolder = raw.backupFolder;
+  return out;
 }
 
 /** Whether config.json is there and readable. A damaged file is never overwritten, so the welcome cannot save into it. */
 export function readConfigStatus(file: string): "missing" | "ok" | "damaged" {
-  if (!fs.existsSync(file)) return "missing";
-  try {
-    const raw = JSON.parse(fs.readFileSync(file, "utf8").replace(/^﻿/, ""));
-    return raw && typeof raw === "object" && !Array.isArray(raw) ? "ok" : "damaged";
-  } catch {
-    return "damaged";
-  }
+  return readJsonObject(file).status;
 }
 
 /** Changes keys in config.json and keeps the rest. A file that cannot be read is left alone. */
 export function writeConfig(file: string, change: TableConfig): boolean {
-  let current: Record<string, unknown> = {};
-  if (fs.existsSync(file)) {
-    try {
-      const raw = JSON.parse(fs.readFileSync(file, "utf8").replace(/^\uFEFF/, ""));
-      if (!raw || typeof raw !== "object" || Array.isArray(raw)) throw new Error("not an object");
-      current = raw;
-    } catch {
-      console.error(`${file} could not be read, so it was not changed. Fix or delete it.`);
-      return false;
-    }
-  }
-  fs.mkdirSync(win.dirname(file), { recursive: true });
-  const tmp = `${file}.tmp`;
-  fs.writeFileSync(tmp, JSON.stringify({ ...current, ...change }, null, 2) + "\n");
-  fs.renameSync(tmp, file);
-  return true;
+  if (mergeJsonObject(file, change)) return true;
+  console.error(`${file} could not be read, so it was not changed. Fix or delete it.`);
+  return false;
 }
 
 /** The project folder of the old layout, when the program sits at <project>\rpg tools\table-app. */

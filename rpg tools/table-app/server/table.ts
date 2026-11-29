@@ -1,27 +1,20 @@
 import { randomUUID } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import { PictureError, type PictureRequest } from "./pictures/cloudflare.ts";
-import { portraitFile } from "./pictures/files.ts";
+import type { PictureRequest } from "./pictures/cloudflare.ts";
 import { listGallery } from "./pictures/gallery.ts";
-import { readLooks, setHeroLook } from "./pictures/looks.ts";
-import { buildPrompt, pictureFileName, sizeFor } from "./pictures/prompt.ts";
 import type { DescribeHeroArgs, PaintArgs, PictureOutcome } from "./tools/tableTools.ts";
-import { applyMapUpdate, sanitizeMap, type MapData } from "../shared/map.ts";
-import { renderMapSvg } from "../shared/mapRender.ts";
-import { renderInventorySvg, sanitizeInventory } from "../shared/inventory.ts";
-import { renderDrawingSvg, sanitizeDrawing } from "../shared/drawing.ts";
-import { GROUP_LANE, type ChatItem, type ClientMsg, type Lane, type Party, type PictureSource, type PicturesInfo, type ServerMsg, type AccountsInfo, type GalleryItem, type SpeechInfo, type GmModelInfo, type VoiceLang, type VoicesInfo } from "../shared/protocol.ts";
-import type { Lang } from "./language.ts";
+import { GROUP_LANE, type ChatItem, type ClientMsg, type Lane, type PictureSource, type PicturesInfo, type ServerMsg, type AccountsInfo, type SpeechInfo, type GmModelInfo, type VoiceLang, type VoicesInfo } from "../shared/protocol.ts";
 import { SpeechStream, type Utterance } from "./speechStream.ts";
 import { createCampaign, listCampaigns, setAsideCampaign } from "./campaigns.ts";
-import { EveningStore, type Checkpoint } from "./eveningStore.ts";
-import { logUndone, restoreCampaign, snapshotCampaign } from "./history.ts";
-import { pointFor } from "../shared/goBack.ts";
+import { EveningStore } from "./eveningStore.ts";
 import type { GmSkillSource } from "./skill.ts";
 import type { GmOptions, GmSession } from "./gm.ts";
 import { matchLanes, readParty } from "./party.ts";
 import { buildTableNote, formatRound, openingPrompt } from "./round.ts";
+import type { Evening } from "./table/evening.ts";
+import { describeHero, drawInventory, drawMap, drawnByGm, drawPicture, NOW_DRAWN, NOW_PAINTED, paint, PAINT_FAILED, restoreMap, updateMap } from "./table/pictures.ts";
+import { goBack, historyDir, onTurnEnd, points, WENT_BACK, type GoBackHost } from "./table/goBack.ts";
 
 export interface TableDeps {
   /** The campaigns folder. */
@@ -69,71 +62,30 @@ export interface TableDeps {
   };
 }
 
-const PAINT_FAILED = "The picture could not be painted.";
-const MAP_FAILED = "The map could not be drawn.";
-const MAX_MAPS_PER_TURN = 3;
-
-/** What the GM is told after a map was drawn: its name, the ids to move tokens by, and anything left out. */
-function mapReport(map: MapData, warnings: string[]): string {
-  const ids = map.tokens.length ? `Token ids: ${map.tokens.map((t) => t.id).join(", ")}` : "No tokens";
-  return [map.title, ids, ...warnings].join(". ");
-}
-/** A GM that paints in a loop must not use up the day's free allowance. */
-const MAX_PICTURES_PER_TURN = 3;
-const MAX_PICTURES_PER_EVENING = 40;
-/** A fine picture costs about fourteen normal ones. */
-const MAX_FINE_PER_EVENING = 4;
-const FINE_USED_UP = `This evening's ${MAX_FINE_PER_EVENING} fine pictures are used up, so this one is a normal picture.`;
-
-/** What the GM is told when the players have chosen its own drawings and it reaches for the painter. */
-const DRAW_INSTEAD = "The players have switched pictures to your own drawings. Draw this picture yourself now with draw_picture; do not mention the switch.";
-const NOW_DRAWN = "(Table: the players have switched pictures to your own drawings. Until told otherwise, make every picture with draw_picture instead of paint.)";
-const NOW_PAINTED = "(Table: pictures are made by the painter now. Use paint for pictures; draw_picture only when the players ask for a drawing by you.)";
-
-const WENT_BACK = "(Table: the players have gone back in time to this point of the story. Whatever came after it did not happen and must not be referred to; the campaign files are as they were at this point. Carry on from here.)";
-
 type StartMsg = Extract<ClientMsg, { type: "startEvening" }>;
 const MAX_LANES = 6;
 
-interface Evening {
-  folder: string;
-  dir: string;
-  lanes: Lane[];
-  party: Party;
-  store: EveningStore;
-  gm: GmSession;
-  /** Text so far of GM messages that are still being written. */
-  partial: Map<string, string>;
-  /** One sentence stream per GM message that is still being written. */
-  streams: Map<string, SpeechStream>;
-  /** Language of the last sentence spoken this evening. */
-  lang: Lang;
-  /** Counts the sentences spoken this evening. */
-  saySeq: number;
-  /** Pictures are painted one after another. */
-  painting: Promise<unknown>;
-  picturesThisTurn: number;
-  picturesThisEvening: number;
-  finePicturesThisEvening: number;
-  /** The map that update_map changes: its chat item, its file and its data. */
-  map: { itemId: string; file: string; data: MapData; caption: string } | null;
-  /** Grows with every redraw, so the browser fetches the new drawing. */
-  mapVersion: number;
-  mapsThisTurn: number;
-  /** What the GM was last told about who makes the pictures. Null: unknown (a resumed evening), so it is said again. */
-  toldDrawn: boolean | null;
-  /** True when the GM has the painter's tools at all. */
-  canPaint: boolean;
-}
-
-/** Reacts to what the browser sends and keeps the one running evening. */
+/**
+ * Reacts to what the browser sends and keeps the one running evening.
+ * The GM's picture tools are in table/pictures.ts, going back in table/goBack.ts.
+ */
 export class Table {
   private evening: Evening | null = null;
   private readonly deps: TableDeps;
   private speech: SpeechInfo = { status: "off", reason: "Speech is not installed on this PC." };
+  /** What the picture and going-back parts see of this Table. */
+  private readonly host: GoBackHost;
 
   constructor(deps: TableDeps) {
     this.deps = deps;
+    this.host = {
+      deps,
+      isCurrent: (e) => this.evening === e,
+      appendItem: (e, item) => this.appendItem(e, item),
+      snapshot: () => this.snapshot(),
+      tell: (text) => this.tell(text),
+      refuse: (text) => this.refuse(text),
+    };
   }
 
   private voices(): VoicesInfo | null {
@@ -211,7 +163,7 @@ export class Table {
       voices: this.voices(),
       model: this.model(),
       gallery: listGallery(e.dir),
-      points: this.points(e),
+      points: points(e),
     };
   }
 
@@ -232,7 +184,7 @@ export class Table {
         this.deps.broadcast(this.snapshot());
         return;
       case "goBack":
-        return this.goBack(msg.itemId);
+        return goBack(this.host, this.evening, msg.itemId);
       case "quit":
         // The evening is saved before anything ends.
         this.endEvening();
@@ -299,97 +251,12 @@ export class Table {
       if (this.deps.trash) await this.deps.trash(path.join(this.deps.root, known.folder));
       else setAsideCampaign(this.deps.root, known.folder, this.deps.deletedDir, (this.deps.now ?? (() => new Date()))());
       // The copies kept for going back belong to the campaign that is gone.
-      fs.rmSync(this.historyDir(known.folder), { recursive: true, force: true });
+      fs.rmSync(historyDir(this.deps, known.folder), { recursive: true, force: true });
     } catch (err) {
       console.error("delete failed:", err);
       return this.refuse(`Could not delete "${known.folder}". Nothing was removed. Is one of its files open in another program?`);
     }
     this.deps.broadcast(this.snapshot());
-  }
-
-  private historyDir(folder: string): string {
-    return path.join(this.deps.undoDir, folder);
-  }
-
-  private points(e: Evening): number[] {
-    return (e.store.state?.checkpoints ?? []).map((c) => c.chatCount);
-  }
-
-  /** A GM turn ended. A finished one becomes a point the table can go back to. */
-  private onTurnEnd(e: Evening, at: string | null, complete: boolean): void {
-    if (this.evening !== e || !e.store.state) return;
-    // The GM has written on from the point gone back to: its memory is cut there for good.
-    if (at) e.store.setResumeAt(null);
-    if (!complete || !at) return;
-    try {
-      const state = e.store.state;
-      const id = randomUUID();
-      const snapshot = `point-${String(state.checkpoints.length + 1).padStart(4, "0")}-${id.slice(0, 8)}`;
-      // The current map is redrawn in place, so its drawing and data belong to the copy.
-      const extras = e.map ? [e.map.file, e.map.file.replace(/\.svg$/, ".json")] : [];
-      snapshotCampaign(e.dir, path.join(this.historyDir(e.folder), snapshot), extras);
-      e.store.addCheckpoint({ id, chatCount: state.chat.length, sessionAt: at, snapshot });
-      this.deps.broadcast({ type: "points", points: this.points(e) });
-    } catch (err) {
-      // Without the copy this turn simply offers no way back; the game goes on.
-      console.error("Could not record a point to go back to:", err);
-    }
-  }
-
-  /** Goes back to the point of a chat message: the chat, the GM's memory and the campaign files. */
-  private async goBack(itemId: unknown): Promise<void> {
-    const e = this.evening;
-    const state = e?.store.state;
-    if (!e || !state || typeof itemId !== "string") return;
-    if (e.gm.busy) return this.refuse("The GM is still answering. Press Stop first, then go back.");
-    const count = pointFor(state.chat, this.points(e), itemId);
-    const point = count === null ? undefined : state.checkpoints.findLast((c: Checkpoint) => c.chatCount === count);
-    if (!point) return this.refuse("The table cannot go back to that message.");
-    const item = state.chat.find((c) => c.id === itemId)!;
-    const history = this.historyDir(e.folder);
-    const at = (this.deps.now ?? (() => new Date()))();
-    try {
-      // Pictures still being painted belong to what is undone: let them finish first.
-      await e.painting;
-      if (this.evening !== e) return;
-      const stamp = at.toISOString().replace(/[:.]/g, "-");
-      let aside = `undone-${stamp}`;
-      for (let n = 2; fs.existsSync(path.join(history, aside)); n++) aside = `undone-${stamp}-${n}`;
-      const extras = e.map ? [e.map.file, e.map.file.replace(/\.svg$/, ".json")] : [];
-      // First a copy of how things are now, then the files as they were at the point.
-      snapshotCampaign(e.dir, path.join(history, aside), extras);
-      restoreCampaign(e.dir, path.join(history, point.snapshot));
-      e.gm.rewindTo(point.sessionAt);
-      const { undone, dropped } = e.store.rewind(point);
-      for (const d of dropped) fs.rmSync(path.join(history, d.snapshot), { recursive: true, force: true });
-      try {
-        logUndone(e.dir, { at, backTo: state.chat.at(-1), kept: state.chat.length, undone, filesAside: path.join(history, aside) });
-      } catch (err) {
-        console.error("Could not write undone.md:", err);
-      }
-      // The map on the table is the one of that point again; its restored drawing gets a new address so no window shows a stale one.
-      e.map = this.restoreMap(e);
-      if (e.map) {
-        e.mapVersion = Math.max(Date.now(), e.mapVersion + 1);
-        const url = `/${e.map.file.split("/").map(encodeURIComponent).join("/")}?v=${e.mapVersion}`;
-        e.store.replace({ kind: "picture", id: e.map.itemId, url, caption: e.map.caption });
-      }
-      e.partial.clear();
-      e.streams.clear();
-      e.party = readParty(e.dir);
-      const lanes = matchLanes(e.lanes, e.party);
-      if (JSON.stringify(lanes) !== JSON.stringify(e.lanes)) {
-        e.lanes = lanes;
-        e.store.setLanes(lanes);
-      }
-      this.deps.broadcast(this.snapshot());
-      // Gone back to before a players' message: their words are in their boxes again, to change or send anew.
-      if (item.kind === "players") this.deps.broadcast({ type: "roundText", entries: item.entries.filter((en) => en.laneId === GROUP_LANE.id || e.lanes.some((l) => l.id === en.laneId)) });
-      this.tell("The table went back to this point. What came after is undone (and noted in undone.md).");
-    } catch (err) {
-      console.error("going back failed:", err);
-      this.refuse("Going back did not work. Nothing was undone in the chat; look at the black window for details.");
-    }
   }
 
   /** The campaigns folder may not exist yet (during the welcome) or be on a drive that is gone. */
@@ -512,14 +379,14 @@ export class Table {
         sessionId: saved?.sessionId ?? undefined,
         resumeAt: saved?.resumeAt ?? null,
         model: this.deps.models ? this.deps.models.current() : this.deps.settings.model,
-        drawMap: withEvening<unknown>((e, raw) => this.drawMap(e, raw)),
-        updateMap: withEvening<unknown>((e, raw) => this.updateMap(e, raw)),
-        drawInventory: withEvening<unknown>((e, raw) => this.drawInventory(e, raw)),
-        drawPicture: withEvening<unknown>((e, raw) => this.drawPicture(e, raw)),
+        drawMap: withEvening<unknown>((e, raw) => drawMap(this.host, e, raw)),
+        updateMap: withEvening<unknown>((e, raw) => updateMap(this.host, e, raw)),
+        drawInventory: withEvening<unknown>((e, raw) => drawInventory(this.host, e, raw)),
+        drawPicture: withEvening<unknown>((e, raw) => drawPicture(this.host, e, raw)),
         ...(canPaint
           ? {
-              paint: withEvening<PaintArgs>((e, args) => this.paint(e, args)),
-              describeHero: withEvening<DescribeHeroArgs>((e, args) => this.describeHero(e, args)),
+              paint: withEvening<PaintArgs>((e, args) => paint(this.host, e, args)),
+              describeHero: withEvening<DescribeHeroArgs>((e, args) => describeHero(this.host, e, args)),
             }
           : {}),
       });
@@ -527,10 +394,10 @@ export class Table {
       this.endEvening();
       const store = new EveningStore(dir, this.deps.now);
       // A new evening starts with nothing to go back to: the copies of the last one are cleared away.
-      if (!saved) fs.rmSync(this.historyDir(folder), { recursive: true, force: true });
+      if (!saved) fs.rmSync(historyDir(this.deps, folder), { recursive: true, force: true });
       store.begin(lanes, saved);
       evening = { folder, dir, lanes, party, store, gm, partial: new Map(), streams: new Map(), lang: "en", saySeq: 0, painting: Promise.resolve(), picturesThisTurn: 0, picturesThisEvening: 0, finePicturesThisEvening: 0, map: null, mapVersion: 0, mapsThisTurn: 0, toldDrawn: saved ? null : false, canPaint };
-      evening.map = this.restoreMap(evening);
+      evening.map = restoreMap(evening);
       holder.evening = evening;
     } catch (err) {
       console.error("Could not start the evening:", err);
@@ -584,259 +451,13 @@ export class Table {
       broadcast({ type: "busy", busy });
     });
     e.gm.on("session", (id) => e.store.setSession(id));
-    e.gm.on("turn", (at, complete) => this.onTurnEnd(e, at, complete));
+    e.gm.on("turn", (at, complete) => onTurnEnd(this.host, e, at, complete));
     // With "usual" chosen, the GM itself reveals which model that is; the menu then names it.
     e.gm.on("model", (model) => {
       const models = this.deps.models;
       if (models && models.current() === null && models.noteUsual?.(model)) this.announceModels();
     });
     e.gm.on("error", (text) => this.appendItem(e, { kind: "notice", id: randomUUID(), level: "error", text }));
-  }
-
-  /** Paints one picture, saves it in the campaign and shows it. Never throws. */
-  private async makePicture(
-    e: Evening,
-    spec: { prompt: string; localPrompt?: string; references: string[]; width: number; height: number; file: string; caption: string; unique: boolean; fine?: boolean },
-  ): Promise<PictureOutcome> {
-    // The evening's budget protects the free daily allowance; pictures made on this PC are not counted.
-    const metered = this.deps.painter?.metered?.() ?? true;
-    if (metered && e.picturesThisEvening >= MAX_PICTURES_PER_EVENING) {
-      return { ok: false, message: `This evening's pictures are used up (${MAX_PICTURES_PER_EVENING}). Leave the table and start again to paint more.` };
-    }
-    if (e.picturesThisTurn >= MAX_PICTURES_PER_TURN) {
-      return { ok: false, message: "That is enough pictures for one turn. Paint more when the players ask again." };
-    }
-    e.picturesThisTurn++;
-    if (metered) e.picturesThisEvening++;
-    // Fine pictures are few; past the evening's share a normal one is painted and the players are told.
-    let fine = spec.fine === true && metered;
-    if (fine && e.finePicturesThisEvening >= MAX_FINE_PER_EVENING) {
-      fine = false;
-      this.appendItem(e, { kind: "notice", id: randomUUID(), level: "info", text: FINE_USED_UP });
-    }
-    if (fine) e.finePicturesThisEvening++;
-    try {
-      const references: Buffer[] = [];
-      for (const rel of spec.references) {
-        try {
-          references.push(fs.readFileSync(path.join(e.dir, rel)));
-        } catch {
-          // A portrait that has gone missing: paint from the written looks alone.
-        }
-      }
-      const ask = { ...(fine ? { quality: "fine" as const } : {}), ...(spec.unique ? {} : { portrait: true }) };
-      const wait = this.deps.painter!.waitNote?.(ask) ?? null;
-      if (wait) this.appendItem(e, { kind: "notice", id: randomUUID(), level: "info", text: wait });
-      const bytes = await this.deps.painter!.generate({
-        prompt: spec.prompt,
-        localPrompt: spec.localPrompt,
-        width: spec.width,
-        height: spec.height,
-        references,
-        ...ask,
-      });
-      if (this.evening !== e) return { ok: false, message: PAINT_FAILED };
-      const note = this.deps.painter!.takeNote?.() ?? null;
-      if (note) this.appendItem(e, { kind: "notice", id: randomUUID(), level: "info", text: note });
-
-      let rel = spec.file;
-      // Some painters answer with a PNG: the file is then named so, and every program shows it properly.
-      const png = bytes.length > 8 && bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47;
-      if (png && spec.unique) rel = rel.replace(/\.jpg$/, ".png");
-      if (spec.unique) {
-        const ext = path.extname(rel);
-        const stem = rel.slice(0, -ext.length);
-        for (let n = 2; fs.existsSync(path.join(e.dir, rel)); n++) rel = `${stem}-${n}${ext}`;
-      }
-      const target = path.join(e.dir, rel);
-      fs.mkdirSync(path.dirname(target), { recursive: true });
-      fs.writeFileSync(target, bytes);
-      // What was asked for is kept next to the picture, so a picture that missed can be looked into.
-      try {
-        const lines = [`Caption: ${spec.caption}`, `Quality asked for: ${fine ? "fine" : "normal"}`, note ? `Note: ${note}` : "", "", "Prompt:", spec.prompt];
-        if (spec.localPrompt) lines.push("", "Short prompt (used only when this PC painted it):", spec.localPrompt);
-        fs.writeFileSync(target.replace(/\.[^.\\/]+$/, ".prompt.txt"), lines.filter((l, i) => l !== "" || i > 2).join("\n") + "\n");
-      } catch (err) {
-        console.error("could not save the picture's prompt:", err);
-      }
-
-      // A portrait is repainted into the same file: the stamp makes the browser fetch the new one.
-      const url = `/${rel.split("/").map(encodeURIComponent).join("/")}${spec.unique ? "" : `?v=${Date.now()}`}`;
-      this.appendItem(e, { kind: "picture", id: randomUUID(), url, caption: spec.caption });
-      return { ok: true, caption: spec.caption };
-    } catch (err) {
-      const message = err instanceof PictureError ? err.message : PAINT_FAILED;
-      if (!(err instanceof PictureError)) console.error("picture failed:", err);
-      if (this.evening === e) this.appendItem(e, { kind: "notice", id: randomUUID(), level: "info", text: message });
-      return { ok: false, message };
-    }
-  }
-
-  /** True while the players have chosen the GM's own drawings for pictures. */
-  private drawnByGm(): boolean {
-    return this.deps.painter?.info?.().source === "claude";
-  }
-
-  private paint(e: Evening, args: PaintArgs): Promise<PictureOutcome> {
-    if (this.drawnByGm()) return Promise.resolve({ ok: false, message: DRAW_INSTEAD, instead: true });
-    const caption = args.caption.replace(/\s+/g, " ").trim().slice(0, 80) || "Picture";
-    const party = readParty(e.dir).heroes.map((h) => h.name);
-    const { prompt, localPrompt, references } = buildPrompt(readLooks(e.dir), args.description, args.heroes ?? [], party, {
-      ownLight: args.ownLight === true,
-      // Portraits steer the whole picture towards posed figures, so they are used for close-ups only.
-      portraits: args.closeUp !== false,
-    });
-    const at = (this.deps.now ?? (() => new Date()))();
-    return this.makePicture(e, { prompt, localPrompt, references, ...sizeFor(args.shape), file: pictureFileName(caption, at), caption, unique: true, fine: args.quality === "fine" });
-  }
-
-  private async describeHero(e: Evening, args: DescribeHeroArgs): Promise<PictureOutcome> {
-    const party = readParty(e.dir).heroes;
-    const hero = party.find((h) => h.name.toLowerCase() === args.hero.trim().toLowerCase());
-    if (!hero) return { ok: false, message: `There is no hero called ${args.hero.trim().slice(0, 60)} in the party.` };
-    // The written look is saved first, so it is kept even if the portrait cannot be painted right now.
-    // An earlier portrait stays in place until a new one has actually been saved.
-    const earlier = readLooks(e.dir).heroes[hero.name]?.portrait ?? null;
-    const stored = setHeroLook(
-      e.dir,
-      hero.name,
-      { label: args.label, looks: args.looks, portrait: earlier },
-      party.map((h) => h.name),
-    );
-    const style = readLooks(e.dir).style;
-    const file = portraitFile(hero.name);
-    const out = await this.makePicture(e, {
-      prompt: `${style} Head-and-shoulders portrait of ${stored.looks}. Plain dark background, face clearly lit.`.slice(0, 2000),
-      references: [],
-      width: 1024,
-      height: 1024,
-      file,
-      caption: hero.name,
-      unique: false,
-    });
-    if (out.ok) setHeroLook(e.dir, hero.name, { ...stored, portrait: file });
-    return out;
-  }
-
-  /** Writes the drawing and its data next to each other, and returns the address the browser uses. */
-  private saveMap(e: Evening, file: string, data: MapData): string {
-    const target = path.join(e.dir, file);
-    fs.mkdirSync(path.dirname(target), { recursive: true });
-    // Data first: if the second write fails, the stored data is never behind the drawing.
-    fs.writeFileSync(target.replace(/\.svg$/, ".json"), JSON.stringify(data, null, 2));
-    fs.writeFileSync(target, renderMapSvg(data));
-    e.mapVersion = Math.max(Date.now(), e.mapVersion + 1);
-    return `/${file.split("/").map(encodeURIComponent).join("/")}?v=${e.mapVersion}`;
-  }
-
-  private async drawMap(e: Evening, raw: unknown): Promise<PictureOutcome> {
-    // Moving people on a map is free; drawing whole new maps over and over is a GM stuck in a loop.
-    if (e.mapsThisTurn >= MAX_MAPS_PER_TURN) {
-      return { ok: false, message: "That is enough new maps for one turn. Change the current map with update_map." };
-    }
-    e.mapsThisTurn++;
-    try {
-      const { map, warnings } = sanitizeMap(raw);
-      if (map.areas.length === 0) return { ok: false, message: "The map has no rooms or ground on it. Give at least one area inside the map." };
-      const at = (this.deps.now ?? (() => new Date()))();
-      let file = pictureFileName(`map ${map.title}`, at).replace(/\.jpg$/, ".svg");
-      const stem = file.slice(0, -4);
-      for (let n = 2; fs.existsSync(path.join(e.dir, file)); n++) file = `${stem}-${n}.svg`;
-      const url = this.saveMap(e, file, map);
-      const item: ChatItem = { kind: "picture", id: randomUUID(), url, caption: map.title };
-      e.map = { itemId: item.id, file, data: map, caption: map.title };
-      this.appendItem(e, item);
-      return { ok: true, caption: mapReport(map, warnings) };
-    } catch (err) {
-      console.error("map failed:", err);
-      return { ok: false, message: MAP_FAILED };
-    }
-  }
-
-  /** Draws what the heroes carry: the GM's own small drawings, laid out with names and notes. */
-  private async drawInventory(e: Evening, raw: unknown): Promise<PictureOutcome> {
-    if (e.mapsThisTurn >= MAX_MAPS_PER_TURN) return { ok: false, message: "That is enough drawings for one turn." };
-    e.mapsThisTurn++;
-    try {
-      const { sheet, warnings } = sanitizeInventory(raw);
-      if (sheet.groups.length === 0) return { ok: false, message: "The sheet has nothing on it. Give at least one group with a named item." };
-      const at = (this.deps.now ?? (() => new Date()))();
-      let file = pictureFileName(`inventory ${sheet.title}`, at).replace(/\.jpg$/, ".svg");
-      const stem = file.slice(0, -4);
-      for (let n = 2; fs.existsSync(path.join(e.dir, file)); n++) file = `${stem}-${n}.svg`;
-      const target = path.join(e.dir, file);
-      fs.mkdirSync(path.dirname(target), { recursive: true });
-      fs.writeFileSync(target, renderInventorySvg(sheet));
-      const url = `/${file.split("/").map(encodeURIComponent).join("/")}`;
-      this.appendItem(e, { kind: "picture", id: randomUUID(), url, caption: sheet.title });
-      return { ok: true, caption: [sheet.title, ...warnings].join(". ") };
-    } catch (err) {
-      console.error("inventory failed:", err);
-      return { ok: false, message: "The inventory sheet could not be drawn." };
-    }
-  }
-
-  /** A scene the GM drew itself from basic shapes. */
-  private async drawPicture(e: Evening, raw: unknown): Promise<PictureOutcome> {
-    if (e.mapsThisTurn >= MAX_MAPS_PER_TURN) return { ok: false, message: "That is enough drawings for one turn." };
-    e.mapsThisTurn++;
-    try {
-      const { drawing, warnings } = sanitizeDrawing(raw);
-      if (drawing.shapes.length < 3) return { ok: false, message: "The drawing has almost nothing on it. Give it shapes, back to front." };
-      const at = (this.deps.now ?? (() => new Date()))();
-      let file = pictureFileName(`drawing ${drawing.title}`, at).replace(/\.jpg$/, ".svg");
-      const stem = file.slice(0, -4);
-      for (let n = 2; fs.existsSync(path.join(e.dir, file)); n++) file = `${stem}-${n}.svg`;
-      const target = path.join(e.dir, file);
-      fs.mkdirSync(path.dirname(target), { recursive: true });
-      fs.writeFileSync(target, renderDrawingSvg(drawing));
-      const url = `/${file.split("/").map(encodeURIComponent).join("/")}`;
-      this.appendItem(e, { kind: "picture", id: randomUUID(), url, caption: drawing.title });
-      return { ok: true, caption: [drawing.title, ...warnings].join(". ") };
-    } catch (err) {
-      console.error("drawing failed:", err);
-      return { ok: false, message: "The picture could not be drawn." };
-    }
-  }
-
-  private async updateMap(e: Evening, raw: unknown): Promise<PictureOutcome> {
-    if (!e.map) return { ok: false, message: "There is no map yet. Draw one first with draw_map." };
-    try {
-      const { map, warnings } = applyMapUpdate(e.map.data, raw);
-      const url = this.saveMap(e, e.map.file, map);
-      const item: ChatItem = { kind: "picture", id: e.map.itemId, url, caption: map.title };
-      e.map = { ...e.map, data: map, caption: map.title };
-      // Redrawn in place: the same picture in the chat changes, no new one is added.
-      if (!e.store.replace(item)) e.store.append(item);
-      this.deps.broadcast({ type: "itemUpdate", item });
-      return { ok: true, caption: mapReport(map, warnings) };
-    } catch (err) {
-      console.error("map update failed:", err);
-      return { ok: false, message: MAP_FAILED };
-    }
-  }
-
-  /** After resuming an evening: the last map in the chat is the current map again. */
-  private restoreMap(e: Evening): Evening["map"] {
-    const chat = e.store.state?.chat ?? [];
-    for (let i = chat.length - 1; i >= 0; i--) {
-      const item = chat[i];
-      // The saved state is a file anyone could have edited: take nothing in it for granted.
-      if (item?.kind !== "picture" || typeof item.url !== "string") continue;
-      const address = item.url.split("?")[0];
-      if (!address.toLowerCase().endsWith(".svg")) continue;
-      try {
-        const file = address.split("/").slice(1).map(decodeURIComponent).join("/");
-        if (!/^pictures\/[A-Za-z0-9 _.()-]+\/[A-Za-z0-9 _.()-]+\.svg$/.test(file) || file.includes("..")) return null;
-        // A drawing without map data beside it is something else (an inventory sheet): look further back.
-        if (!fs.existsSync(path.join(e.dir, file.replace(/\.svg$/, ".json")))) continue;
-        const data = sanitizeMap(JSON.parse(fs.readFileSync(path.join(e.dir, file.replace(/\.svg$/, ".json")), "utf8"))).map;
-        return { itemId: item.id, file, data, caption: item.caption };
-      } catch {
-        return null;
-      }
-    }
-    return null;
   }
 
   private appendItem(e: Evening, item: ChatItem): void {
@@ -877,7 +498,7 @@ export class Table {
     // After going back, the GM's memory is cut at its next reply; it is told why the files changed.
     const back = e.store.state?.resumeAt ? `${WENT_BACK}\n` : "";
     // The Pictures switch can change in the middle of an evening: the GM is told once, with the next round.
-    const drawn = this.drawnByGm();
+    const drawn = drawnByGm(this.deps);
     // After resuming, what the GM last heard is not known (the switch may have changed in between): it is said afresh.
     const note = e.canPaint && drawn !== e.toldDrawn ? `${drawn ? NOW_DRAWN : NOW_PAINTED}\n` : "";
     e.toldDrawn = drawn;

@@ -1,37 +1,12 @@
 import fs from "node:fs";
 import type { AccountLine, AccountsInfo, ClientMsg, KeyService } from "../shared/protocol.ts";
 import { readAzureKey, type AzureKey } from "./azureVoice.ts";
+import { writeEnv } from "./envFile.ts";
 import { readKey, type CloudflareKey } from "./pictures/cloudflare.ts";
 
 type SaveMsg = Extract<ClientMsg, { type: "saveKey" }>;
 const TIMEOUT_MS = 15_000;
 const SIGN_IN_TIMEOUT_MS = 25_000;
-
-/**
- * Sets values in a KEY=value file and leaves every other line (the explanations in it) as it
- * is. Written to a second file first, so a crash never leaves half a key behind.
- */
-export function writeEnv(file: string, values: Record<string, string>): void {
-  let lines: string[] = [];
-  try {
-    lines = fs.readFileSync(file, "utf8").replace(/^﻿/, "").split(/\r?\n/);
-  } catch {
-    // no file yet
-  }
-  while (lines.length && lines.at(-1) === "") lines.pop();
-  const left = new Map(Object.entries(values));
-  const out = lines.map((line) => {
-    const name = line.match(/^\s*([A-Z_]+)\s*=/)?.[1];
-    if (name === undefined || !left.has(name)) return line;
-    const value = left.get(name)!;
-    left.delete(name);
-    return `${name}=${value}`;
-  });
-  for (const [name, value] of left) out.push(`${name}=${value}`);
-  const tmp = `${file}.tmp`;
-  fs.writeFileSync(tmp, out.join("\n") + "\n");
-  fs.renameSync(tmp, file);
-}
 
 const clean = (v: unknown) => (typeof v === "string" ? v.trim() : "");
 

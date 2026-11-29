@@ -1,4 +1,4 @@
-import fs from "node:fs";
+import { readEnv } from "../envFile.ts";
 
 /** A picture could not be made. The message is one plain sentence, safe to show the players. */
 export class PictureError extends Error {}
@@ -10,17 +10,8 @@ export interface CloudflareKey {
 
 /** Reads cloudflare.env. Null when the file is missing or not filled in. */
 export function readKey(file: string): CloudflareKey | null {
-  let text: string;
-  try {
-    text = fs.readFileSync(file, "utf8");
-  } catch {
-    return null;
-  }
-  const values: Record<string, string> = {};
-  for (const line of text.split(/\r?\n/)) {
-    const m = line.match(/^\s*([A-Z_]+)\s*=\s*(.*)$/);
-    if (m) values[m[1]] = m[2].trim().replace(/^["']|["']$/g, "");
-  }
+  const values = readEnv(file);
+  if (!values) return null;
   const accountId = values.CLOUDFLARE_ACCOUNT_ID;
   const token = values.CLOUDFLARE_API_TOKEN;
   return accountId && token ? { accountId, token } : null;

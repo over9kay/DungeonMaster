@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import type { CanUseTool, HookCallback } from "@anthropic-ai/claude-agent-sdk";
 import { INSTALLER_FOLDER, TOOLS_FOLDER } from "./config.ts";
+import { UNDONE_FILE } from "./history.ts";
 
 /** Built-in tools the GM may use. */
 export const BUILTIN_TOOLS = ["Skill", "Read", "Write", "Edit", "Glob", "Grep"];
@@ -14,8 +15,6 @@ const FILE_TOOLS = new Set(["Read", "Write", "Edit"]);
 const SEARCH_TOOLS = new Set(["Glob", "Grep"]);
 const WRITE_TOOLS = new Set(["Write", "Edit"]);
 const DENIED = "Not available at the table.";
-/** The Table's record of what the players took back (see history.ts). */
-const UNDONE_FILE = "undone.md";
 const SEARCH_NEEDS_FOLDER =
   "Not available at the table. Search inside one folder: pass `path` set to the campaign folder (or the skill's folder), and keep the pattern inside it.";
 

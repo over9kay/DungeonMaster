@@ -1,6 +1,7 @@
 import { expect, test } from "vitest";
 import { PictureError, type PictureRequest } from "../server/pictures/cloudflare.ts";
-import { LocalPainter, SwitchingPainter, type PictureSource } from "../server/pictures/localPainter.ts";
+import { LocalPainter } from "../server/pictures/localPainter.ts";
+import { SwitchingPainter, type PictureSource } from "../server/pictures/switchingPainter.ts";
 
 const req = (over: Partial<PictureRequest> = {}): PictureRequest => ({ prompt: "A vault.", width: 1280, height: 768, references: [Buffer.from("ref")], ...over });
 const jpeg = Buffer.from([0xff, 0xd8, 0xff, 1, 2, 3]);
