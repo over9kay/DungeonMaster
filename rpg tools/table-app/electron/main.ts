@@ -13,6 +13,7 @@ app.setPath("userData", path.join(dataDir, "window"));
 let running: RunningTable | null = null;
 let win: BrowserWindow | null = null;
 let stopped = false;
+let relaunchAfterQuit = false;
 
 // One window only: starting the Table again brings the open window to the front.
 if (!app.requestSingleInstanceLock()) {
@@ -20,7 +21,11 @@ if (!app.requestSingleInstanceLock()) {
 } else {
   logToFile(path.join(dataDir, "logs"));
   app.on("second-instance", () => {
-    if (!win) return;
+    // Started again while this one is finishing its backup after the window closed: it opens again once it has quit.
+    if (!win) {
+      if (stopped) relaunchAfterQuit = true;
+      return;
+    }
     if (win.isMinimized()) win.restore();
     win.focus();
   });
@@ -113,5 +118,8 @@ app.on("before-quit", (event) => {
   void running
     .shutdown()
     .catch((e) => console.error("Could not stop cleanly:", e))
-    .finally(() => app.quit());
+    .finally(() => {
+      if (relaunchAfterQuit) app.relaunch();
+      app.quit();
+    });
 });

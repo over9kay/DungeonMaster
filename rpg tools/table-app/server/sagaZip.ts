@@ -14,6 +14,8 @@ export class ZipError extends Error {
 export interface ZipEntry {
   name: string; // relative, "/" separators
   data: Buffer;
+  /** Kept as it is, not packed again (for what is already packed, like a saga file inside a backup). Only for writing. */
+  store?: boolean;
 }
 
 const DAMAGED = "This file is not a saga from the Lemuria Table, or it is damaged.";
@@ -73,6 +75,11 @@ function nameProblem(name: string): string | null {
   return null;
 }
 
+/** True when writeZip accepts this entry name. */
+export function zipNameOk(name: string): boolean {
+  return nameProblem(name) === null;
+}
+
 function checkName(name: string): void {
   const problem = nameProblem(name);
   if (problem) throw new ZipError(`This saga file has ${problem}: "${shown(name)}".`);
@@ -121,7 +128,7 @@ export function writeZip(entries: ZipEntry[], opts: { date?: Date } = {}): Buffe
     const crc = zlib.crc32(e.data) >>> 0;
     let method = 0;
     let payload = e.data;
-    if (e.data.length > 0) {
+    if (e.data.length > 0 && !e.store) {
       const packed = zlib.deflateRawSync(e.data);
       if (packed.length < e.data.length) {
         method = 8;

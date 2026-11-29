@@ -1,4 +1,4 @@
-import { GROUP_LANE, type CampaignInfo, type ChatItem, type Lane, type Party, type RoundEntry, type PicturesInfo, type ServerMsg, type SpeechInfo, type VoicesInfo, type GmModelInfo, type AccountsInfo, type GalleryItem, type AddonInfo, type WelcomeInfo, type SignInInfo } from "../shared/protocol.ts";
+import { GROUP_LANE, type CampaignInfo, type ChatItem, type Lane, type Party, type RoundEntry, type PicturesInfo, type ServerMsg, type SpeechInfo, type VoicesInfo, type GmModelInfo, type AccountsInfo, type GalleryItem, type AddonInfo, type WelcomeInfo, type SignInInfo, type BackupInfo } from "../shared/protocol.ts";
 
 export interface UiState {
   screen: "connecting" | "setup" | "table" | "closed";
@@ -15,6 +15,10 @@ export interface UiState {
   addons: AddonInfo[] | null;
   /** What the Table said about the last "Copy log". */
   logNote: { text: string; seq: number } | null;
+  /** Where backups go and when the last one was made; null until the server says. */
+  backups: BackupInfo | null;
+  /** What the Table said about the last "Back up now". */
+  backupNote: { text: string; seq: number } | null;
   /** The welcome on a new PC (or the repair screen); null when none is pending. */
   welcome: WelcomeInfo | null;
   /** Whether this PC is signed in to Claude, and a sign-in under way; null until the server says. */
@@ -59,6 +63,8 @@ export const initialState: UiState = {
   accounts: null,
   addons: null,
   logNote: null,
+  backups: null,
+  backupNote: null,
   welcome: null,
   signIn: null,
   gallery: [],
@@ -161,6 +167,10 @@ export function applyServer(state: UiState, msg: ServerMsg): UiState {
       return { ...state, addons: msg.addons };
     case "logCopied":
       return { ...state, logNote: { text: msg.text, seq: (state.logNote?.seq ?? 0) + 1 } };
+    case "backups":
+      return { ...state, backups: msg.backups };
+    case "backupDone":
+      return { ...state, backupNote: { text: msg.text, seq: (state.backupNote?.seq ?? 0) + 1 } };
     case "welcome":
       return { ...state, welcome: msg.welcome };
     case "signIn":

@@ -36,6 +36,8 @@ export interface TableConfig {
   migrated?: string;
   /** The welcome step to resume at on the next start; absent when no welcome is pending. */
   welcome?: "claude" | "addons";
+  /** Where the automatic backups go (a full path). Absent: Documents\Lemuria Table Backups. */
+  backupFolder?: string;
 }
 
 const APP_NAME = "Lemuria Table";
@@ -60,6 +62,7 @@ export function readConfig(file: string): TableConfig {
     if (typeof raw.campaignsFolder === "string") out.campaignsFolder = raw.campaignsFolder;
     if (typeof raw.migrated === "string") out.migrated = raw.migrated;
     if (raw.welcome === "claude" || raw.welcome === "addons") out.welcome = raw.welcome;
+    if (typeof raw.backupFolder === "string") out.backupFolder = raw.backupFolder;
     return out;
   } catch {
     return {};

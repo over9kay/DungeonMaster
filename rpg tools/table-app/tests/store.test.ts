@@ -264,3 +264,13 @@ test("every Copy log answer is a new one, also when the words are the same", () 
   expect(s.logNote?.text).toBe("There is no log yet.");
   expect(s.logNote?.seq).toBeGreaterThan(first!.seq);
 });
+
+test("the backup folder and last time are kept; every Back up now answer is a new one", () => {
+  let s = applyServer(initialState, { type: "backups", backups: { folder: "D:\Lemuria Table Backups", last: null } });
+  expect(s.backups).toEqual({ folder: "D:\Lemuria Table Backups", last: null });
+  s = applyServer(s, { type: "backupDone", text: "Saved." });
+  const first = s.backupNote;
+  s = applyServer(s, { type: "backupDone", text: "Saved." });
+  expect(s.backupNote?.text).toBe("Saved.");
+  expect(s.backupNote?.seq).toBeGreaterThan(first!.seq);
+});

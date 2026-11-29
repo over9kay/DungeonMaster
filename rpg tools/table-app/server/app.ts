@@ -34,6 +34,7 @@ import { readConfig, readConfigStatus, type AppPaths } from "./paths.ts";
 import { Welcome, damagedConfigNotice, startupFolderPlan, welcomeStart } from "./welcome.ts";
 import { ClaudeSignIn, claudeAuthStatus, claudeExe } from "./claudeSignIn.ts";
 import { copyLog } from "./logTail.ts";
+import { SHUTDOWN_LIMIT_MS, backupFolderFor, lastBackupTime, makeBackup, type BackupResult } from "./backup.ts";
 
 export interface StartOptions {
   /** Called when Quit is pressed in the window, after the evening is saved and the windows said goodbye. */
@@ -98,6 +99,39 @@ export async function startTable(opts: StartOptions): Promise<RunningTable> {
   // A saga import cut off by a crash leaves a hidden folder; it is cleared at every start.
   if (!start) sweepUnfinishedImports(paths.campaigns);
   const save = (change: Partial<Settings>) => saveSettings(change, paths.settingsFile);
+
+  // Backups: config.json's backupFolder, otherwise Documents\Lemuria Table Backups (see backup.ts).
+  // They hold every saga, so the GM may never look into them, even when the folder lies inside the campaigns folder.
+  const backupFolder = backupFolderFor(readConfig(paths.configFile), opts.documentsDir ?? path.join(os.homedir(), "Documents"));
+  // (Not when the backup folder holds the campaigns folder itself: that would shut the GM out of every saga.)
+  const holdsCampaigns = (() => {
+    const rel = path.win32.relative(path.win32.resolve(backupFolder).toLowerCase(), path.win32.resolve(paths.campaigns).toLowerCase());
+    return rel === "" || (!rel.startsWith("..") && !path.win32.isAbsolute(rel));
+  })();
+  if (holdsCampaigns) console.error(`The backup folder ${backupFolder} holds the campaigns folder; choose another one in config.json.`);
+  else paths.privateDirs.push(backupFolder);
+  console.log(`Backups: ${backupFolder}`);
+  const backupInfo = () => ({ folder: backupFolder, last: lastBackupTime(backupFolder)?.toISOString() ?? null });
+  /** One backup at a time; a second ask while one runs gets that one's answer. */
+  let backupRunning: Promise<BackupResult> | null = null;
+  function runBackup(force: boolean, timeLimitMs?: number): Promise<BackupResult> {
+    if (backupRunning) return backupRunning;
+    const run = makeBackup({ folder: backupFolder, campaigns: paths.campaigns, appData: paths.appData, program: PROGRAM, force, timeLimitMs })
+      .catch((e): BackupResult => {
+        console.error("The backup failed:", e);
+        return { status: "failed", text: "The backup could not be made. The Table's log says why." };
+      })
+      .then((result) => {
+        console.log(result.text);
+        broadcast({ type: "backups", backups: backupInfo() });
+        return result;
+      })
+      .finally(() => {
+        backupRunning = null;
+      });
+    backupRunning = run;
+    return run;
+  }
 
   const settings = loadSettings(paths.settingsFile);
   // Pictures come from Cloudflare's free tier, from this PC's graphics card, or from Cloudflare
@@ -412,6 +446,7 @@ export async function startTable(opts: StartOptions): Promise<RunningTable> {
       ws.send(JSON.stringify({ type: "notice", item: { kind: "notice", id: `damaged-${Date.now()}`, level: "error", text: damagedConfigNotice(paths.campaigns) } } satisfies ServerMsg));
     }
     ws.send(JSON.stringify({ type: "addons", addons: addons.info() } satisfies ServerMsg));
+    ws.send(JSON.stringify({ type: "backups", backups: backupInfo() } satisfies ServerMsg));
     ws.on("close", () => sockets.delete(ws));
     ws.on("message", (data) => {
       let msg: ClientMsg;
@@ -439,6 +474,12 @@ export async function startTable(opts: StartOptions): Promise<RunningTable> {
       // The log stays on this PC; this button is the only way it leaves, by the player's own paste.
       // The answer goes only to the window that asked, and is shown in the Accounts page where the button is.
       if (msg.type === "copyLog") return void ws.send(JSON.stringify({ type: "logCopied", text: copyLog(path.join(paths.appData, "logs", "table.log"), opts.copyText) } satisfies ServerMsg));
+      // "Back up now": answered to this window only, like Copy log. Not before the campaigns folder is settled.
+      if (msg.type === "backupNow") {
+        const answer = (text: string) => ws.readyState === WebSocket.OPEN && ws.send(JSON.stringify({ type: "backupDone", text } satisfies ServerMsg));
+        if (welcome.active) return void answer("Finish the welcome first, then make a backup.");
+        return void runBackup(true).then((r) => answer(r.text));
+      }
       // No saga starts before the campaigns folder is settled.
       if (msg.type === "startEvening" && welcome.active) return void table.tell("Finish the welcome first.");
       // A reply can take minutes; sending a round must not block later messages such as "stop".
@@ -498,6 +539,20 @@ export async function startTable(opts: StartOptions): Promise<RunningTable> {
       stopSpeech();
       for (const s of sockets) s.terminate();
       await new Promise<void>((resolve) => server.close(() => resolve()));
+      // A backup, at most once an hour, after the evening is saved and before another Table may start.
+      // It never holds the shutdown up for more than about 30 seconds, and a failed backup never stops it.
+      if (!welcome.active) {
+        try {
+          const deadline = Date.now() + SHUTDOWN_LIMIT_MS;
+          const wait = (ms: number) => new Promise<void>((r) => void setTimeout(r, Math.max(0, ms)).unref());
+          // "Back up now" still running: that one is waited for (within the same limit).
+          if (backupRunning) await Promise.race([backupRunning, wait(deadline - Date.now())]);
+          // The Table quits at the deadline at the latest, even if a slow drive is still being written to.
+          if (!backupRunning && Date.now() < deadline) await Promise.race([runBackup(false, deadline - Date.now()), wait(deadline - Date.now())]);
+        } catch (e) {
+          console.error("The backup at closing failed:", e);
+        }
+      }
       releaseLock();
     },
   };
