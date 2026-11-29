@@ -181,3 +181,73 @@ test("a new evening and a deleted campaign leave no old copies behind; the map o
   await table.handle({ type: "deleteCampaign", folder: SAGA });
   expect(fs.existsSync(historyRoot())).toBe(false);
 });
+
+// ---------- going back with dice, the fight and the +/- buttons ----------
+
+const goblins = { foes: [{ name: "Goblins", kind: "rabble" as const, count: 6 }, { name: "Chief", kind: "tough" as const, lifeblood: 10 }], order: ["Bear", "Chief"] };
+const fightFile = () => path.join(root, SAGA, "fight.json");
+const playersId = () => sent.map((m) => (m.type === "notice" ? m.item : null)).filter((i) => i?.kind === "players").at(-1)!.id;
+
+test("a fight started after the point is gone after going back, and the tell says so", async () => {
+  const table = makeTable();
+  await table.handle(start());
+  const g1 = gms[0].turn("You stand before the gate.", "aaaaaaaa-0001");
+  await table.handle(round("I kick the gate in."));
+  await gms[0].opts.fight!({ op: "start", args: goblins });
+  gms[0].turn("Goblins pour out.", "aaaaaaaa-0002");
+  sent.length = 0;
+  await table.handle({ type: "goBack", itemId: g1 });
+  expect(last("evening")!.board).toEqual({ fight: null, heroConditions: {} });
+  expect(fs.existsSync(fightFile())).toBe(false);
+  expect(lastNotice()!.text).toBe("The table went back to this point. What came after is undone (and noted in undone.md); Lifeblood, Hero Points and the fight are as they were then.");
+});
+
+test("wounds dealt after the point are undone, and the next click works on the restored fight", async () => {
+  const table = makeTable();
+  await table.handle(start());
+  await gms[0].opts.fight!({ op: "start", args: goblins });
+  const g1 = gms[0].turn("The goblins attack.", "aaaaaaaa-0001");
+  await table.handle(round("I cleave one."));
+  await gms[0].opts.fight!({ op: "update", args: { damage: [{ foe: "Chief", amount: 4 }], fall: [{ foe: "Goblins", count: 2 }] } });
+  gms[0].turn("Two fall.", "aaaaaaaa-0002");
+  await table.handle({ type: "goBack", itemId: g1 });
+  expect(last("evening")!.board!.fight!.foes.map((f) => f.count ?? f.lifeblood!.current)).toEqual([6, 10]);
+  await table.handle({ type: "fightClick", click: { op: "foeLifeblood", foeId: "chief", delta: -1 } });
+  expect(last("board")!.board.fight!.foes[1].lifeblood).toEqual({ current: 9, max: 10 });
+  expect(JSON.parse(fs.readFileSync(fightFile(), "utf8")).fight.foes[0].count).toBe(6);
+});
+
+test("a +/- after the point is undone with party.md, and nothing is left to tell the GM", async () => {
+  const table = makeTable();
+  await table.handle(start());
+  const g1 = gms[0].turn("You stand before the gate.", "aaaaaaaa-0001");
+  const before = fs.readFileSync(partyFile(), "utf8");
+  await table.handle(round("I kick the gate in."));
+  gms[0].turn("It holds.", "aaaaaaaa-0002");
+  await table.handle({ type: "heroStat", laneId: 1, stat: "lifeblood", delta: -1 });
+  expect(readState().untold).toHaveLength(1);
+  await table.handle({ type: "goBack", itemId: g1 });
+  expect(fs.readFileSync(partyFile(), "utf8")).toBe(before);
+  expect(readState().untold).toEqual([]);
+  expect(last("evening")!.party.heroes[0].lifeblood).toEqual({ current: 13, max: 15 });
+});
+
+test("going back to a players' message puts their dice back, but not into a box with new rolls", async () => {
+  const table = makeTable();
+  await table.handle(start());
+  gms[0].turn("You stand before the gate.", "aaaaaaaa-0001");
+  await table.handle({ type: "roll", laneId: 1, request: { kind: "task", extra: 0, modifier: 0 } });
+  await table.handle({ type: "roll", laneId: 2, request: { kind: "damage", die: "d6", modifier: 0 } });
+  await table.handle({ type: "sendRound", entries: [{ laneId: 1, label: "Bear", text: "I attack." }, { laneId: 2, label: "Wolf", text: "" }] });
+  const sentRolls = readState().chat.at(-1).entries.map((e: any) => e.rolls[0].id);
+  const id = playersId();
+  gms[0].turn("Steel rings.", "aaaaaaaa-0002");
+  // Wolf has rolled anew since.
+  await table.handle({ type: "roll", laneId: 2, request: { kind: "task", extra: 1, modifier: 0 } });
+  const wolfNew = last("pendingRolls")!.rolls[0].id;
+  sent.length = 0;
+  await table.handle({ type: "goBack", itemId: id });
+  const pending = last("evening")!.pendingRolls!;
+  expect(pending.map((r) => [r.laneId, r.id])).toEqual([[2, wolfNew], [1, sentRolls[0]]]);
+  expect(readState().pendingRolls).toEqual(pending);
+});

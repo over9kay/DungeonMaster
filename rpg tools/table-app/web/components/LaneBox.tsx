@@ -1,17 +1,17 @@
-import type { Lane } from "../../shared/protocol.ts";
+import type { ClientMsg, Lane } from "../../shared/protocol.ts";
 import { heroForLane } from "../sheet.ts";
 import { openSheet, setRoundText, type UiState } from "../store.ts";
 import type { Speech } from "../useSpeech.ts";
+import { LaneDice, LaneRolls } from "./DiceTray.tsx";
+import { LaneConditions, LaneStats } from "./LaneStats.tsx";
 import { tabToNextBox } from "./tabToNextBox.ts";
 
 type SetState = (update: (s: UiState) => UiState) => void;
 
-export function LaneBox({ lane, index, state, setState, speech }: { lane: Lane; index: number; state: UiState; setState: SetState; speech: Speech }) {
+export function LaneBox({ lane, index, state, setState, speech, send }: { lane: Lane; index: number; state: UiState; setState: SetState; speech: Speech; send: (m: ClientMsg) => boolean }) {
   const hero = heroForLane(lane, state.party);
   const talking = state.talk?.laneId === lane.id ? state.talk.phase : null;
   const note = state.talkNote?.laneId === lane.id ? state.talkNote.text : null;
-  const stat = (s: { current: number; max: number } | null | undefined) => (s ? `${s.current}/${s.max}` : "–");
-  const hurt = hero?.lifeblood ? hero.lifeblood.current / Math.max(1, hero.lifeblood.max) : 1;
   return (
     <section class={`lane ${talking ? "is-talking" : ""}`}>
       <header class="lane-head">
@@ -32,21 +32,19 @@ export function LaneBox({ lane, index, state, setState, speech }: { lane: Lane; 
           {lane.id}
         </button>
         <h3>{lane.label}</h3>
+        <LaneDice lane={lane} state={state} send={send} />
         <button type="button" class="btn btn-small" onClick={() => setState((s) => openSheet(s, lane.id))}>
           Sheet
         </button>
       </header>
       <div class="lane-stats">
-        <span class={`stat ${hurt <= 0.34 ? "is-low" : ""}`} title="Lifeblood">
-          <b>LB</b> {stat(hero?.lifeblood)}
-        </span>
-        <span class="stat" title="Hero Points">
-          <b>HP</b> {stat(hero?.heroPoints)}
-        </span>
+        <LaneStats lane={lane} hero={hero} state={state} send={send} />
         <span class={`talk-state ${talking ? "is-live" : ""}`} role="status">
           {talking === "listening" ? "Listening…" : talking === "working" ? "Working it out…" : (note ?? "")}
         </span>
       </div>
+      <LaneConditions lane={lane} hero={hero} state={state} send={send} />
+      <LaneRolls lane={lane} state={state} />
       <textarea
         class="lane-input"
         data-lane-index={index}

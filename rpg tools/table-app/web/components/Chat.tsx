@@ -6,6 +6,7 @@ import type { ChatItem } from "../../shared/protocol.ts";
 import { pointFor } from "../../shared/goBack.ts";
 import type { UiState } from "../store.ts";
 import { GoBack } from "./GoBack.tsx";
+import { RollCard } from "./RollCard.tsx";
 
 function renderMarkdown(text: string): string {
   return DOMPurify.sanitize(marked.parse(text, { async: false, breaks: true, gfm: true }) as string);
@@ -21,7 +22,18 @@ function GmMessage({ item, back }: { item: Extract<ChatItem, { kind: "gm" }>; ba
   );
 }
 
-export function Chat({ state, onZoom, onGoBack }: { state: UiState; onZoom: (id: string) => void; onGoBack: (id: string) => void }) {
+export function Chat({
+  state,
+  onZoom,
+  onGoBack,
+  top,
+}: {
+  state: UiState;
+  onZoom: (id: string) => void;
+  onGoBack: (id: string) => void;
+  /** Shown stuck to the top of the story (the fight's one-line summary in a narrow window). */
+  top?: ComponentChildren;
+}) {
   /** The message whose "go back?" question is showing. */
   const [asking, setAsking] = useState<string | null>(null);
   const backFor = (item: ChatItem) =>
@@ -58,6 +70,7 @@ export function Chat({ state, onZoom, onGoBack }: { state: UiState; onZoom: (id:
         stick.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80;
       }}
     >
+      {top && <div class="chat-top">{top}</div>}
       {state.chat.length === 0 && !state.busy && <p class="chat-empty">The table is set. Say what your heroes do.</p>}
       {state.chat.map((item) => {
         if (item.kind === "gm") return <GmMessage item={item} key={item.id} back={backFor(item)} />;
@@ -67,6 +80,13 @@ export function Chat({ state, onZoom, onGoBack }: { state: UiState; onZoom: (id:
               {item.entries.map((e) => (
                 <p key={e.laneId}>
                   <span class="msg-who">{e.label}</span> {e.text}
+                  {e.rolls && e.rolls.length > 0 && (
+                    <span class="msg-rolls">
+                      {e.rolls.map((r) => (
+                        <RollCard roll={r} size="chip" key={r.id} />
+                      ))}
+                    </span>
+                  )}
                 </p>
               ))}
               {backFor(item)}
@@ -89,6 +109,18 @@ export function Chat({ state, onZoom, onGoBack }: { state: UiState; onZoom: (id:
               </button>
               <figcaption>{item.caption}</figcaption>
             </figure>
+          );
+        }
+        if (item.kind === "roll") {
+          const r = item.roll;
+          return (
+            <article class="msg msg-roll" key={item.id}>
+              <div class="msg-who">
+                GM{r.label ? ` · ${r.label}` : ""}
+              </div>
+              <RollCard roll={{ ...r, label: "" }} size="big" />
+              <p class="msg-roll-text">{r.text}</p>
+            </article>
           );
         }
         return (

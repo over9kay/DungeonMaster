@@ -3,11 +3,12 @@ import path from "node:path";
 import type { CanUseTool, HookCallback } from "@anthropic-ai/claude-agent-sdk";
 import { INSTALLER_FOLDER, TOOLS_FOLDER } from "./config.ts";
 import { UNDONE_FILE } from "./history.ts";
+import { FIGHT_FILE } from "./fightBoard.ts";
 
 /** Built-in tools the GM may use. */
 export const BUILTIN_TOOLS = ["Skill", "Read", "Write", "Edit", "Glob", "Grep"];
 /** Everything the GM may use: the built-ins plus the table's own dice. */
-export const ALLOWED_TOOLS = [...BUILTIN_TOOLS, "mcp__table__roll_dice", "mcp__table__paint", "mcp__table__describe_hero", "mcp__table__draw_map", "mcp__table__update_map", "mcp__table__draw_inventory", "mcp__table__draw_picture"];
+export const ALLOWED_TOOLS = [...BUILTIN_TOOLS, "mcp__table__roll_dice", "mcp__table__paint", "mcp__table__describe_hero", "mcp__table__draw_map", "mcp__table__update_map", "mcp__table__draw_inventory", "mcp__table__draw_picture", "mcp__table__start_fight", "mcp__table__update_fight", "mcp__table__end_fight"];
 
 /** Folders directly under the project root that the GM may never touch. */
 const PRIVATE_FOLDERS = [TOOLS_FOLDER, INSTALLER_FOLDER, ".claude"];
@@ -61,6 +62,8 @@ export function isPathAllowed(toolName: string, filePath: string, projectRoot: s
   // Both the path as written and the path as the disk resolves it must be allowed.
   // What the players undid did not happen: the GM may neither read nor change that record.
   if (FILE_TOOLS.has(toolName) && [resolved, real].some((p) => win.basename(p).toLowerCase() === UNDONE_FILE)) return false;
+  // The fight on screen is changed only through the fight tools, which check every change; the GM may read it.
+  if (WRITE_TOOLS.has(toolName) && [resolved, real].some((p) => win.basename(p).toLowerCase() === FIGHT_FILE)) return false;
   const inProject = insideProject(resolved, projectRoot, privateDirs) && insideProject(real, canonical(projectRoot), privateDirs.map(canonical));
   if (WRITE_TOOLS.has(toolName)) return inProject;
   if (toolName === "Read" || SEARCH_TOOLS.has(toolName)) {

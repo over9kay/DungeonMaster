@@ -6,6 +6,8 @@
 import fs from "node:fs";
 import path from "node:path";
 import type { ChatItem } from "../shared/protocol.ts";
+import { gmRollText } from "./eveningStore.ts";
+import { rollsText } from "./round.ts";
 
 /** The Table's record of what the players took back; the GM may neither read nor change it (see permissions.ts). */
 export const UNDONE_FILE = "undone.md";
@@ -70,7 +72,8 @@ export function restoreCampaign(campaignDir: string, snapshot: string): void {
 }
 
 function itemText(item: ChatItem): string {
-  if (item.kind === "players") return item.entries.map((e) => `**${e.label}:** ${e.text}`).join("\n");
+  if (item.kind === "players") return item.entries.map((e) => `**${e.label}:** ${[e.text, e.rolls?.length ? rollsText(e.rolls) : ""].filter(Boolean).join(" ")}`).join("\n");
+  if (item.kind === "roll") return gmRollText(item.roll);
   if (item.kind === "gm") return `**GM:**\n${item.text}`;
   if (item.kind === "picture") return `![${item.caption.replace(/[\[\]]/g, "")}](${item.url.split("?")[0].replace(/^\//, "").replace(/ /g, "%20")})`;
   return `> ${item.text}`;
@@ -79,7 +82,16 @@ function itemText(item: ChatItem): string {
 /** One line that says which message the table went back to. */
 function pointText(item: ChatItem | undefined): string {
   if (!item) return "the start of the evening";
-  const text = item.kind === "gm" ? item.text : item.kind === "players" ? item.entries.map((e) => `${e.label}: ${e.text}`).join(" / ") : item.kind === "picture" ? item.caption : item.text;
+  const text =
+    item.kind === "gm"
+      ? item.text
+      : item.kind === "players"
+        ? item.entries.map((e) => `${e.label}: ${[e.text, e.rolls?.length ? rollsText(e.rolls) : ""].filter(Boolean).join(" ")}`).join(" / ")
+        : item.kind === "picture"
+          ? item.caption
+          : item.kind === "roll"
+            ? gmRollText(item.roll).replace(/^> /, "")
+            : item.text;
   const flat = text.replace(/\s+/g, " ").trim();
   return `${item.kind === "gm" ? "the GM's" : item.kind === "players" ? "the players'" : "the"} message "${flat.length > 110 ? flat.slice(0, 109) + "…" : flat}"`;
 }

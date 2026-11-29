@@ -1,4 +1,5 @@
 import { expect, test } from "vitest";
+import type { TableRoll } from "../shared/protocol.ts";
 import { buildTableNote, formatRound, openingPrompt } from "../server/round.ts";
 
 const bear = { id: 1, label: "Bear", heroName: "Bear", playerName: null };
@@ -46,6 +47,17 @@ test("openingPrompt for resume", () => {
   );
 });
 
+test("openingPrompt adds the hero conditions still on screen as one sentence", () => {
+  const conditions = "Wolf Poisoned; Izzara Stunned";
+  expect(openingPrompt({ resume: true, lanes: [bear], isNewSaga: false, conditions })).toBe(
+    "We are back at the table. Continue where we stopped. Conditions still on screen from before: Wolf Poisoned; Izzara Stunned.",
+  );
+  expect(openingPrompt({ resume: false, lanes: [bear, wolf], isNewSaga: false, conditions })).toBe(
+    "Continue our saga. At the table today: Bear, Wolf. Give us the recap and open the scene. Conditions still on screen from before: Wolf Poisoned; Izzara Stunned.",
+  );
+  expect(openingPrompt({ resume: false, lanes: [bear], isNewSaga: false, conditions: null })).not.toContain("still on screen");
+});
+
 test("openingPrompt for a new saga names the table and asks for session zero", () => {
   const p = openingPrompt({ resume: false, lanes: [bear, anna], isNewSaga: true });
   expect(p).toContain("At the table: Bear, Anna.");
@@ -90,4 +102,49 @@ test("openingPrompt for a resume without the GM's memory asks for a recap from t
   expect(openingPrompt({ resume: true, noMemory: false, lanes: [bear], isNewSaga: false })).toBe(
     "We are back at the table. Continue where we stopped.",
   );
+});
+
+// ---------- the Table's dice and the fight ----------
+
+
+const roll = (over: Partial<TableRoll> = {}): TableRoll => ({
+  id: "r1", laneId: 1, who: "Bear", kind: "task", label: "Task Roll, 1 bonus die", dice: [2, 5, 6], kept: [5, 6], modifier: 2, total: 13,
+  text: "3d6 (2,5,6) keep highest 2 = 11 +2 = 13", at: "2026-11-29T20:00:00.000Z", ...over,
+});
+
+test("formatRound puts a player's Table dice after their words, or alone", () => {
+  expect(formatRound([{ laneId: 1, label: "Bear", text: "I cleave the guard.", rolls: [roll()] }])).toBe(
+    "Bear: I cleave the guard. [Table dice: Task Roll, 1 bonus die: 3d6 (2,5,6) keep highest 2 = 11 +2 = 13]",
+  );
+  expect(formatRound([{ laneId: 2, label: "Wolf", text: "  ", rolls: [roll({ label: "Damage d6H", text: "2d6 (2,5) keep highest 1 = 5" })] }])).toBe("Wolf: [Table dice: Damage d6H: 2d6 (2,5) keep highest 1 = 5]");
+  expect(
+    formatRound([
+      { laneId: 2, label: "Wolf", text: "", rolls: [] },
+      { laneId: 1, label: "Bear", text: "", rolls: [roll({ dice: [6, 6], kept: [6, 6], natural: 12, label: "Task Roll", text: "2d6 (6,6) = 12" }), roll({ label: "Damage d6", text: "1d6 (4) = 4" })] },
+    ]),
+  ).toBe("Bear: [Table dice: Task Roll: 2d6 (6,6) = 12, natural 12; Damage d6: 1d6 (4) = 4]");
+});
+
+test("openingPrompt without the GM's memory tells it the fight on screen", () => {
+  const p = openingPrompt({ resume: true, noMemory: true, lanes: [bear], isNewSaga: false, board: "Fight, round 2, turn: Chief." });
+  expect(p.endsWith("continue where we stopped. The fight on screen now: Fight, round 2, turn: Chief.")).toBe(true);
+  expect(openingPrompt({ resume: true, noMemory: false, lanes: [bear], isNewSaga: false, board: "Fight" })).toBe("We are back at the table. Continue where we stopped.");
+  expect(openingPrompt({ resume: true, noMemory: true, lanes: [bear], isNewSaga: false, board: null })).not.toContain("fight");
+});
+
+test("the note explains the Table dice, button changes to party.md and the fight tools", () => {
+  for (const pictures of [false, true]) {
+    const note = buildTableNote({ campaignFolder: "Saga", lanes: [], pictures });
+    expect(note).toContain("5. For your own rolls (NPCs, creatures, damage) use the `roll_dice` tool");
+    expect(note).toContain("Give each roll a short `for`");
+    expect(note).toContain("Mark a Task Roll with `task: true`; only then do the players see a natural 12 or 2 on your roll.");
+    expect(note).toContain("`[Table dice: …]`: they are already rolled, so never roll again for them.");
+    expect(note).toContain("6. Save Lifeblood and Hero Point changes to `party.md` as they happen, because the screen shows them live. Change only that number with Edit");
+    expect(note).toContain("`(Table: since your last reply the players changed on screen: …)`");
+    const n = pictures ? 14 : 12;
+    expect(note).toContain(`\n${n}. When a fight begins, put it on the players' screen with \`start_fight\``);
+    for (const word of ["update_fight", "end_fight", "Never write `fight.json` yourself."]) expect(note).toContain(word);
+    // The fight rule comes after the language rule.
+    expect(note.indexOf(`${n - 1}. Start a new saga in English`)).toBeLessThan(note.indexOf(`${n}. When a fight begins`));
+  }
 });

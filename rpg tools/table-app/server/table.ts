@@ -4,7 +4,7 @@ import path from "node:path";
 import type { PictureRequest } from "./pictures/cloudflare.ts";
 import { listGallery } from "./pictures/gallery.ts";
 import type { DescribeHeroArgs, PaintArgs, PictureOutcome } from "./tools/tableTools.ts";
-import { GROUP_LANE, type ChatItem, type ClientMsg, type Lane, type PictureSource, type PicturesInfo, type ServerMsg, type AccountsInfo, type SpeechInfo, type GmModelInfo, type VoiceLang, type VoicesInfo } from "../shared/protocol.ts";
+import { GROUP_LANE, type RoundEntry, type ChatItem, type ClientMsg, type Lane, type PictureSource, type PicturesInfo, type ServerMsg, type AccountsInfo, type SpeechInfo, type GmModelInfo, type VoiceLang, type VoicesInfo } from "../shared/protocol.ts";
 import { SpeechStream, type Utterance } from "./speechStream.ts";
 import { createCampaign, listCampaigns, setAsideCampaign } from "./campaigns.ts";
 import { EveningStore } from "./eveningStore.ts";
@@ -12,6 +12,11 @@ import type { GmSkillSource } from "./skill.ts";
 import type { GmOptions, GmSession } from "./gm.ts";
 import { matchLanes, readParty } from "./party.ts";
 import { buildTableNote, formatRound, openingPrompt } from "./round.ts";
+import { describeBoard, describeHeroConditions, loadBoard, saveBoard } from "./fightBoard.ts";
+import type { Rng } from "./tools/dice.ts";
+import { untoldLine } from "./untold.ts";
+import { gmRolled, onRoll } from "./table/dice.ts";
+import { gmFight, onFightClick, onHeroStat } from "./table/fight.ts";
 import type { Evening } from "./table/evening.ts";
 import { describeHero, drawInventory, drawMap, drawnByGm, drawPicture, NOW_DRAWN, NOW_PAINTED, paint, PAINT_FAILED, restoreMap, updateMap } from "./table/pictures.ts";
 import { goBack, historyDir, onTurnEnd, points, WENT_BACK, type GoBackHost } from "./table/goBack.ts";
@@ -30,6 +35,8 @@ export interface TableDeps {
   makeGm: (opts: GmOptions) => GmSession;
   broadcast: (msg: ServerMsg) => void;
   now?: () => Date;
+  /** The Table's dice (tests give fixed ones). */
+  rng?: Rng;
   /** The narrator voices on offer and the choice per language. Without it there is nothing to choose. */
   voices?: { info: () => VoicesInfo; choose: (lang: VoiceLang, id: string) => boolean };
   /** The Claude models that can play the GM and the one in use. Without it, settings.model is used. */
@@ -85,6 +92,7 @@ export class Table {
       snapshot: () => this.snapshot(),
       tell: (text) => this.tell(text),
       refuse: (text) => this.refuse(text),
+      partyChanged: (e) => this.partyChanged(e),
     };
   }
 
@@ -164,6 +172,8 @@ export class Table {
       model: this.model(),
       gallery: listGallery(e.dir),
       points: points(e),
+      pendingRolls: e.store.state?.pendingRolls ?? [],
+      board: e.board,
     };
   }
 
@@ -185,6 +195,15 @@ export class Table {
         return;
       case "goBack":
         return goBack(this.host, this.evening, msg.itemId);
+      case "roll":
+        if (this.evening) onRoll(this.host, this.evening, msg.laneId, msg.request);
+        return;
+      case "heroStat":
+        if (this.evening) onHeroStat(this.host, this.evening, msg);
+        return;
+      case "fightClick":
+        if (this.evening) onFightClick(this.host, this.evening, msg.click);
+        return;
       case "quit":
         // The evening is saved before anything ends.
         this.endEvening();
@@ -229,8 +248,11 @@ export class Table {
   }
 
   onPartyFileChanged(): void {
-    const e = this.evening;
-    if (!e) return;
+    if (this.evening) this.partyChanged(this.evening);
+  }
+
+  /** party.md changed (the GM, the +/- buttons, or by hand): read again and shown to every window. */
+  private partyChanged(e: Evening): void {
     e.party = readParty(e.dir);
     const lanes = matchLanes(e.lanes, e.party);
     if (JSON.stringify(lanes) !== JSON.stringify(e.lanes)) {
@@ -298,7 +320,7 @@ export class Table {
     this.deps.broadcast({ type: "notice", item: { kind: "notice", id: randomUUID(), level: "info", text } });
   }
 
-  private refuse(text: string): void {
+  refuse(text: string): void {
     this.deps.broadcast({ type: "notice", item: { kind: "notice", id: randomUUID(), level: "error", text } });
   }
 
@@ -349,6 +371,16 @@ export class Table {
 
       // The picture tools reach the evening through this holder, which is filled in just below.
       const holder: { evening: Evening | null } = { evening: null };
+      // The fight board: an earlier evening's fight is over, but the heroes' conditions stay.
+      const board = loadBoard(dir);
+      if (!saved && board.fight) {
+        board.fight = null;
+        try {
+          saveBoard(dir, board);
+        } catch (err) {
+          console.error("Could not clear the last evening's fight:", err);
+        }
+      }
       const withEvening = <A,>(run: (e: Evening, args: A) => Promise<PictureOutcome>) =>
         async (args: A): Promise<PictureOutcome> => {
           const e = holder.evening;
@@ -383,6 +415,16 @@ export class Table {
         updateMap: withEvening<unknown>((e, raw) => updateMap(this.host, e, raw)),
         drawInventory: withEvening<unknown>((e, raw) => drawInventory(this.host, e, raw)),
         drawPicture: withEvening<unknown>((e, raw) => drawPicture(this.host, e, raw)),
+        // Not through withEvening: rolls and the fight must not wait for a picture being painted.
+        onRoll: (result, args) => {
+          const ev = holder.evening;
+          if (ev && this.evening === ev) gmRolled(this.host, ev, result, args);
+        },
+        fight: async (call) => {
+          const ev = holder.evening;
+          if (!ev || this.evening !== ev) return { ok: false, text: "The table is not ready." };
+          return gmFight(this.host, ev, call);
+        },
         ...(canPaint
           ? {
               paint: withEvening<PaintArgs>((e, args) => paint(this.host, e, args)),
@@ -396,7 +438,7 @@ export class Table {
       // A new evening starts with nothing to go back to: the copies of the last one are cleared away.
       if (!saved) fs.rmSync(historyDir(this.deps, folder), { recursive: true, force: true });
       store.begin(lanes, saved);
-      evening = { folder, dir, lanes, party, store, gm, partial: new Map(), streams: new Map(), lang: "en", saySeq: 0, painting: Promise.resolve(), picturesThisTurn: 0, picturesThisEvening: 0, finePicturesThisEvening: 0, map: null, mapVersion: 0, mapsThisTurn: 0, toldDrawn: saved ? null : false, canPaint };
+      evening = { folder, dir, lanes, party, store, gm, partial: new Map(), streams: new Map(), lang: "en", saySeq: 0, painting: Promise.resolve(), picturesThisTurn: 0, picturesThisEvening: 0, finePicturesThisEvening: 0, map: null, mapVersion: 0, mapsThisTurn: 0, toldDrawn: saved ? null : false, canPaint, board };
       evening.map = restoreMap(evening);
       holder.evening = evening;
     } catch (err) {
@@ -412,7 +454,16 @@ export class Table {
     // Resumed after going back (and before the GM answered again): it is told so with the first words.
     const back = saved?.resumeAt ? `${WENT_BACK}
 ` : "";
-    await this.sendToGm(evening, back + openingPrompt({ resume: saved !== null, noMemory: saved !== null && saved.sessionId === null, lastTranscript: saved?.transcriptFile || null, lanes, isNewSaga }));
+    // Changes made with the buttons after the GM's last reply (before the Table was closed).
+    const told = untoldLine(evening.store.takeUntold());
+    const noMemory = saved !== null && saved.sessionId === null;
+    // A GM without its memory is told what is on screen; one with its memory still knows.
+    const hasBoard = evening.board.fight !== null || Object.keys(evening.board.heroConditions).length > 0;
+    const board = noMemory && hasBoard ? describeBoard(evening.board) : null;
+    // Otherwise only the hero conditions left from before are named (the board text already has them).
+    const conditions = board ? null : describeHeroConditions(evening.board);
+    const opening = openingPrompt({ resume: saved !== null, noMemory, lastTranscript: saved?.transcriptFile || null, lanes, isNewSaga, board, conditions });
+    await this.sendToGm(evening, back + (told ? `${told}\n` : "") + opening);
   }
 
   private wireGm(e: Evening): void {
@@ -478,16 +529,23 @@ export class Table {
   private async sendRound(entries: Extract<ClientMsg, { type: "sendRound" }>["entries"]): Promise<void> {
     const e = this.evening;
     if (!e) return;
-    // Labels come from the server's own lanes, never from the browser.
-    const clean = (Array.isArray(entries) ? entries : []).flatMap((entry) => {
+    // Labels come from the server's own lanes, never from the browser; so do the dice (each lane's waiting rolls, once).
+    const pending = e.store.state?.pendingRolls ?? [];
+    const withRolls = new Set<number>();
+    const clean = (Array.isArray(entries) ? entries : []).flatMap((entry): RoundEntry[] => {
       const lane = entry?.laneId === GROUP_LANE.id ? GROUP_LANE : e.lanes.find((l) => l.id === entry?.laneId);
+      if (!lane) return [];
       const text = typeof entry?.text === "string" ? entry.text.trim() : "";
-      return lane && text ? [{ laneId: lane.id, label: lane.label, text }] : [];
+      const rolls = lane.id !== GROUP_LANE.id && !withRolls.has(lane.id) ? pending.filter((r) => r.laneId === lane.id) : [];
+      if (rolls.length) withRolls.add(lane.id);
+      if (!text && !rolls.length) return [];
+      return [{ laneId: lane.id, label: lane.label, text, ...(rolls.length ? { rolls } : {}) }];
     });
     clean.sort((a, b) => a.laneId - b.laneId);
     const prompt = formatRound(clean);
     if (prompt === null) return;
     if (e.gm.busy) {
+      // The rolls and the untold changes stay for the next try.
       this.deps.broadcast({
         type: "notice",
         item: { kind: "notice", id: randomUUID(), level: "error", text: "The GM is still answering." },
@@ -495,6 +553,12 @@ export class Table {
       return;
     }
     this.appendItem(e, { kind: "players", id: randomUUID(), entries: clean });
+    if (withRolls.size) {
+      e.store.setPendingRolls(pending.filter((r) => r.laneId === null || !withRolls.has(r.laneId)));
+      this.deps.broadcast({ type: "pendingRolls", rolls: e.store.state?.pendingRolls ?? [] });
+    }
+    // Changes made with the buttons since the GM's last reply.
+    const told = untoldLine(e.store.takeUntold());
     // After going back, the GM's memory is cut at its next reply; it is told why the files changed.
     const back = e.store.state?.resumeAt ? `${WENT_BACK}\n` : "";
     // The Pictures switch can change in the middle of an evening: the GM is told once, with the next round.
@@ -502,6 +566,6 @@ export class Table {
     // After resuming, what the GM last heard is not known (the switch may have changed in between): it is said afresh.
     const note = e.canPaint && drawn !== e.toldDrawn ? `${drawn ? NOW_DRAWN : NOW_PAINTED}\n` : "";
     e.toldDrawn = drawn;
-    await this.sendToGm(e, back + note + prompt);
+    await this.sendToGm(e, back + note + (told ? `${told}\n` : "") + prompt);
   }
 }

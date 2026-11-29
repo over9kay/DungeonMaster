@@ -3,12 +3,41 @@ import path from "node:path";
 import type { Hero, Lane, Party, Stat } from "../shared/protocol.ts";
 
 const KEY = "[A-Z][A-Za-z /-]*";
-const FIRST_PAIR = new RegExp(`^(${KEY}):\\s*(.*)$`);
+/** One "Key: value" pair; group 1 is the key, group 2 the value. */
+export const FIRST_PAIR = new RegExp(`^(${KEY}):\\s*(.*)$`);
 /** Two or more spaces followed by another "Key: " starts a new pair on the same line. */
-const PAIR_GAP = new RegExp(`\\s{2,}(?=${KEY}:\\s)`);
+export const PAIR_GAP = new RegExp(`\\s{2,}(?=${KEY}:\\s)`);
+/** A number pair such as "13/15" at the start of a value. */
+export const STAT_VALUE = /^(-?\d+)\s*\/\s*(\d+)/;
+/** A "## Heading" line; group 1 is the heading text. */
+export const HEADING = /^##\s+(.*)$/;
+
+/** What a "## " block of party.md is: the table's rules, a companion, or a hero. */
+export function headingKind(heading: string): "rules" | "companion" | "hero" {
+  // "## Table rules" and the like are the table's agreements, not a hero.
+  if (/^((table|house)\s+)?rules\b/i.test(heading)) return "rules";
+  if (/^companion\s*:/i.test(heading)) return "companion";
+  return "hero";
+}
+
+/** A hero heading's title without the player note: "Bear of Valgard". */
+export function heroTitle(heading: string): string {
+  return heading.replace(/\(player:[^)]*\)/i, "").trim();
+}
+
+/** A hero's short name from its heading: "Bear" from "Bear of Valgard (player: Anna)". */
+export function heroNameOf(heading: string): string {
+  const title = heroTitle(heading);
+  return title.split(" of ")[0].trim() || title;
+}
+
+/** A companion's short name from its heading: "Izzara" from "Companion: Izzara of Malakut". */
+export function companionNameOf(heading: string): string {
+  return heading.replace(/^companion\s*:\s*/i, "").split(" of ")[0].trim();
+}
 
 function parseStat(value: string | undefined): Stat | null {
-  const m = value?.match(/^(-?\d+)\s*\/\s*(\d+)/);
+  const m = value?.match(STAT_VALUE);
   return m ? { current: Number(m[1]), max: Number(m[2]) } : null;
 }
 
@@ -25,10 +54,10 @@ function parseFields(lines: string[]): Record<string, string> {
 
 function parseHero(heading: string, body: string[]): Hero {
   const playerMatch = heading.match(/\(player:\s*([^)]+)\)/i);
-  const title = heading.replace(/\(player:[^)]*\)/i, "").trim();
+  const title = heroTitle(heading);
   const fields = parseFields(body);
   return {
-    name: title.split(" of ")[0].trim() || title,
+    name: heroNameOf(heading),
     title,
     player: playerMatch ? playerMatch[1].trim() : null,
     fields,
@@ -47,10 +76,10 @@ export function parseParty(markdown: string): Party {
 
   const flush = () => {
     if (heading === null) return;
-    // "## Table rules" and the like are the table's agreements, not a hero.
-    if (/^((table|house)\s+)?rules\b/i.test(heading)) {
+    const kind = headingKind(heading);
+    if (kind === "rules") {
       preamble.push("", ...body);
-    } else if (/^companion\s*:/i.test(heading)) {
+    } else if (kind === "companion") {
       party.companions.push({ title: heading, raw: body.join("\n").trim() });
     } else {
       party.heroes.push(parseHero(heading, body));
@@ -58,7 +87,7 @@ export function parseParty(markdown: string): Party {
   };
 
   for (const line of lines) {
-    const h = line.match(/^##\s+(.*)$/);
+    const h = line.match(HEADING);
     if (h) {
       flush();
       heading = h[1].trim();

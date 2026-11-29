@@ -274,3 +274,80 @@ test("the backup folder and last time are kept; every Back up now answer is a ne
   expect(s.backupNote?.text).toBe("Saved.");
   expect(s.backupNote?.seq).toBeGreaterThan(first!.seq);
 });
+
+// ---- shared dice and the fight board ----
+
+const aRoll = (id: string, laneId: number) => ({
+  id,
+  laneId,
+  who: laneId === 1 ? "Bear" : "Wolf",
+  kind: "task" as const,
+  label: "Task Roll",
+  dice: [6, 6],
+  kept: [6, 6],
+  modifier: 2,
+  total: 14,
+  natural: 12 as const,
+  text: "2d6 (6,6) = 12 +2 = 14",
+  at: "2026-11-29T20:00:00.000Z",
+});
+const aBoard = { fight: { round: 1, turn: "Bear", order: ["Bear", "Goblins"], foes: [] }, heroConditions: { Bear: ["Stunned"] } };
+
+test("a new table starts with no rolls waiting and no fight", () => {
+  expect(initialState.pendingRolls).toEqual([]);
+  expect(initialState.board).toBeNull();
+  expect(tableState.pendingRolls).toEqual([]);
+  expect(tableState.board).toBeNull();
+});
+
+test("the evening snapshot brings the waiting rolls and the board", () => {
+  const s = applyServer(initialState, { ...evening, pendingRolls: [aRoll("r1", 1)], board: aBoard } as ServerMsg);
+  expect(s.pendingRolls.map((r) => r.id)).toEqual(["r1"]);
+  expect(s.board).toEqual(aBoard);
+  // An older Table without them: nothing waits, no fight.
+  const later = applyServer(s, evening);
+  expect(later.pendingRolls).toEqual([]);
+  expect(later.board).toBeNull();
+});
+
+test("pendingRolls and board messages replace what is shown", () => {
+  let s = applyServer(tableState, { type: "pendingRolls", rolls: [aRoll("r1", 1), aRoll("r2", 2)] });
+  expect(s.pendingRolls).toHaveLength(2);
+  s = applyServer(s, { type: "pendingRolls", rolls: [] });
+  expect(s.pendingRolls).toEqual([]);
+  s = applyServer(s, { type: "board", board: aBoard });
+  expect(s.board).toEqual(aBoard);
+  // Back to the start page: the old evening's rolls and fight go.
+  s = applyServer(applyServer(s, { type: "pendingRolls", rolls: [aRoll("r1", 1)] }), campaignsMsg);
+  expect(s.pendingRolls).toEqual([]);
+  expect(s.board).toBeNull();
+});
+
+test("a GM roll arrives as a chat item", () => {
+  const gmRoll = { ...aRoll("g1", 1), laneId: null, who: "GM", kind: "gm" as const, label: "Chief attacks Bear" };
+  const s = applyServer(tableState, { type: "notice", item: { kind: "roll", id: "g1", roll: gmRoll } });
+  expect(s.chat.at(-1)).toEqual({ kind: "roll", id: "g1", roll: gmRoll });
+});
+
+test("a player with only rolls is in the round; Everyone never is on rolls alone", () => {
+  const s = applyServer(tableState, { type: "pendingRolls", rolls: [aRoll("r1", 2), { ...aRoll("r0", 0), laneId: 0 }] });
+  expect(roundEntries(s)).toEqual([{ laneId: 2, label: "Wolf", text: "" }]);
+  const typed = setRoundText(s, 1, "I cleave.");
+  expect(roundEntries(typed)).toEqual([
+    { laneId: 1, label: "Bear", text: "I cleave." },
+    { laneId: 2, label: "Wolf", text: "" },
+  ]);
+});
+
+test("rolls alone can be sent, but not while the GM is busy", () => {
+  const s = applyServer(tableState, { type: "pendingRolls", rolls: [aRoll("r1", 1)] });
+  expect(canSend(s)).toBe(true);
+  expect(canSend(applyServer(s, { type: "busy", busy: true }))).toBe(false);
+});
+
+test("clearSent copes with a rolls-only entry and keeps text typed since", () => {
+  let s = setRoundText(tableState, 2, "I duck");
+  expect(clearSent(s, [{ laneId: 1, label: "Bear", text: "" }]).round).toEqual({ 1: "", 2: "I duck" });
+  s = setRoundText(s, 1, "new words");
+  expect(clearSent(s, [{ laneId: 1, label: "Bear", text: "" }]).round[1]).toBe("new words");
+});

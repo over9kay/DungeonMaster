@@ -48,6 +48,9 @@ export let sent: ServerMsg[];
 export let gms: FakeGm[];
 
 export let painted: PictureRequest[];
+/** The Table's dice in the tests: the values handed out in turn (3 when the list is empty). */
+export let dice: number[];
+const rng = () => (dice.length ? dice.shift()! : 3);
 
 export const JPEG = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 9, 9, 9]);
 
@@ -67,6 +70,7 @@ export function makeTable(settings = { model: null as string | null, sendImmedia
     deletedDir: path.join(dataDir, "deleted campaigns"),
     skillsDir: "C:\\skills",
     settings,
+    rng,
     painter: {
       generate: async (req) => {
         if (fakes.paintCrash()) throw new Error("secret internal detail");
@@ -149,4 +153,5 @@ export function resetTable() {
   sent = [];
   gms = [];
   painted = [];
+  dice = [];
 }

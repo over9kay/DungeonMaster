@@ -8,9 +8,9 @@ const ROOT = "C:\\AIProjects\\BarbariansOfLemuria";
 const SK = "C:\\Users\\Admin\\.claude\\skills";
 const opts = { signal: new AbortController().signal } as any;
 
-test("the allowed tools are exactly the file tools, the skill and the table's own three", () => {
+test("the allowed tools are exactly the file tools, the skill and the table's own tools", () => {
   expect([...ALLOWED_TOOLS].sort()).toEqual(
-    ["Edit", "Glob", "Grep", "Read", "Skill", "Write", "mcp__table__roll_dice", "mcp__table__paint", "mcp__table__describe_hero", "mcp__table__draw_map", "mcp__table__update_map", "mcp__table__draw_inventory", "mcp__table__draw_picture"].sort(),
+    ["Edit", "Glob", "Grep", "Read", "Skill", "Write", "mcp__table__roll_dice", "mcp__table__paint", "mcp__table__describe_hero", "mcp__table__draw_map", "mcp__table__update_map", "mcp__table__draw_inventory", "mcp__table__draw_picture", "mcp__table__start_fight", "mcp__table__update_fight", "mcp__table__end_fight"].sort(),
   );
 });
 
@@ -30,6 +30,16 @@ test("outside the project is off limits, including .. escapes and case tricks", 
   expect(isPathAllowed("Write", ROOT + "\\..\\other\\x.md", ROOT, SK)).toBe(false);
   expect(isPathAllowed("Write", "c:\\aiprojects\\barbariansoflemuria\\RPG TOOLS\\x", ROOT, SK)).toBe(false);
   expect(isPathAllowed("Read", "C:\\AIProjects\\BarbariansOfLemuriaEvil\\x.md", ROOT, SK)).toBe(false);
+});
+
+test("the GM may read fight.json but never write it: the fight tools change it", () => {
+  const fight = ROOT + "\\The Dreamwine of Urceb\\fight.json";
+  expect(isPathAllowed("Read", fight, ROOT, SK)).toBe(true);
+  expect(isPathAllowed("Write", fight, ROOT, SK)).toBe(false);
+  expect(isPathAllowed("Edit", fight, ROOT, SK)).toBe(false);
+  expect(isPathAllowed("Edit", "The Dreamwine of Urceb/FIGHT.JSON", ROOT, SK)).toBe(false);
+  // Other JSON files of the campaign stay the GM's.
+  expect(isPathAllowed("Write", ROOT + "\\The Dreamwine of Urceb\\npcs.json", ROOT, SK)).toBe(true);
 });
 
 test("skill folder is readable but not writable", () => {

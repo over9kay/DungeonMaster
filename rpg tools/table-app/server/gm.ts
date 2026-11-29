@@ -47,6 +47,10 @@ export interface GmOptions {
   /** Draws a sheet of what the heroes carry. */
   drawInventory?: PictureHooks["drawInventory"];
   drawPicture?: PictureHooks["drawPicture"];
+  /** Shows the GM's rolls to the players. */
+  onRoll?: PictureHooks["onRoll"];
+  /** The fight on the players' screen (start_fight, update_fight, end_fight). */
+  fight?: PictureHooks["fight"];
 }
 
 const LIMIT_SENTENCE = "The Claude usage limit is reached. Everything is saved; continue when the limit resets.";
@@ -152,6 +156,8 @@ export class GmSession extends EventEmitter<GmEvents> {
             updateMap: this.opts.updateMap,
             drawInventory: this.opts.drawInventory,
             drawPicture: this.opts.drawPicture,
+            onRoll: this.opts.onRoll,
+            fight: this.opts.fight,
           }),
         },
         strictMcpConfig: true,

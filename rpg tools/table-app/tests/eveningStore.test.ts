@@ -3,7 +3,7 @@ import os from "node:os";
 import path from "node:path";
 import { beforeEach, expect, test } from "vitest";
 import { EveningStore } from "../server/eveningStore.ts";
-import type { ChatItem, Lane } from "../shared/protocol.ts";
+import type { ChatItem, Lane, TableRoll } from "../shared/protocol.ts";
 
 let dir: string;
 const now = () => new Date(2026, 10, 28, 19, 30); // 28 Nov 2026, 19:30 local time
@@ -177,4 +177,77 @@ test("setLanes is saved", () => {
   a.begin(lanes, null);
   a.setLanes([{ id: 1, label: "Krongar", heroName: "Krongar", playerName: "Anna" }]);
   expect(new EveningStore(dir, now).load()!.lanes[0].label).toBe("Krongar");
+});
+
+// ---------- dice waiting to be sent, and button changes the GM has not heard of ----------
+
+
+const bearRoll: TableRoll = {
+  id: "r1", laneId: 1, who: "Bear", kind: "task", label: "Task Roll", dice: [6, 6], kept: [6, 6], modifier: 1, total: 13, natural: 12,
+  text: "2d6 (6,6) = 12 +1 = 13", at: "2026-11-28T19:30:00.000Z",
+};
+const change = { key: "hero:Bear:lb", label: "Bear Lifeblood", from: "13/15", to: "12/15", kind: "change" as const };
+
+test("pending rolls and untold changes survive a resume", () => {
+  const store = new EveningStore(dir, now);
+  store.begin(lanes, null);
+  store.setPendingRolls([bearRoll]);
+  store.addUntold([change]);
+  store.addUntold([{ ...change, from: "12/15", to: "11/15" }]);
+  const saved = new EveningStore(dir, later).load()!;
+  expect(saved.pendingRolls).toEqual([bearRoll]);
+  expect(saved.untold).toEqual([{ ...change, to: "11/15" }]);
+  const again = new EveningStore(dir, later);
+  const state = again.begin(lanes, saved);
+  expect(state.pendingRolls).toEqual([bearRoll]);
+  expect(again.takeUntold()).toEqual([{ ...change, to: "11/15" }]);
+  expect(again.takeUntold()).toEqual([]);
+  expect(new EveningStore(dir, later).load()!.untold).toEqual([]);
+});
+
+test("badly formed rolls and changes in the saved file are left out", () => {
+  const store = new EveningStore(dir, now);
+  store.begin(lanes, null);
+  const file = path.join(dir, "table-state.json");
+  const raw = JSON.parse(fs.readFileSync(file, "utf8"));
+  raw.pendingRolls = [bearRoll, { ...bearRoll, laneId: 0 }, { ...bearRoll, dice: [7] }, { ...bearRoll, text: "x".repeat(201) }, { ...bearRoll, total: 1.5 }, { ...bearRoll, kind: "gm" }, null, "roll"];
+  raw.untold = [change, { ...change, from: 3 }, { ...change, kind: "other" }, null];
+  fs.writeFileSync(file, JSON.stringify(raw));
+  const saved = new EveningStore(dir, later).load()!;
+  expect(saved.pendingRolls).toEqual([bearRoll]);
+  expect(saved.untold).toEqual([change]);
+  // An older file without them at all.
+  delete raw.pendingRolls;
+  delete raw.untold;
+  fs.writeFileSync(file, JSON.stringify(raw));
+  expect(new EveningStore(dir, later).load()).toMatchObject({ pendingRolls: [], untold: [] });
+});
+
+test("a fresh evening starts with no rolls and nothing untold; going back clears untold", () => {
+  const store = new EveningStore(dir, now);
+  store.begin(lanes, null);
+  store.setPendingRolls([bearRoll]);
+  store.addUntold([change]);
+  const fresh = new EveningStore(dir, later).begin(lanes, null);
+  expect(fresh).toMatchObject({ pendingRolls: [], untold: [] });
+
+  const s2 = new EveningStore(dir, later);
+  s2.begin(lanes, null);
+  s2.append(players);
+  s2.addCheckpoint({ id: "c1", chatCount: 1, sessionAt: "aaaaaaaa-0001", snapshot: "point-0001" });
+  s2.addUntold([change]);
+  s2.rewind(s2.state!.checkpoints[0]);
+  expect(s2.state!.untold).toEqual([]);
+});
+
+test("the transcript shows a player's Table dice and the GM's rolls", () => {
+  const store = new EveningStore(dir, now);
+  store.begin(lanes, null);
+  store.append({ kind: "players", id: "p2", entries: [{ laneId: 1, label: "Bear", text: "I swing.", rolls: [bearRoll] }, { laneId: 2, label: "Wolf", text: "", rolls: [{ ...bearRoll, laneId: 2, natural: undefined, text: "2d6 (3,4) = 7" }] }] });
+  store.append({ kind: "roll", id: "g1", roll: { ...bearRoll, laneId: null, who: "GM", kind: "gm", label: "Chief attacks Bear", natural: undefined, text: "2d6 (3,5) = 8" } });
+  store.append({ kind: "roll", id: "g2", roll: { ...bearRoll, laneId: null, who: "GM", kind: "gm", label: "", natural: undefined, text: "1d20 (7) = 7" } });
+  const t = transcript(store);
+  expect(t).toContain("**Bear:** I swing. [Table dice: Task Roll: 2d6 (6,6) = 12 +1 = 13, natural 12]\n**Wolf:** [Table dice: Task Roll: 2d6 (3,4) = 7]");
+  expect(t).toContain("\n> 🎲 GM – Chief attacks Bear: 2d6 (3,5) = 8\n");
+  expect(t).toContain("\n> 🎲 GM: 1d20 (7) = 7\n");
 });

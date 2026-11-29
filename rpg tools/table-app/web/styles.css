@@ -421,3 +421,66 @@ a.btn { text-decoration: none; display: inline-block; }
 .saga-import-help { font-family: var(--sans); font-size: 0.75rem; color: var(--parchment-dim); }
 .saga-import-note { font-family: var(--sans); font-size: 0.8rem; color: var(--parchment); }
 .saga-import-note.is-error { color: var(--blood-bright); }
+
+/* ---------- the shared dice ---------- */
+/* A player's box grows a tray, conditions and a roll card: stack its parts, the text box takes what is left. */
+.players .lane { display: flex; flex-direction: column; }
+.players .lane .lane-input { flex: 1 1 auto; height: auto; }
+.lane-head { flex-wrap: wrap; }
+.lane-head h3 { flex-basis: 3em; }
+.dice-buttons { display: inline-flex; flex: none; }
+.dice-buttons .btn { min-height: 32px; }
+.dice-roll { border-top-right-radius: 0; border-bottom-right-radius: 0; white-space: nowrap; }
+.dice-roll.is-set { border-color: var(--bronze); color: var(--bronze-bright); }
+.dice-roll-set { font-variant-numeric: tabular-nums; }
+.dice-more { border-top-left-radius: 0; border-bottom-left-radius: 0; border-left-width: 0; padding-inline: 0.55em; }
+.dice-more.is-on { border-color: var(--bronze); color: var(--bronze-bright); background: #33261a; }
+.dice-tray { flex: 1 0 100%; order: 10; display: grid; gap: 0.35rem; padding: 0.5rem 0.6rem; background: var(--stone-2); border: 1px solid var(--edge); border-radius: 6px; font-family: var(--sans); font-size: 0.75rem; }
+.dice-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; }
+.dice-row-name { font-size: 0.6rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.12em; color: var(--parchment-dim); min-width: 5.2em; }
+.dice-row .dice-task + .dice-row-name { margin-left: 0.6rem; min-width: 0; }
+.dice-step { width: 32px; height: 32px; padding: 0; border: 1px solid var(--edge); border-radius: 4px; background: var(--stone-3); font-size: 1rem; line-height: 1; cursor: pointer; }
+.dice-step:hover:not(:disabled) { border-color: var(--bronze); color: var(--bronze-bright); }
+.dice-step:disabled { opacity: 0.4; cursor: not-allowed; }
+.dice-value { min-width: 7.5em; text-align: center; font-variant-numeric: tabular-nums; font-size: 0.85rem; }
+.dice-value.is-bonus { color: var(--verdigris); }
+.dice-value.is-penalty { color: var(--blood-bright); }
+.dice-damage { min-width: 2.8em; min-height: 32px; }
+.dice-task { min-height: 32px; }
+
+/* A roll: the total big, the dice small beside it, dropped dice greyed. */
+.lane-rolls { display: grid; gap: 0.3rem; }
+.roll-card { display: grid; gap: 0.15rem; padding: 0.4rem 0.7rem; border: 1px solid var(--edge); border-left: 3px solid var(--bronze); border-radius: 6px; background: var(--stone-0); font-family: var(--sans); }
+.roll-card.is-mighty { border-color: var(--bronze-bright); box-shadow: 0 0 0 1px var(--bronze-bright), 0 0 1.2rem #e8b96433; }
+.roll-card.is-calamity { border-color: var(--blood-bright); box-shadow: 0 0 0 1px var(--blood-bright); }
+.roll-label { font-size: 0.65rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.12em; color: var(--bronze); }
+.roll-natural { font-size: 0.75rem; font-weight: 700; }
+.roll-natural.is-mighty { color: var(--bronze-bright); }
+.roll-natural.is-calamity { color: var(--blood-bright); }
+.roll-main { display: flex; align-items: center; gap: 0.7rem; flex-wrap: wrap; }
+.roll-total { font-family: var(--serif); font-size: 44px; line-height: 1; font-weight: 700; color: #fff3dc; font-variant-numeric: tabular-nums; }
+.roll-dice { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.25rem; }
+.roll-die { min-width: 1.5em; height: 1.5em; padding: 0 0.2em; display: inline-grid; place-content: center; border: 1px solid var(--parchment-dim); border-radius: 4px; background: var(--stone-3); font-size: 0.75rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.roll-die.is-dropped { opacity: 0.35; text-decoration: line-through; border-style: dashed; }
+.roll-mod { font-size: 0.8rem; font-weight: 700; color: var(--parchment-dim); margin-left: 0.15rem; }
+.roll-chips, .msg-rolls { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+.msg-rolls { margin-top: 0.25rem; white-space: normal; }
+.roll-chip { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.15rem 0.5rem; border: 1px solid var(--edge); border-radius: 999px; background: var(--stone-2); font-family: var(--sans); font-size: 0.7rem; color: var(--parchment); }
+.roll-chip .roll-die { font-size: 0.6rem; }
+.roll-chip-label { color: var(--parchment-dim); }
+.roll-chip-total { font-size: 0.85rem; color: #fff3dc; }
+.roll-chip.is-mighty { border-color: var(--bronze-bright); }
+.roll-chip.is-calamity { border-color: var(--blood-bright); }
+.roll-chip-natural { font-weight: 700; }
+.roll-chip.is-mighty .roll-chip-natural { color: var(--bronze-bright); }
+.roll-chip.is-calamity .roll-chip-natural { color: var(--blood-bright); }
+.roll-note { font-family: var(--sans); font-size: 0.65rem; color: var(--parchment-dim); font-style: italic; }
+
+/* The GM's rolls in the story: a centred dice card. */
+.msg-roll { display: grid; justify-items: center; gap: 0.3rem; text-align: center; }
+.msg-roll .roll-card { justify-items: center; min-width: 12rem; }
+.msg-roll-text { font-family: var(--mono); font-size: 0.7rem; color: var(--parchment-dim); overflow-wrap: anywhere; }
+
+/* Stuck to the top of the story (the fight's line in a narrow window). */
+.chat-top { position: sticky; top: 0; z-index: 2; }
+.chat-top:empty { display: none; }

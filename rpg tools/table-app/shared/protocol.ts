@@ -47,14 +47,86 @@ export interface RoundEntry {
   laneId: number;
   label: string;
   text: string;
+  /** The Table's dice this player rolled for this round. Attached by the server only; anything the browser sends here is ignored. */
+  rolls?: TableRoll[];
 }
+
+// ---- dice ----
+export type DamageDie = "d3" | "d6" | "d6H" | "d6L";
+/** What a player's dice button asks for. The server rolls; dice never come from the browser. */
+export type RollRequest =
+  /** extra: whole number -3..3 (+n bonus dice, -n penalty dice); modifier: whole number -10..15. */
+  | { kind: "task"; extra: number; modifier: number }
+  /** modifier: whole number -10..15. */
+  | { kind: "damage"; die: DamageDie; modifier: number };
+
+/** One roll of the Table's dice: a player's dice button, or the GM's roll_dice. */
+export interface TableRoll {
+  id: string;
+  /** null = the GM. */
+  laneId: number | null;
+  /** The lane's label ("Bear"), or "GM". */
+  who: string;
+  kind: "task" | "damage" | "gm";
+  /** "Task Roll, 1 bonus die" | "Damage d6H" | the GM's `for` text ("" if none). */
+  label: string;
+  /** Every die rolled (d3: the d6 rolled). */
+  dice: number[];
+  /** The dice that count (d3: [ceil(d6/2)]). */
+  kept: number[];
+  modifier: number;
+  total: number;
+  /** Only when exactly two d6 are kept and they are 6+6 / 1+1. */
+  natural?: 12 | 2;
+  /** "3d6 (2,5,6) keep highest 2 = 11 +2 = 13" (the style of rollDice().text). */
+  text: string;
+  /** ISO time. */
+  at: string;
+}
+
+// ---- fight ----
+export type FoeKind = "rabble" | "tough" | "villain";
+export interface Foe {
+  /** Made by the server from the name: "goblins", "goblins-2". */
+  id: string;
+  /** Shown; duplicate names are numbered by the server: "Goblin 2". */
+  name: string;
+  kind: FoeKind;
+  /** Rabble: how many are still standing (0..start). */
+  count?: number;
+  /** Rabble: how many there were. */
+  start?: number;
+  /** Toughs and villains (current 0..max). */
+  lifeblood?: Stat;
+  /** At most 6, each at most 24 characters. */
+  conditions: string[];
+}
+export interface Fight {
+  round: number;
+  turn: string | null;
+  order: string[];
+  foes: Foe[];
+}
+/** Everything in fight.json. Hero conditions live outside the fight and survive end_fight. */
+export interface Board {
+  fight: Fight | null;
+  /** Key: the hero's or companion's name as in party.md. */
+  heroConditions: Record<string, string[]>;
+}
+export type FightClick =
+  | { op: "foeLifeblood"; foeId: string; delta: 1 | -1 }
+  | { op: "rabble"; foeId: string; delta: 1 | -1 }
+  | { op: "condition"; target: { foeId: string } | { hero: string }; condition: string; on: boolean }
+  | { op: "nextTurn" };
 
 export type ChatItem =
   | { kind: "gm"; id: string; text: string; done: boolean }
   | { kind: "players"; id: string; entries: RoundEntry[] }
   | { kind: "notice"; id: string; level: "info" | "error"; text: string }
   /** A painted picture. url is served by the Table from the campaign's pictures folder. */
-  | { kind: "picture"; id: string; url: string; caption: string };
+  | { kind: "picture"; id: string; url: string; caption: string }
+  /** A roll the GM made with roll_dice, shown to everyone. */
+  | { kind: "roll"; id: string; roll: TableRoll };
 
 export type ClientMsg =
   | { type: "hello" }
@@ -101,7 +173,13 @@ export type ClientMsg =
   /** Puts the end of the Table's log on the clipboard (the window only), to send to whoever helps. */
   | { type: "copyLog" }
   /** Makes a backup now, also when the last one is less than an hour old. Answered with backupDone to this window only. */
-  | { type: "backupNow" };
+  | { type: "backupNow" }
+  /** A player's dice button: the server rolls, shows it and sends it to the GM with the round. */
+  | { type: "roll"; laneId: number; request: RollRequest }
+  /** A +/- on a player's box: changes that hero's Lifeblood or Hero Points in party.md. */
+  | { type: "heroStat"; laneId: number; stat: "lifeblood" | "heroPoints"; delta: 1 | -1 }
+  /** A click on the fight overview. */
+  | { type: "fightClick"; click: FightClick };
 
 /**
  * Where pictures come from: Cloudflare, this PC, ChatGPT, Cloudflare first with the others as
@@ -218,6 +296,10 @@ export type ServerMsg =
       gallery?: GalleryItem[];
       /** The points the table can go back to: the chat's length at the end of each finished GM turn. */
       points?: number[];
+      /** Every lane's dice rolls that have not been sent to the GM yet. */
+      pendingRolls?: TableRoll[];
+      /** The fight on screen and the heroes' conditions. */
+      board?: Board;
     }
   | { type: "speech"; speech: SpeechInfo }
   | { type: "pictures"; pictures: PicturesInfo | null }
@@ -248,7 +330,11 @@ export type ServerMsg =
   /** Where backups go and when the last one was made: on connecting and after every backup. */
   | { type: "backups"; backups: BackupInfo }
   /** The answer to "Back up now", for the window that asked: where it went, or why not. */
-  | { type: "backupDone"; text: string };
+  | { type: "backupDone"; text: string }
+  /** All lanes' rolls not yet sent, after every change. */
+  | { type: "pendingRolls"; rolls: TableRoll[] }
+  /** After every change to the fight (a GM tool or a click). */
+  | { type: "board"; board: Board };
 
 /** The automatic backups: their folder, and the newest backup's time (ISO), or null when there is none yet. */
 export interface BackupInfo {

@@ -1,0 +1,61 @@
+/* ---------- the heroes' numbers with [−]/[+], conditions, and the fight overview ----------
+   Loaded before styles.css (the components are imported first), so the rules here use their own
+   class names, or a little more specificity where they must win over styles.css. */
+
+/* A hero's Lifeblood and Hero Points in the lane: big numbers, 32px buttons. */
+.lane-stats .fstat { display: inline-flex; align-items: center; gap: 0.25rem; font-variant-numeric: tabular-nums; }
+.lane-stats .fstat b { font-size: 0.6rem; letter-spacing: 0.1em; color: var(--parchment-dim); margin-right: 0.15em; }
+.lane-stats .fstat-num { font-family: var(--sans); font-size: 22px; font-weight: 600; line-height: 1; min-width: 2.6em; text-align: center; color: var(--parchment); }
+.lane-stats .fstat.is-low .fstat-num { color: var(--blood-bright); }
+.lane .lane-stats { align-items: center; flex-wrap: wrap; row-gap: 0.3rem; column-gap: 0.7rem; }
+
+.fstep { width: 32px; height: 32px; flex: none; display: grid; place-content: center; padding: 0; font-family: var(--sans); font-size: 1.1rem; line-height: 1; border: 1px solid var(--edge); border-radius: 4px; background: var(--stone-2); color: var(--parchment); cursor: pointer; }
+.fstep:hover:not(:disabled) { border-color: var(--bronze); color: var(--bronze-bright); }
+.fstep:disabled { opacity: 0.35; cursor: default; }
+
+/* "Your turn": a gold edge around the box (an outline, so it does not fight the talking box-shadow). */
+.turn-tag { font-family: var(--sans); font-size: 0.65rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; padding: 0.2em 0.6em; border-radius: 999px; background: var(--bronze); color: var(--stone-0); white-space: nowrap; }
+.lane:has(.turn-tag) { outline: 2px solid var(--bronze-bright); outline-offset: -2px; }
+
+/* Conditions: chips with ✕, "+ Condition", the list and the "Other…" field. */
+.fconds { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem; font-family: var(--sans); font-size: 0.72rem; min-width: 0; }
+.fcond, .fcond-add, .fcond-pick { font: inherit; padding: 0.25em 0.65em; border-radius: 999px; border: 1px solid var(--edge); background: var(--stone-2); color: var(--parchment); cursor: pointer; white-space: nowrap; }
+.fcond { border-color: var(--blood); background: #3a1712; color: #ffd9d0; }
+.fcond span { margin-left: 0.2em; opacity: 0.8; }
+.fcond:hover:not(:disabled) { border-color: var(--blood-bright); }
+.fcond-add { border-style: dashed; color: var(--parchment-dim); background: none; }
+.fcond-add:hover:not(:disabled), .fcond-pick:hover:not(:disabled) { border-color: var(--bronze); color: var(--bronze-bright); }
+.fcond-list { display: contents; }
+.fcond-pick.is-cancel { background: none; color: var(--parchment-dim); }
+.fcond:disabled, .fcond-add:disabled, .fcond-pick:disabled { opacity: 0.45; cursor: default; }
+.fcond-other { width: 12em; max-width: 100%; font: inherit; padding: 0.25em 0.6em; border-radius: 4px; border: 1px solid var(--bronze); background: var(--stone-0); color: var(--parchment); }
+
+/* The fight panel at the top of the pictures column; the pictures take the rest of the height. */
+.fight-panel { flex: 0 0 auto; max-height: 45%; overflow-y: auto; margin-bottom: 0.7rem; padding-bottom: 0.6rem; border-bottom: 1px solid var(--edge); display: grid; gap: 0.45rem; scrollbar-color: var(--edge) transparent; }
+.fight-turn { display: flex; align-items: center; gap: 0.6rem; }
+.fight-turn-text { flex: 1; min-width: 0; font-size: 1.35rem; font-variant: small-caps; letter-spacing: 0.04em; color: var(--bronze-bright); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fight-order { display: flex; flex-wrap: wrap; gap: 0.2rem 0.5rem; font-family: var(--sans); font-size: 0.7rem; color: var(--parchment-dim); margin: 0; }
+.fight-order span + span::before { content: "›"; margin-right: 0.5rem; opacity: 0.6; }
+.fight-order .is-now { color: var(--bronze-bright); font-weight: 700; }
+.foes { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.35rem; }
+.foe { background: var(--stone-2); border: 1px solid var(--edge); border-radius: 6px; padding: 0.4rem 0.55rem; display: grid; gap: 0.35rem; }
+.foe-line { display: flex; align-items: center; gap: 0.5rem; }
+.foe-name { flex: 1; min-width: 0; font-family: var(--sans); font-size: 0.9rem; font-variant-numeric: tabular-nums; color: var(--parchment); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.foe-kind { margin-left: 0.5em; font-style: normal; font-size: 0.6rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--verdigris); }
+.foe-steps { display: flex; gap: 0.25rem; flex: none; }
+.foe.is-down { opacity: 0.55; }
+.foe.is-down .foe-name { text-decoration: line-through; color: var(--parchment-dim); }
+
+/* One line at the top of the story, only in a narrow window, where the pictures column is hidden. */
+.fight-strip { display: none; }
+@media (max-width: 60rem) {
+  .fight-strip { display: grid; gap: 0.3rem; position: sticky; top: 0; z-index: 1; padding: 0.35rem 0.7rem; background: var(--stone-1); border-bottom: 1px solid var(--bronze); }
+  .fight-strip-line { font-family: var(--sans); font-size: 0.75rem; font-variant-numeric: tabular-nums; color: var(--bronze-bright); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+}
+
+/* Conditions on companions and on heroes with no player box tonight. */
+.fight-others { display: grid; gap: 0.3rem; }
+.fight-others h3 { margin: 0; font-family: var(--sans); font-size: 0.65rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--parchment-dim); }
+.fight-others ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.3rem; }
+.fight-others li { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
+.fight-others-name { font-family: var(--sans); font-size: 0.8rem; color: var(--parchment); }

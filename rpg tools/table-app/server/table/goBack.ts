@@ -9,6 +9,8 @@ import { matchLanes, readParty } from "../party.ts";
 import type { TableDeps } from "../table.ts";
 import type { Evening, TableHost } from "./evening.ts";
 import { restoreMap } from "./pictures.ts";
+import { loadBoard } from "../fightBoard.ts";
+import { MAX_ROLLS_PER_LANE } from "./dice.ts";
 
 // Going back: every finished GM turn becomes a point (a copy of the campaign files), and the table can return to one.
 
@@ -18,7 +20,6 @@ export const WENT_BACK = "(Table: the players have gone back in time to this poi
 export interface GoBackHost extends TableHost {
   snapshot(): ServerMsg;
   tell(text: string): void;
-  refuse(text: string): void;
 }
 
 /** Where the copies for going back are kept for one campaign. */
@@ -73,6 +74,8 @@ export async function goBack(host: GoBackHost, e: Evening | null, itemId: unknow
     // First a copy of how things are now, then the files as they were at the point.
     snapshotCampaign(e.dir, path.join(history, aside), extras);
     restoreCampaign(e.dir, path.join(history, point.snapshot));
+    // The fight on screen is the one of that point again (fight.json is part of the copy).
+    e.board = loadBoard(e.dir);
     e.gm.rewindTo(point.sessionAt);
     const { undone, dropped } = e.store.rewind(point);
     for (const d of dropped) fs.rmSync(path.join(history, d.snapshot), { recursive: true, force: true });
@@ -96,10 +99,18 @@ export async function goBack(host: GoBackHost, e: Evening | null, itemId: unknow
       e.lanes = lanes;
       e.store.setLanes(lanes);
     }
+    // Gone back to before a players' message: their dice come back too, unless a player has rolled anew since.
+    if (item.kind === "players" && e.store.state) {
+      const pending = e.store.state.pendingRolls;
+      const back = item.entries.flatMap((en) =>
+        en.rolls?.length && e.lanes.some((l) => l.id === en.laneId) && !pending.some((r) => r.laneId === en.laneId) ? en.rolls.slice(0, MAX_ROLLS_PER_LANE) : [],
+      );
+      if (back.length) e.store.setPendingRolls([...pending, ...back]);
+    }
     host.deps.broadcast(host.snapshot());
     // Gone back to before a players' message: their words are in their boxes again, to change or send anew.
     if (item.kind === "players") host.deps.broadcast({ type: "roundText", entries: item.entries.filter((en) => en.laneId === GROUP_LANE.id || e.lanes.some((l) => l.id === en.laneId)) });
-    host.tell("The table went back to this point. What came after is undone (and noted in undone.md).");
+    host.tell("The table went back to this point. What came after is undone (and noted in undone.md); Lifeblood, Hero Points and the fight are as they were then.");
   } catch (err) {
     console.error("going back failed:", err);
     host.refuse("Going back did not work. Nothing was undone in the chat; look at the black window for details.");

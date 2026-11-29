@@ -1,4 +1,4 @@
-import { GROUP_LANE, type CampaignInfo, type ChatItem, type Lane, type Party, type RoundEntry, type PicturesInfo, type ServerMsg, type SpeechInfo, type VoicesInfo, type GmModelInfo, type AccountsInfo, type GalleryItem, type AddonInfo, type WelcomeInfo, type SignInInfo, type BackupInfo } from "../shared/protocol.ts";
+import { GROUP_LANE, type CampaignInfo, type ChatItem, type Lane, type Party, type RoundEntry, type PicturesInfo, type ServerMsg, type SpeechInfo, type VoicesInfo, type GmModelInfo, type AccountsInfo, type GalleryItem, type AddonInfo, type WelcomeInfo, type SignInInfo, type BackupInfo, type Board, type TableRoll } from "../shared/protocol.ts";
 
 export interface UiState {
   screen: "connecting" | "setup" | "table" | "closed";
@@ -51,6 +51,10 @@ export interface UiState {
   talk: { laneId: number; phase: "listening" | "working" } | null;
   /** A short message under one lane, e.g. "Nothing understood." */
   talkNote: { laneId: number; text: string } | null;
+  /** The players' dice-button rolls not yet sent to the GM, all lanes (the Table keeps them). */
+  pendingRolls: TableRoll[];
+  /** The fight on screen and the heroes' conditions; null until the Table says. */
+  board: Board | null;
 }
 
 export const initialState: UiState = {
@@ -84,6 +88,8 @@ export const initialState: UiState = {
   model: null,
   talk: null,
   talkNote: null,
+  pendingRolls: [],
+  board: null,
 };
 
 function upsertGm(chat: ChatItem[], id: string, change: (old: string) => string, done: boolean): ChatItem[] {
@@ -129,6 +135,8 @@ export function applyServer(state: UiState, msg: ServerMsg): UiState {
         model: msg.model,
         gallery: Array.isArray(msg.gallery) ? msg.gallery : [],
         points: Array.isArray(msg.points) ? msg.points : [],
+        pendingRolls: Array.isArray(msg.pendingRolls) ? msg.pendingRolls : [],
+        board: msg.board ?? null,
         browsing: false,
         // After a reload: the current map if there is one, else the newest picture.
         focusPicture:
@@ -151,6 +159,10 @@ export function applyServer(state: UiState, msg: ServerMsg): UiState {
       return { ...state, model: msg.model };
     case "points":
       return { ...state, points: msg.points };
+    case "pendingRolls":
+      return { ...state, pendingRolls: Array.isArray(msg.rolls) ? msg.rolls : [] };
+    case "board":
+      return { ...state, board: msg.board };
     case "roundText": {
       // Words put back into their boxes after going back; a box someone has typed into since is left alone.
       const round = { ...state.round };
@@ -218,12 +230,16 @@ export function setRoundText(state: UiState, laneId: number, text: string): UiSt
   return { ...state, round: { ...state.round, [laneId]: text } };
 }
 
-/** What would be sent to the GM now: non-empty lanes only, in lane order. */
+/**
+ * What would be sent to the GM now, in lane order: lanes with words, and player lanes with dice rolled
+ * (their text may be empty). The rolls themselves are not put in: the Table attaches them.
+ */
 export function roundEntries(state: UiState): RoundEntry[] {
+  const rolled = new Set(state.pendingRolls.map((r) => r.laneId));
   // What the whole table said comes first, then each hero's own line.
   return [GROUP_LANE, ...state.lanes]
     .map((lane) => ({ laneId: lane.id, label: lane.label, text: (state.round[lane.id] ?? "").trim() }))
-    .filter((e) => e.text.length > 0);
+    .filter((e) => e.text.length > 0 || (e.laneId !== GROUP_LANE.id && rolled.has(e.laneId)));
 }
 
 export function canSend(state: UiState): boolean {

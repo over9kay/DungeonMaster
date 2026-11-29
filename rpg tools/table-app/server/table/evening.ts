@@ -1,4 +1,4 @@
-import type { ChatItem, Lane, Party } from "../../shared/protocol.ts";
+import type { Board, ChatItem, Lane, Party } from "../../shared/protocol.ts";
 import type { MapData } from "../../shared/map.ts";
 import type { Lang } from "../language.ts";
 import type { SpeechStream } from "../speechStream.ts";
@@ -36,6 +36,8 @@ export interface Evening {
   toldDrawn: boolean | null;
   /** True when the GM has the painter's tools at all. */
   canPaint: boolean;
+  /** The fight on screen and the heroes' conditions, as in fight.json. */
+  board: Board;
 }
 
 /** What the picture and going-back parts need from the Table that runs the evening. */
@@ -46,4 +48,8 @@ export interface TableHost {
   isCurrent(e: Evening): boolean;
   /** Adds an item to the chat and shows it to every window. */
   appendItem(e: Evening, item: ChatItem): void;
+  /** party.md changed: it is read again and every window is shown the new numbers. */
+  partyChanged(e: Evening): void;
+  /** Shows every window an error notice that is not part of the story (and is not saved). */
+  refuse(text: string): void;
 }

@@ -5,6 +5,7 @@ import { sendsRound } from "../talkKeys.ts";
 import type { Speech } from "../useSpeech.ts";
 import { DEFAULT_LAYOUT, dragGroup, dragWidths, fitGroup, fitWidths, loadLayout, saveLayout, type Layout, type Widths } from "../layout.ts";
 import { Chat } from "./Chat.tsx";
+import { FightPanel, FightStrip } from "./FightPanel.tsx";
 import { GroupBox } from "./GroupBox.tsx";
 import { KeysPanel } from "./KeysPanel.tsx";
 import { LaneBox } from "./LaneBox.tsx";
@@ -159,7 +160,7 @@ export function TableScreen({ state, setState, send, speech }: Props) {
       <section class="players" aria-label="The players">
         <div class="lanes">
           {state.lanes.map((lane, index) => (
-            <LaneBox lane={lane} index={index} state={state} setState={setState} speech={speech} key={lane.id} />
+            <LaneBox lane={lane} index={index} state={state} setState={setState} speech={speech} send={send} key={lane.id} />
           ))}
         </div>
         <div class="round">
@@ -177,10 +178,11 @@ export function TableScreen({ state, setState, send, speech }: Props) {
       </section>
       <Splitter name="players" axis="x" label="Between the players and the story" onDrag={onDragWidth("players")} onDone={saveSizes} onReset={resetSizes} />
 
-      <Chat state={state} onZoom={openLarge} onGoBack={(itemId) => send({ type: "goBack", itemId })} />
+      <Chat state={state} onZoom={openLarge} onGoBack={(itemId) => send({ type: "goBack", itemId })} top={<FightStrip state={state} send={send} />} />
 
       <Splitter name="side" axis="x" label="Between the story and the pictures" onDrag={onDragWidth("side")} onDone={saveSizes} onReset={resetSizes} />
       <aside class="side">
+        <FightPanel state={state} send={send} />
         <h2>
           Map &amp; pictures {history.length > 0 && <span class="count">{history.length}</span>}
         </h2>
