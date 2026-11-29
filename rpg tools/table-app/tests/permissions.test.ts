@@ -42,6 +42,14 @@ test("the GM may read fight.json but never write it: the fight tools change it",
   expect(isPathAllowed("Write", ROOT + "\\The Dreamwine of Urceb\\npcs.json", ROOT, SK)).toBe(true);
 });
 
+test("the GM may never write cast.json: the players and the Table choose the characters' voices", () => {
+  const cast = ROOT + "\\The Dreamwine of Urceb\\cast.json";
+  expect(isPathAllowed("Read", cast, ROOT, SK)).toBe(true);
+  expect(isPathAllowed("Write", cast, ROOT, SK)).toBe(false);
+  expect(isPathAllowed("Edit", cast, ROOT, SK)).toBe(false);
+  expect(isPathAllowed("Edit", "The Dreamwine of Urceb/CAST.JSON", ROOT, SK)).toBe(false);
+});
+
 test("skill folder is readable but not writable", () => {
   expect(isPathAllowed("Read", SK + "\\barbarians-of-lemuria-dungeon-master\\SKILL.md", ROOT, SK)).toBe(true);
   expect(isPathAllowed("Edit", SK + "\\barbarians-of-lemuria-dungeon-master\\SKILL.md", ROOT, SK)).toBe(false);

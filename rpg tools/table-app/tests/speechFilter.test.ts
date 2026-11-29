@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { speakableLine, splitSentences } from "../server/speechFilter.ts";
+import { parseDialogueLine, parseVoiceHint, speakableLine, splitSentences } from "../server/speechFilter.ts";
 
 test("narration is spoken as written", () => {
   expect(speakableLine("The cellar smells of sour lees.")).toBe("The cellar smells of sour lees.");
@@ -123,4 +123,99 @@ test("text without an end mark is one sentence", () => {
 
 test("empty text gives no sentences", () => {
   expect(splitSentences("   ")).toEqual([]);
+});
+
+test("a character's line gives the quoted words to the character and the rest to the narrator", () => {
+  expect(parseDialogueLine('**Tarsk:** "Turn back, fools!" he snarls, then softer: "Please."')).toEqual([
+    { speaker: "Tarsk", text: "Turn back, fools!" },
+    { speaker: null, text: "he snarls, then softer:" },
+    { speaker: "Tarsk", text: "Please." },
+  ]);
+});
+
+test("both label forms work, also after a quote mark or a bullet", () => {
+  const want = [{ speaker: "Tarsk", text: "Back!" }];
+  for (const line of ['**Tarsk:** "Back!"', '**Tarsk**: "Back!"', '> **Tarsk:** "Back!"', '- **Tarsk:** "Back!"', '  > - **Tarsk**:"Back!"']) {
+    expect(parseDialogueLine(line)).toEqual(want);
+  }
+});
+
+test("all the quote styles pair up", () => {
+  expect(parseDialogueLine("**Vorga die Schmiedin:** „Noch einen Schritt, und ich schmiede dich ins Tor.“ Sie hebt den Hammer.")).toEqual([
+    { speaker: "Vorga die Schmiedin", text: "Noch einen Schritt, und ich schmiede dich ins Tor." },
+    { speaker: null, text: "Sie hebt den Hammer." },
+  ]);
+  expect(parseDialogueLine("**Tarsk:** “Go.” He waits.")).toEqual([{ speaker: "Tarsk", text: "Go." }, { speaker: null, text: "He waits." }]);
+  expect(parseDialogueLine("**Tarsk:** »Geh.« Er wartet.")).toEqual([{ speaker: "Tarsk", text: "Geh." }, { speaker: null, text: "Er wartet." }]);
+  expect(parseDialogueLine("**Tarsk:** «Geh.» Er wartet.")).toEqual([{ speaker: "Tarsk", text: "Geh." }, { speaker: null, text: "Er wartet." }]);
+});
+
+test("apostrophes stay inside the character's words", () => {
+  expect(parseDialogueLine(`**Tarsk:** "Don't, it's Wolf's."`)).toEqual([{ speaker: "Tarsk", text: "Don't, it's Wolf's." }]);
+});
+
+test("a quote that never closes runs to the end of the line", () => {
+  expect(parseDialogueLine('**Tarsk:** "Turn back, or')).toEqual([{ speaker: "Tarsk", text: "Turn back, or" }]);
+});
+
+test("a quote set in italics still belongs to the character", () => {
+  const parts = parseDialogueLine('**Tarsk:** *"Back!"* he hisses.');
+  expect(parts?.map((p) => [p.speaker, speakableLine(p.text)])).toEqual([
+    ["Tarsk", "Back!"],
+    [null, "he hisses."],
+  ]);
+});
+
+test("a bold label without a quote after it is not a character's line", () => {
+  expect(parseDialogueLine("**Round 2:** the guards close in.")).toBeNull();
+  expect(parseDialogueLine("**Note:** Bear has 3 Hero Points left.")).toBeNull();
+  expect(parseDialogueLine('He says: "Back!"')).toBeNull();
+  expect(parseDialogueLine('*Tarsk:* "Back!"')).toBeNull();
+});
+
+test("the narrator's own labels are read by the narrator", () => {
+  expect(parseDialogueLine('**GM:** "Roll for it."')).toEqual([{ speaker: null, text: "Roll for it." }]);
+  expect(parseDialogueLine('**Erzähler:** „Es wird dunkel.“')).toEqual([{ speaker: null, text: "Es wird dunkel." }]);
+});
+
+test("a comment line is never spoken", () => {
+  expect(speakableLine("<!-- voice: Tarsk, man, young -->")).toBeNull();
+  expect(speakableLine("> <!-- voice: Tarsk -->")).toBeNull();
+  expect(speakableLine("<!-- voice: Tar")).toBeNull();
+  expect(speakableLine("He waits. <!-- a note --> Then he goes.")).toBe("He waits. Then he goes.");
+});
+
+test("voice hints are read in English and German", () => {
+  expect(parseVoiceHint("<!-- voice: Tarsk, man, young -->")).toEqual({ name: "Tarsk", gender: "man", age: "young" });
+  expect(parseVoiceHint("<!-- voice: Vorga die Schmiedin, Frau, alt -->")).toEqual({ name: "Vorga die Schmiedin", gender: "woman", age: "old" });
+  expect(parseVoiceHint("<!--voice:Little Ash, child-->")).toEqual({ name: "Little Ash", gender: "child" });
+  expect(parseVoiceHint("<!-- voice: Kesh -->")).toEqual({ name: "Kesh" });
+});
+
+test("other comments and broken hints are not hints", () => {
+  expect(parseVoiceHint("<!-- just a note -->")).toBeNull();
+  expect(parseVoiceHint("<!-- voice: , man -->")).toBeNull();
+  expect(parseVoiceHint("<!-- voice: Tarsk")).toBeNull();
+  expect(parseVoiceHint("voice: Tarsk, man")).toBeNull();
+});
+
+test("two characters on one line each speak their own words, and the second label is not read", () => {
+  expect(parseDialogueLine('**Tarsk:** "Back!" **Vorga:** "No, you go back!"')).toEqual([
+    { speaker: "Tarsk", text: "Back!" },
+    { speaker: "Vorga", text: "No, you go back!" },
+  ]);
+  expect(parseDialogueLine('**Tarsk:** "Back!" he says. **Vorga**: *"Never."* **GM:** "Silence falls."')).toEqual([
+    { speaker: "Tarsk", text: "Back!" },
+    { speaker: null, text: "he says." },
+    { speaker: "Vorga", text: "Never." },
+    { speaker: null, text: "Silence falls." },
+  ]);
+});
+
+test("a label after a star bullet, or with a curly apostrophe in the name, is not read", () => {
+  expect(parseDialogueLine('* **Tarsk:** "Turn back, fools!" he snarls.')).toEqual([
+    { speaker: "Tarsk", text: "Turn back, fools!" },
+    { speaker: null, text: "he snarls." },
+  ]);
+  expect(parseDialogueLine("**Ka’thar:** \"Turn back!\"")).toEqual([{ speaker: "Ka’thar", text: "Turn back!" }]);
 });

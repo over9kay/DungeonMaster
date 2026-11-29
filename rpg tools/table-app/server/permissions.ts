@@ -4,6 +4,7 @@ import type { CanUseTool, HookCallback } from "@anthropic-ai/claude-agent-sdk";
 import { INSTALLER_FOLDER, TOOLS_FOLDER } from "./config.ts";
 import { UNDONE_FILE } from "./history.ts";
 import { FIGHT_FILE } from "./fightBoard.ts";
+import { CAST_FILE } from "./cast.ts";
 
 /** Built-in tools the GM may use. */
 export const BUILTIN_TOOLS = ["Skill", "Read", "Write", "Edit", "Glob", "Grep"];
@@ -64,6 +65,8 @@ export function isPathAllowed(toolName: string, filePath: string, projectRoot: s
   if (FILE_TOOLS.has(toolName) && [resolved, real].some((p) => win.basename(p).toLowerCase() === UNDONE_FILE)) return false;
   // The fight on screen is changed only through the fight tools, which check every change; the GM may read it.
   if (WRITE_TOOLS.has(toolName) && [resolved, real].some((p) => win.basename(p).toLowerCase() === FIGHT_FILE)) return false;
+  // The characters' voices are the players' and the Table's; the GM only labels who speaks.
+  if (WRITE_TOOLS.has(toolName) && [resolved, real].some((p) => win.basename(p).toLowerCase() === CAST_FILE)) return false;
   const inProject = insideProject(resolved, projectRoot, privateDirs) && insideProject(real, canonical(projectRoot), privateDirs.map(canonical));
   if (WRITE_TOOLS.has(toolName)) return inProject;
   if (toolName === "Read" || SEARCH_TOOLS.has(toolName)) {

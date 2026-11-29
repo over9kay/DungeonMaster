@@ -119,7 +119,7 @@ test("a voice list that cannot be fetched leaves the router working", async () =
 // ---------- voices made over the internet ----------
 
 function withOnline(over: { fails?: string | null; available?: boolean; chosen?: { de: string; en: string } } = {}) {
-  const state = { fails: over.fails ?? null, now: 1_000_000, used: 0 };
+  const state = { fails: over.fails ?? null, retryAfter: undefined as number | undefined, now: 1_000_000, used: 0 };
   const calls: string[] = [];
   const notices: string[] = [];
   const r = new VoiceRouter({
@@ -133,12 +133,13 @@ function withOnline(over: { fails?: string | null; available?: boolean; chosen?:
         over.available === false
           ? []
           : [
+              { name: "de-DE-Grant:MAI-Voice-2.1-Flash", label: "Grant (male, storyteller)", lang: "de" as const },
               { name: "de-DE-ConradNeural", label: "Conrad (male)", lang: "de" as const },
               { name: "en-GB-RyanNeural", label: "Ryan (male, British)", lang: "en" as const },
             ],
       speak: async (text, name) => {
         calls.push(`online ${name}`);
-        if (state.fails) throw Object.assign(new Error("x"), { reason: state.fails });
+        if (state.fails) throw Object.assign(new Error("x"), { reason: state.fails, retryAfter: state.retryAfter });
         state.used += text.length;
         return new Uint8Array([9]);
       },
@@ -202,4 +203,71 @@ test("a used-up allowance is said in plain words and not retried every few minut
   t.state.now += 60 * 60 * 1000;
   await t.r.speak("Hallo.", "de");
   expect(t.calls.filter((c) => c.startsWith("online"))).toHaveLength(2);
+});
+
+test("when Microsoft is busy, this PC's voice speaks for at most a minute and the players are not bothered", async () => {
+  const t = withOnline({ fails: "busy" });
+  await t.r.refresh();
+  t.state.retryAfter = 600; // asked for ten minutes: still only one
+  expect([...(await t.r.speak("Hallo.", "de"))]).toEqual([1]);
+  expect(t.notices).toEqual([]);
+  t.state.fails = null;
+  t.state.now += 59 * 1000;
+  await t.r.speak("Hallo.", "de");
+  expect(t.calls.filter((c) => c.startsWith("online"))).toHaveLength(1);
+  t.state.now += 1001;
+  expect([...(await t.r.speak("Hallo.", "de"))]).toEqual([9]);
+
+  // A shorter Retry-After is kept to.
+  t.state.fails = "busy";
+  t.state.retryAfter = 5;
+  await t.r.speak("Hallo.", "de");
+  t.state.fails = null;
+  t.state.now += 5001;
+  await t.r.speak("Hallo.", "de");
+  expect(t.calls.filter((c) => c.startsWith("online"))).toHaveLength(4);
+  expect(t.notices).toEqual([]);
+});
+
+test("a busy spell does not cut short a longer rest, and a used-up allowance no longer says 'busy'", async () => {
+  const t = withOnline({ fails: "usedUp" });
+  await t.r.refresh();
+  await t.r.speak("Hallo.", "de");
+  expect(t.notices[0]).not.toContain("busy");
+  t.state.fails = "busy";
+  t.state.now += 61 * 60 * 1000;
+  await t.r.speak("Hallo.", "de"); // busy: a minute's rest
+  t.state.fails = null;
+  t.state.now += 61 * 1000;
+  expect([...(await t.r.speak("Hallo.", "de"))]).toEqual([9]);
+});
+
+test("Grant can be chosen as the German narrator and is then what 'chosen' reports", async () => {
+  const t = withOnline();
+  await t.r.refresh();
+  expect(t.r.info().options).toContainEqual({ id: "azure:de-DE-Grant:MAI-Voice-2.1-Flash", label: "Grant (male, storyteller)", lang: "de", online: true });
+  expect(t.r.choose("de", "azure:de-DE-Grant:MAI-Voice-2.1-Flash")).toBe(true);
+  expect(t.r.info().chosen.de).toBe("azure:de-DE-Grant:MAI-Voice-2.1-Flash");
+  await t.r.speak("Es war einmal.", "de");
+  expect(t.calls).toEqual(["online de-DE-Grant:MAI-Voice-2.1-Flash"]);
+});
+
+test("a character's own online voice speaks, and falls back to this PC's standard voice when it fails", async () => {
+  const t = withOnline({ chosen: { de: "azure:de-DE-Grant:MAI-Voice-2.1-Flash", en: DEFAULT_VOICES.en } });
+  await t.r.refresh();
+  await t.r.speak("Halt!", "de", "azure:de-DE-ConradNeural");
+  expect(t.calls).toEqual(["online de-DE-ConradNeural"]);
+  t.state.fails = "failed";
+  expect([...(await t.r.speak("Halt!", "de", "azure:de-DE-ConradNeural"))]).toEqual([1]);
+  // Not the narrator: the standard voice of this PC.
+  expect(t.calls.slice(1)).toEqual(["online de-DE-ConradNeural", "piper de de_DE-karlsson-low"]);
+});
+
+test("a character voice that is not on offer is ignored, and the narrator speaks", async () => {
+  const t = withOnline();
+  await t.r.refresh();
+  for (const id of ["azure:de-DE-Seraphina:DragonHDLatestNeural", "azure:en-GB-RyanNeural", "azure:", "nonsense"]) {
+    await t.r.speak("Halt!", "de", id);
+  }
+  expect(t.calls).toEqual(Array(4).fill("online de-DE-ConradNeural"));
 });

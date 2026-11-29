@@ -497,3 +497,11 @@ a.btn { text-decoration: none; display: inline-block; }
 /* Stuck to the top of the story (the fight's line in a narrow window). */
 .chat-top { position: sticky; top: 0; z-index: 2; }
 .chat-top:empty { display: none; }
+/* The characters' voices in the Voices panel: the list can grow, so the panel scrolls. */
+.voice-panel { max-height: calc(100vh - 4.5rem); overflow-y: auto; }
+.cast-voices { display: grid; gap: 0.6rem; border-top: 1px solid var(--stone-3, #444); padding-top: 0.7rem; }
+.cast-voices h3 { font-family: var(--sans); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.14em; color: var(--bronze); }
+.voice-switch { display: flex; align-items: center; gap: 0.45rem; font-family: var(--sans); font-size: 0.78rem; color: var(--parchment); }
+.voice-switch input { accent-color: var(--bronze); }
+.cast-row { display: grid; gap: 0.35rem; }
+.cast-name { font-family: var(--sans); font-size: 0.8rem; color: var(--parchment); }

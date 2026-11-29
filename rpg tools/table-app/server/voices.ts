@@ -16,8 +16,10 @@ const SAFE_NAME = /^[A-Za-z0-9_-]+$/;
 const ONLINE_PREFIX = "azure:";
 const REST_MS = 5 * 60 * 1000;
 const REST_USED_UP_MS = 60 * 60 * 1000;
+/** "Too many requests just now": rest as long as Microsoft asks, but never more than a minute. */
+const REST_BUSY_MAX_MS = 60 * 1000;
 const PROBLEM: Record<string, string> = {
-  usedUp: "This month's free allowance for the online voice is used up (or it is very busy), so the standard voice is speaking.",
+  usedUp: "This month's free allowance for the online voice is used up, so the standard voice is speaking.",
   badKey: "The online voice did not accept the key in azure.env, so the standard voice is speaking.",
   unreachable: "The online voice could not be reached (is the internet working?), so the standard voice is speaking. It will be tried again in a few minutes.",
   failed: "The online voice is not working just now, so the standard voice is speaking. It will be tried again in a few minutes.",
@@ -146,9 +148,12 @@ export class VoiceRouter {
     return true;
   }
 
-  /** Speaks one sentence. previewId lets the players hear a voice before choosing it. */
-  async speak(text: string, lang: VoiceLang, previewId?: string): Promise<Uint8Array> {
-    const id = previewId && this.offered(lang, previewId) ? previewId : this.effective(lang);
+  /**
+   * Speaks one sentence. voiceId is a voice other than the narrator's: one to listen to before
+   * choosing it, or a character's own. One that is not on offer is ignored and the narrator speaks.
+   */
+  async speak(text: string, lang: VoiceLang, voiceId?: string): Promise<Uint8Array> {
+    const id = voiceId && this.offered(lang, voiceId) ? voiceId : this.effective(lang);
     const online = this.deps.online;
     if (online && this.options.length > 0 && id.startsWith(ONLINE_PREFIX) && this.offered(lang, id)) {
       // Better a plainer voice than a silent Game Master.
@@ -160,6 +165,13 @@ export class VoiceRouter {
       } catch (err) {
         const reason = String((err as { reason?: unknown })?.reason ?? "failed");
         console.error("online voice failed, using the standard voice:", reason);
+        if (reason === "busy") {
+          // Busy passes by itself within a minute, so the players are not told; a longer rest already set stays.
+          const after = Number((err as { retryAfter?: unknown }).retryAfter);
+          const rest = Number.isFinite(after) && after > 0 ? Math.min(after * 1000, REST_BUSY_MAX_MS) : REST_BUSY_MAX_MS;
+          this.onlineRestUntil = Math.max(this.onlineRestUntil, this.now() + rest);
+          return this.speakStandard(text, lang, this.standard(lang));
+        }
         // Sentences already on their way fail too: rest and tell the players once.
         this.onlineRestUntil = this.now() + (reason === "usedUp" || reason === "badKey" ? REST_USED_UP_MS : REST_MS);
         if (!this.onlineTold) {

@@ -194,6 +194,14 @@ export async function startTable(opts: StartOptions): Promise<RunningTable> {
     makeGm: (opts) => new GmSession(opts),
     painter,
     voices: voiceRouter,
+    // The "Characters speak in their own voices" switch in the Voices panel.
+    characterVoices: {
+      on: () => settings.characterVoices,
+      set: (on) => {
+        settings.characterVoices = on;
+        save({ characterVoices: on });
+      },
+    },
     models: gmModels,
     accounts,
     // The installed GM skill, or the Table's backup copy of it.

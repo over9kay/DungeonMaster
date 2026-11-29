@@ -6,6 +6,10 @@
 import fs from "node:fs";
 import path from "node:path";
 import type { ChatItem } from "../shared/protocol.ts";
+import { isCastFile } from "./cast.ts";
+
+/** Not part of the story's record: the voice cast, and damaged files set aside (fight.broken-<time>.json and the like). */
+const notRecord = (name: string) => isCastFile(name) || /\.broken-[^\/]*\.json$/i.test(name);
 import { gmRollText } from "./eveningStore.ts";
 import { rollsText } from "./round.ts";
 
@@ -15,7 +19,10 @@ const MANIFEST = "record-files.json";
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const pad = (n: number) => String(n).padStart(2, "0");
 
-/** The campaign's written record: the text and data files directly in its folder. Not the Table's own state, not the undo log. */
+/**
+ * The campaign's written record: the text and data files directly in its folder. Not the Table's
+ * own state, not the undo log, and not the cast: the voices the players picked outlast going back.
+ */
 function recordFiles(campaignDir: string): string[] {
   let names: fs.Dirent[];
   try {
@@ -24,7 +31,7 @@ function recordFiles(campaignDir: string): string[] {
     return [];
   }
   return names
-    .filter((f) => f.isFile() && /\.(md|json|txt)$/i.test(f.name) && !/^table-state\b/i.test(f.name) && f.name.toLowerCase() !== UNDONE_FILE)
+    .filter((f) => f.isFile() && /\.(md|json|txt)$/i.test(f.name) && !/^table-state\b/i.test(f.name) && f.name.toLowerCase() !== UNDONE_FILE && !notRecord(f.name))
     .map((f) => f.name)
     .sort();
 }
@@ -57,7 +64,7 @@ export function snapshotCampaign(campaignDir: string, target: string, extras: st
  */
 export function restoreCampaign(campaignDir: string, snapshot: string): void {
   const manifest = JSON.parse(fs.readFileSync(path.join(snapshot, MANIFEST), "utf8"));
-  const record: string[] = Array.isArray(manifest?.record) ? manifest.record.filter((n: unknown) => typeof n === "string" && safeRelative(n) && !/[\\/]/.test(n)) : [];
+  const record: string[] = Array.isArray(manifest?.record) ? manifest.record.filter((n: unknown) => typeof n === "string" && safeRelative(n) && !/[\\/]/.test(n) && !notRecord(n)) : [];
   const extras: string[] = Array.isArray(manifest?.extras) ? manifest.extras.filter(safeRelative) : [];
   for (const rel of [...record, ...extras]) {
     const from = path.join(snapshot, rel);
@@ -92,7 +99,8 @@ function pointText(item: ChatItem | undefined): string {
           : item.kind === "roll"
             ? gmRollText(item.roll).replace(/^> /, "")
             : item.text;
-  const flat = text.replace(/\s+/g, " ").trim();
+  // The GM's voice hints (<!-- voice: … -->) are invisible in the story and stay so here.
+  const flat = text.replace(/<!--[\s\S]*?(-->|$)/g, " ").replace(/\s+/g, " ").trim();
   return `${item.kind === "gm" ? "the GM's" : item.kind === "players" ? "the players'" : "the"} message "${flat.length > 110 ? flat.slice(0, 109) + "…" : flat}"`;
 }
 

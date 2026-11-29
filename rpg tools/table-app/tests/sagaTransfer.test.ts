@@ -35,6 +35,7 @@ beforeEach(() => {
   fs.writeFileSync(path.join(dir, "gm-notes-SPOILERS.md"), "SECRET");
   fs.writeFileSync(path.join(dir, "looks.json"), "{}");
   fs.writeFileSync(path.join(dir, "undone.md"), "UNDONE");
+  fs.writeFileSync(path.join(dir, "cast.json"), '{"version":1,"characters":{"tarsk":{"name":"Tarsk","voices":{"en":"azure:en-GB-ThomasNeural"},"byPlayers":{"en":true}}}}');
   fs.writeFileSync(path.join(dir, "pictures", "heroes", "Bear.jpg"), Buffer.from([0xff, 0xd8, 0xff, 0x00, 0x01]));
   fs.writeFileSync(path.join(dir, "transcripts", "2026-11-27-2000.md"), "# evening");
   fs.writeFileSync(
@@ -86,6 +87,7 @@ test("export packs every file of the saga plus a note saying what it is", () => 
   const entries = readZip(data);
   expect(entries.map((e) => e.name).sort()).toEqual(
     [
+      "cast.json",
       "chronicle.md",
       "gm-notes-SPOILERS.md",
       "lemuria-saga.json",
@@ -130,7 +132,8 @@ test("a saga carried to another PC arrives whole, without the GM's memory and th
   expect(result).toEqual({ status: "done", folder: SAGA });
   const dir = path.join(away, SAGA);
   expect(filesUnder(dir)).toEqual(filesUnder(path.join(home, SAGA)));
-  for (const name of ["party.md", "chronicle.md", "gm-notes-SPOILERS.md", "undone.md", "pictures/heroes/Bear.jpg"]) {
+  // The characters' voices travel with the saga.
+  for (const name of ["party.md", "chronicle.md", "gm-notes-SPOILERS.md", "undone.md", "cast.json", "pictures/heroes/Bear.jpg"]) {
     expect(fs.readFileSync(path.join(dir, name))).toEqual(fs.readFileSync(path.join(home, SAGA, name)));
   }
   const state = JSON.parse(fs.readFileSync(path.join(dir, "table-state.json"), "utf8"));

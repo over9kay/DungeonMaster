@@ -251,3 +251,23 @@ test("going back to a players' message puts their dice back, but not into a box 
   expect(pending.map((r) => [r.laneId, r.id])).toEqual([[2, wolfNew], [1, sentRolls[0]]]);
   expect(readState().pendingRolls).toEqual(pending);
 });
+
+test("going back neither puts back nor deletes the characters' voices", async () => {
+  const cast = path.join(root, SAGA, "cast.json");
+  const table = makeTable();
+  await table.handle(start());
+  const g1 = gms[0].turn("You stand before the gate.", "aaaaaaaa-0001");
+  await table.handle(round("I knock."));
+  // The cast is made after the point: going back leaves it, so the players' picks are kept.
+  fs.writeFileSync(cast, '{"version":1,"characters":{}}');
+  gms[0].turn("A guard answers.", "aaaaaaaa-0002");
+  await table.handle({ type: "goBack", itemId: g1 });
+  expect(fs.readFileSync(cast, "utf8")).toBe('{"version":1,"characters":{}}');
+  // Nor is an older cast put back over a newer one.
+  await table.handle(round("I knock again."));
+  fs.writeFileSync(cast, "NEWER");
+  gms[0].turn("Nobody answers.", "aaaaaaaa-0003");
+  fs.writeFileSync(cast, "NEWEST");
+  await table.handle({ type: "goBack", itemId: g1 });
+  expect(fs.readFileSync(cast, "utf8")).toBe("NEWEST");
+});

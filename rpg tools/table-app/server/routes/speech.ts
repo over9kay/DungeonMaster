@@ -17,7 +17,7 @@ export function addSpeechRoutes(api: express.Router, deps: SpeechRouteDeps): voi
     const lang = req.body?.lang;
     if (!text || (lang !== "de" && lang !== "en")) return void res.status(400).json({ error: "bad request" });
     try {
-      // "voice" lets the window play one sentence with a voice before it is chosen.
+      // "voice" is a character's own voice, or one the window plays before it is chosen.
       const wav = await voiceRouter.speak(text, lang, typeof req.body?.voice === "string" ? req.body.voice : undefined);
       res.type("audio/wav").send(Buffer.from(wav));
     } catch {

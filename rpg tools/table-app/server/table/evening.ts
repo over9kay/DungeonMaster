@@ -1,6 +1,7 @@
 import type { Board, ChatItem, Lane, Party } from "../../shared/protocol.ts";
 import type { MapData } from "../../shared/map.ts";
 import type { Lang } from "../language.ts";
+import type { Cast } from "../cast.ts";
 import type { SpeechStream } from "../speechStream.ts";
 import type { EveningStore } from "../eveningStore.ts";
 import type { GmSession } from "../gm.ts";
@@ -20,6 +21,8 @@ export interface Evening {
   streams: Map<string, SpeechStream>;
   /** Language of the last sentence spoken this evening. */
   lang: Lang;
+  /** The saga's characters and their voices (cast.json). */
+  cast: Cast;
   /** Counts the sentences spoken this evening. */
   saySeq: number;
   /** Pictures are painted one after another. */

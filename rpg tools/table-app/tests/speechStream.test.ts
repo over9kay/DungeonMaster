@@ -118,3 +118,110 @@ test("windows line endings behave the same", () => {
     "Two sentences here.",
   ]);
 });
+
+/** Feeds the text in pieces of 1 to 3 characters, the way a slow stream might. */
+function trickle(s: SpeechStream, text: string, phase = 0): Utterance[] {
+  const out: Utterance[] = [];
+  for (let i = 0, n = phase + 1; i < text.length; i += n, n = (n % 3) + 1) out.push(...s.push(text.slice(i, i + n)));
+  return [...out, ...s.end()];
+}
+
+test.each([0, 1, 2])("a character's line arriving in tiny pieces (phase %i) gives the character's words, never the label or the hint", (phase) => {
+  const s = new SpeechStream();
+  const out = trickle(s, 'The door opens.\n<!-- voice: Tarsk, man, young -->\n**Tarsk:** "Turn back, fools!" he snarls, then softer: "Please go."\nHe steps aside.\n', phase);
+  expect(out.map((u) => [u.speaker ?? null, u.text])).toEqual([
+    [null, "The door opens."],
+    ["Tarsk", "Turn back, fools!"],
+    [null, "he snarls, then softer:"],
+    ["Tarsk", "Please go."],
+    [null, "He steps aside."],
+  ]);
+  expect(out.some((u) => /Tarsk|voice|<|\*/.test(u.text))).toBe(false);
+  expect(s.takeHints()).toEqual([{ name: "Tarsk", gender: "man", age: "young" }]);
+  expect(s.takeHints()).toEqual([]);
+});
+
+test("a German character's line is told in German", () => {
+  const s = new SpeechStream("en");
+  const out = trickle(s, "<!-- voice: Vorga die Schmiedin, Frau, alt -->\n**Vorga die Schmiedin**: „Noch einen Schritt, und ich schmiede dich ins Tor.“ Sie hebt den Hammer.\n");
+  expect(out).toEqual([
+    { text: "Noch einen Schritt, und ich schmiede dich ins Tor.", lang: "de", speaker: "Vorga die Schmiedin" },
+    { text: "Sie hebt den Hammer.", lang: "de" },
+  ]);
+  expect(s.takeHints()).toEqual([{ name: "Vorga die Schmiedin", gender: "woman", age: "old" }]);
+});
+
+test("a short reply is not joined to the narration around it", () => {
+  const s = new SpeechStream();
+  const out = [...s.push('**Tarsk:** "No." He turns away.\n'), ...s.end()];
+  expect(out.map((u) => [u.speaker ?? null, u.text])).toEqual([
+    ["Tarsk", "No."],
+    [null, "He turns away."],
+  ]);
+});
+
+test("text without labels is released just as before", () => {
+  const s = new SpeechStream();
+  expect(texts(s.push("The lantern fa"))).toEqual([]);
+  const early = s.push('lls. "Murder!" he screams. The second man ');
+  expect(early).toEqual([{ text: "The lantern falls.", lang: "en" }, { text: '"Murder!" he screams.', lang: "en" }]);
+  expect(s.push("turns.\n")).toEqual([{ text: "The second man turns.", lang: "en" }]);
+  expect(s.takeHints()).toEqual([]);
+});
+
+test("a hint at the very end of a reply, without a newline, is still taken and not spoken", () => {
+  const s = new SpeechStream();
+  expect(texts([...s.push("He waits.\n<!-- voice: Kesh, woman -->"), ...s.end()])).toEqual(["He waits."]);
+  expect(s.takeHints()).toEqual([{ name: "Kesh", gender: "woman" }]);
+});
+
+test("a comment over several lines is not spoken, and a hint in it still counts", () => {
+  const s = new SpeechStream();
+  const out = trickle(s, "He waits.\n<!--\nvoice: Kesh, woman\n-->\nShe comes in.\n");
+  expect(texts(out)).toEqual(["He waits.", "She comes in."]);
+  expect(s.takeHints()).toEqual([{ name: "Kesh", gender: "woman" }]);
+});
+
+test("a comment opened at the end of narration hides only what follows it", () => {
+  const s = new SpeechStream();
+  const out = trickle(s, "He waits for you. <!-- still\nhidden -->\nShe comes in.\n");
+  expect(texts(out)).toEqual(["He waits for you.", "She comes in."]);
+});
+
+test("a bold label without a quote is read as narration, as before", () => {
+  const s = new SpeechStream();
+  const out = [...s.push("**Round 2:** the guards close in.\n"), ...s.end()];
+  expect(out).toEqual([{ text: "Round 2: the guards close in.", lang: "en" }]);
+});
+
+test("a hint written on the label's own line is taken, and the label is still not read", () => {
+  const s = new SpeechStream();
+  const out = [...s.push('<!-- voice: Tarsk, man --> **Tarsk:** "Back!"\n'), ...s.end()];
+  expect(out).toEqual([{ text: "Back!", lang: "en", speaker: "Tarsk" }]);
+  expect(s.takeHints()).toEqual([{ name: "Tarsk", gender: "man" }]);
+});
+
+test("the narrator's words after a German quote do not start with its comma", () => {
+  const s = new SpeechStream("de");
+  const out = [...s.push("**Izzara:** „Tut es leise“, flüstert sie.\n"), ...s.end()];
+  expect(out.map((u) => [u.speaker ?? null, u.text])).toEqual([
+    ["Izzara", "Tut es leise"],
+    [null, "flüstert sie."],
+  ]);
+});
+
+test("words after the end of a hint written over two lines are spoken, and the hint counts", () => {
+  const s = new SpeechStream();
+  const out = trickle(s, 'ok then.\n<!-- voice: Tarsk,\nman -->**Tarsk:** "Turn back!"\n');
+  expect(out.map((u) => [u.speaker ?? null, u.text])).toEqual([
+    [null, "ok then."],
+    ["Tarsk", "Turn back!"],
+  ]);
+  expect(s.takeHints()).toEqual([{ name: "Tarsk", gender: "man" }]);
+});
+
+test("a hint over several lines inside a quote gives the plain name", () => {
+  const s = new SpeechStream();
+  trickle(s, "> <!-- voice:\n> Tarsk, man -->\n> He waits.\n");
+  expect(s.takeHints()).toEqual([{ name: "Tarsk", gender: "man" }]);
+});

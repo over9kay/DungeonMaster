@@ -5,7 +5,16 @@ export interface Say {
   seq: number;
   text: string;
   lang: "de" | "en";
+  /** The character who says it, if any. */
+  speaker?: string;
+  /** A character's own voice; absent for the narrator. */
+  voice?: string;
 }
+
+/** A sentence joined onto the one before is never longer than this. */
+const MAX_JOINED = 400;
+/** How many sentences have their audio loaded ahead (see shouldFetch). */
+const FETCH_AHEAD = 3;
 
 export interface VoiceState {
   /** The GM voice button. */
@@ -31,6 +40,14 @@ export function enqueue(v: VoiceState, say: Say): VoiceState {
   if (say.seq <= v.lastSeq) return v;
   const seen = { ...v, lastSeq: say.seq };
   if (!v.enabled) return seen;
+  // In a backlog, a sentence whose audio is not asked for yet takes the new one along: fewer, longer
+  // requests keep the online voices inside their free rate. The first sentence is never held back.
+  const tail = v.queue.at(-1);
+  const tailIndex = v.queue.length - 1 + (v.playing ? 1 : 0);
+  if (tail && tailIndex >= FETCH_AHEAD && tail.gmId === say.gmId && tail.lang === say.lang && tail.voice === say.voice) {
+    const text = `${tail.text} ${say.text}`;
+    if (text.length <= MAX_JOINED) return advance({ ...seen, queue: [...v.queue.slice(0, -1), { ...tail, text, seq: say.seq }] });
+  }
   return advance({ ...seen, queue: [...v.queue, say] });
 }
 
@@ -56,5 +73,5 @@ export function resetVoice(v: VoiceState): VoiceState {
 
 /** The sentences whose audio should be loaded now: the playing one and the next two. */
 export function shouldFetch(v: VoiceState): Say[] {
-  return [...(v.playing ? [v.playing] : []), ...v.queue].slice(0, 3);
+  return [...(v.playing ? [v.playing] : []), ...v.queue].slice(0, FETCH_AHEAD);
 }

@@ -81,7 +81,8 @@ export class VoicePlayer {
       fetch("/api/speak", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text: say.text, lang: say.lang }),
+        // A character's own voice; without it the narrator speaks.
+        body: JSON.stringify({ text: say.text, lang: say.lang, ...(say.voice ? { voice: say.voice } : {}) }),
       })
         .then(async (res) => (res.ok ? URL.createObjectURL(await res.blob()) : null))
         .catch(() => null),

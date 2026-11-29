@@ -74,7 +74,8 @@ test("the window is told which voices exist and which are chosen, and can change
     },
   });
   await table.handle({ type: "hello" });
-  expect(last("campaigns")!.voices).toEqual({ options, chosen });
+  // No evening yet: no cast; no online voices: nothing to give a character.
+  expect(last("campaigns")!.voices).toEqual({ options, chosen, cast: null, castOptions: [], characterVoices: true });
   await table.handle({ type: "setVoice", lang: "de", voice: "piper:de_DE-thorsten-high" });
   expect(last("voices")!.voices!.chosen.de).toBe("piper:de_DE-thorsten-high");
   // A refused choice still gets an answer, so the window can put its menu back.
@@ -456,6 +457,133 @@ test("two rounds sent at once reach the GM only once", async () => {
 });
 
 const says = () => sent.filter((m) => m.type === "say") as Extract<ServerMsg, { type: "say" }>[];
+
+// ---------- characters speaking in their own voices ----------
+
+const THOMAS = "azure:en-GB-ThomasNeural";
+/** A table whose voices include online ones; the English narrator is Ryan. */
+function tableWithOnlineVoices(switchState?: { on: boolean }) {
+  const chosen = { de: "azure:de-DE-KlausNeural", en: "azure:en-GB-RyanNeural" };
+  const online = ["de-DE-KlausNeural", "de-DE-ConradNeural", "de-DE-KatjaNeural", "en-GB-RyanNeural", "en-GB-ThomasNeural", "en-GB-SoniaNeural", "en-GB-AlfieNeural"];
+  const options = [
+    { id: "piper:en_GB-alan-medium", label: "Alan", lang: "en" as const },
+    ...online.map((n) => ({ id: `azure:${n}`, label: n, lang: n.startsWith("de") ? ("de" as const) : ("en" as const), online: true as const })),
+  ];
+  return new Table({
+    root,
+    undoDir: path.join(root, "rpg tools", "undo-history"),
+    deletedDir: path.join(root, "rpg tools", "deleted campaigns"),
+    skillsDir: "C:\\skills",
+    settings: { model: null, sendImmediately: false },
+    makeGm: (opts) => {
+      const gm = new FakeGm(opts);
+      gms.push(gm);
+      return gm as unknown as GmSession;
+    },
+    broadcast: (msg) => sent.push(structuredClone(msg)),
+    voices: {
+      info: () => ({ options, chosen }),
+      choose: (lang, id) => (options.some((o) => o.id === id && o.lang === lang) ? ((chosen[lang] = id), true) : false),
+    },
+    ...(switchState ? { characterVoices: { on: () => switchState.on, set: (on: boolean) => void (switchState.on = on) } } : {}),
+  });
+}
+const castFile = () => path.join(root, SAGA, "cast.json");
+
+test("a character's words carry its name and its own voice; the narrator's words carry neither", async () => {
+  const table = tableWithOnlineVoices();
+  await table.handle(start());
+  sent.length = 0;
+  gms[0].emit("done", "g1", '<!-- voice: Tarsk, man, young -->\n**Tarsk:** "Turn back, fools!" he snarls.\nThe wind howls through the pass.');
+  const lines = says();
+  expect(lines.map((s) => s.text)).toEqual(["Turn back, fools!", "he snarls.", "The wind howls through the pass."]);
+  expect(lines[0]).toMatchObject({ speaker: "Tarsk" });
+  const voice = lines[0].voice!;
+  expect(["azure:en-GB-ThomasNeural", "azure:en-GB-AlfieNeural"]).toContain(voice);
+  // Narration has no voice key at all, so the narrator in use speaks it.
+  expect("voice" in lines[1] || "speaker" in lines[1] || "voice" in lines[2]).toBe(false);
+  // The cast is kept in the saga and shown in the panel.
+  expect(JSON.parse(fs.readFileSync(castFile(), "utf8")).characters.tarsk).toMatchObject({ name: "Tarsk", gender: "man", age: "young", voices: { en: voice } });
+  expect(last("voices")!.voices!.cast).toEqual([{ key: "tarsk", name: "Tarsk", voices: { en: voice }, byPlayers: { de: false, en: false } }]);
+  // Speaking again changes nothing, so the panel is not told again.
+  const told = sent.filter((m) => m.type === "voices").length;
+  gms[0].emit("done", "g2", '**Tarsk:** "Last warning."');
+  expect(says().at(-1)).toMatchObject({ speaker: "Tarsk", voice });
+  expect(sent.filter((m) => m.type === "voices")).toHaveLength(told);
+});
+
+test("heroes and the GM always speak with the narrator's voice", async () => {
+  const table = tableWithOnlineVoices();
+  await table.handle(start());
+  gms[0].emit("done", "g1", '<!-- voice: Bear, man -->\n**Bear:** "I will hold the door!"\n**GM:** "Roll for it."');
+  expect(says().map((s) => s.voice)).toEqual([undefined, undefined]);
+  // A hero named longer than in the party is still the hero.
+  gms[0].emit("done", "g2", '<!-- voice: Wolf of Valgard, man -->\n**Wolf of Valgard:** "Behind me!"');
+  expect(says().at(-1)).toMatchObject({ speaker: "Wolf of Valgard" });
+  expect(says().at(-1)!.voice).toBeUndefined();
+  expect(fs.existsSync(castFile())).toBe(false);
+});
+
+test("the players can give a character another voice, or hand the choice back", async () => {
+  const table = tableWithOnlineVoices();
+  await table.handle(start());
+  gms[0].emit("done", "g1", '<!-- voice: Tarsk, man -->\n**Tarsk:** "Turn back!"');
+  const given = says()[0].voice!;
+  const other = given === THOMAS ? "azure:en-GB-AlfieNeural" : THOMAS;
+  await table.handle({ type: "setCharacterVoice", key: "tarsk", lang: "en", voice: other });
+  expect(last("voices")!.voices!.cast![0]).toMatchObject({ voices: { en: other }, byPlayers: { en: true } });
+  gms[0].emit("done", "g2", '**Tarsk:** "Go!"');
+  expect(says().at(-1)!.voice).toBe(other);
+  // Refused: the narrator's voice, a voice not on offer, another language's voice, an unknown character. Answered anyway.
+  const answers = sent.filter((m) => m.type === "voices").length;
+  for (const voice of ["azure:en-GB-RyanNeural", "azure:en-GB-OliverNeural", "azure:de-DE-ConradNeural", 7 as any]) {
+    await table.handle({ type: "setCharacterVoice", key: "tarsk", lang: "en", voice });
+  }
+  await table.handle({ type: "setCharacterVoice", key: "nobody", lang: "en", voice: THOMAS });
+  expect(sent.filter((m) => m.type === "voices")).toHaveLength(answers + 5);
+  expect(last("voices")!.voices!.cast![0].voices.en).toBe(other);
+  // Automatic: the Table chooses again at once.
+  await table.handle({ type: "setCharacterVoice", key: "tarsk", lang: "en", voice: null });
+  expect(last("voices")!.voices!.cast![0]).toMatchObject({ byPlayers: { en: false } });
+  expect(last("voices")!.voices!.cast![0].voices.en).toMatch(/^azure:en-GB-(Thomas|Alfie)Neural$/);
+});
+
+test("a character never keeps the voice the narrator is given", async () => {
+  const table = tableWithOnlineVoices();
+  await table.handle(start());
+  gms[0].emit("done", "g1", '**Tarsk:** "Turn back!"');
+  const given = says()[0].voice!;
+  await table.handle({ type: "setVoice", lang: "en", voice: given });
+  const now = last("voices")!.voices!;
+  expect(now.chosen.en).toBe(given);
+  expect(now.cast![0].voices.en).not.toBe(given);
+});
+
+test("with the switch off every sentence is the narrator's; the switch is remembered", async () => {
+  const state = { on: true };
+  const table = tableWithOnlineVoices(state);
+  await table.handle(start());
+  expect(last("evening")!.voices!.characterVoices).toBe(true);
+  await table.handle({ type: "setCharacterVoices", on: false });
+  expect(state.on).toBe(false);
+  expect(last("voices")!.voices!.characterVoices).toBe(false);
+  gms[0].emit("done", "g1", '**Tarsk:** "Turn back!"');
+  expect(says()[0]).toMatchObject({ speaker: "Tarsk" });
+  expect(says()[0].voice).toBeUndefined();
+  await table.handle({ type: "setCharacterVoices", on: "yes" as any });
+  expect(state.on).toBe(false);
+  await table.handle({ type: "setCharacterVoices", on: true });
+  gms[0].emit("done", "g2", '**Tarsk:** "Turn back!"');
+  expect(says().at(-1)!.voice).toMatch(/^azure:en-/);
+});
+
+test("without online voices nobody is cast", async () => {
+  const table = makeTable();
+  await table.handle(start());
+  gms[0].emit("done", "g1", '<!-- voice: Tarsk, man -->\n**Tarsk:** "Turn back!"');
+  expect(says()[0]).toMatchObject({ text: "Turn back!", speaker: "Tarsk" });
+  expect(says()[0].voice).toBeUndefined();
+});
 
 test("GM narration is broadcast as sentences to speak, mechanics are not", async () => {
   const table = makeTable();

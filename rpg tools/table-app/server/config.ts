@@ -25,6 +25,8 @@ export interface Settings {
   pictures: "auto" | "cloudflare" | "cloudflareFine" | "local" | "chatgpt" | "claude";
   /** The narrator voice chosen for each language (ids as in server/voices.ts). */
   voices: { de: string; en: string };
+  /** False when the story's characters should not speak in voices of their own (on unless switched off). */
+  characterVoices: boolean;
 }
 
 /** Changes one or more settings in settings.json and leaves the rest of the file as it is. */
@@ -42,7 +44,7 @@ export function saveSettings(change: Partial<Settings>, file: string): void {
 
 export function loadSettings(file: string): Settings {
   const defaultVoices = { de: "piper:de_DE-karlsson-low", en: "piper:en_GB-alan-medium" };
-  const defaults: Settings = { model: null, sendImmediately: false, pictures: "auto", voices: defaultVoices };
+  const defaults: Settings = { model: null, sendImmediately: false, pictures: "auto", voices: defaultVoices, characterVoices: true };
   // Missing, unreadable or not an object: the defaults.
   const read = readJsonObject(file);
   if (read.status !== "ok") return defaults;
@@ -55,5 +57,6 @@ export function loadSettings(file: string): Settings {
       de: typeof raw.voices?.de === "string" ? raw.voices.de : defaultVoices.de,
       en: typeof raw.voices?.en === "string" ? raw.voices.en : defaultVoices.en,
     },
+    characterVoices: raw.characterVoices !== false,
   };
 }

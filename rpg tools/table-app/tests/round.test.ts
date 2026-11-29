@@ -104,6 +104,19 @@ test("openingPrompt for a resume without the GM's memory asks for a recap from t
   );
 });
 
+test("the note asks for labelled character lines and a hidden voice hint, after the fight rule", () => {
+  for (const pictures of [false, true]) {
+    const note = buildTableNote({ campaignFolder: "Saga", lanes: [], pictures });
+    const n = pictures ? 15 : 13;
+    expect(note).toContain(`
+${n}. Your replies are read aloud, and the people of the story (not the heroes) can speak in voices of their own.`);
+    expect(note).toContain('`**Tarsk:** "Turn back, fools!" he snarls.`');
+    expect(note).toContain("`<!-- voice: Tarsk, man, young -->`");
+    expect(note).toContain("Never read or write `cast.json`.");
+    expect(note.indexOf(`${n - 1}. When a fight begins`)).toBeLessThan(note.indexOf(`${n}. Your replies are read aloud`));
+  }
+});
+
 // ---------- the Table's dice and the fight ----------
 
 

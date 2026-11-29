@@ -180,6 +180,10 @@ export type ClientMsg =
   | { type: "deleteCampaign"; folder: string }
   | { type: "setPictureSource"; source: PictureSource }
   | { type: "setVoice"; lang: VoiceLang; voice: string }
+  /** The players' voice for one character of the story; null gives it back to the Table's own choice. */
+  | { type: "setCharacterVoice"; key: string; lang: VoiceLang; voice: string | null }
+  /** Whether the story's characters speak in their own voices or everything is the narrator's. */
+  | { type: "setCharacterVoices"; on: boolean }
   /** Which Claude model plays the GM, from the next reply on. */
   | { type: "setModel"; model: string }
   /** Asks for the state of every account and key the Table uses. */
@@ -307,6 +311,19 @@ export interface VoicesInfo {
   chosen: { de: string; en: string };
   /** Characters the online voices have spoken this month and the monthly allowance; null when they are not set up. */
   online?: { used: number; limit: number } | null;
+  /** The characters of the running saga and their voices; null when no evening is open. */
+  cast?: CastEntry[] | null;
+  /** The voices characters can be given (online ones only), with labels such as "Klaus (male)". */
+  castOptions?: VoiceOption[];
+  /** False when every sentence is the narrator's. */
+  characterVoices?: boolean;
+}
+/** One character of the story who has spoken, and the voice it speaks each language with. */
+export interface CastEntry {
+  key: string;
+  name: string;
+  voices: { de?: string; en?: string };
+  byPlayers: { de?: boolean; en?: boolean };
 }
 
 /** Whether speech (talking and the GM's voice) can be used right now, and if not, why. */
@@ -348,8 +365,11 @@ export type ServerMsg =
   | { type: "roundText"; entries: RoundEntry[] }
   /** The Table is shutting down because Quit was pressed. */
   | { type: "bye" }
-  /** One sentence of GM narration to read aloud. Broadcast live only, never stored or replayed. */
-  | { type: "say"; gmId: string; seq: number; text: string; lang: "de" | "en" }
+  /**
+   * One sentence of GM narration to read aloud. Broadcast live only, never stored or replayed.
+   * `speaker` is the character who says it; `voice` is set only when that character has a voice of its own.
+   */
+  | { type: "say"; gmId: string; seq: number; text: string; lang: "de" | "en"; speaker?: string; voice?: string }
   | { type: "gmDelta"; id: string; text: string }
   | { type: "gmDone"; id: string; text: string }
   | { type: "busy"; busy: boolean }

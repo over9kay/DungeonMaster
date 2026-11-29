@@ -6,6 +6,7 @@ import { listGallery } from "./pictures/gallery.ts";
 import type { DescribeHeroArgs, PaintArgs, PictureOutcome } from "./tools/tableTools.ts";
 import { GROUP_LANE, type RoundEntry, type ChatItem, type ClientMsg, type Lane, type PictureSource, type PicturesInfo, type ServerMsg, type AccountsInfo, type SpeechInfo, type GmModelInfo, type VoiceLang, type VoicesInfo } from "../shared/protocol.ts";
 import { SpeechStream, type Utterance } from "./speechStream.ts";
+import { Cast, castOptions, normalizeName } from "./cast.ts";
 import { createCampaign, listCampaigns, setAsideCampaign } from "./campaigns.ts";
 import { EveningStore } from "./eveningStore.ts";
 import type { GmSkillSource } from "./skill.ts";
@@ -39,6 +40,8 @@ export interface TableDeps {
   rng?: Rng;
   /** The narrator voices on offer and the choice per language. Without it there is nothing to choose. */
   voices?: { info: () => VoicesInfo; choose: (lang: VoiceLang, id: string) => boolean };
+  /** The "Characters speak in their own voices" switch, remembered in settings.json. Without it the switch is on and not remembered. */
+  characterVoices?: { on: () => boolean; set: (on: boolean) => void };
   /** The Claude models that can play the GM and the one in use. Without it, settings.model is used. */
   models?: { info: () => GmModelInfo; choose: (id: string) => boolean; current: () => string | null; noteUsual?: (model: string) => boolean };
   /** The sign-ins and keys the Table uses. Keys go in through it and never come out. */
@@ -71,6 +74,8 @@ export interface TableDeps {
 
 type StartMsg = Extract<ClientMsg, { type: "startEvening" }>;
 const MAX_LANES = 6;
+/** Labels that are the narrator speaking, never a character of the story. */
+const NARRATOR_LABELS = new Set(["gm", "game master", "narrator", "erzahler", "erzahlerin"]);
 
 /**
  * Reacts to what the browser sends and keeps the one running evening.
@@ -96,8 +101,52 @@ export class Table {
     };
   }
 
+  /** Used when no switch is given (tests). */
+  private characterVoicesOn = true;
+
+  private characterVoices(): boolean {
+    return this.deps.characterVoices ? this.deps.characterVoices.on() : this.characterVoicesOn;
+  }
+
   private voices(): VoicesInfo | null {
-    return this.deps.voices?.info() ?? null;
+    const info = this.deps.voices?.info();
+    if (!info) return null;
+    return { ...info, cast: this.evening?.cast.entries() ?? null, castOptions: castOptions(this.onlineIds(info)), characterVoices: this.characterVoices() };
+  }
+
+  /** The online voices on offer, the only ones a character can be given. */
+  private onlineIds(info: VoicesInfo): string[] {
+    return info.options.filter((o) => o.online).map((o) => o.id);
+  }
+
+  /**
+   * The voice a character's sentence is spoken with, or null for the narrator: heroes and the
+   * GM are always the narrator, and so is everyone while the switch is off or nothing is on offer.
+   */
+  private characterVoice(e: Evening, speaker: string, lang: VoiceLang): { voice: string | null; changed: boolean } {
+    const info = this.deps.voices?.info();
+    if (!info || !this.characterVoices() || this.isNarratorOrHero(e, speaker)) return { voice: null, changed: false };
+    return e.cast.voiceFor(speaker, lang, this.onlineIds(info), info.chosen[lang]);
+  }
+
+  private isNarratorOrHero(e: Evening, name: string): boolean {
+    const key = normalizeName(name);
+    if (NARRATOR_LABELS.has(key)) return true;
+    // A hero is often named shorter or longer than in the party: "Grimdar" for "Grimdar Ironfist",
+    // "Bear of Valgard" for "Bear". Better the narrator reads a stranger than a hero gets a voice.
+    const first = (name: string) => name.split(" ")[0];
+    return [...e.lanes.map((l) => l.heroName ?? ""), ...e.party.heroes.map((h) => h.name)].some((h) => {
+      const hero = normalizeName(h);
+      return hero !== "" && (hero === key || first(hero) === key || first(key) === hero);
+    });
+  }
+
+  /** The narrator changed: a character holding that voice gets another one at once, so the panel is right. */
+  private recastAfterNarrator(lang: VoiceLang): void {
+    const e = this.evening;
+    const info = this.deps.voices?.info();
+    if (!e || !info) return;
+    for (const c of e.cast.entries()) if (c.voices[lang]) e.cast.voiceFor(c.name, lang, this.onlineIds(info), info.chosen[lang]);
   }
 
   /** Tells every window the current list of voices (it is only known once speech has warmed up). */
@@ -217,9 +266,19 @@ export class Table {
         return this.deleteCampaign(msg.folder);
       case "setVoice": {
         if (!this.deps.voices) return;
-        if ((msg.lang === "de" || msg.lang === "en") && typeof msg.voice === "string") this.deps.voices.choose(msg.lang, msg.voice);
-        else return;
+        if ((msg.lang === "de" || msg.lang === "en") && typeof msg.voice === "string") {
+          if (this.deps.voices.choose(msg.lang, msg.voice)) this.recastAfterNarrator(msg.lang);
+        } else return;
         // Answered either way, so a refused choice puts the window's menu back.
+        this.announceVoices();
+        return;
+      }
+      case "setCharacterVoice":
+        return this.setCharacterVoice(msg);
+      case "setCharacterVoices": {
+        if (typeof msg.on !== "boolean") return;
+        if (this.deps.characterVoices) this.deps.characterVoices.set(msg.on);
+        else this.characterVoicesOn = msg.on;
         this.announceVoices();
         return;
       }
@@ -248,6 +307,26 @@ export class Table {
         return;
       }
     }
+  }
+
+  /** The players chose a character's voice, or Automatic (null). Anything else from the browser is ignored. */
+  private setCharacterVoice(msg: Extract<ClientMsg, { type: "setCharacterVoice" }>): void {
+    const e = this.evening;
+    const info = this.deps.voices?.info();
+    if (!e || !info) return;
+    const { key, lang, voice } = msg;
+    const entry = typeof key === "string" ? e.cast.get(key) : undefined;
+    if (entry && (lang === "de" || lang === "en")) {
+      const offered = this.onlineIds(info);
+      if (voice === null) {
+        // Automatic: the Table chooses again at once, so the menu shows the new voice.
+        if (e.cast.set(key, lang, null)) e.cast.voiceFor(entry.name, lang, offered, info.chosen[lang]);
+      } else if (typeof voice === "string" && voice !== info.chosen[lang] && castOptions(offered).some((o) => o.id === voice && o.lang === lang)) {
+        e.cast.set(key, lang, voice);
+      }
+    }
+    // Answered either way, so a refused choice puts the window's menu back.
+    this.announceVoices();
   }
 
   onPartyFileChanged(): void {
@@ -441,7 +520,9 @@ export class Table {
       // A new evening starts with nothing to go back to: the copies of the last one are cleared away.
       if (!saved) fs.rmSync(historyDir(this.deps, folder), { recursive: true, force: true });
       store.begin(lanes, saved);
-      evening = { folder, dir, lanes, party, store, gm, partial: new Map(), streams: new Map(), lang: "en", saySeq: 0, painting: Promise.resolve(), picturesThisTurn: 0, picturesThisEvening: 0, finePicturesThisEvening: 0, map: null, mapVersion: 0, mapsThisTurn: 0, toldDrawn: saved ? null : false, canPaint, board };
+      // The characters' voices. Read here, not with the other files: going back leaves them as they are.
+      const cast = Cast.load(dir);
+      evening = { folder, dir, lanes, party, store, gm, partial: new Map(), streams: new Map(), lang: "en", cast, saySeq: 0, painting: Promise.resolve(), picturesThisTurn: 0, picturesThisEvening: 0, finePicturesThisEvening: 0, map: null, mapVersion: 0, mapsThisTurn: 0, toldDrawn: saved ? null : false, canPaint, board };
       evening.map = restoreMap(evening);
       holder.evening = evening;
     } catch (err) {
@@ -471,11 +552,18 @@ export class Table {
 
   private wireGm(e: Evening): void {
     const { broadcast } = this.deps;
-    const say = (gmId: string, utterances: Utterance[]) => {
+    const say = (gmId: string, stream: SpeechStream, utterances: Utterance[]) => {
+      // A hint comes before the character's first words, so it is taken first.
+      let castChanged = false;
+      for (const hint of stream.takeHints()) if (!this.isNarratorOrHero(e, hint.name)) castChanged = e.cast.hint(hint) || castChanged;
       for (const u of utterances) {
         e.lang = u.lang;
-        broadcast({ type: "say", gmId, seq: ++e.saySeq, text: u.text, lang: u.lang });
+        // The voice is looked up now, so a narrator chosen a moment ago is never a character's voice.
+        const cast = u.speaker ? this.characterVoice(e, u.speaker, u.lang) : { voice: null, changed: false };
+        castChanged ||= cast.changed;
+        broadcast({ type: "say", gmId, seq: ++e.saySeq, text: u.text, lang: u.lang, ...(u.speaker ? { speaker: u.speaker } : {}), ...(cast.voice ? { voice: cast.voice } : {}) });
       }
+      if (castChanged) this.announceVoices();
     };
     const streamFor = (id: string) => {
       let stream = e.streams.get(id);
@@ -487,7 +575,8 @@ export class Table {
       e.partial.set(id, full);
       e.store.upsertGm(id, full, false);
       broadcast({ type: "gmDelta", id, text });
-      say(id, streamFor(id).push(text));
+      const stream = streamFor(id);
+      say(id, stream, stream.push(text));
     });
     e.gm.on("done", (id, text) => {
       // A message that never streamed is fed to the voice whole; otherwise only its tail is left.
@@ -498,7 +587,7 @@ export class Table {
       e.partial.delete(id);
       e.store.upsertGm(id, text, true);
       broadcast({ type: "gmDone", id, text });
-      say(id, rest);
+      say(id, stream, rest);
     });
     e.gm.on("busy", (busy) => {
       if (busy) e.picturesThisTurn = e.mapsThisTurn = 0;

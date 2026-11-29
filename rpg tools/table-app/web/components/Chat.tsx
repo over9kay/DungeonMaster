@@ -1,16 +1,16 @@
 import DOMPurify from "dompurify";
 import type { ComponentChildren } from "preact";
-import { marked } from "marked";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { ChatItem } from "../../shared/protocol.ts";
 import { pointFor } from "../../shared/goBack.ts";
 import { secretRollText } from "../dice.ts";
+import { gmHtml } from "../markdown.ts";
 import type { UiState } from "../store.ts";
 import { GoBack } from "./GoBack.tsx";
 import { RollCard } from "./RollCard.tsx";
 
 function renderMarkdown(text: string): string {
-  return DOMPurify.sanitize(marked.parse(text, { async: false, breaks: true, gfm: true }) as string);
+  return DOMPurify.sanitize(gmHtml(text));
 }
 
 function GmMessage({ item, back }: { item: Extract<ChatItem, { kind: "gm" }>; back?: ComponentChildren }) {

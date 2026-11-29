@@ -60,6 +60,7 @@ test("the campaign's record is copied and put back exactly, with the map of that
     "looks.json": "{}",
     "table-state.json": "STATE",
     "undone.md": "old log",
+    "cast.json": '{"version":1,"characters":{}}',
     "pictures/2026-11-28/map.svg": "<svg>before</svg>",
     "pictures/2026-11-28/map.json": '{"title":"before"}',
     "pictures/2026-11-28/painting.jpg": "JPG",
@@ -77,6 +78,7 @@ test("the campaign's record is copied and put back exactly, with the map of that
   fs.writeFileSync(path.join(dir, "pictures/2026-11-28/map.svg"), "<svg>after</svg>");
   fs.writeFileSync(path.join(dir, "table-state.json"), "NEWER STATE");
   fs.appendFileSync(path.join(dir, "undone.md"), " + entry");
+  fs.writeFileSync(path.join(dir, "cast.json"), "PICKED LATER");
 
   restoreCampaign(dir, snap);
   expect(read(dir, "party.md")).toBe("Lifeblood 12");
@@ -86,6 +88,8 @@ test("the campaign's record is copied and put back exactly, with the map of that
   // Never touched by going back: the Table's own state, the undo log, paintings, transcripts.
   expect(read(dir, "table-state.json")).toBe("NEWER STATE");
   expect(read(dir, "undone.md")).toBe("old log + entry");
+  // The voices the players picked outlast going back.
+  expect(read(dir, "cast.json")).toBe("PICKED LATER");
   expect(read(dir, "pictures/2026-11-28/painting.jpg")).toBe("JPG");
   expect(read(dir, "transcripts/t.md")).toBe("T");
   expect(fs.existsSync(path.join(dir, "..", "outside.txt"))).toBe(false);
@@ -106,6 +110,35 @@ test("what was undone is written into the campaign folder, entry after entry", (
   expect(text).toContain("**Bear:** I burn the temple down.\n\n**GM:**\nIt burns.\n\n![fire](pictures/2026-11-28/fire.jpg)\n\n> Stopped.");
   expect(text).toContain("Went back to the start of the evening.");
   expect(text).toContain("1 message undone, 0 kept.");
+});
+
+test("the GM's voice hints never show in the note of where the table went back to", () => {
+  const dir = campaign({ "party.md": "x" });
+  logUndone(dir, { at: new Date(2026, 10, 28, 21, 4), backTo: gm("g1", '<!-- voice: Tarsk, man, young -->\n**Tarsk:** "Turn back!" <!-- unfinished'), kept: 1, undone: [], filesAside: "x" });
+  expect(read(dir, "undone.md")).toContain(`Went back to the GM's message "**Tarsk:** "Turn back!"".`);
+  expect(read(dir, "undone.md")).not.toContain("voice:");
+});
+
+test("a cast.json named in an older copy is not put back", () => {
+  const dir = campaign({ "party.md": "x" });
+  const snap = fs.mkdtempSync(path.join(os.tmpdir(), "history-store-"));
+  fs.writeFileSync(path.join(snap, "party.md"), "x");
+  fs.writeFileSync(path.join(snap, "cast.json"), "OLD");
+  fs.writeFileSync(path.join(snap, "record-files.json"), JSON.stringify({ record: ["party.md", "cast.json"], extras: [] }));
+  fs.writeFileSync(path.join(dir, "cast.json"), "NOW");
+  restoreCampaign(dir, snap);
+  expect(read(dir, "cast.json")).toBe("NOW");
+});
+
+test("a damaged cast set aside after a copy was made survives going back to it", () => {
+  const dir = campaign({ "party.md": "x" });
+  const snap = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "history-store-")), "point-1");
+  snapshotCampaign(dir, snap);
+  fs.writeFileSync(path.join(dir, "cast.broken-2026-11-29T20-00-00-000Z.json"), "OLD PICKS");
+  snapshotCampaign(dir, `${snap}-later`);
+  expect(fs.existsSync(path.join(`${snap}-later`, "cast.broken-2026-11-29T20-00-00-000Z.json"))).toBe(false);
+  restoreCampaign(dir, snap);
+  expect(read(dir, "cast.broken-2026-11-29T20-00-00-000Z.json")).toBe("OLD PICKS");
 });
 
 test("the points survive leaving and resuming, and going back cuts the chat and drops later points", () => {
