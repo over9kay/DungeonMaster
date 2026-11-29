@@ -145,3 +145,12 @@ test("peer packages npm installed but the installer does not ship are not listed
   expect(text).not.toContain("peer-only");
   expect(text).not.toContain("Peer licence text");
 });
+
+test("the background sounds' makers are listed when the sounds are there", () => {
+  expect(buildNotices(app)).not.toContain("Background sounds");
+  put("web/public/ambience/CREDITS.txt", "tavern.ogg  \"Tavern\" by someone\n");
+  const text = buildNotices(app);
+  expect(text).toContain("Background sounds (Freesound, CC0)");
+  expect(text).toContain("Licence: Creative Commons 0 (public domain)");
+  expect(text).toContain('tavern.ogg  "Tavern" by someone');
+});

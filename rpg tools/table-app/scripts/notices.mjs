@@ -151,6 +151,18 @@ export function buildNotices(appDir) {
     ),
   );
 
+  // The background sounds: public domain, but their makers are named all the same.
+  const credits = path.join(appDir, "web", "public", "ambience", "CREDITS.txt");
+  if (fs.existsSync(credits)) {
+    parts.push(
+      section(
+        "Background sounds (Freesound, CC0)",
+        ["Licence: Creative Commons 0 (public domain), https://creativecommons.org/publicdomain/zero/1.0/"],
+        [{ name: "CREDITS.txt", text: fs.readFileSync(credits, "utf8").trim() }],
+      ),
+    );
+  }
+
   for (const p of shippedPackages(appDir)) {
     const lines = [`Licence: ${p.licence}`];
     if (p.name === CLAUDE_EXE_PACKAGE) {
