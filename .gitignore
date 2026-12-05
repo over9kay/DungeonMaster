@@ -35,9 +35,9 @@ trials/out/
 venv/
 __pycache__/
 *.py[cod]
-# Downloaded voice models (large, re-downloadable)
+# Downloaded voice models (large, re-downloadable; their small .onnx.json
+# descriptions are kept)
 *.onnx
-*.onnx.json
 
 # ---------------------------------------------------------------------------
 # Secrets, keys and personal settings: never commit these
@@ -58,6 +58,8 @@ quit.flag
 table-state.previous-*.json
 *.tmp
 *.bak
+# Code-history bundles made by the Table's backups
+*.bundle
 *.log
 npm-debug.log*
 .superpowers/
