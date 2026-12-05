@@ -1,0 +1,434 @@
+// Types shared by the server and the browser window.
+import type { SceneId } from "./ambience.ts";
+
+export interface Stat {
+  current: number;
+  max: number;
+}
+
+export interface Hero {
+  /** Short name, e.g. "Bear" (heading text before " of ", or the whole heading). */
+  name: string;
+  /** Full heading without the player note, e.g. "Bear of Valgard". */
+  title: string;
+  /** From "(player: X)" in the heading. */
+  player: string | null;
+  /** "Attributes" -> "Strength 3 Agility 1 ..." */
+  fields: Record<string, string>;
+  lifeblood: Stat | null;
+  heroPoints: Stat | null;
+  /** From "Attributes: Strength 3 Agility 1 Mind 0 Appeal 0", in sheet order. Missing when the sheet has no such line (or only blanks). */
+  attributes?: SheetValue[];
+  /** From "Combat: Initiative 0 Melee 3 Ranged 0 Defence 1", in sheet order. */
+  combat?: SheetValue[];
+  /** From "Careers: Barbarian 2, Hunter 1, Mercenary 1", in sheet order. */
+  careers?: SheetValue[];
+  /** The block's original markdown. */
+  raw: string;
+}
+
+/** One named number on a hero's sheet: "Strength" 3, "Melee" 3, "Hunter" 1. */
+export interface SheetValue {
+  name: string;
+  value: number;
+}
+
+/**
+ * Which attribute goes with which combat ability, as the GM skill says: priority is 2d6 + mind + initiative;
+ * an attack is 2d6 + agility + melee or ranged, and strength may replace agility for brawling, grappling or an
+ * all-power blow. Defence is not rolled (the attacker subtracts it), so it has no entry.
+ */
+export const COMBAT_ROLLS: readonly { attribute: string; ability: string; note?: string }[] = [
+  { attribute: "Mind", ability: "Initiative" },
+  { attribute: "Agility", ability: "Melee" },
+  { attribute: "Strength", ability: "Melee", note: "brawling, grappling or an all-power blow" },
+  { attribute: "Agility", ability: "Ranged" },
+];
+
+export interface Party {
+  tableRules: string;
+  heroes: Hero[];
+  companions: { title: string; raw: string }[];
+}
+
+export interface Lane {
+  id: number;
+  label: string;
+  heroName: string | null;
+  playerName: string | null;
+}
+
+/** The lane of the whole table speaking as one: what was said into the group microphone or typed for everyone. */
+export const GROUP_LANE = { id: 0, label: "Everyone" } as const;
+
+export interface CampaignInfo {
+  folder: string;
+  saga: string;
+  heroes: string[];
+  hasSavedEvening: boolean;
+}
+
+export interface RoundEntry {
+  laneId: number;
+  label: string;
+  text: string;
+  /** The Table's dice this player rolled for this round. Attached by the server only; anything the browser sends here is ignored. */
+  rolls?: TableRoll[];
+}
+
+// ---- dice ----
+export type DamageDie = "d3" | "d6" | "d6H" | "d6L";
+/** What a player's dice button asks for. The server rolls; dice never come from the browser. */
+export type RollRequest =
+  /**
+   * extra: whole number -3..3 (+n bonus dice, -n penalty dice); modifier: whole number -10..15.
+   * sheet: the hero's sheet values the player picked (an attribute plus a combat ability from COMBAT_ROLLS, or plus a
+   * career). The server checks the names against the hero's sheet and then labels the roll
+   * "Task Roll: Strength + Melee, +6"; names not on the sheet are left out of the label. The modifier is still the one sent.
+   */
+  | { kind: "task"; extra: number; modifier: number; sheet?: { attribute: string; with: string } }
+  /** modifier: whole number -10..15. */
+  | { kind: "damage"; die: DamageDie; modifier: number };
+
+/** One roll of the Table's dice: a player's dice button, or the GM's roll_dice. */
+export interface TableRoll {
+  id: string;
+  /** null = the GM. */
+  laneId: number | null;
+  /** The lane's label ("Bear"), or "GM". */
+  who: string;
+  kind: "task" | "damage" | "gm";
+  /** "Task Roll, 1 bonus die" | "Damage d6H" | the GM's `for` text ("" if none). */
+  label: string;
+  /** Every die rolled (d3: the d6 rolled). */
+  dice: number[];
+  /** The dice that count (d3: [ceil(d6/2)]). */
+  kept: number[];
+  modifier: number;
+  total: number;
+  /** Only when exactly two d6 are kept and they are 6+6 / 1+1. */
+  natural?: 12 | 2;
+  /** "3d6 (2,5,6) keep highest 2 = 11 +2 = 13" (the style of rollDice().text). */
+  text: string;
+  /** ISO time. */
+  at: string;
+  /**
+   * A roll the GM made in secret (roll_dice with secret: true). Only the GM knows the result: the roll that reaches the
+   * windows, the saved evening and the transcripts has label "", dice [], kept [], modifier 0, total 0, text "" and no
+   * natural. Show it as "The GM rolled in secret", without numbers.
+   */
+  secret?: true;
+}
+
+// ---- fight ----
+export type FoeKind = "rabble" | "tough" | "villain";
+export interface Foe {
+  /** Made by the server from the name: "goblins", "goblins-2". */
+  id: string;
+  /** Shown; duplicate names are numbered by the server: "Goblin 2". */
+  name: string;
+  kind: FoeKind;
+  /** Rabble: how many are still standing (0..start). */
+  count?: number;
+  /** Rabble: how many there were. */
+  start?: number;
+  /** Toughs and villains (current 0..max). */
+  lifeblood?: Stat;
+  /** At most 6, each at most 24 characters. */
+  conditions: string[];
+}
+export interface Fight {
+  round: number;
+  turn: string | null;
+  order: string[];
+  foes: Foe[];
+}
+/** Everything in fight.json. Hero conditions live outside the fight and survive end_fight. */
+export interface Board {
+  fight: Fight | null;
+  /** Key: the hero's or companion's name as in party.md. */
+  heroConditions: Record<string, string[]>;
+}
+export type FightClick =
+  | { op: "foeLifeblood"; foeId: string; delta: 1 | -1 }
+  | { op: "rabble"; foeId: string; delta: 1 | -1 }
+  | { op: "condition"; target: { foeId: string } | { hero: string }; condition: string; on: boolean }
+  | { op: "nextTurn" };
+
+export type ChatItem =
+  | { kind: "gm"; id: string; text: string; done: boolean }
+  | { kind: "players"; id: string; entries: RoundEntry[] }
+  | { kind: "notice"; id: string; level: "info" | "error"; text: string }
+  /** A painted picture. url is served by the Table from the campaign's pictures folder. */
+  | { kind: "picture"; id: string; url: string; caption: string }
+  /** A roll the GM made with roll_dice, shown to everyone (a secret one only as "The GM rolled in secret", see TableRoll.secret). */
+  | { kind: "roll"; id: string; roll: TableRoll };
+
+export type ClientMsg =
+  | { type: "hello" }
+  | {
+      type: "startEvening";
+      folder: string | null;
+      newSaga: string | null;
+      copyHeroesFrom: string | null;
+      heroes: string[];
+      newPlayers: string[];
+      resume: boolean;
+    }
+  | { type: "sendRound"; entries: RoundEntry[] }
+  | { type: "stopGm" }
+  /** Sends a campaign's folder to the recycle bin. The window asks "are you sure?" first. */
+  | { type: "deleteCampaign"; folder: string }
+  | { type: "setPictureSource"; source: PictureSource }
+  | { type: "setVoice"; lang: VoiceLang; voice: string }
+  /** The players' voice for one character of the story; null gives it back to the Table's own choice. */
+  | { type: "setCharacterVoice"; key: string; lang: VoiceLang; voice: string | null }
+  /** Whether the story's characters speak in their own voices or everything is the narrator's. */
+  | { type: "setCharacterVoices"; on: boolean }
+  /** The players pick the background sound (shared by every window); null for silence. Checked with isSceneId. */
+  | { type: "setScene"; scene: string | null }
+  /** Which Claude model plays the GM, from the next reply on. */
+  | { type: "setModel"; model: string }
+  /** Asks for the state of every account and key the Table uses. */
+  | { type: "getAccounts" }
+  /** Stores a key on this PC. The value travels only from the window to the Table, never back. */
+  | { type: "saveKey"; service: "cloudflare"; accountId: string; token: string }
+  | { type: "saveKey"; service: "azure"; key: string; region: string }
+  | { type: "removeKey"; service: KeyService }
+  | { type: "endEvening" }
+  /** Goes back to the point of this chat message: everything after it is undone. */
+  | { type: "goBack"; itemId: string }
+  /** Stops the whole Table: every window says goodbye and the program ends. */
+  | { type: "quit" }
+  /** Speech or pictures on this PC: install from the internet, or remove. */
+  | { type: "installAddon"; id: AddonInfo["id"] }
+  | { type: "removeAddon"; id: AddonInfo["id"] }
+  /** The welcome on a new PC: choosing the campaigns folder (suggested, picked in a dialog, typed in the browser, or looked for again). */
+  | { type: "welcomeFolder"; choice: "suggested" }
+  | { type: "welcomeFolder"; choice: "pick" }
+  | { type: "welcomeFolder"; choice: "typed"; folder: string }
+  | { type: "welcomeFolder"; choice: "retry" }
+  | { type: "welcomeStep"; step: "folder" | "claude" | "addons" | "done" }
+  /** Signing this PC in to Claude from the window. */
+  | { type: "claudeSignIn"; action: "check" | "start" | "cancel" }
+  | { type: "claudeSignIn"; action: "code"; code: string }
+  /** Puts the end of the Table's log on the clipboard (the window only), to send to whoever helps. */
+  | { type: "copyLog" }
+  /** Makes a backup now, also when the last one is less than an hour old. Answered with backupDone to this window only. */
+  | { type: "backupNow" }
+  /** A player's dice button: the server rolls, shows it and sends it to the GM with the round. */
+  | { type: "roll"; laneId: number; request: RollRequest }
+  /** The ✕ on a roll still waiting in a player's box: takes it back. Only that lane's waiting rolls; the GM is never told. */
+  | { type: "dropRoll"; laneId: number; rollId: string }
+  /** A +/- on a player's box: changes that hero's Lifeblood or Hero Points in party.md. */
+  | { type: "heroStat"; laneId: number; stat: "lifeblood" | "heroPoints"; delta: 1 | -1 }
+  /** A click on the fight overview. */
+  | { type: "fightClick"; click: FightClick };
+
+/**
+ * Where pictures come from: Cloudflare, this PC, ChatGPT, Cloudflare first with the others as
+ * helpers ("auto"), or "claude": the GM draws them itself from basic shapes.
+ */
+export type PictureSource = "auto" | "cloudflare" | "cloudflareFine" | "local" | "chatgpt" | "claude";
+
+/** A picture, map or drawing made on an earlier evening of this campaign. */
+export interface GalleryItem {
+  url: string;
+  caption: string;
+}
+
+export type KeyService = "cloudflare" | "azure";
+/** How one account or key stands: fine, missing, refused, or not known (no answer). */
+export type AccountState = "ok" | "missing" | "bad" | "unknown";
+export interface AccountLine {
+  state: AccountState;
+  /** One plain sentence for the window. Never holds a key. */
+  detail: string;
+}
+/** Speech or pictures on this PC, installed from the window (or by hand, the old way). */
+export interface AddonInfo {
+  id: "speech" | "pictures";
+  label: string;
+  size: string;
+  status: "missing" | "installing" | "installed" | "failed";
+  /** "addon": installed from the window and removable there; "program": made by hand. */
+  where: "addon" | "program" | null;
+  /** Null when it can be installed on this PC, otherwise why not. */
+  unavailable: string | null;
+  /** While installing: the step under way. */
+  step: string | null;
+  /** After a failed install: what went wrong. */
+  error: string | null;
+  /** The terms of what the install downloads, shown before Install (each from its original source). */
+  licences: AddonLicence[];
+}
+/** One downloaded part and its licence, in a plain sentence with a link to the licence itself. */
+export interface AddonLicence {
+  part: string;
+  terms: string;
+  url: string;
+}
+/** Every sign-in and key the Table uses. Keys themselves are never part of it. */
+export interface AccountsInfo {
+  claude: AccountLine;
+  chatgpt: AccountLine;
+  cloudflare: AccountLine;
+  azure: AccountLine & { used?: number; limit?: number };
+  thisPc: { pictures: boolean; speech: boolean };
+  /** What the last save or removal did. */
+  said?: { ok: boolean; text: string } | null;
+}
+/** The current choice, and which of the two painters can be used at all. */
+export interface PicturesInfo {
+  source: PictureSource;
+  cloudflare: boolean;
+  local: boolean;
+  /** The slow, best painter on this PC's ChatGPT sign-in. */
+  chatgpt?: boolean;
+}
+
+/** One Claude model that can play the Game Master. */
+export interface GmModelOption {
+  id: string;
+  label: string;
+  note: string;
+}
+/** The models on offer and the one in use. */
+export interface GmModelInfo {
+  options: GmModelOption[];
+  chosen: string;
+}
+
+export type VoiceLang = "de" | "en";
+/** One narrator voice the players can choose. */
+export interface VoiceOption {
+  id: string;
+  label: string;
+  lang: VoiceLang;
+  /** True for a voice that is made over the internet (Microsoft Azure) instead of on this PC. */
+  online?: true;
+}
+/** The voices on offer and the one chosen for each language. */
+export interface VoicesInfo {
+  options: VoiceOption[];
+  chosen: { de: string; en: string };
+  /** Characters the online voices have spoken this month and the monthly allowance; null when they are not set up. */
+  online?: { used: number; limit: number } | null;
+  /** The characters of the running saga and their voices; null when no evening is open. */
+  cast?: CastEntry[] | null;
+  /** The voices characters can be given (online ones only), with labels such as "Klaus (male)". */
+  castOptions?: VoiceOption[];
+  /** False when every sentence is the narrator's. */
+  characterVoices?: boolean;
+}
+/** One character of the story who has spoken, and the voice it speaks each language with. */
+export interface CastEntry {
+  key: string;
+  name: string;
+  voices: { de?: string; en?: string };
+  byPlayers: { de?: boolean; en?: boolean };
+}
+
+/** Whether speech (talking and the GM's voice) can be used right now, and if not, why. */
+export interface SpeechInfo {
+  status: "off" | "loading" | "ready" | "failed";
+  reason: string;
+}
+
+export type ServerMsg =
+  | { type: "campaigns"; campaigns: CampaignInfo[]; settings: { sendImmediately: boolean }; speech: SpeechInfo; pictures: PicturesInfo | null; voices: VoicesInfo | null; model: GmModelInfo | null }
+  | {
+      type: "evening";
+      folder: string;
+      saga: string;
+      lanes: Lane[];
+      chat: ChatItem[];
+      party: Party;
+      busy: boolean;
+      speech: SpeechInfo;
+      pictures: PicturesInfo | null;
+      voices: VoicesInfo | null;
+      model: GmModelInfo | null;
+      /** Pictures of earlier evenings, oldest first. */
+      gallery?: GalleryItem[];
+      /** The points the table can go back to: the chat's length at the end of each finished GM turn. */
+      points?: number[];
+      /** Every lane's dice rolls that have not been sent to the GM yet. */
+      pendingRolls?: TableRoll[];
+      /** The fight on screen and the heroes' conditions. */
+      board?: Board;
+      /** The background sound now, or null for silence. */
+      scene?: SceneId | null;
+    }
+  | { type: "speech"; speech: SpeechInfo }
+  | { type: "pictures"; pictures: PicturesInfo | null }
+  | { type: "voices"; voices: VoicesInfo | null }
+  | { type: "model"; model: GmModelInfo | null }
+  | { type: "accounts"; accounts: AccountsInfo }
+  | { type: "points"; points: number[] }
+  /** After going back to before a players' message: their words are put back into their boxes. */
+  | { type: "roundText"; entries: RoundEntry[] }
+  /** The Table is shutting down because Quit was pressed. */
+  | { type: "bye" }
+  /**
+   * One sentence of GM narration to read aloud. Broadcast live only, never stored or replayed.
+   * `speaker` is the character who says it; `voice` is set only when that character has a voice of its own.
+   */
+  | { type: "say"; gmId: string; seq: number; text: string; lang: "de" | "en"; speaker?: string; voice?: string }
+  | { type: "gmDelta"; id: string; text: string }
+  | { type: "gmDone"; id: string; text: string }
+  | { type: "busy"; busy: boolean }
+  | { type: "party"; party: Party; lanes: Lane[] }
+  /** Replace the chat item with this id (a map that was redrawn); add it if it is not there. */
+  | { type: "itemUpdate"; item: ChatItem }
+  /** "Append this chat item", whatever its kind. */
+  | { type: "notice"; item: ChatItem }
+  | { type: "addons"; addons: AddonInfo[] }
+  /** Null when no welcome is pending. */
+  | { type: "welcome"; welcome: WelcomeInfo | null }
+  | { type: "signIn"; signIn: SignInInfo }
+  /** The answer to "Copy log", for the window that asked. */
+  | { type: "logCopied"; text: string }
+  /** Where backups go and when the last one was made: on connecting and after every backup. */
+  | { type: "backups"; backups: BackupInfo }
+  /** The answer to "Back up now", for the window that asked: where it went, or why not. */
+  | { type: "backupDone"; text: string }
+  /** All lanes' rolls not yet sent, after every change. */
+  | { type: "pendingRolls"; rolls: TableRoll[] }
+  /** After every change to the fight (a GM tool or a click). */
+  | { type: "board"; board: Board }
+  /** The background sound changed (set by the GM or the players); null for silence. */
+  | { type: "scene"; scene: SceneId | null };
+
+/** The automatic backups: their folder, and the newest backup's time (ISO), or null when there is none yet. */
+export interface BackupInfo {
+  folder: string;
+  last: string | null;
+}
+
+/** The welcome shown on a new PC's first start (or when the campaigns folder cannot be found). */
+export interface WelcomeInfo {
+  step: "folder" | "claude" | "addons";
+  /** The campaigns folder was chosen before but cannot be found (a drive not plugged in). */
+  repair: boolean;
+  /** The folder chosen in this welcome, once there is one (in repair mode: the folder that is missing). */
+  chosen: string | null;
+  /** The folder offered: Documents\Lemuria Table. */
+  suggested: string;
+  /** True when a folder dialog can be opened (the Table's own window); false in the browser (the path is typed). */
+  canPick: boolean;
+  /** The sagas found in the chosen folder. */
+  sagas: string[];
+  /** Why the last choice was refused, in a sentence. */
+  problem: string | null;
+  /** A folder dialog is open or a choice is being checked. */
+  busy: boolean;
+}
+
+/** Whether this PC is signed in to Claude, and a sign-in under way. */
+export interface SignInInfo {
+  state: "checking" | "ok" | "missing" | "bad" | "unknown" | "signingIn" | "failed";
+  detail: string;
+  /** While signing in: the sign-in page, as a fallback link when the browser did not open by itself. */
+  url: string | null;
+}

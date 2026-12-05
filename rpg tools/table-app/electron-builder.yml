@@ -1,0 +1,40 @@
+# How Setup.exe is made (npm run dist). See rpg tools\docs\DEVELOPING.md.
+appId: app.lemuria.table
+productName: The Lemuria Table
+directories:
+  output: dist-installer
+  buildResources: build-resources
+# Plain files, not an archive: claude.exe, uv.exe and the Python helpers must be real files on disk.
+asar: false
+# An allow-list: only these files of the program go into the installer (plus the packages it needs, minus Codex).
+files:
+  - package.json
+  - build/*.mjs
+  - dist/**/*
+  - gm-skill/SKILL.md
+  - THIRD-PARTY-NOTICES.txt
+  - tools/uv.exe
+  - speech/service.py
+  - speech/speech.py
+  - speech/requirements.txt
+  - speech/voices/*.onnx.json
+  - pictures-local/*.py
+  - pictures-local/requirements.txt
+  - "!node_modules/@openai/**"
+win:
+  target:
+    - target: nsis
+      arch: [x64]
+  icon: build-resources/icon.png
+nsis:
+  # One click, for this Windows user only: no admin prompt, no choices to get wrong.
+  oneClick: true
+  perMachine: false
+  createDesktopShortcut: always
+  createStartMenuShortcut: true
+  shortcutName: The Lemuria Table
+  # Sagas, settings and keys stay when the Table is removed.
+  deleteAppDataOnUninstall: false
+  runAfterFinish: true
+  artifactName: "The Lemuria Table Setup ${version}.${ext}"
+  include: build-resources/installer.nsh

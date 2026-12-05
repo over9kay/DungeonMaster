@@ -1,0 +1,99 @@
+import type http from "node:http";
+import path from "node:path";
+import { WebSocket, WebSocketServer } from "ws";
+import type { ClientMsg, ServerMsg } from "../../shared/protocol.ts";
+import type { AddonManager } from "../addons/manager.ts";
+import type { BackupResult } from "../backup.ts";
+import type { ClaudeSignIn } from "../claudeSignIn.ts";
+import { copyLog } from "../logTail.ts";
+import { isLocalHost, isLocalOrigin } from "../origin.ts";
+import type { AppPaths, readConfigStatus } from "../paths.ts";
+import type { Table } from "../table.ts";
+import { damagedConfigNotice, type Welcome } from "../welcome.ts";
+
+export interface SocketDeps {
+  /** The open windows; owned by the caller, which broadcasts to them and closes them at shutdown. */
+  sockets: Set<WebSocket>;
+  /** The port the server listens on; known only once it listens. */
+  port: () => number;
+  /** An object, because the welcome may still change `paths.campaigns`. */
+  paths: AppPaths;
+  configStatus: ReturnType<typeof readConfigStatus>;
+  welcome: Welcome;
+  signIn: ClaudeSignIn;
+  table: Table;
+  addons: AddonManager;
+  backupInfo: () => { folder: string; last: string | null };
+  runBackup: (force: boolean) => Promise<BackupResult>;
+  broadcast: (msg: ServerMsg) => void;
+  copyText?: (text: string) => void;
+}
+
+/** The windows' WebSocket at /ws: what a new window is told first, and where each message goes. */
+export function attachSockets(server: http.Server, deps: SocketDeps): void {
+  const { sockets, port, paths, configStatus, welcome, signIn, table, addons, backupInfo, runBackup, broadcast, copyText } = deps;
+  const wss = new WebSocketServer({ noServer: true });
+  server.on("upgrade", (req, socket, head) => {
+    const ok = req.url === "/ws" && isLocalHost(req.headers.host, port()) && isLocalOrigin(req.headers.origin, port());
+    if (!ok) return void socket.destroy();
+    wss.handleUpgrade(req, socket, head, (ws) => wss.emit("connection", ws, req));
+  });
+
+  // Messages are handled one at a time so two quick clicks cannot overlap.
+  let queue: Promise<void> = Promise.resolve();
+  wss.on("connection", (ws) => {
+    sockets.add(ws);
+    // The welcome comes first, so the start page never flashes before it.
+    ws.send(JSON.stringify({ type: "welcome", welcome: welcome.info() } satisfies ServerMsg));
+    ws.send(JSON.stringify({ type: "signIn", signIn: signIn.info() } satisfies ServerMsg));
+    ws.send(JSON.stringify(table.snapshot()));
+    // A config.json that cannot be read: the Table plays from where it would look anyway, and says so.
+    if (configStatus === "damaged") {
+      ws.send(JSON.stringify({ type: "notice", item: { kind: "notice", id: `damaged-${Date.now()}`, level: "error", text: damagedConfigNotice(paths.campaigns) } } satisfies ServerMsg));
+    }
+    ws.send(JSON.stringify({ type: "addons", addons: addons.info() } satisfies ServerMsg));
+    ws.send(JSON.stringify({ type: "backups", backups: backupInfo() } satisfies ServerMsg));
+    ws.on("close", () => sockets.delete(ws));
+    ws.on("message", (data) => {
+      let msg: ClientMsg;
+      try {
+        msg = JSON.parse(String(data));
+      } catch {
+        return;
+      }
+      if (!msg || typeof msg.type !== "string") return;
+      // Installing takes many minutes and never blocks the table.
+      if (msg.type === "installAddon") return void addons.install(msg.id);
+      if (msg.type === "removeAddon") {
+        if (!addons.remove(msg.id)) table.tell("That cannot be removed here right now.");
+        return;
+      }
+      if (msg.type === "getAccounts") broadcast({ type: "addons", addons: addons.info() });
+      if (msg.type === "welcomeFolder" || msg.type === "welcomeStep") return void welcome.handle(msg);
+      if (msg.type === "claudeSignIn") {
+        if (msg.action === "check") void signIn.check();
+        else if (msg.action === "start") signIn.start();
+        else if (msg.action === "cancel") signIn.cancel();
+        else if (msg.action === "code") signIn.sendCode(msg.code);
+        return;
+      }
+      // The log stays on this PC; this button is the only way it leaves, by the player's own paste.
+      // The answer goes only to the window that asked, and is shown in the Accounts page where the button is.
+      if (msg.type === "copyLog") return void ws.send(JSON.stringify({ type: "logCopied", text: copyLog(path.join(paths.appData, "logs", "table.log"), copyText) } satisfies ServerMsg));
+      // "Back up now": answered to this window only, like Copy log. Not before the campaigns folder is settled.
+      if (msg.type === "backupNow") {
+        const answer = (text: string) => ws.readyState === WebSocket.OPEN && ws.send(JSON.stringify({ type: "backupDone", text } satisfies ServerMsg));
+        if (welcome.active) return void answer("Finish the welcome first, then make a backup.");
+        return void runBackup(true).then((r) => answer(r.text));
+      }
+      // No saga starts before the campaigns folder is settled.
+      if (msg.type === "startEvening" && welcome.active) return void table.tell("Finish the welcome first.");
+      // A reply can take minutes; sending a round must not block later messages such as "stop".
+      if (msg.type === "sendRound" || msg.type === "startEvening" || msg.type === "getAccounts" || msg.type === "saveKey" || msg.type === "removeKey") {
+        void table.handle(msg).catch((e) => console.error("table error:", e));
+      } else {
+        queue = queue.then(() => table.handle(msg)).catch((e) => console.error("table error:", e));
+      }
+    });
+  });
+}

@@ -1,0 +1,11 @@
+# Install torch first, from PyTorch's own index, so it can use the graphics card:
+#   .venv\Scripts\python.exe -m pip install torch==2.6.0 --index-url https://download.pytorch.org/whl/cu124
+# then:
+#   .venv\Scripts\python.exe -m pip install -r requirements.txt
+diffusers>=0.43
+transformers>=5.24
+accelerate
+safetensors
+sentencepiece
+fastapi
+uvicorn[standard]
