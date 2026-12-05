@@ -1,0 +1,8 @@
+Caption: Kapitänin Yssa Marrow an der Reling der Lachenden Witwe
+Quality asked for: normal
+
+Prompt:
+Pulp sword-and-sorcery illustration in the style of a 1970s fantasy paperback cover, oil painting, rich shadows, heroic anatomy. A wiry woman of fifty with a long grey braid, a gold tooth and a necklace of iron ship's nails leans grinning over the rail of a black-sailed ship, holding a lantern out over the water. The dark wooden side of a two-masted sailing ship at night, black furled sails, a carved laughing woman as figurehead. Behind her a very tall blue-skinned giant sailor looks down too. Looking up from a small boat at the water line, medium close. Night at sea, full moon, her lantern lighting her face from below. roguish.
+
+Short prompt (used only when this PC painted it):
+Pulp sword-and-sorcery illustration in the style of a 1970s fantasy paperback cover. A wiry woman of fifty with a long grey braid, a gold tooth and a necklace of iron ship's nails leans grinning over the rail of a black-sailed ship, holding a lantern out over the water. The

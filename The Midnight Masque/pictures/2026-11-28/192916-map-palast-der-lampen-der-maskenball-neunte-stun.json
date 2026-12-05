@@ -1,0 +1,440 @@
+{
+  "title": "Palast der Lampen: Die Zündschnur brennt (drei Minuten vor M",
+  "width": 31,
+  "height": 21,
+  "areas": [
+    {
+      "id": "garden",
+      "name": "Spiegelgarten",
+      "terrain": "grass",
+      "walls": true,
+      "x": 7,
+      "y": 0,
+      "w": 16,
+      "h": 5
+    },
+    {
+      "id": "ballroom",
+      "name": "Großer Ballsaal",
+      "terrain": "stone",
+      "walls": true,
+      "x": 9,
+      "y": 5,
+      "w": 12,
+      "h": 10
+    },
+    {
+      "id": "menagerie",
+      "name": "Menagerie",
+      "terrain": "stone",
+      "walls": true,
+      "x": 1,
+      "y": 5,
+      "w": 8,
+      "h": 5
+    },
+    {
+      "id": "ring",
+      "name": "Artistenring",
+      "terrain": "wood",
+      "walls": true,
+      "x": 1,
+      "y": 10,
+      "w": 8,
+      "h": 5
+    },
+    {
+      "id": "banquet",
+      "name": "Bankettsaal",
+      "terrain": "stone",
+      "walls": true,
+      "x": 21,
+      "y": 5,
+      "w": 9,
+      "h": 6
+    },
+    {
+      "id": "kitchen",
+      "name": "Palastküche",
+      "terrain": "stone",
+      "walls": true,
+      "x": 23,
+      "y": 11,
+      "w": 7,
+      "h": 4
+    },
+    {
+      "id": "entry",
+      "name": "Eingangshalle",
+      "terrain": "stone",
+      "walls": true,
+      "x": 13,
+      "y": 15,
+      "w": 4,
+      "h": 3
+    },
+    {
+      "id": "market",
+      "name": "Lampenmarkt",
+      "terrain": "street",
+      "walls": false,
+      "x": 9,
+      "y": 18,
+      "w": 12,
+      "h": 3
+    },
+    {
+      "id": "gallery",
+      "name": "Galerie des Großwesirs (oben)",
+      "terrain": "wood",
+      "walls": true,
+      "x": 22,
+      "y": 16,
+      "w": 8,
+      "h": 4
+    }
+  ],
+  "doors": [
+    {
+      "x": 15,
+      "y": 17,
+      "side": "s",
+      "kind": "door"
+    },
+    {
+      "x": 15,
+      "y": 15,
+      "side": "n",
+      "kind": "open"
+    },
+    {
+      "x": 14,
+      "y": 15,
+      "side": "n",
+      "kind": "open"
+    },
+    {
+      "x": 9,
+      "y": 7,
+      "side": "w",
+      "kind": "open"
+    },
+    {
+      "x": 9,
+      "y": 12,
+      "side": "w",
+      "kind": "open"
+    },
+    {
+      "x": 20,
+      "y": 8,
+      "side": "e",
+      "kind": "open"
+    },
+    {
+      "x": 26,
+      "y": 11,
+      "side": "n",
+      "kind": "door"
+    },
+    {
+      "x": 18,
+      "y": 5,
+      "side": "n",
+      "kind": "door"
+    }
+  ],
+  "features": [
+    {
+      "x": 14,
+      "y": 5,
+      "kind": "throne",
+      "label": "Der König"
+    },
+    {
+      "x": 10,
+      "y": 6,
+      "kind": "other",
+      "label": "Orchester"
+    },
+    {
+      "x": 9,
+      "y": 5,
+      "kind": "pillar"
+    },
+    {
+      "x": 20,
+      "y": 5,
+      "kind": "pillar"
+    },
+    {
+      "x": 9,
+      "y": 14,
+      "kind": "pillar"
+    },
+    {
+      "x": 20,
+      "y": 14,
+      "kind": "pillar"
+    },
+    {
+      "x": 2,
+      "y": 6,
+      "kind": "cage",
+      "label": "Käfige"
+    },
+    {
+      "x": 5,
+      "y": 6,
+      "kind": "cage"
+    },
+    {
+      "x": 4,
+      "y": 12,
+      "kind": "other",
+      "label": "Manege"
+    },
+    {
+      "x": 24,
+      "y": 7,
+      "kind": "table",
+      "label": "Bankett"
+    },
+    {
+      "x": 27,
+      "y": 7,
+      "kind": "table"
+    },
+    {
+      "x": 23,
+      "y": 9,
+      "kind": "cauldron",
+      "label": "Punschbowle"
+    },
+    {
+      "x": 28,
+      "y": 13,
+      "kind": "fire",
+      "label": "Herd"
+    },
+    {
+      "x": 10,
+      "y": 2,
+      "kind": "tree"
+    },
+    {
+      "x": 20,
+      "y": 2,
+      "kind": "tree"
+    },
+    {
+      "x": 15,
+      "y": 2,
+      "kind": "fountain"
+    },
+    {
+      "x": 21,
+      "y": 1,
+      "kind": "tent",
+      "label": "Wahrsagerin"
+    },
+    {
+      "x": 8,
+      "y": 1,
+      "kind": "other",
+      "label": "Heckennische"
+    },
+    {
+      "x": 2,
+      "y": 11,
+      "kind": "other",
+      "label": "Trapez"
+    },
+    {
+      "x": 7,
+      "y": 13,
+      "kind": "other",
+      "label": "Bänke"
+    },
+    {
+      "x": 5,
+      "y": 13,
+      "kind": "other",
+      "label": "Gorm (tot)"
+    },
+    {
+      "x": 7,
+      "y": 13,
+      "kind": "other",
+      "label": "Pfauendame (tot)"
+    },
+    {
+      "x": 20,
+      "y": 13,
+      "kind": "stairs",
+      "label": "zur Galerie"
+    },
+    {
+      "x": 16,
+      "y": 6,
+      "kind": "other",
+      "label": "Lord Perrow (tot)"
+    },
+    {
+      "x": 22,
+      "y": 2,
+      "kind": "other",
+      "label": "Gittertor"
+    },
+    {
+      "x": 22,
+      "y": 17,
+      "kind": "stairs",
+      "label": "Wendeltreppe"
+    },
+    {
+      "x": 28,
+      "y": 16,
+      "kind": "other",
+      "label": "Wandteppich"
+    },
+    {
+      "x": 27,
+      "y": 18,
+      "kind": "table",
+      "label": "Kerze, Wein"
+    },
+    {
+      "x": 16,
+      "y": 3,
+      "kind": "other",
+      "label": "Lady Perrow (tot)"
+    },
+    {
+      "x": 26,
+      "y": 17,
+      "kind": "fire",
+      "label": "Zündschnur brennt"
+    },
+    {
+      "x": 24,
+      "y": 16,
+      "kind": "other",
+      "label": "Loch im Boden"
+    }
+  ],
+  "tokens": [
+    {
+      "id": "griffit",
+      "name": "Griffit (Sonnengott)",
+      "kind": "hero",
+      "figure": "sorcerer",
+      "x": 27,
+      "y": 18
+    },
+    {
+      "id": "radagast",
+      "name": "Radagast (Sturmkönigin)",
+      "kind": "hero",
+      "figure": "archer",
+      "x": 25,
+      "y": 17
+    },
+    {
+      "id": "kaska",
+      "name": "Kaska (Dienerin)",
+      "kind": "hero",
+      "figure": "warrior",
+      "x": 27,
+      "y": 17
+    },
+    {
+      "id": "herald",
+      "name": "Lord Tumbrel, der Herold",
+      "kind": "neutral",
+      "figure": "noble",
+      "x": 15,
+      "y": 9
+    },
+    {
+      "id": "boar-1",
+      "name": "Gast mit goldener Ebermaske",
+      "kind": "neutral",
+      "figure": "noble",
+      "x": 23,
+      "y": 18
+    },
+    {
+      "id": "bishop",
+      "name": "Der „Bischof“ in der Hecke",
+      "kind": "neutral",
+      "figure": "priest",
+      "x": 21,
+      "y": 3
+    },
+    {
+      "id": "duke",
+      "name": "Alter „Herzog“ an der Terrasse",
+      "kind": "neutral",
+      "figure": "noble",
+      "x": 17,
+      "y": 7
+    },
+    {
+      "id": "boar-2",
+      "name": "Zweite goldene Ebermaske (Orde",
+      "kind": "neutral",
+      "figure": "priest",
+      "x": 27,
+      "y": 8
+    },
+    {
+      "id": "thrower",
+      "name": "Der Messerwerfer",
+      "kind": "neutral",
+      "figure": "rogue",
+      "x": 17,
+      "y": 13
+    },
+    {
+      "id": "morrow",
+      "name": "Hauptmann Dask Morrow",
+      "kind": "neutral",
+      "figure": "guard",
+      "x": 14,
+      "y": 13
+    },
+    {
+      "id": "vizier",
+      "name": "Großwesir Ishmar Vell",
+      "kind": "foe",
+      "figure": "noble",
+      "x": 15,
+      "y": 9
+    },
+    {
+      "id": "twins",
+      "name": "Die Zwillinge Pell und Pella (",
+      "kind": "neutral",
+      "figure": "rogue",
+      "x": 14,
+      "y": 8
+    },
+    {
+      "id": "gguard-1",
+      "name": "Schütze (benommen)",
+      "kind": "foe",
+      "figure": "guard",
+      "x": 28,
+      "y": 18
+    },
+    {
+      "id": "gguard-2",
+      "name": "Schütze (benommen)",
+      "kind": "foe",
+      "figure": "guard",
+      "x": 29,
+      "y": 17
+    }
+  ]
+}

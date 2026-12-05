@@ -1,0 +1,112 @@
+# The Lemuria Table: status
+
+Last updated 2026-12-05. Built features come from the git log of `table-app` and the records in `archive\`.
+
+## What is built
+
+| Date | Feature |
+|---|---|
+| 2026-11-25 | The Table: chat with the GM over the Claude Agent SDK, rounds for 1 to 6 players at one keyboard, live character sheets, per-saga folders, resume and transcripts, dice tool, the GM kept to the campaigns folder |
+| 2026-11-26 | Local speech: Whisper listening (hold a number key, Space for everyone), Piper narrator voices, speed slider |
+| 2026-11-26 | Pictures from Cloudflare's free tier, hero looks and portraits, prompts saved next to each picture |
+| 2026-11-26 | Maps drawn exactly by the Table (rooms, doors, figures, objects), redrawn in place |
+| 2026-11-26 | Delete a saga (moved aside, never lost), Enter sends the round, local pictures on this PC (SDXL-Turbo) and the Pictures switch |
+| 2026-11-26 | Voices menu (Listen, Use), choice of the GM's Claude model, Azure online narrator voices on the free tier |
+| 2026-11-26 | Scenes in pieces for the painter, fine pictures, inventory sheets, ChatGPT (Codex) as a painter, picture history, the GM's own drawings, Accounts & keys |
+| 2026-11-26 | Three areas side by side with draggable dividers, Keys button, Quit button, the GM pictures new things unasked |
+| 2026-11-27 | The Everyone frame across the bottom |
+| 2026-11-28 | Go back to any earlier message (chat, GM memory and files), with an `undone.md` log |
+| 2026-11-28 | The GM plays from the backup copy of its skill when the skill is not installed |
+| 2026-11-28 | Program and data separated: settings, keys, undo copies and deleted campaigns in `%APPDATA%\Lemuria Table` |
+| 2026-11-28 | The Table in its own window (Electron), one Table at a time, log file |
+| 2026-11-28 | Speech and local pictures installed and removed from Accounts & keys (add-ons via uv) |
+| 2026-11-28 | Welcome on a new PC (campaigns folder, Claude sign-in, add-ons) and a repair screen when the campaigns folder is gone |
+| 2026-11-28 | Setup.exe (per-user, one click, own icon); uninstall keeps sagas, settings and keys and asks about add-ons |
+| 2026-11-28 | Licences shown before each add-on install, third-party notices, Help → Copy log, How to play guide |
+| 2026-11-28 | Saga Export and Import (`.lemuria` file; Replace it or Keep both); a saga resumed on another PC starts with a recap |
+| 2026-11-28 | Speech downloads the big recognition model only on a PC with an NVIDIA card |
+| 2026-11-29 | Tidy-up: old plans archived, docs rewritten, extra voices and local pictures removed from this PC (branch `tidy-and-shrink`) |
+| 2026-11-29 | Automatic backups when the Table closes (sagas, code history, GM skill, docs, settings without keys), at most hourly, 20 kept plus one per month; Back up now (branch `backups`) |
+| 2026-11-29 | Code tidy-up: big files split, shared helpers, no change in behaviour (branch `code-tidy`) |
+| 2026-11-29 | Dice everyone can see (GM rolls in the story, a dice tray on every player box), the fight overview, secret GM rolls, take back a roll, modifiers from the hero sheet (branch `dice-and-fights`) |
+| 2026-11-29 | Character voices: the people of the story speak in their own Azure voices, chosen automatically and changeable per saga; Grant (Microsoft preview voice) as German storyteller narrator (branch `character-voices`) |
+| 2026-11-29 | Background sound: 14 looping scenes (Freesound CC0), set by the GM with `set_sound` or by the players, crossfaded, quieter while the GM speaks or a player talks; own on/off and volume per window (branch `background-sound`) |
+| 2026-12-01 | Compact player boxes: LB and HP beside the name (−/+ show on mouse-over), dice, conditions and waiting rolls on one line ("+N" unfolds earlier rolls), the name opens the sheet (no Sheet button), a one-line text box that grows while typed in, the box of a player who holds their talk key scrolls into view. About 105 px per box, five players fit at 850 px window height (branch `compact-player-lanes`, merged into `main` 2026-12-05) |
+
+## Decisions in force
+
+- **$0.** No paid services. Cloudflare and Azure are used on their free tiers only.
+- **Speech runs on the PC itself** (Whisper and Piper). Azure voices are an optional extra.
+- **The GM runs on the PC's own Claude sign-in** (the claude.ai login of Claude Code / the Claude app), never an API
+  key. Each PC's own plan and limits apply.
+- **No publishing** (decided 2026-11-28). The Table is only for this PC and a friend's PC, installed with Setup.exe.
+  The sharing plans in `archive\` (approval request, open source, GitHub Releases, signing) are dropped.
+- **The standard Piper voices stay** (`de_DE-karlsson-low`, `en_GB-alan-medium`), although their licence terms are
+  unclear. The window shows the terms before an install.
+- **Local pictures removed from this PC** on 2026-11-29 (the hand-made `pictures-local\.venv`, about 4.9 GB). They can
+  be installed again from Accounts & keys.
+- **Seven extra Piper voices removed from this PC** on 2026-11-29. Only the two standard voices stay.
+- **The ChatGPT painter (Codex) stays** in the dev tree. The installed copy does not include it.
+- **The GM skill is never edited without the owner's go-ahead.**
+- **The German narrator is Grant** (`de-DE-Grant:MAI-Voice-2.1-Flash`, chosen 2026-11-29). He is a Microsoft *preview*
+  voice: if Microsoft withdraws him, the local voice speaks and another narrator can be picked in Voices.
+- **Background sounds are Freesound CC0 only**, so they may ship inside the Setup. Who made each one is in
+  `table-app\web\public\ambience\CREDITS.txt`. The downloaded originals (previews) are in `rpg tools\ambience-downloads`;
+  `table-app\scripts\make-ambience-loops.sh` remakes the loops from them (needs ffmpeg).
+
+## What was verified
+
+- **Automated tests:** 750 tests passed on 2026-11-28 (`npx vitest run`).
+- **Program and data separation:** the real Table was started on the new code on 2026-11-28. It copied the data into
+  `%APPDATA%\Lemuria Table` and listed the campaigns as before.
+- **Setup.exe on this PC (2026-11-28):** a silent install with no admin prompt, the welcome on throwaway folders, a
+  real GM turn, an update over the existing copy, and an uninstall. The owner's data and sagas were untouched.
+- **Real speech install from the window (2026-11-28):** run without a graphics card (CPU only) to mimic the friend's
+  PC. It passed. It found that the big recognition model needs an NVIDIA card, which is now fixed.
+- **Saga Export and Import (2026-11-28):** built with independent review and attack checks. The fixes cover crafted
+  or broken files, size limits, and unfinished imports. Checked by automated tests and review; no real two-PC round
+  trip yet.
+- **The Setup of 2026-11-28 (23:53)** matched the code at that time.
+- **Automated tests:** 1007 tests passed on 2026-11-29 on branch `background-sound`.
+- **Compact player boxes (2026-12-05):** typecheck, 1007 tests and `npm run build` passed on branch
+  `compact-player-lanes`. The layout was checked in a throwaway five-hero saga at 1400×850 and 900×800 (rolling,
+  unfolding earlier rolls, taking a roll back, the −/+ on mouse-over). The talk key scrolling a box into view was not
+  tried (the mic was off).
+- **Character voices (2026-11-29):** in a throwaway saga the GM marked its characters' lines and voice hints unasked;
+  a German test scene was listened to as a file.
+- **Background sound (2026-11-29):** in a throwaway saga (at 1 % volume) the GM set the campfire sound for its
+  opening and switched to the storm when the ship sailed into one, never mentioning it in the story. A players'
+  choice crossfaded, and the sound came back after a reload and after Leave table and Resume. The fades and the
+  turning down under the GM voice were checked by tests only, not heard.
+
+## Open items
+
+- **Compact player boxes merged (2026-12-05):** `compact-player-lanes` is in `main` (`2d18eb6`), rebuilt, and
+  1007 tests pass there. The Setup.exe in `Installer\` does not have it yet (a new `npm run dist` downloads about
+  110 MB; ask the owner first).
+- **Compact player boxes, known limits:** the −/+ next to LB and HP appear only under the mouse, so a touch screen or
+  the keyboard cannot reach them. Six players, or several boxes with rolls waiting, still scroll a little. In a narrow
+  window (under 60rem) the players' area is still capped at 40% of the height (an older choice, unchanged).
+- **Mistake on 2026-12-01:** before reading the testing rules, Claude opened the real saga with "Resume last evening",
+  which ran one real GM turn there. Two test rolls made there were taken back; a roll that was already waiting in
+  another player's box was left as it was.
+
+- **Merged and rebuilt (2026-11-29):** the five branches (`backups` to `background-sound`) are in `main`, Grant is the
+  German narrator in this PC's settings (old settings kept as `settings.before-grant.json` in the data folder), and
+  `Installer\The Lemuria Table Setup 1.0.0.exe` (23:52) was rebuilt from `main`. Its built-in check passed, and the
+  14 sounds, their credits and the new code were seen inside it. It has not been installed and played yet.
+- **Background sound, to be heard by the owner:** the loops were never listened to by Claude. A scene that sounds wrong
+  can be swapped for another CC0 recording (see `make-ambience-loops.sh`). The cave is quieter than the rest (its drips
+  are loud peaks). On a resumed evening the GM may set its own scene over the players' last choice.
+- **Character voices:** age (old/young) is not used yet when a voice is picked automatically.
+
+- **Large files to split:** `server\table.ts`, `server\app.ts` (one very long function), `web\components\TableScreen.tsx`,
+  and `tests\table.test.ts`.
+- **Duplicated helpers:** JSON reading and writing, `.env` parsing, Windows path comparison, some constants, and the
+  Codex start-up. Some of this may be done on the `tidy-and-shrink` branch; check the git log.
+- **`.claude\launch.json`** has absolute paths into this PC.
+- **No git remote and no backup of the code.** This folder is the only copy of the history. `GMSkill`, the docs and
+  the launchers are not in git at all.
+- **Not seen yet:** Windows SmartScreen's warning on the unsigned Setup.
+- **Not tried yet:** installing and playing on a second PC (the friend's PC), including a saga round trip.
+- **Not tested:** how the installed copy behaves when *ChatGPT* is chosen, since Codex is left out there.

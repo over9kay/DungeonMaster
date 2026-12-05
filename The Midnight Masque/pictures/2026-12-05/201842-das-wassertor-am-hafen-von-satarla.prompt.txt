@@ -1,0 +1,8 @@
+Caption: Das Wassertor am Hafen von Satarla
+Quality asked for: normal
+
+Prompt:
+Pulp sword-and-sorcery illustration in the style of a 1970s fantasy paperback cover, oil painting, rich shadows, heroic anatomy. A massive iron portcullis grate closes the mouth of a brick canal tunnel; beyond the bars lies an open night harbour with moonlit water and ship masts. The end of a vaulted brick canal tunnel, black water, a stone walkway on the left side leading to a small guardhouse door beside the grate. Six city watchmen with torches and cudgels stand on the walkway by the grate, one with a ring of keys on his belt. From a low boat far back in the dark tunnel, wide view. Night, torchlight on the walkway, cold moonlight through the bars. tense.
+
+Short prompt (used only when this PC painted it):
+Pulp sword-and-sorcery illustration in the style of a 1970s fantasy paperback cover. A massive iron portcullis grate closes the mouth of a brick canal tunnel; beyond the bars lies an open night harbour with moonlit water and ship masts. The end of a vaulted brick canal

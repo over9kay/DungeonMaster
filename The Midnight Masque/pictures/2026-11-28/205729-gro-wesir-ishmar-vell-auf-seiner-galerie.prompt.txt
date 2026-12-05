@@ -1,0 +1,8 @@
+Caption: Großwesir Ishmar Vell auf seiner Galerie
+Quality asked for: normal
+
+Prompt:
+Pulp sword-and-sorcery illustration in the style of a 1970s fantasy paperback cover, oil painting, rich shadows, heroic anatomy. A thin smiling old man in robes of grey silk, with a long silver beard braided with tiny bells, sits in a carved chair on a palace balcony holding a goblet of wine, a single burning taper on a small table beside him. A gilded gallery balcony high above a ballroom with a black-and-white marble dance floor full of masked dancers far below, hundreds of lanterns. the white-haired noble swordsman stands before him, disarmed, held at the shoulder by a tired grizzled guard captain in a grey tabard. Behind the chair hangs a large dark tapestry. Seen from the side on the balcony, medium close, the ballroom visible beyond the railing. Golden lantern glow from below, one candle flame beside the old man. smug, menacing calm. the white-haired noble swordsman is Human man, mid-twenties, tall and slender, strikingly beautiful androgynous face, pale skin, light blue eyes, long wavy silver-white hair to the shoulders. Wears elegant polished white-silver steel plate armour over a fine dark blue tunic, a long white cape, a slim rapier at the hip, a deck of ornate cards tucked in his belt. Calm, charming smile..
+
+Short prompt (used only when this PC painted it):
+Pulp sword-and-sorcery illustration in the style of a 1970s fantasy paperback cover. A thin smiling old man in robes of grey silk, with a long silver beard braided with tiny bells, sits in a carved chair on a palace balcony holding a goblet of wine, a single burning taper the white-haired noble swordsman: Human man, mid-twenties, tall and slender, strikingly beautiful androgynous

@@ -1,0 +1,161 @@
+{
+  "title": "Das Wassertor am Hafen",
+  "width": 16,
+  "height": 7,
+  "areas": [
+    {
+      "id": "steg",
+      "name": "Steg",
+      "terrain": "stone",
+      "walls": false,
+      "x": 0,
+      "y": 2,
+      "w": 12,
+      "h": 1
+    },
+    {
+      "id": "kanal",
+      "name": "Alter Kanal",
+      "terrain": "water",
+      "walls": false,
+      "x": 0,
+      "y": 3,
+      "w": 12,
+      "h": 2
+    },
+    {
+      "id": "hafen",
+      "name": "Hafen",
+      "terrain": "water",
+      "walls": false,
+      "x": 12,
+      "y": 1,
+      "w": 4,
+      "h": 5
+    },
+    {
+      "id": "wachstube",
+      "name": "Wachstube",
+      "terrain": "stone",
+      "walls": true,
+      "x": 8,
+      "y": 0,
+      "w": 4,
+      "h": 2
+    }
+  ],
+  "doors": [
+    {
+      "x": 9,
+      "y": 1,
+      "side": "s",
+      "kind": "door"
+    }
+  ],
+  "features": [
+    {
+      "x": 1,
+      "y": 3,
+      "kind": "boat",
+      "label": "Wrack"
+    },
+    {
+      "x": 11,
+      "y": 2,
+      "kind": "lever",
+      "label": "Gitterwinde"
+    },
+    {
+      "x": 11,
+      "y": 3,
+      "kind": "other",
+      "label": "Eisengitter"
+    },
+    {
+      "x": 11,
+      "y": 4,
+      "kind": "other",
+      "label": "Eisengitter"
+    },
+    {
+      "x": 13,
+      "y": 2,
+      "kind": "boat",
+      "label": "Wachboot"
+    }
+  ],
+  "tokens": [
+    {
+      "id": "griffit",
+      "name": "Griffit",
+      "kind": "hero",
+      "figure": "noble",
+      "x": 8,
+      "y": 2
+    },
+    {
+      "id": "kaska",
+      "name": "Kaska",
+      "kind": "hero",
+      "figure": "warrior",
+      "x": 4,
+      "y": 4
+    },
+    {
+      "id": "radagast",
+      "name": "Radagast",
+      "kind": "hero",
+      "figure": "archer",
+      "x": 5,
+      "y": 4
+    },
+    {
+      "id": "gatts",
+      "name": "Gatts",
+      "kind": "hero",
+      "figure": "brute",
+      "x": 9,
+      "y": 2
+    },
+    {
+      "id": "hafensergeant",
+      "name": "Sergeant mit Schlüsselbund",
+      "kind": "neutral",
+      "figure": "warrior",
+      "x": 10,
+      "y": 2
+    },
+    {
+      "id": "ws-2",
+      "name": "Hafenwache",
+      "kind": "neutral",
+      "figure": "guard",
+      "x": 10,
+      "y": 1
+    },
+    {
+      "id": "ws-3",
+      "name": "Hafenwache",
+      "kind": "neutral",
+      "figure": "guard",
+      "x": 8,
+      "y": 0
+    },
+    {
+      "id": "ws-4",
+      "name": "Hafenwache",
+      "kind": "neutral",
+      "figure": "guard",
+      "x": 9,
+      "y": 0
+    },
+    {
+      "id": "ws-5",
+      "name": "Hafenwache",
+      "kind": "neutral",
+      "figure": "guard",
+      "x": 10,
+      "y": 0
+    }
+  ]
+}

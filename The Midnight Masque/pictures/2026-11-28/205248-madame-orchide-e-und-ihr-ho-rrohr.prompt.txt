@@ -1,0 +1,8 @@
+Caption: Madame Orchidée und ihr Hörrohr
+Quality asked for: normal
+
+Prompt:
+Pulp sword-and-sorcery illustration in the style of a 1970s fantasy paperback cover, oil painting, rich shadows, heroic anatomy. A tiny ancient fortune teller woman with a brass ear trumpet raised to her lips like a blowpipe sits behind a small round table with tarot cards showing skulls, facing the dark-skinned bandit captain, who lunges across the table with a long kitchen knife. Inside a small striped fortune teller's tent, hanging brass lamps, incense smoke, a steaming teacup on the table. the dark-skinned bandit captain wears a plain grey servant livery and a white half mask. Seen from the side, close, both figures in frame. Dim warm lamp light inside the tent, night outside. darkly comic, tense. the dark-skinned bandit captain is Human woman, mid-twenties, athletic and wiry, dark brown skin, short black hair cut in a rough bob, fierce dark eyes, a thin scar on the cheek. Wears dark scuffed leather armour with a steel gorget and bracers, a worn red sash, a curved sabre at the hip and a sling wound around her wrist. Proud, commanding stance..
+
+Short prompt (used only when this PC painted it):
+Pulp sword-and-sorcery illustration in the style of a 1970s fantasy paperback cover. A tiny ancient fortune teller woman with a brass ear trumpet raised to her lips like a blowpipe sits behind a small round table with tarot cards showing skulls, facing the dark-skinned the dark-skinned bandit captain: Human woman, mid-twenties, athletic and wiry, dark brown skin, short black hair

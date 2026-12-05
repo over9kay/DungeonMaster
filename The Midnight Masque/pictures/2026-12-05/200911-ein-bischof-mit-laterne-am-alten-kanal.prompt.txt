@@ -1,0 +1,8 @@
+Caption: Ein Bischof mit Laterne am alten Kanal
+Quality asked for: normal
+
+Prompt:
+Pulp sword-and-sorcery illustration in the style of a 1970s fantasy paperback cover, oil painting, rich shadows, heroic anatomy. A fat man in shabby bishop's robes with a tall dented mitre stands on a stone landing beside black canal water, holding up a lantern and peering into the dark. A vaulted brick canal tunnel; behind him a soot-blackened arched doorway with steps leading up. Seen from the water, from a low boat approaching, medium distance. Night underground, only his lantern, warm light on his face and the wet bricks. eerie, comic.
+
+Short prompt (used only when this PC painted it):
+Pulp sword-and-sorcery illustration in the style of a 1970s fantasy paperback cover. A fat man in shabby bishop's robes with a tall dented mitre stands on a stone landing beside black canal water, holding up a lantern and peering into the dark. A vaulted brick canal tunnel

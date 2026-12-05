@@ -1,0 +1,150 @@
+{
+  "title": "Der Ersoffene Hund, Schankraum",
+  "width": 15,
+  "height": 9,
+  "areas": [
+    {
+      "id": "gasse",
+      "name": "Gasse",
+      "terrain": "street",
+      "walls": false,
+      "x": 0,
+      "y": 0,
+      "w": 2,
+      "h": 8
+    },
+    {
+      "id": "schank",
+      "name": "Schankraum",
+      "terrain": "wood",
+      "walls": true,
+      "x": 2,
+      "y": 0,
+      "w": 12,
+      "h": 8
+    }
+  ],
+  "doors": [
+    {
+      "x": 2,
+      "y": 4,
+      "side": "w",
+      "kind": "open"
+    },
+    {
+      "x": 13,
+      "y": 1,
+      "side": "e",
+      "kind": "door"
+    }
+  ],
+  "features": [
+    {
+      "x": 12,
+      "y": 7,
+      "kind": "table",
+      "label": "Ecktisch"
+    },
+    {
+      "x": 8,
+      "y": 6,
+      "kind": "table",
+      "label": "Fischer"
+    },
+    {
+      "x": 6,
+      "y": 0,
+      "kind": "table",
+      "label": "Theke"
+    },
+    {
+      "x": 7,
+      "y": 0,
+      "kind": "table"
+    },
+    {
+      "x": 12,
+      "y": 0,
+      "kind": "barrel"
+    },
+    {
+      "x": 13,
+      "y": 0,
+      "kind": "barrel",
+      "label": "Hintertür"
+    },
+    {
+      "x": 5,
+      "y": 3,
+      "kind": "table"
+    },
+    {
+      "x": 2,
+      "y": 4,
+      "kind": "bones",
+      "label": "Sergeant"
+    },
+    {
+      "x": 13,
+      "y": 5,
+      "kind": "fire",
+      "label": "Kamin"
+    },
+    {
+      "x": 2,
+      "y": 4,
+      "kind": "crate",
+      "label": "Barrikade"
+    }
+  ],
+  "tokens": [
+    {
+      "id": "kaska",
+      "name": "Kaska",
+      "kind": "hero",
+      "figure": "warrior",
+      "x": 11,
+      "y": 5
+    },
+    {
+      "id": "griffit",
+      "name": "Griffit",
+      "kind": "hero",
+      "figure": "noble",
+      "x": 12,
+      "y": 5
+    },
+    {
+      "id": "radagast",
+      "name": "Radagast",
+      "kind": "hero",
+      "figure": "archer",
+      "x": 11,
+      "y": 7
+    },
+    {
+      "id": "gatts",
+      "name": "Gatts",
+      "kind": "hero",
+      "figure": "brute",
+      "x": 3,
+      "y": 4
+    },
+    {
+      "id": "wirt",
+      "name": "Wirt",
+      "kind": "neutral",
+      "figure": "person",
+      "x": 3,
+      "y": 6
+    },
+    {
+      "id": "fischer",
+      "name": "Fischer",
+      "kind": "neutral",
+      "figure": "person",
+      "x": 8,
+      "y": 5
+    }
+  ]
+}

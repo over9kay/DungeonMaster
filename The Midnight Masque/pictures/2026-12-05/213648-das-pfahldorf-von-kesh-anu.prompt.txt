@@ -1,0 +1,8 @@
+Caption: Das Pfahldorf von Kesh-Anu
+Quality asked for: normal
+
+Prompt:
+Pulp sword-and-sorcery illustration in the style of a 1970s fantasy paperback cover, oil painting, rich shadows, heroic anatomy. A village of bamboo huts on tall stilts over dark lagoon water at night, joined by rope walkways, with red-painted warriors holding spears and torches lined up along the main platform. Bamboo cages hang just above the water under the platform, pale hands gripping the bars; a rickety landing pier leads up to the village. Two rowing boats full of armed figures approach the pier in the foreground, seen from behind. From the water behind the boats, wide view up at the village. Night, torches on the platform reflected in the water, a red fire glowing on a hill far behind. savage, tense.
+
+Short prompt (used only when this PC painted it):
+Pulp sword-and-sorcery illustration in the style of a 1970s fantasy paperback cover. A village of bamboo huts on tall stilts over dark lagoon water at night, joined by rope walkways, with red-painted warriors holding spears and torches lined up along the main platform.

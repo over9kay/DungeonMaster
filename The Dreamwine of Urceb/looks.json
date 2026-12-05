@@ -1,0 +1,15 @@
+{
+    "style":  "Pulp sword-and-sorcery illustration in the style of a 1970s fantasy paperback cover, oil painting, dramatic torchlight, rich shadows, heroic anatomy.",
+    "heroes":  {
+                   "Bear":  {
+                                "label":  "the bearded giant",
+                                "looks":  "a huge broad-shouldered human barbarian from the cold north, with shaggy brown hair to his shoulders and a thick brown beard, a scar across the bridge of his nose, wearing only a scorched leather strap harness and a brown fur loincloth, carrying a great two-handed axe",
+                                "portrait":  "pictures/heroes/Bear.jpg"
+                            },
+                   "Wolf":  {
+                                "label":  "the black-haired swordsman",
+                                "looks":  "a lean wiry human barbarian from the cold north, with long straight black hair, pale grey eyes and a narrow clean-shaven face, wearing a mantle of grey fur over boiled leather armour, carrying a long straight sword",
+                                "portrait":  "pictures/heroes/Wolf.jpg"
+                            }
+               }
+}

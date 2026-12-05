@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "characters": {
+    "cellar-man": {
+      "name": "Cellar-man",
+      "voices": {
+        "en": "azure:en-GB-EthanNeural"
+      },
+      "byPlayers": {},
+      "gender": "man",
+      "age": "old"
+    },
+    "bruiser": {
+      "name": "Bruiser",
+      "voices": {
+        "en": "azure:en-GB-OliverNeural"
+      },
+      "byPlayers": {},
+      "gender": "man",
+      "age": "young"
+    },
+    "izzara": {
+      "name": "Izzara",
+      "voices": {
+        "en": "azure:en-IE-ConnorNeural"
+      },
+      "byPlayers": {}
+    }
+  }
+}

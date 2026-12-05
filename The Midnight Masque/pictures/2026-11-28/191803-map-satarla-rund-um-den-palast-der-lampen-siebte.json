@@ -1,0 +1,237 @@
+{
+  "title": "Satarla: Rund um den Palast der Lampen (siebte Stunde)",
+  "width": 30,
+  "height": 27,
+  "areas": [
+    {
+      "id": "yard",
+      "name": "Küchenhof",
+      "terrain": "dirt",
+      "walls": false,
+      "x": 10,
+      "y": 0,
+      "w": 10,
+      "h": 3
+    },
+    {
+      "id": "kitchen",
+      "name": "Palastküche",
+      "terrain": "stone",
+      "walls": true,
+      "x": 12,
+      "y": 3,
+      "w": 6,
+      "h": 3
+    },
+    {
+      "id": "palace",
+      "name": "Palast der Lampen (innen noch unbekannt)",
+      "terrain": "stone",
+      "walls": true,
+      "x": 6,
+      "y": 6,
+      "w": 18,
+      "h": 6
+    },
+    {
+      "id": "market",
+      "name": "Lampenmarkt",
+      "terrain": "street",
+      "walls": false,
+      "x": 4,
+      "y": 12,
+      "w": 22,
+      "h": 4
+    },
+    {
+      "id": "alley",
+      "name": "Gasse",
+      "terrain": "street",
+      "walls": false,
+      "x": 14,
+      "y": 16,
+      "w": 2,
+      "h": 4
+    },
+    {
+      "id": "lower",
+      "name": "Unterstadt",
+      "terrain": "street",
+      "walls": false,
+      "x": 2,
+      "y": 20,
+      "w": 26,
+      "h": 2
+    },
+    {
+      "id": "bath",
+      "name": "Zum Vergoldeten Aal",
+      "terrain": "stone",
+      "walls": true,
+      "x": 2,
+      "y": 16,
+      "w": 7,
+      "h": 4
+    },
+    {
+      "id": "tavern",
+      "name": "Zum Ersoffenen Hund",
+      "terrain": "wood",
+      "walls": true,
+      "x": 20,
+      "y": 22,
+      "w": 7,
+      "h": 4
+    }
+  ],
+  "doors": [
+    {
+      "x": 14,
+      "y": 3,
+      "side": "n",
+      "kind": "door"
+    },
+    {
+      "x": 14,
+      "y": 5,
+      "side": "s",
+      "kind": "door"
+    },
+    {
+      "x": 15,
+      "y": 11,
+      "side": "s",
+      "kind": "door"
+    },
+    {
+      "x": 5,
+      "y": 19,
+      "side": "s",
+      "kind": "door"
+    },
+    {
+      "x": 23,
+      "y": 22,
+      "side": "n",
+      "kind": "door"
+    }
+  ],
+  "features": [
+    {
+      "x": 11,
+      "y": 1,
+      "kind": "barrel",
+      "label": "Weinfässer"
+    },
+    {
+      "x": 17,
+      "y": 1,
+      "kind": "cart",
+      "label": "Schwäne"
+    },
+    {
+      "x": 16,
+      "y": 4,
+      "kind": "fire",
+      "label": "Herd"
+    },
+    {
+      "x": 13,
+      "y": 4,
+      "kind": "cauldron",
+      "label": "Punsch"
+    },
+    {
+      "x": 8,
+      "y": 13,
+      "kind": "tent",
+      "label": "Masken"
+    },
+    {
+      "x": 11,
+      "y": 14,
+      "kind": "tent",
+      "label": "Kostüme"
+    },
+    {
+      "x": 21,
+      "y": 13,
+      "kind": "tent",
+      "label": "Umhänge"
+    },
+    {
+      "x": 18,
+      "y": 14,
+      "kind": "fountain",
+      "label": "Brunnen"
+    },
+    {
+      "x": 5,
+      "y": 17,
+      "kind": "other",
+      "label": "Becken"
+    },
+    {
+      "x": 22,
+      "y": 24,
+      "kind": "table",
+      "label": "Ecktisch"
+    },
+    {
+      "x": 15,
+      "y": 12,
+      "kind": "other",
+      "label": "Haupttor"
+    }
+  ],
+  "tokens": [
+    {
+      "id": "griffit",
+      "name": "Griffit",
+      "kind": "hero",
+      "figure": "sorcerer",
+      "x": 9,
+      "y": 14
+    },
+    {
+      "id": "radagast",
+      "name": "Radagast",
+      "kind": "hero",
+      "figure": "archer",
+      "x": 10,
+      "y": 13
+    },
+    {
+      "id": "kaska",
+      "name": "Kaska",
+      "kind": "hero",
+      "figure": "warrior",
+      "x": 14,
+      "y": 4
+    },
+    {
+      "id": "olbrecht",
+      "name": "Meister Olbrecht",
+      "kind": "neutral",
+      "figure": "brute",
+      "x": 15,
+      "y": 4
+    },
+    {
+      "id": "perrow-lord",
+      "name": "Lord Perrow",
+      "kind": "foe",
+      "figure": "noble",
+      "x": 4,
+      "y": 18
+    },
+    {
+      "id": "perrow-lady",
+      "name": "Lady Perrow",
+      "kind": "foe",
+      "figure": "noble",
+      "x": 6,
+      "y": 18
+    }
+  ]
+}

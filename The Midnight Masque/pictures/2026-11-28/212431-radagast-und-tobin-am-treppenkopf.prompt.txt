@@ -1,0 +1,8 @@
+Caption: Radagast und Tobin am Treppenkopf
+Quality asked for: normal
+
+Prompt:
+Pulp sword-and-sorcery illustration in the style of a 1970s fantasy paperback cover, oil painting, rich shadows, heroic anatomy. the little bearded swamp wizard stands at the top of a narrow spiral staircase wearing a torn midnight-blue ball gown with a crushed hoop skirt tangled around his legs and a tall silver cloud wig, his long brown beard hanging over the dress, a longbow in his fist. A stone archway at the head of a spiral staircase opening onto a gilded palace gallery, warm lantern light beyond. Beside him stands a thin nervous young man in dark red velvet wearing a golden boar mask that sits crooked. A ferret peeks from the gown's collar and a small bird sits on the wig. Seen from the front, full figures, medium distance. Warm lantern light from the gallery ahead, dark stairwell behind. grim and ridiculous. the little bearded swamp wizard is Human man, short and stocky, middle-aged, long scraggly brown beard, wild tousled brown hair, weathered ruddy face, bright beady eyes. Wears a muddy patched brown robe with moss and feathers stuck to it, leans on a gnarled walking stick, a longbow and quiver on his back. A ferret peeks from his collar and a small bird sits on his shoulder..
+
+Short prompt (used only when this PC painted it):
+Pulp sword-and-sorcery illustration in the style of a 1970s fantasy paperback cover. the little bearded swamp wizard stands at the top of a narrow spiral staircase wearing a torn midnight-blue ball gown with a crushed hoop skirt tangled around his legs and a tall silver the little bearded swamp wizard: Human man, short and stocky, middle-aged, long scraggly brown beard, wild

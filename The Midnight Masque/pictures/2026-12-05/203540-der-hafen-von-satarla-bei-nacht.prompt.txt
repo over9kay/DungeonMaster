@@ -1,0 +1,8 @@
+Caption: Der Hafen von Satarla bei Nacht
+Quality asked for: normal
+
+Prompt:
+Pulp sword-and-sorcery illustration in the style of a 1970s fantasy paperback cover, oil painting, rich shadows, heroic anatomy. A wide night harbour seen from a small rowing boat: at the harbour mouth two stone towers with burning beacons and a heavy chain between them, a lantern-lit war galley lying beside the chain. On the right shore above the city roofs a tall slender tower hung with hundreds of small bells, next to a huge round arena lit by torches. Dark anchored merchant ships with furled sails in the middle distance; the bow of the rowing boat in the foreground. Low, from the rowing boat on the water, wide panorama. Clear night, full moon on the water, orange beacon fires and torches. quiet, tense.
+
+Short prompt (used only when this PC painted it):
+Pulp sword-and-sorcery illustration in the style of a 1970s fantasy paperback cover. A wide night harbour seen from a small rowing boat: at the harbour mouth two stone towers with burning beacons and a heavy chain between them, a lantern-lit war galley lying beside the

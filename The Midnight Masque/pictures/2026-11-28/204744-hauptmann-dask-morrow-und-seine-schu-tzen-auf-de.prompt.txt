@@ -1,0 +1,8 @@
+Caption: Hauptmann Dask Morrow und seine Schützen auf der Wendeltreppe
+Quality asked for: normal
+
+Prompt:
+Pulp sword-and-sorcery illustration in the style of a 1970s fantasy paperback cover, oil painting, rich shadows, heroic anatomy. A tired grizzled guard captain in a grey tabard and steel breastplate stands at the top of a narrow spiral stone staircase, two helmeted guards beside him aiming crossbows down the stairs. A narrow stone spiral staircase inside a palace, a heavy red curtain at the bottom, golden lantern light spilling in from above. Halfway down the stairs the white-haired noble swordsman, wearing a plain steel guard helmet and a grey tabard over his armour, points down at a gaunt man in black with a belt of throwing knives who stands below with a knife in each hand. Seen from the bottom of the stairs looking up, medium distance. Warm lantern light from above, deep shadows on the stairs. tense standoff. the white-haired noble swordsman is Human man, mid-twenties, tall and slender, strikingly beautiful androgynous face, pale skin, light blue eyes, long wavy silver-white hair to the shoulders. Wears elegant polished white-silver steel plate armour over a fine dark blue tunic, a long white cape, a slim rapier at the hip, a deck of ornate cards tucked in his belt. Calm, charming smile..
+
+Short prompt (used only when this PC painted it):
+Pulp sword-and-sorcery illustration in the style of a 1970s fantasy paperback cover. A tired grizzled guard captain in a grey tabard and steel breastplate stands at the top of a narrow spiral stone staircase, two helmeted guards beside him aiming crossbows down the stairs. the white-haired noble swordsman: Human man, mid-twenties, tall and slender, strikingly beautiful androgynous
