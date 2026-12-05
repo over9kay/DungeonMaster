@@ -1,0 +1,88 @@
+# .gitignore for the Barbarians of Lemuria / Lemuria Table project
+# Keeps installers, build outputs, downloaded dependencies, secrets and
+# machine-specific clutter out of the repo. Saga folders, docs, the GM skill
+# and the table-app source are kept.
+
+# ---------------------------------------------------------------------------
+# Installers and packaged builds
+# ---------------------------------------------------------------------------
+/Installer/
+*.exe
+*.msi
+*.blockmap
+dist-installer/
+
+# ---------------------------------------------------------------------------
+# Table app (Node / Vite / Electron) build outputs and dependencies
+# ---------------------------------------------------------------------------
+node_modules/
+dist/
+/rpg tools/table-app/build/
+.vite/
+coverage/
+*.tsbuildinfo
+trials/out/
+
+# Generated or copied in at build time (see table-app/scripts)
+/rpg tools/table-app/tools/
+/rpg tools/table-app/gm-skill/
+/rpg tools/table-app/THIRD-PARTY-NOTICES.txt
+
+# ---------------------------------------------------------------------------
+# Python add-ons (speech, local pictures)
+# ---------------------------------------------------------------------------
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+# Downloaded voice models (large, re-downloadable)
+*.onnx
+*.onnx.json
+
+# ---------------------------------------------------------------------------
+# Secrets, keys and personal settings: never commit these
+# ---------------------------------------------------------------------------
+*.env
+.env
+.env.*
+!.env.example
+azure-usage.json
+/rpg tools/table-app/settings.json
+settings.json.tmp
+.claude/settings.local.json
+
+# ---------------------------------------------------------------------------
+# Runtime leftovers and automatic backups
+# ---------------------------------------------------------------------------
+quit.flag
+table-state.previous-*.json
+*.tmp
+*.bak
+*.log
+npm-debug.log*
+.superpowers/
+
+# ---------------------------------------------------------------------------
+# Large media and reference material that is downloaded or regenerated
+# ---------------------------------------------------------------------------
+# Third-party rulebook PDFs (several GB, copyrighted, too big for GitHub)
+/Rules/
+/rpg tools/ambience-downloads/
+/rpg tools/voice-samples/
+/rpg tools/backup-before-migration/
+
+# ---------------------------------------------------------------------------
+# Windows, macOS and editor clutter
+# ---------------------------------------------------------------------------
+Thumbs.db
+ehthumbs.db
+desktop.ini
+$RECYCLE.BIN/
+*.lnk
+~$*
+.DS_Store
+._*
+.vscode/
+.idea/
+*.swp
+*~
