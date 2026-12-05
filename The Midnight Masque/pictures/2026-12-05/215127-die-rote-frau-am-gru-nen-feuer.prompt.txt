@@ -1,0 +1,8 @@
+Caption: Die rote Frau am grünen Feuer
+Quality asked for: normal
+
+Prompt:
+Pulp sword-and-sorcery illustration in the style of a 1970s fantasy paperback cover, oil painting, rich shadows, heroic anatomy. A very old, thin woman painted red from head to foot, with white hair full of small bones, stands behind a tall green fire on top of a stepped stone ruin, holding a bone knife and a bowl. The flat top of an ancient dark stone step pyramid above the jungle canopy, night sky with stars. the giant in black armour charges up the last steps towards her from the foreground, seen from behind, his huge sword raised. Poles with skulls stand left and right of the steps. From below on the steps looking up, wide view. Night, the eerie green firelight on her face and on the stones. eerie, climactic. the giant in black armour is Human man in his thirties, a towering giant with a hugely broad chest, bull neck and enormous arms. Short dark hair, scarred face, stubble, a dark red branded sigil on the back of his neck. Battered black armour. His right arm is dark iron with a mechanical hand and a cannon barrel along the forearm. He holds a huge two-handed sword, a thick slab of raw steel exactly as tall as he is..
+
+Short prompt (used only when this PC painted it):
+Pulp sword-and-sorcery illustration in the style of a 1970s fantasy paperback cover. A very old, thin woman painted red from head to foot, with white hair full of small bones, stands behind a tall green fire on top of a stepped stone ruin, holding a bone knife and a bowl. the giant in black armour: Human man in his thirties, a towering giant with a hugely broad chest, bull

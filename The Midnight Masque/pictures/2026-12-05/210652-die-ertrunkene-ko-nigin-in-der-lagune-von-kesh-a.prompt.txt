@@ -1,0 +1,8 @@
+Caption: Die Ertrunkene Königin in der Lagune von Kesh-Anu
+Quality asked for: normal
+
+Prompt:
+Pulp sword-and-sorcery illustration in the style of a 1970s fantasy paperback cover, oil painting, rich shadows, heroic anatomy. A sunken ancient galley lies tilted on the bottom of a clear green lagoon, overgrown with coral, with a huge dark shapeless shadow sliding out from beneath its hull. Seen through still, sunlit water; pale pearls spill from a split in the wreck's side onto white sand. At the top edge the small dark underside of a rowing boat on the surface, oars dipped. From above, looking straight down from the boat into the water. Bright tropical morning sun, shafts of light through green water. ominous.
+
+Short prompt (used only when this PC painted it):
+Pulp sword-and-sorcery illustration in the style of a 1970s fantasy paperback cover. A sunken ancient galley lies tilted on the bottom of a clear green lagoon, overgrown with coral, with a huge dark shapeless shadow sliding out from beneath its hull. Seen through still

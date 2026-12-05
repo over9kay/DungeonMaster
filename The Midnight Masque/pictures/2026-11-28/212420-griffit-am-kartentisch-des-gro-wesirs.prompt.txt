@@ -1,0 +1,8 @@
+Caption: Griffit am Kartentisch des Großwesirs
+Quality asked for: normal
+
+Prompt:
+Pulp sword-and-sorcery illustration in the style of a 1970s fantasy paperback cover, oil painting, rich shadows, heroic anatomy. the white-haired noble swordsman sits at a small card table covered with glowing ornate cards, staring across at a thin old man in grey silk robes with a silver beard braided with tiny bells, whose left hand closes around a burning candle. A gilded balcony gallery high above a lantern-lit ballroom, a dark tapestry on the wall behind, an hourglass on the railing. the white-haired noble swordsman wears a plain grey guard tabard over his silver armour, no cape. A slim rapier lies on the floorboards under the table. Two dazed helmeted guards with crossbows stand behind the old man. Seen from the side, close, both men in frame across the table. Candle light on the table, golden lantern glow from below. tense, the moment before violence. the white-haired noble swordsman is Human man, mid-twenties, tall and slender, strikingly beautiful androgynous face, pale skin, light blue eyes, long wavy silver-white hair to the shoulders. Wears elegant polished white-silver steel plate armour over a fine dark blue tunic, a long white cape, a slim rapier at the hip, a deck of ornate cards tucked in his belt. Calm, charming smile..
+
+Short prompt (used only when this PC painted it):
+Pulp sword-and-sorcery illustration in the style of a 1970s fantasy paperback cover. the white-haired noble swordsman sits at a small card table covered with glowing ornate cards, staring across at a thin old man in grey silk robes with a silver beard braided with tiny the white-haired noble swordsman: Human man, mid-twenties, tall and slender, strikingly beautiful androgynous

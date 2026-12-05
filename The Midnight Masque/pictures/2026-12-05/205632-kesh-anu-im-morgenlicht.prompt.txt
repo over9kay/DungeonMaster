@@ -1,0 +1,8 @@
+Caption: Kesh-Anu im Morgenlicht
+Quality asked for: normal
+
+Prompt:
+Pulp sword-and-sorcery illustration in the style of a 1970s fantasy paperback cover, oil painting, rich shadows, heroic anatomy. A steep jungle island rises from a turquoise sea at dawn: black sand beach, dense green jungle, a dark stepped stone ruin on the hill above the trees. A ring of reef with white surf in front of the island, a still green lagoon behind it; mist hanging in the jungle. The bow and black sail of a sailing ship in the foreground, seabirds circling. From the ship's deck, wide view across the water. Sunrise, pink and gold sky, low warm light on the island. beautiful, ominous.
+
+Short prompt (used only when this PC painted it):
+Pulp sword-and-sorcery illustration in the style of a 1970s fantasy paperback cover. A steep jungle island rises from a turquoise sea at dawn: black sand beach, dense green jungle, a dark stepped stone ruin on the hill above the trees. A ring of reef with white surf in

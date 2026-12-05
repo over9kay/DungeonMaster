@@ -1,0 +1,58 @@
+import type { Board, ChatItem, Lane, Party } from "../../shared/protocol.ts";
+import type { MapData } from "../../shared/map.ts";
+import type { Lang } from "../language.ts";
+import type { Cast } from "../cast.ts";
+import type { SpeechStream } from "../speechStream.ts";
+import type { EveningStore } from "../eveningStore.ts";
+import type { GmSession } from "../gm.ts";
+import type { TableDeps } from "../table.ts";
+
+/** The one running evening the Table keeps. */
+export interface Evening {
+  folder: string;
+  dir: string;
+  lanes: Lane[];
+  party: Party;
+  store: EveningStore;
+  gm: GmSession;
+  /** Text so far of GM messages that are still being written. */
+  partial: Map<string, string>;
+  /** One sentence stream per GM message that is still being written. */
+  streams: Map<string, SpeechStream>;
+  /** Language of the last sentence spoken this evening. */
+  lang: Lang;
+  /** The saga's characters and their voices (cast.json). */
+  cast: Cast;
+  /** Counts the sentences spoken this evening. */
+  saySeq: number;
+  /** Pictures are painted one after another. */
+  painting: Promise<unknown>;
+  picturesThisTurn: number;
+  picturesThisEvening: number;
+  finePicturesThisEvening: number;
+  /** The map that update_map changes: its chat item, its file and its data. */
+  map: { itemId: string; file: string; data: MapData; caption: string } | null;
+  /** Grows with every redraw, so the browser fetches the new drawing. */
+  mapVersion: number;
+  mapsThisTurn: number;
+  /** What the GM was last told about who makes the pictures. Null: unknown (a resumed evening), so it is said again. */
+  toldDrawn: boolean | null;
+  /** True when the GM has the painter's tools at all. */
+  canPaint: boolean;
+  /** The fight on screen and the heroes' conditions, as in fight.json. */
+  board: Board;
+}
+
+/** What the picture and going-back parts need from the Table that runs the evening. */
+export interface TableHost {
+  /** The Table's own deps (the same object, so a changed campaigns folder is seen at once). */
+  readonly deps: TableDeps;
+  /** False once the evening has ended or another one has started. */
+  isCurrent(e: Evening): boolean;
+  /** Adds an item to the chat and shows it to every window. */
+  appendItem(e: Evening, item: ChatItem): void;
+  /** party.md changed: it is read again and every window is shown the new numbers. */
+  partyChanged(e: Evening): void;
+  /** Shows every window an error notice that is not part of the story (and is not saved). */
+  refuse(text: string): void;
+}

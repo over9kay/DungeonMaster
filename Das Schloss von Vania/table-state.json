@@ -1,0 +1,2687 @@
+{
+  "sessionId": "94382b22-7172-4175-991e-197d07a4f29f",
+  "lanes": [
+    {
+      "id": 1,
+      "label": "Akkuladt",
+      "heroName": "Akkuladt",
+      "playerName": "Akkuladt"
+    },
+    {
+      "id": 2,
+      "label": "Richter",
+      "heroName": "Richter",
+      "playerName": "Richter"
+    },
+    {
+      "id": 3,
+      "label": "Belmont",
+      "heroName": "Belmont",
+      "playerName": "Belmont"
+    }
+  ],
+  "chat": [
+    {
+      "kind": "gm",
+      "id": "8a432df6-5efe-403a-87bd-92143d88d77d",
+      "text": "Welcome to Lemuria, all three of you. Steaming jungles, cities of brass and sin, the ruins of the Sorcerer-Kings still breathing in the dark. Our saga is called **The Castle of Vania**. Before the first sword is drawn, let's set the table.\n\n**1. Dice.** How do you want to roll?\n- **A.** I roll everything openly, for you and for the enemies.\n- **B.** You roll real dice for your own heroes and tell me the totals. I roll for enemies and creatures.\n\nAlso, should armour take off a fixed amount from every hit (faster), or a rolled amount (swingier)?\n\n**2. Tone.** I'll play it as sword-and-sorcery pulp: violent fights that don't linger on the gore, and romance that fades to black. Is there anything you want toned down or left out completely? Spiders, cruelty to animals, anything at all is fine to name.\n\n**3. Your heroes.** Each of you will build one hero with me, which takes about ten minutes each. I only need a concept to start, and the numbers come after. Give me a sentence or two:\n- **Akkuladt**, who are you? A Valgardian with a famous blade, a Malakut thief, a sorcerer from Zalut who should be feared, something else?\n- **Richter**, what kind of hero do you want? A Tyrus longbowman, a Beshaar desert rider, a gladiator who bought their freedom?\n- **Belmont**, what's your idea? A Parsool sailor with a sea axe, a hunter from the edge of the jungle, an exiled noble from Satarla?\n\nIf you'd rather start playing right away, say so and I'll give each of you a ready-made hero to choose from.\n\n**4. What binds you.** Why are these three on the road together? It could be the same mercenary company, a shared debt to a dangerous person, the same cell in the same prison, or a blood oath. Pitch one, or let each of you add a line and I'll weave them together.\n\nAnswer in any order you like. Just tell me who's speaking.",
+      "done": true
+    },
+    {
+      "kind": "players",
+      "id": "85643915-5eef-42ca-bbd8-960a03c53053",
+      "entries": [
+        {
+          "laneId": 1,
+          "label": "Akkuladt",
+          "text": "Und hier, aber es... Ich bin ein Vampir, aber es ist ein Geheimnis. Ich benutze vor allem dunkle, lebensaussaugende Magie und eine Peitsche."
+        },
+        {
+          "laneId": 2,
+          "label": "Richter",
+          "text": "Ich bin ein Exorzist, der mit einem riesigen Holzkreuz kämpft und so die Dämonen erschlägt."
+        },
+        {
+          "laneId": 3,
+          "label": "Belmont",
+          "text": "Ich bin Belmont, ein degenerierter Mönch, der alle mit seiner Heiligen Schrift verprügelt."
+        }
+      ]
+    },
+    {
+      "kind": "gm",
+      "id": "60531981-9f53-4d04-988d-5d4192967724",
+      "text": "Wunderbar, dann spielen wir auf Deutsch weiter. Die Begriffe aus dem Regelbuch lasse ich auf Englisch, damit sie zu euren Bögen passen: **Lifeblood** = Lebenskraft, **Hero Points** = Heldenpunkte, **Task Roll** = Probewurf (2W6 + Werte, ab 9 gelingt es).\n\nDrei starke Ideen. Ich habe sie in Lemuria verankert und euch je einen Entwurf gebaut. Ändert, was euch nicht gefällt.\n\n---\n\n### Akkuladt – der heimliche Vampir\nEinen Vampir als eigenes Volk gibt es in Lemuria nicht. Es gibt aber das **Blut der Zauberer-Könige**. Mein Vorschlag: Du bist ein verarmter Adliger aus **Satarla**. Bei einer Expedition in eine Ruine der Zauberer-Könige hat dich etwas gebissen, und seitdem bist du *nicht mehr ganz lebendig*. Die anderen Helden wissen davon nichts, und ich halte das am Tisch auseinander.\n\n```\nAttribute: Stärke 0 · Gewandtheit 1 · Verstand 2 · Ausstrahlung 1\nKampf:     Initiative 1 · Nahkampf 1 · Fernkampf 0 · Verteidigung 2\nKarrieren: Noble 1, Assassin 1, Thief 0, Magician 2\nBoons:     Night Sight, Magic of the Sorcerer-Kings (Bonuswürfel beim Zaubern)\nFlaws:     Cravings (Blut), Sonnenscheu (Strafwürfel in praller Sonne)\nLifeblood 10 · Hero Points 5 · Arcane Power 12\nWaffe:     Peitsche d6L (Reichweite 3 m, kann umschlingen/entwaffnen)\n```\n**Lebenssog** (Zauber, erste Stufe, 5 Arcane Power): Du siehst das Ziel und streckst die Hand aus. Das Ziel verliert W6 Lifeblood. Meine Regelung dazu: Normalerweise heilt Magie keine Lebenden. Du bist aber keiner mehr, deshalb bekommst *du* die Hälfte davon zurück.\n\n### Richter – der Exorzist\nDu kommst aus **Tyrus**, der Flussstadt, in der Zauberei verboten ist. Du bist Priester von **Fyrzon, dem Wächter**, und erschlägst Dämonen mit einem mannshohen, eisenbeschlagenen Holzkreuz. *(Dass du neben einem Vampir reist, wird spannend.)*\n\n```\nAttribute: Stärke 2 · Gewandtheit 1 · Verstand 1 · Ausstrahlung 0\nKampf:     Initiative 1 · Nahkampf 2 · Fernkampf 0 · Verteidigung 1\nKarrieren: Farmer 0, Soldier 1, Executioner 1, Priest 2 (Fyrzon)\nBoons:     Fearless, Trademark Weapon (das Kreuz)\nFlaws:     Distrust of Sorcery\nLifeblood 12 · Hero Points 5 · Fate Points bis 2\nWaffe:     Großes Kreuz d6H +2 (zweihändig)\n```\n\n### Belmont – der verkommene Mönch\nDu bist Mönch des **Iondal**, des Gottes von Gesang und Gelage, aus der Spielerstadt **Urceb**. Deine Heilige Schrift ist ein eisenbeschlagener Wälzer, und du predigst mit der Faust.\n\n```\nAttribute: Stärke 2 · Gewandtheit 0 · Verstand 1 · Ausstrahlung 1\nKampf:     Initiative 0 · Nahkampf 2 · Fernkampf 0 · Verteidigung 2\nKarrieren: Beggar 0, Gladiator 1, Minstrel 1, Priest 2 (Iondal)\nBoons:     Carouser, Brawler (Bonuswürfel waffenlos), Trademark Weapon (die Schrift)\nFlaws:     Drunkard, Lustful\nLifeblood 12 · Hero Points 5 · Fate Points bis 2\nWaffe:     Heilige Schrift d6L +2, Fäuste d3 +1\n```\n\n---\n\n**Noch offen, bitte beantworten:**\n1. **Würfel:** Würfle ich alles offen, oder würfelt ihr eure Helden mit echten Würfeln? Und soll Rüstung einen festen Wert abziehen oder einen gewürfelten?\n2. **Grenzen:** Gibt es etwas, das ich abschwächen oder ganz weglassen soll?\n3. **Aussehen:** Sagt mir in ein, zwei Sätzen, wie euer Held aussieht, dann male ich das Porträt.\n4. **Was euch verbindet:** Hier ist ein Vorschlag. Richter und Belmont kommen aus demselben verrufenen Kloster. Akkuladt bezahlt die beiden als Leibwache und Führer, denn er sucht ein **Schloss in den Sümpfen**, aus Gründen, die er nicht verrät. Passt das, oder habt ihr eine bessere Idee?",
+      "done": true
+    },
+    {
+      "kind": "players",
+      "id": "914da059-1b9e-4c64-82f3-b0eeb0e303fa",
+      "entries": [
+        {
+          "laneId": 0,
+          "label": "Everyone",
+          "text": "Die Spieler würfeln für sich selber. Du machst alle Berechnungen, wir sagen nur die Ergebnisse. Wir sagen nur unsere Würfelergebnisse. Keine Grenzen. Wir wollen nicht ein ganzes Such-Szenario haben, wir wollen gleich vor dem Schloss starten. Die Texte bitte kurz halten und nicht zu viel ausschnitten."
+        }
+      ]
+    },
+    {
+      "kind": "gm",
+      "id": "936141fd-8421-419e-bbaf-216c0de1d473",
+      "text": "Gut, es geht los. *(Ein Bild kann ich gerade nicht malen, also gibt es die Szene in Worten.)*\n\n---\n\n**Dämmerung in den Festrel-Sümpfen.** Am Ende eines schmalen Steindamms ragt **Schloss Vania** aus dem Nebel, schwarz und spitz, umkreist von Fledermäusen. Ganz oben im höchsten Turm brennt ein einziges Fenster.\n\nDie Zugbrücke senkt sich, *von selbst*, mit langem Kettenrasseln.\n\nHinter euch blubbert der Sumpf. Links und rechts vom Damm ziehen sich Knochenhände aus dem Schlamm. **Sieben, acht, zehn Skelette** stehen auf. Sie halten rostige Klingen und kommen langsam auf euch zu. Das offene Tor liegt dreißig Schritte vor euch.\n\n*Akkuladt*, du spürst es als Einziger: Irgendwer dort oben *wartet* auf dich.\n\n```\nKampf! Erst die Reihenfolge: jeder würfelt 2W6 und nennt die Augen.\nIch rechne: Verstand + Initiative.\n```\n\n**Akkuladt, Richter, Belmont:** Würfelt eure Reihenfolge und sagt mir, was ihr tut.\n\n---\n\n*Kurz noch: Beschreibt mir bei Gelegenheit in einem Satz das Aussehen eures Helden, dann gibt es Porträts.*",
+      "done": true
+    },
+    {
+      "kind": "gm",
+      "id": "ce4083f0-6e05-46e9-b092-fe9cea53b57f",
+      "text": "Willkommen zurück! Kurz zur Erinnerung:\n\n---\n\nIhr steht in der Dämmerung am Anfang des Steindamms vor **Schloss Vania**, mitten in den Festrel-Sümpfen. Die Zugbrücke hat sich von selbst gesenkt, und oben im Turm brennt ein einzelnes Fenster. Hinter euch steigen **zehn Skelette** mit rostigen Klingen aus dem Schlamm und rücken näher. Bis zum offenen Tor sind es dreißig Schritte.\n\n```\nReihenfolge: jeder würfelt 2W6 und nennt die Augen (ich rechne Verstand + Initiative)\nAkkuladt LB 10/10 HP 5 AP 12 | Richter LB 12/12 HP 5 | Belmont LB 12/12 HP 5 | Skelette: 10\n```\n\n**Akkuladt, Richter, Belmont:** Würfelt eure Reihenfolge und sagt mir, was ihr tut: kämpft ihr, lauft ihr zum Tor, oder etwas ganz anderes?",
+      "done": true
+    },
+    {
+      "kind": "players",
+      "id": "84f0b3b2-e939-433b-9b7b-c5bcd3a1e507",
+      "entries": [
+        {
+          "laneId": 0,
+          "label": "Everyone",
+          "text": "Wir wollen noch unsere Charaktere beschreiben."
+        }
+      ]
+    },
+    {
+      "kind": "gm",
+      "id": "cee88a60-699c-4200-82d3-0a9d3b64eeb6",
+      "text": "Gerne! Jeder von euch beschreibt seinen Helden in ein, zwei Sätzen: Körperbau, Alter, Haare, Gesicht, Kleidung, Ausrüstung. Dann male ich die Porträts.\n\nWenn ihr Anregungen wollt, hier sind Vorschläge. Ihr könnt sie übernehmen oder verwerfen:\n- **Akkuladt:** schlank, blass, langes silberweißes Haar, edler schwarzer Mantel mit rotem Futter, die Peitsche am Gürtel.\n- **Richter:** breitschultrig, kurzes braunes Haar, eine Narbe übers Gesicht, Lederrüstung und das mannshohe Holzkreuz auf dem Rücken.\n- **Belmont:** stämmig, Glatze und zerzauster Bart, rote Nase, eine fleckige Mönchskutte, die eisenbeschlagene Schrift an einer Kette.\n\n**Akkuladt, Richter, Belmont:** Wie seht ihr aus?",
+      "done": true
+    },
+    {
+      "kind": "players",
+      "id": "c5f65bb1-a583-4fa6-97b3-7ba6df3e5425",
+      "entries": [
+        {
+          "laneId": 1,
+          "label": "Akkuladt",
+          "text": "In meiner Beschreibung passt, aber ich habe noch spitze zähne"
+        },
+        {
+          "laneId": 2,
+          "label": "Richter",
+          "text": "Ich schau aus wie Jesus als Bodybuilder mit einer Robe."
+        },
+        {
+          "laneId": 3,
+          "label": "Belmont",
+          "text": "Meine Nase ist zusätzlich noch schief und ich habe blutunterlaufende Augen und bin ständig wütend."
+        }
+      ]
+    },
+    {
+      "kind": "picture",
+      "id": "1464e675-72ed-4924-94b9-71b3f774f59f",
+      "url": "/pictures/heroes/Akkuladt.jpg?v=1795799887777",
+      "caption": "Akkuladt"
+    },
+    {
+      "kind": "picture",
+      "id": "b494dc20-6ecf-4b07-b74e-c3959899cf17",
+      "url": "/pictures/heroes/Richter.jpg?v=1795799895996",
+      "caption": "Richter"
+    },
+    {
+      "kind": "picture",
+      "id": "534ceafb-750b-4a61-ad63-7eed68cd7410",
+      "url": "/pictures/heroes/Belmont.jpg?v=1795799905213",
+      "caption": "Belmont"
+    },
+    {
+      "kind": "gm",
+      "id": "2a820214-e3cc-41de-8ccf-e036c7028c47",
+      "text": "Die Porträts sind fertig, ihr seht sie jetzt. Das Bild vom Schloss male ich, sobald wieder eines geht.\n\n---\n\nDer Nebel kriecht über den Damm. Klappernd ziehen sich die **zehn Skelette** aus dem Schlamm, schon fünfzehn Schritte entfernt, und ihre rostigen Klingen kratzen über den Stein. Vor euch steht die Zugbrücke offen wie ein Maul.\n\n```\nReihenfolge: jeder würfelt 2W6 und nennt die Augen\nAkkuladt LB 10/10 HP 5 AP 12 | Richter LB 12/12 HP 5 | Belmont LB 12/12 HP 5 | Skelette: 10\n```\n\n**Akkuladt, Richter, Belmont:** Würfelt und sagt, was ihr tut.",
+      "done": true
+    },
+    {
+      "kind": "players",
+      "id": "2a6a08ef-3d4f-4b6d-9943-427bf7b09edd",
+      "entries": [
+        {
+          "laneId": 0,
+          "label": "Everyone",
+          "text": "Wieso sieht man Richters Nippel?"
+        }
+      ]
+    },
+    {
+      "kind": "gm",
+      "id": "dee63a12-8561-411d-ab5e-428b268d9426",
+      "text": "Ganz einfach: Der Maler hat „Bodybuilder“ wohl so verstanden, dass so viel Muskel auch gezeigt werden muss, und Richter die Robe gleich halb ausgezogen.\n\n**Richter:** Soll ich das Porträt neu malen lassen, mit einer Robe, die bis zum Hals zu ist? Oder bleibt der Exorzist so, wie Fyrzon ihn schuf?\n\nUnd solange die Skelette näher klappern: **alle drei**, würfelt 2W6 für die Reihenfolge und sagt, was ihr tut.",
+      "done": true
+    },
+    {
+      "kind": "players",
+      "id": "b1df5412-98fc-40af-aca5-7f1e6e8b7535",
+      "entries": [
+        {
+          "laneId": 2,
+          "label": "Richter",
+          "text": "Lass den Oberkörper frei und mach ihn eingeölt."
+        }
+      ]
+    },
+    {
+      "kind": "picture",
+      "id": "0a365e93-8f4b-49a0-897a-a8ff35e074f4",
+      "url": "/pictures/heroes/Richter.jpg?v=1795799982859",
+      "caption": "Richter"
+    },
+    {
+      "kind": "gm",
+      "id": "5898af58-88e7-4bce-a0f6-b2e451cc59f4",
+      "text": "Erledigt. Richter glänzt jetzt im Abendrot wie ein frisch gesalbter Tempelpfeiler.\n\nDie Skelette bleiben einen Herzschlag lang stehen. Selbst ohne Augen scheinen sie geblendet. Dann klappern sie weiter auf euch zu.\n\n```\nReihenfolge: jeder würfelt 2W6 und nennt die Augen\nAkkuladt LB 10/10 HP 5 AP 12 | Richter LB 12/12 HP 5 | Belmont LB 12/12 HP 5 | Skelette: 10\n```\n\n**Akkuladt, Richter, Belmont:** Würfelt und sagt, was ihr tut.",
+      "done": true
+    },
+    {
+      "kind": "players",
+      "id": "5de6e5c0-e2b9-4a45-a098-1ed5278facd1",
+      "entries": [
+        {
+          "laneId": 1,
+          "label": "Akkuladt",
+          "text": "Ich habe 5 gewürfelt und ich schwingle meine Peitsche nach allen Skeletten."
+        },
+        {
+          "laneId": 2,
+          "label": "Richter",
+          "text": "Ich habe elf gewürfelt und ich schreie die Skelette an, dass sie sich zur Ruhe setzen müssen."
+        },
+        {
+          "laneId": 3,
+          "label": "Belmont",
+          "text": "Ich habe sechs für die Initiative gewürfelt. Ich greife die Skelette an."
+        }
+      ]
+    },
+    {
+      "kind": "gm",
+      "id": "fcd2123f-c6db-46fc-8c5b-d7f1f585344f",
+      "text": "Die Reihenfolge steht. Richter ist hellwach, Akkuladt und Belmont starren noch auf das Gebein, das sich aus dem Schlamm wühlt.\n\n```\nRichter: 11 +1 Verstand +1 Initiative = 13 → Erfolg, handelt zuerst\nAkkuladt: 5 +2 Verstand +1 Initiative = 8 → verfehlt, nach Richter\nBelmont: 6 +1 Verstand +0 Initiative = 7 → verfehlt, nach Richter\nSkelette (Gesindel): zuletzt\n```\n\nJetzt eure Würfe. Würfelt alle gleichzeitig:\n\n- **Richter:** Du schreist sie im Namen Fyrzons zur Ruhe. Würfle **2W6**; ich rechne +2 Priest, −1 weil sie hirnlos sind. Gelingt es, fallen mehrere Skelette in sich zusammen.\n- **Akkuladt:** Dein Peitschenschwung geht durch die ganze Reihe. Würfle **2W6** für den Angriff (+1 Gewandtheit, +1 Nahkampf). Triffst du, würfelst du zusätzlich **W6L** (zwei Würfel, der niedrigere zählt). Je 2 Punkte reißen ein Skelett von den Beinen.\n- **Belmont:** Die Heilige Schrift ist deine Lieblingswaffe. Würfle **3W6**, ich nehme die zwei höchsten (+2 Nahkampf). Dazu **W6L** für den Schaden (+2 Stärke).\n\n```\nAkkuladt LB 10/10 HP 5 AP 12 | Richter LB 12/12 HP 5 | Belmont LB 12/12 HP 5 | Skelette: 10\n```",
+      "done": true
+    },
+    {
+      "kind": "players",
+      "id": "aad4054a-bae7-4d19-8793-8e11a637e6ed",
+      "entries": [
+        {
+          "laneId": 1,
+          "label": "Akkuladt",
+          "text": "Zehn und dann drei."
+        },
+        {
+          "laneId": 2,
+          "label": "Richter",
+          "text": "Elf."
+        },
+        {
+          "laneId": 3,
+          "label": "Belmont",
+          "text": "10"
+        }
+      ]
+    },
+    {
+      "kind": "gm",
+      "id": "3168188d-b63e-4662-b7e0-cc36bcab2cba",
+      "text": "Richter hebt das Kreuz und brüllt über den Sumpf: **„RUHT!“** Fünf Skelette erstarren und zerfallen zu klappernden Knochenhaufen. Akkuladts Peitsche reißt einem den Schädel ab. Belmont drischt einem anderen die Schrift ins Gesicht, bis nur noch Splitter übrig sind.\n\nDrei Skelette sind noch übrig, eines für jeden von euch. Akkuladts Gegner sticht ins Leere, und Belmonts Skelett stolpert über die eigenen Rippen. Richters Skelett ritzt ihm mit der rostigen Klinge über die eingeölte Brust.\n\n```\nRichter – Austreibung: 11 +2 Priest −1 hirnlos = 12 → Erfolg, W6 (5) = 5 Skelette zerfallen\nAkkuladt – Peitsche: 10 +1 Gewandtheit +1 Nahkampf = 12 → Treffer, Schaden 3 → 1 Skelett\nBelmont – Schrift: 10 +2 Nahkampf = 12 → Treffer, 1 Skelett zerschmettert\nSkelett → Akkuladt: (6,2)=8 +1 −2 Verteidigung = 7 → daneben\nSkelett → Richter: (5,5)=10 +1 −1 Verteidigung = 10 → Treffer, W6L (2,5)=2 −1 Rüstung = 1\nSkelett → Belmont: (1,1) → Patzer, daneben\n```\n\n```\nRunde 2 | Richter LB 11/12 HP 5 | Akkuladt LB 10/10 HP 5 AP 12 | Belmont LB 12/12 HP 5 | Skelette: 3\n```\n\n**Akkuladt, Richter, Belmont:** Was tut ihr? Würfelt gleich mit: 2W6 für den Angriff, und Belmont nimmt dazu wieder 3W6.",
+      "done": true
+    },
+    {
+      "kind": "players",
+      "id": "ce1f7b2c-0b57-4b94-9369-8fa4491ee3b0",
+      "entries": [
+        {
+          "laneId": 0,
+          "label": "Everyone",
+          "text": "Mach uns ein Bild von unserem Inventar mit Beschriftung."
+        }
+      ]
+    },
+    {
+      "kind": "picture",
+      "id": "1604f0a4-0955-4378-b8c4-8f39006cd989",
+      "url": "/pictures/2026-11-27/182527-inventory-ausru-stung-der-helden.svg",
+      "caption": "Ausrüstung der Helden"
+    },
+    {
+      "kind": "gm",
+      "id": "5613d5b1-f39e-42bc-94c1-99b6490f618c",
+      "text": "Da ist eure Ausrüstung, mit Beschriftung.\n\nDie drei verbliebenen Skelette heben klappernd die Klingen. Hinter ihnen gurgelt der Sumpf. Ob da noch mehr kommen?\n\n```\nRunde 2 | Richter LB 11/12 HP 5 | Akkuladt LB 10/10 HP 5 AP 12 | Belmont LB 12/12 HP 5 | Skelette: 3\n```\n\n**Akkuladt, Richter, Belmont:** Was tut ihr? Würfelt gleich mit.",
+      "done": true
+    },
+    {
+      "kind": "players",
+      "id": "8be512f9-efb1-4b4a-8140-6187cb683fed",
+      "entries": [
+        {
+          "laneId": 1,
+          "label": "Akkuladt",
+          "text": "Hat mein Mantel Rüstung?"
+        }
+      ]
+    },
+    {
+      "kind": "gm",
+      "id": "4a7f3519-e4d8-4d42-acf3-555fec588beb",
+      "text": "Nein, dein Mantel ist reine Eleganz und hält keinen Hieb auf (Rüstung 0). Dafür hast du **Verteidigung 2**, mehr als die beiden anderen: Du weichst Klingen lieber aus, als sie abzufangen.\n\nWenn du mehr willst, kann der Mantel später verstärkt werden, zum Beispiel mit eingenähten Kettengliedern oder durch eine Gunst aus dem Schloss.\n\n```\nRunde 2 | Richter LB 11/12 HP 5 | Akkuladt LB 10/10 HP 5 AP 12 | Belmont LB 12/12 HP 5 | Skelette: 3\n```\n\n**Akkuladt, Richter, Belmont:** Was tut ihr gegen die letzten drei Skelette?",
+      "done": true
+    },
+    {
+      "kind": "players",
+      "id": "1b94f91e-a696-4421-bf18-9a1819f4106c",
+      "entries": [
+        {
+          "laneId": 1,
+          "label": "Akkuladt",
+          "text": "Ich möchte einen Zauber auf ein Skelett wirken. Welche Zauber kann ich wirken?"
+        },
+        {
+          "laneId": 2,
+          "label": "Richter",
+          "text": "Ich fange an das Kreuz um mich herum zu wirbeln und versuche alle Skeletter damit zu erwischen."
+        },
+        {
+          "laneId": 3,
+          "label": "Belmont",
+          "text": "Ich bete zu meinem und Richters Gott, dass die Skelette zurück in die Hölle fahren."
+        }
+      ]
+    },
+    {
+      "kind": "gm",
+      "id": "d63c3e78-4194-41b6-a97d-448724836fd4",
+      "text": "Kurz zu deinen Zaubern, **Akkuladt:**\n\n- **Lebenssog**, 5 Arcane Power. Das Ziel verliert W6 Lifeblood, und du bekommst die Hälfte davon zurück. *Achtung:* Skelette haben kein Blut. Der Schaden wirkt, aber du gewinnst nichts zurück.\n- **Kleine Tricks**, 1–2 Arcane Power: ein Funke, Licht, ein Stolpern, 1 Schaden.\n- **Etwas Neues**, das du dir ausdenkst. Du beschreibst die Wirkung, ich sage dir, was sie kostet.\n\nGezaubert wird mit **3W6**, die zwei höchsten zählen, dazu +2 Verstand und +2 Magician.\n\n---\n\nDie Reihenfolge bleibt: erst Richter, dann Akkuladt und Belmont, dann die Skelette.\n\n- **Richter:** Du wirbelst das Kreuz in einem weiten Kreis. Würfle **3W6** (zwei höchste, +1 Gewandtheit, +2 Nahkampf) und dazu **W6H** für den Schaden (zwei Würfel, der höhere zählt, +2 Stärke). Je 2 Punkte Schaden zerlegen ein Skelett.\n- **Belmont:** Iondal ist eher der Gott von Gesang und Gelage als von Austreibungen. Gröle deine Hymne also laut genug! Würfle **2W6**; ich rechne +1 Ausstrahlung, +2 Priest, −1 weil sie hirnlos sind.\n- **Akkuladt:** Sag mir, welchen Zauber du wirkst, und würfle **3W6**.\n\n```\nRunde 2 | Richter LB 11/12 HP 5 | Akkuladt LB 10/10 HP 5 AP 12 | Belmont LB 12/12 HP 5 | Skelette: 3\n```",
+      "done": true
+    },
+    {
+      "kind": "players",
+      "id": "ac9c165d-d4a3-4c40-99bc-87ad5f8de875",
+      "entries": [
+        {
+          "laneId": 1,
+          "label": "Akkuladt",
+          "text": "Ich zaubere Stolpern auf ein Skelett, damit es zusammenbricht. 11111111111111111111"
+        }
+      ]
+    },
+    {
+      "kind": "gm",
+      "id": "ca522396-22d9-40b1-8007-ae067c7a8cfa",
+      "text": "**Akkuladt**, ich lese das als **11**. Die vielen Einsen nehme ich als heftiges Fingerschnippen. Wenn du etwas anderes gewürfelt hast, sag Bescheid.\n\n```\nAkkuladt – Stolpern (kleiner Trick, 1 AP): 11 +2 Verstand +2 Magician +2 leicht = 17 → Erfolg\n```\n\nEin Skelett wird gleich über seine eigenen Füße stolpern und zerfallen. Aber zuerst handelt Richter.\n\n**Richter:** 3W6 für den Wirbel und W6H für den Schaden.\n**Belmont:** 2W6 für deine Hymne an Iondal.",
+      "done": true
+    },
+    {
+      "kind": "players",
+      "id": "ff6a1096-cd9d-4fb7-8f03-dca484db4225",
+      "entries": [
+        {
+          "laneId": 2,
+          "label": "Richter",
+          "text": "ich habe 11 und 5 gewürfelt"
+        }
+      ]
+    },
+    {
+      "kind": "gm",
+      "id": "0a71a0f3-3955-4cc6-84c2-aa333e919b36",
+      "text": "Richter wirbelt das Kreuz wie einen Mühlstein, und das Öl glänzt im Abendrot. **KRACH, KRACH, KRACH!** Alle drei Skelette fliegen in Splittern in den Sumpf. Akkuladts Fingerschnippen geht ins Leere, und Belmonts Hymne bleibt ihm im Hals stecken. Es gibt nichts mehr zu bekehren.\n\n```\nRichter – Kreuzwirbel: 11 +1 Gewandtheit +2 Nahkampf = 14 → Treffer, Schaden 5 +2 = 7 → alle 3 Skelette zerschmettert\nAkkuladt – Stolpern: kein Ziel mehr, kein Arcane Power verbraucht\nRichter verschnauft: +1 → LB 12/12\n```\n\nStille. Nur die Frösche quaken wieder.\n\nIhr überquert die Zugbrücke. Im Burghof steht das Tor zur Haupthalle einen Spalt offen. Warmes Kerzenlicht fällt heraus, es riecht nach Braten und schwerem Wein, und drinnen spielt jemand **Cembalo**. Über dem Portal ist das Wappen eingemeißelt: eine Fledermaus mit einem Kelch in den Klauen.\n\n*Akkuladt*, das Wappen kennst du. Du hast es in der Ruine gesehen, in der man dich gebissen hat.\n\n```\nAkkuladt LB 10/10 HP 5 AP 12 | Richter LB 12/12 HP 5 | Belmont LB 12/12 HP 5\n```\n\n**Akkuladt, Richter, Belmont:** Was tut ihr?",
+      "done": true
+    },
+    {
+      "kind": "players",
+      "id": "2c78362b-5775-4a7d-8635-9e5b6ce36c1d",
+      "entries": [
+        {
+          "laneId": 0,
+          "label": "Everyone",
+          "text": "mach ein bild der aktuellen szene"
+        }
+      ]
+    },
+    {
+      "kind": "notice",
+      "id": "9259af9e-ce27-4ba7-aba9-c80ec6a8616e",
+      "level": "info",
+      "text": "ChatGPT is painting this one. It takes a minute or two."
+    },
+    {
+      "kind": "picture",
+      "id": "657a9428-1006-4961-bc37-c6c6cd8f2be7",
+      "url": "/pictures/2026-11-27/191253-vor-dem-tor-der-haupthalle.png",
+      "caption": "Vor dem Tor der Haupthalle"
+    },
+    {
+      "kind": "gm",
+      "id": "16cdaad8-7a37-4d15-808c-1d515f5a66ef",
+      "text": "Da ist die Szene. Aus dem Spalt im Tor fällt Kerzenlicht, drinnen klimpert das Cembalo, und die steinerne Fledermaus hält über euch ihren Kelch.\n\n```\nAkkuladt LB 10/10 HP 5 AP 12 | Richter LB 12/12 HP 5 | Belmont LB 12/12 HP 5\n```\n\n**Akkuladt, Richter, Belmont:** Was tut ihr?",
+      "done": true
+    },
+    {
+      "kind": "players",
+      "id": "5b41bc1f-bea6-429f-b90e-cfaa2746f631",
+      "entries": [
+        {
+          "laneId": 1,
+          "label": "Akkuladt",
+          "text": "Ich halte eine lange Rede über das Wappen über dem Tor."
+        },
+        {
+          "laneId": 2,
+          "label": "Richter",
+          "text": "Es wird Zeit, die Dunkelheit zu vertreiben."
+        },
+        {
+          "laneId": 3,
+          "label": "Belmont",
+          "text": "Ich sage zu meinen Freunden, auf auf, lasst uns gehen."
+        }
+      ]
+    },
+    {
+      "kind": "notice",
+      "id": "79d243f8-8962-4a12-a688-196dafb082c0",
+      "level": "info",
+      "text": "ChatGPT is painting this one. It takes a minute or two."
+    },
+    {
+      "kind": "picture",
+      "id": "3dadfbc4-5039-47b0-88df-3c282ae72e5c",
+      "url": "/pictures/2026-11-27/191635-die-haupthalle-von-schloss-vania.png",
+      "caption": "Die Haupthalle von Schloss Vania"
+    },
+    {
+      "kind": "gm",
+      "id": "8df0255f-8521-479a-ad5f-15376e8b189a",
+      "text": "Akkuladt hebt die Hand zum Wappen und redet, und als Adliger aus Satarla weiß er, wovon er spricht. **Haus Vania** ist ein uraltes Geschlecht. Es heißt, es habe einst den Zauberer-Königen gedient, vielleicht sogar ihr Blut getragen. Die Fledermaus steht für die Nacht. Der Kelch ist der **Purpurkelch**, und die Legende sagt, er *gibt und nimmt Blut*.\n\nRichter stößt das Tor mit dem Kreuz auf. Belmont stapft hinterher: „Auf, auf!“\n\n---\n\nDie Halle ist lang und voller Kerzen. Auf der Tafel liegen Braten, Brot und Wein, alles frisch, aber niemand isst. An den Wänden stehen **acht graue, gebückte Diener in Livree**, reglos, und ihre Augen glänzen milchig.\n\nGanz am Ende sitzt eine **bleiche Frau im weißen Kleid** am Cembalo. Sie hört auf zu spielen und lächelt.\n\n„Gäste! Endlich. Der Graf erwartet euch um Mitternacht. Bis dahin: Esst. Trinkt.“ Ihr Blick bleibt an Akkuladt hängen. „Vor allem *du*.“\n\n*Belmont*, der Wein riecht nach Iondals Tempeljahrgang, uralt und unbezahlbar.\n\n```\nAkkuladt LB 10/10 HP 5 AP 12 | Richter LB 12/12 HP 5 | Belmont LB 12/12 HP 5\n```\n\n**Akkuladt, Richter, Belmont:** Was tut ihr?",
+      "done": true
+    },
+    {
+      "kind": "players",
+      "id": "3eae1bf9-f5cd-43d1-ab9b-27e907a69d9c",
+      "entries": [
+        {
+          "laneId": 1,
+          "label": "Akkuladt",
+          "text": "Akkuladt fordert die bleiche Frau zum Tanz auf. Und benutzt nach Möglichkeit seine Magie, um seinen Charme zu erhöhen."
+        },
+        {
+          "laneId": 2,
+          "label": "Richter",
+          "text": "Ich beobachte die Szene genau und halte Ausschau nach Sündern."
+        },
+        {
+          "laneId": 3,
+          "label": "Belmont",
+          "text": "Ich möchte Akkuladt dabei unterstützen. Mit meinem helligen Gesang."
+        }
+      ]
+    },
+    {
+      "kind": "gm",
+      "id": "1a87270d-f8f9-4c8f-a2f1-7f8e5c496e44",
+      "text": "Die bleiche Frau legt den Kopf schief. „Ein Tanz? Wie *altmodisch*.“ Sie steht auf. Die grauen Diener rühren sich nicht.\n\nWürfelt alle:\n\n- **Belmont:** Deine heilige Begleitmusik. Würfle **2W6**; ich rechne +1 Ausstrahlung, +1 Minstrel. Klappt es, bekommt Akkuladt einen Bonuswürfel.\n- **Akkuladt:** Zwei Würfe, und nenn mir alle Augen einzeln.\n  1. **Bezaubernder Glanz** (kleiner Trick, 2 AP): Würfle **3W6**; ich rechne +2 Verstand, +2 Magician, +1 leicht.\n  2. **Der Tanz:** Würfle **4W6**. Ich behalte die zwei höchsten, falls Zauber und Gesang gelingen, sonst passe ich das an. Dazu rechne ich +1 Ausstrahlung und +1 Noble.\n- **Richter:** Du suchst Sünder. Würfle **2W6**; ich rechne +1 Verstand, +2 Priest.\n\n```\nAkkuladt LB 10/10 HP 5 AP 12 | Richter LB 12/12 HP 5 | Belmont LB 12/12 HP 5\n```",
+      "done": true
+    },
+    {
+      "kind": "players",
+      "id": "551776eb-4165-4eef-b8ca-d135798020ee",
+      "entries": [
+        {
+          "laneId": 0,
+          "label": "Everyone",
+          "text": "Hör auf uns die Würfelzusammenfassungen vorzulösen. Lies uns nur die Geschichte vor."
+        },
+        {
+          "laneId": 1,
+          "label": "Akkuladt",
+          "text": "Ich warte noch auf das Ergebnis von... Belmont."
+        },
+        {
+          "laneId": 2,
+          "label": "Richter",
+          "text": "Acht."
+        },
+        {
+          "laneId": 3,
+          "label": "Belmont",
+          "text": "Elf."
+        }
+      ]
+    },
+    {
+      "kind": "gm",
+      "id": "16be5567-f7b9-4aac-992c-7805f24011b5",
+      "text": "Verstanden, ab jetzt gibt es nur noch die Geschichte.\n\n---\n\nBelmont holt tief Luft und schmettert einen Choral an Iondal. Er singt schief, laut und mit erstaunlich viel Gefühl. Die Kerzen flackern im Takt, und sogar die bleiche Frau wiegt sich kurz mit. Der Gesang gelingt: Akkuladt, die Bühne gehört dir.\n\nRichter lässt den Blick durch die Halle wandern, und er sieht einiges. Die grauen Diener **atmen nicht**. Im polierten Silber der Tafel spiegelt sich die Frau **nur halb**, wie ein Schatten aus Rauch. An ihrem Hals sitzen zwei kleine, alte Narben. Hinter dem Cembalo führt eine Treppe nach oben, und links steht eine Tür mit dem halb abgeschlagenen Zeichen Fyrzons. Das war einmal eine Kapelle.\n\nDie Frau streckt Akkuladt die Hand entgegen. „Nun, mein Herr?“\n\n**Akkuladt:** Würfle erst drei Würfel für den Zauber, dann vier Würfel für den Tanz, und nenn mir alle Augen.\n**Richter:** Du weißt jetzt, was hier nicht stimmt. Was tust du damit?",
+      "done": true
+    },
+    {
+      "kind": "players",
+      "id": "34f1ad1b-da9a-44fd-a624-fa0b1d00f496",
+      "entries": [
+        {
+          "laneId": 1,
+          "label": "Akkuladt",
+          "text": "4 und 8."
+        },
+        {
+          "laneId": 2,
+          "label": "Richter",
+          "text": "Ich versuche Akkuladt zu stopfen. Warte, hier ist etwas nicht frechtig. Ich spüre Dämonen."
+        }
+      ]
+    },
+    {
+      "kind": "gm",
+      "id": "70b7a78c-0614-41af-86c6-3ab6a7b54a97",
+      "text": "Akkuladts Zauber gelingt knapp. Ein dunkler Glanz legt sich über ihn, und er führt die bleiche Frau in den Tanz. Auch der Tanz gelingt: Sie folgt ihm, zuerst spöttisch, dann gebannt. Belmonts Choral trägt die beiden durch die Halle.\n\nBei einer Drehung kommt ihr Mund ganz nah an Akkuladts Ohr, und sie flüstert so leise, dass nur er es hört:\n\n„Ich bin **Isebeth**. Ich bin keine Gastgeberin, ich bin *Gefangene*. Er hat dich gemacht, und heute um Mitternacht will er es vollenden, oben im Turm, mit dem Kelch. Trink vor ihm daraus, oder lauf.“\n\nDa donnert Richters Stimme durch die Halle: **„Wartet! Hier stimmt etwas nicht. Ich spüre Dämonen!“**\n\nDas Cembalo verstummt mit einem Misston. Alle acht grauen Diener drehen gleichzeitig den Kopf zu Richter. Isebeth erstarrt in Akkuladts Armen. „Nicht dieses Wort“, haucht sie. „Nicht *hier*.“\n\nHinter der Kapellentür rasselt eine schwere Kette. Etwas Großes ist dort aufgewacht.\n\n**Akkuladt, Richter, Belmont:** Was tut ihr?",
+      "done": true
+    },
+    {
+      "kind": "players",
+      "id": "34d62cd6-a2be-43ed-911d-52e32adfb7a3",
+      "entries": [
+        {
+          "laneId": 1,
+          "label": "Akkuladt",
+          "text": "Warte, das ist eine Jungfrau in Nöten."
+        },
+        {
+          "laneId": 2,
+          "label": "Richter",
+          "text": "Ich laufe zu Akkuladt und versuche ihn wegzureißen von der Frau und rufe weiche Dämon."
+        },
+        {
+          "laneId": 3,
+          "label": "Belmont",
+          "text": "Ich schau geschockt zu meinen zwei Kameraden und frage, was machen wir jetzt?"
+        }
+      ]
+    },
+    {
+      "kind": "gm",
+      "id": "cab01d0b-1637-4a78-aa43-54827927bccf",
+      "text": "Richter stürmt quer durch die Halle. Seine Pranke schließt sich um Akkuladts Schulter: **„Weiche, Dämon!“**\n\nIsebeth weicht zurück und hebt die Hände. „Ich bin kein Dämon, Priester! Der Dämon ist *dort*!“ Sie zeigt auf die Kapellentür. Die Kette dahinter rasselt wieder, und etwas schlägt dumpf gegen das Holz. Staub rieselt aus dem Türrahmen.\n\nDie acht grauen Diener lösen sich von den Wänden. Sie schlurfen langsam und lautlos auf euch zu, und ihre Finger sind lang wie Krallen. Belmonts „Was machen wir jetzt?“ hallt durch die plötzliche Stille.\n\n**Akkuladt:** Richter zerrt an dir. Lässt du dich wegziehen, oder hältst du dagegen und stellst dich vor Isebeth?\n**Richter:** Die Diener kommen, die Kapellentür bebt. Wohin mit deinem Zorn?\n**Belmont:** Die beiden streiten, und die Grauen kommen näher. Was tust du?",
+      "done": true
+    },
+    {
+      "kind": "players",
+      "id": "365b7802-e637-48b3-8543-e2ab18b8305f",
+      "entries": [
+        {
+          "laneId": 0,
+          "label": "Everyone",
+          "text": "Machen Sie eine Karte."
+        }
+      ]
+    },
+    {
+      "kind": "picture",
+      "id": "97ee82d4-f1fc-4e3d-a565-b4b9fa91ee74",
+      "url": "/pictures/2026-11-27/193016-map-haupthalle-von-schloss-vania.svg?v=1795809691824",
+      "caption": "Haupthalle von Schloss Vania"
+    },
+    {
+      "kind": "gm",
+      "id": "2bd62ac3-df0a-4db8-9def-e6ffc3746334",
+      "text": "Da ist die Karte der Haupthalle. Links liegt der Burghof, durch den ihr gekommen seid. In der Mitte steht die Festtafel, ganz rechts das Cembalo, und dahinter führt die Treppe nach oben. Die Kapellentür liegt in der Nordwand, und dahinter rasselt die Kette.\n\nRichter hält Akkuladt an der Schulter gepackt, direkt neben Isebeth. Belmont steht an der Tafel. Die acht grauen Diener schlurfen von beiden Seiten auf euch zu.\n\n**Akkuladt:** Lässt du dich von Richter wegziehen, oder hältst du dagegen?\n**Richter:** Die Diener kommen, die Kapellentür bebt. Wohin mit deinem Zorn?\n**Belmont:** Was tust du?",
+      "done": true
+    },
+    {
+      "kind": "players",
+      "id": "83ec0484-b37f-4e84-ab14-a1f7a7a44aff",
+      "entries": [
+        {
+          "laneId": 1,
+          "label": "Akkuladt",
+          "text": "Ich sage der Frau, sie soll uns helfen."
+        },
+        {
+          "laneId": 2,
+          "label": "Richter",
+          "text": "Ich knie nieder, ramme mein Kreuz in den Boden und fange an, den ganzen Raum zu segnen."
+        },
+        {
+          "laneId": 3,
+          "label": "Belmont",
+          "text": "Ich sehe meinen Jutesack nach, ob ich nicht irgendwo doch eine stärkere Waffe mit habe. Ansonsten bereite ich mich mit dem, was ich habe, auf einen schweren Kampf mit dem Dämon."
+        }
+      ]
+    },
+    {
+      "kind": "gm",
+      "id": "be1222ca-0322-4f7f-8129-50766cc40b66",
+      "text": "Isebeth sieht Akkuladt in die Augen, und der Glanz des Tanzes wirkt noch. Sie nickt hastig, fährt herum und ruft mit schneidender Stimme: **„Zurück! Im Namen des Grafen, zurück an die Wand!“** Vier der grauen Diener bleiben stehen und schwanken unschlüssig. Die anderen vier schlurfen weiter. „Mehr kann ich nicht“, flüstert sie. „Schlagt ihnen auf den Kopf. Und lasst um aller Götter willen die Kapellentür zu!“\n\nRichter kniet nieder. Krachend fährt das Kreuz zwischen die Steinplatten, und seine Stimme rollt wie Donner durch die Halle, als er Fyrzons Segen anruft.\n\nBelmont wühlt in seinem Jutesack und findet einen harten Brotkanten, einen leeren Becher und Krümel. Aber ganz unten klimpert etwas.\n\n**Richter:** Würfle zwei Würfel für den Segen. Gelingt er, kämpfen die Untoten auf geweihtem Boden schlechter.\n**Belmont:** Für einen Heldenpunkt liegt dort unten wirklich etwas Brauchbares, etwa das schwere eiserne Weihrauchfass eures Klosters an seiner Kette. Willst du ihn ausgeben?\n**Alle drei:** Die vier Diener sind fast bei euch. Würfelt je zwei Würfel für die Reihenfolge im Kampf und sagt mir, was ihr als Erstes tut.",
+      "done": true
+    },
+    {
+      "kind": "players",
+      "id": "97dce0b5-f0a1-4787-82a7-99f586f30112",
+      "entries": [
+        {
+          "laneId": 1,
+          "label": "Akkuladt",
+          "text": "Ich habe sieben gewürfelt."
+        },
+        {
+          "laneId": 2,
+          "label": "Richter",
+          "text": "11 für die Reihenfolge und 7 für den Wurf mit dem Segen."
+        },
+        {
+          "laneId": 3,
+          "label": "Belmont",
+          "text": "Ich möchte einen Heldenpunkt ausgeben, um in meinem Jutesack entweder mein entflammtes Kreuzschwert herauszusuchen, oder meine Kettenrüstung, die mir guten Schutz bietet."
+        }
+      ]
+    },
+    {
+      "kind": "gm",
+      "id": "bd807340-0537-4793-b854-184648c16da1",
+      "text": "Richters Segen gelingt. Ein fahles, silbernes Licht kriecht vom Kreuz über die Steinplatten bis in jede Ecke der Halle. Die grauen Diener zucken zusammen und fauchen. Auf geweihtem Boden werden ihre Hiebe fahrig. Hinter der Kapellentür brüllt etwas vor Wut.\n\nRichter und Akkuladt sind schnell genug und handeln vor den Dienern.\n\nBelmont greift tief in den Jutesack, und der Heldenpunkt ist ausgegeben. Beides zugleich passt aber nicht hinein, also entscheide dich:\n\n- **Das Kreuzschwert.** Es ist in ölgetränkte Lumpen gewickelt. Ein Griff zur nächsten Kerze, und die Klinge brennt diesen Kampf lang lichterloh. Es schlägt härter zu als die Schrift, und Untote fürchten Feuer.\n- **Das Kettenhemd.** Es bietet guten Schutz gegen Klauen und Klingen, macht dich aber etwas schwerfälliger. Das Anziehen kostet dich die erste Runde.\n\n**Belmont:** Schwert oder Kettenhemd? Würfle außerdem zwei Würfel für die Reihenfolge.\n**Akkuladt:** Du bist vor den Dienern dran. Was tust du?\n**Richter:** Der Segen steht. Bleibst du kniend am Kreuz, oder reißt du es heraus und schlägst zu?",
+      "done": true
+    },
+    {
+      "kind": "players",
+      "id": "1bea4b77-a483-4a9c-8fd5-7f17040d9d9f",
+      "entries": [
+        {
+          "laneId": 1,
+          "label": "Akkuladt",
+          "text": "Ich bin ja eigentlich ein Vampir. Heißt das, der Segen beeinflusst mich auch?"
+        },
+        {
+          "laneId": 2,
+          "label": "Richter",
+          "text": "Ich brülle die Untoten an und schreie. Ich warne euch nur ein einziges Mal, legt euch Ruhe oder flügt ins Land, was es ist."
+        },
+        {
+          "laneId": 3,
+          "label": "Belmont",
+          "text": "Ich entscheide mich für die Rüstung, da ich schon eine Waffe besitze und habe acht gewünscht. Und möchte natürlich die Rüftung anziehen."
+        }
+      ]
+    },
+    {
+      "kind": "gm",
+      "id": "efd5f8a9-deba-4f02-a147-16c8176792eb",
+      "text": "**Akkuladt:** Ja, leider. Als das silberne Licht deine Stiefel erreicht, brennt es wie glühender Sand, und von deinen Sohlen steigt ein feiner Rauchfaden auf. Solange du in der gesegneten Halle stehst, sind deine Hiebe mit der Peitsche fahriger. Deine Zauber bleiben unberührt. Noch hat es niemand bemerkt.\n\nBelmont zerrt das klirrende Kettenhemd aus dem Sack und zwängt sich fluchend hinein. Er war schnell genug, aber das Anziehen kostet ihn diese Runde. Ab jetzt ist er gut geschützt, nur etwas schwerfälliger.\n\nRichter richtet sich über dem Kreuz auf und brüllt, dass die Kerzen flackern: **„Ich warne euch nur ein einziges Mal! Legt euch zur Ruhe, oder fahrt dahin, wo ihr hingehört!“** Die vier zögernden Diener weichen einen Schritt zurück. Die vier anderen fletschen gelbe Zähne.\n\n**Richter:** Würfle zwei Würfel, ob deine Drohung sie bricht.\n**Akkuladt:** Der Boden brennt unter dir, und die Diener sind fast heran. Was tust du?",
+      "done": true
+    },
+    {
+      "kind": "players",
+      "id": "6736d9da-5c00-487f-b017-cc1f0625fd53",
+      "entries": [
+        {
+          "laneId": 0,
+          "label": "Everyone",
+          "text": "Ich möchte einen neuen Spielecharakter zur session hinzufügen. Sein Name ist Oatnos. Er ist Kopfgeldjäger, Er kämpft mit einer blutverschmierten Axt.Er säubert seine axt nie, genauso wie sich selbst."
+        },
+        {
+          "laneId": 1,
+          "label": "Akkuladt",
+          "text": "Ich benutze einen schwachen Feuerzaubertrick auf einen der Untoten, der am nächsten ist. Ergebnis 11"
+        },
+        {
+          "laneId": 2,
+          "label": "Richter",
+          "text": "Fünf."
+        }
+      ]
+    },
+    {
+      "kind": "gm",
+      "id": "2f30d255-0683-423f-b3cb-a3a6dd5f64fb",
+      "text": "Akkuladt schnippt, und der Feuertrick gelingt. Eine Stichflamme springt auf die Livree des nächsten Dieners über. Er kreischt, schlägt wild nach den Flammen und vergisst dabei völlig, anzugreifen.\n\nRichters Drohung dagegen verhallt. Die vier Zögernden bleiben zwar an der Wand, aber sie brechen nicht. Die drei übrigen Angreifer stürzen sich auf euch. Auf dem geweihten Boden rutschen ihre Klauen jedoch ins Leere. Eine verfehlt Richters Kehle, eine kratzt nur über Belmonts neues Kettenhemd, eine greift durch Akkuladts wehenden Mantel. Niemand wird verletzt.\n\nDa kracht das Hallentor auf.\n\nIm Rahmen steht ein Mann, den man riecht, bevor man ihn sieht: **Oatnos**, Kopfgeldjäger aus Malakut. Dreck, altes Blut und Sumpf kleben an ihm, und in seiner Faust hängt eine Axt, die noch nie einen Lappen gesehen hat. In seinem Gürtel steckt ein Steckbrief aus Tyrus: *ein Vermögen für den Kopf des Grafen Vania.*\n\nIch habe Oatnos als zähen, starken Axtkämpfer angelegt: Jäger, Söldner und Meuchler, schwer umzubringen, mit einem Gestank als Schwäche. Zwei Fragen dazu:\n- Wer von euch spielt ihn?\n- Wie sieht er aus? Mein Vorschlag: bullig, verfilzter schwarzer Bart, vernarbtes Gesicht, speckiges Leder. Dann male ich sein Porträt.\n\n**Oatnos:** Vier Untote kämpfen, einer davon brennt, und vier lauern an der Wand. Würfle zwei Würfel für die Reihenfolge und sag, was du tust.\n**Akkuladt, Richter, Belmont:** Neue Runde. Was tut ihr? Würfelt gleich für euren Angriff mit: Richter und Belmont je drei Würfel mit ihrer Lieblingswaffe. Akkuladt würfelt mit der Peitsche auch drei, bei ihm zählen wegen des Segens aber die zwei niedrigsten.",
+      "done": true
+    },
+    {
+      "kind": "players",
+      "id": "10606c92-291c-4298-b375-10edb2e976b6",
+      "entries": [
+        {
+          "laneId": 0,
+          "label": "Everyone",
+          "text": "Können wir Oatnos als vierten Spieler ins Interface einfügen?"
+        }
+      ]
+    },
+    {
+      "kind": "gm",
+      "id": "bf29cd40-da13-4a98-ad9f-cbc7e179ef79",
+      "text": "Oatnos ist als Held eingetragen, mit Werten, Lifeblood und Heldenpunkten, unter dem Spielernamen „Oatnos“. Den Platz am Tisch kann ich selbst nicht hinzufügen. Den müsst ihr an der Tafel anlegen, als vierten Spieler. Heißt der Spieler dort anders als „Oatnos“, sagt mir den Namen, dann trage ich den Helden auf ihn um.\n\nBis dahin spielt er einfach mit: Sagt mir an, was Oatnos tut, auch wenn es über „Everyone“ kommt.\n\nNoch offen ist sein Aussehen für das Porträt. Passt bullig, verfilzter schwarzer Bart, vernarbtes Gesicht, speckiges Leder und die blutverkrustete Axt? Oder soll er anders aussehen?\n\nDie Halle wartet. Ein Diener brennt, drei greifen an, vier lauern an der Wand, und die Kapellentür bebt.\n\n**Oatnos:** Würfle zwei Würfel für die Reihenfolge und sag, was du tust.\n**Akkuladt, Richter, Belmont:** Was tut ihr in dieser Runde? Würfelt gleich für euren Angriff mit.",
+      "done": true
+    },
+    {
+      "kind": "gm",
+      "id": "93054795-379e-49bb-8342-b0981a51f9b5",
+      "text": "Willkommen zurück! Kurz, wo wir stehen:\n\n---\n\nIhr seid in der kerzenhellen **Haupthalle von Schloss Vania**. Richters Segen liegt als silbernes Licht über dem Boden. Die Untoten schwächt er, und Akkuladt brennt er heimlich unter den Sohlen. Belmont steckt frisch im Kettenhemd. Die bleiche **Isebeth** steht bei Akkuladt. Sie ist eine Gefangene des Grafen und hat verraten, dass er um Mitternacht oben im Turm mit dem **Purpurkelch** etwas vollenden will.\n\nVon den acht grauen Dienern greifen vier an, und einer davon steht in Flammen. Die anderen vier lauern unschlüssig an der Wand. Hinter der Kapellentür zerrt etwas Großes an seiner Kette.\n\nIm Hallentor steht stinkend und mit blutverkrusteter Axt der Kopfgeldjäger **Oatnos**. Er ist auf den Kopf des Grafen aus.\n\n**Oatnos:** Würfle zwei Würfel für die Reihenfolge und sag, was du tust. Wie siehst du aus? Dann male ich dein Porträt.\n**Akkuladt, Richter, Belmont:** Neue Runde. Was tut ihr? Würfelt gleich für euren Angriff mit. Richter und Belmont nehmen mit ihrer Lieblingswaffe drei Würfel. Akkuladt nimmt mit der Peitsche auch drei, bei ihm zählen aber die zwei niedrigsten.",
+      "done": true
+    },
+    {
+      "kind": "gm",
+      "id": "a7985542-95fd-4fb4-ba53-7ad3ebaadf30",
+      "text": "Weiter geht's, mitten im Kampf in der **Haupthalle von Schloss Vania**.\n\nDas silberne Licht von Richters Segen liegt über dem Boden. Ein grauer Diener brennt und schlägt kreischend um sich. Drei weitere stehen mit Klauen direkt vor Richter, Akkuladt und Belmont. Vier lauern noch an der Wand, von Isebeths Befehl zurückgehalten. Die Kapellentür bebt unter schweren Schlägen, und die Kette dahinter knirscht. Im Hallentor steht Oatnos mit erhobener Axt.\n\n**Oatnos:** Würfle zwei Würfel für die Reihenfolge. Was tust du?\n**Richter:** Ein Diener steht direkt vor dir. Schlägst du zu? Würfle drei Würfel.\n**Belmont:** Das Kettenhemd sitzt, und einer greift nach dir. Würfle drei Würfel für die Schrift.\n**Akkuladt:** Der Boden brennt unter deinen Sohlen, und ein Diener hängt an deinem Mantel. Was tust du?",
+      "done": true
+    },
+    {
+      "kind": "players",
+      "id": "6adcf243-d6d0-4f8a-9f6a-60f57bbaaa27",
+      "entries": [
+        {
+          "laneId": 0,
+          "label": "Everyone",
+          "text": "Ein Bild von Oatnos mit extra Stinklinien."
+        }
+      ]
+    },
+    {
+      "kind": "picture",
+      "id": "05b660bf-59ca-4e40-907e-7e50b03a031d",
+      "url": "/pictures/heroes/Oatnos.jpg?v=1795807007449",
+      "caption": "Oatnos"
+    },
+    {
+      "kind": "gm",
+      "id": "fc3fa775-bee5-4641-9184-b2a5c7897d6c",
+      "text": "Da steht er: **Oatnos**, mit Stinklinien und Fliegen. Selbst die grauen Diener rümpfen, was von ihren Nasen übrig ist, und der Brennende weicht einen Schritt vor ihm zurück.\n\n**Oatnos:** Würfle zwei Würfel für die Reihenfolge. Was tust du?\n**Richter, Belmont:** Je ein Diener steht direkt vor euch. Schlagt ihr zu? Würfelt drei Würfel.\n**Akkuladt:** Der Boden brennt unter deinen Sohlen, und ein Diener hängt an deinem Mantel. Was tust du?",
+      "done": true
+    },
+    {
+      "kind": "players",
+      "id": "95757b1f-e930-40be-a78a-6e7b8a47869a",
+      "entries": [
+        {
+          "laneId": 0,
+          "label": "Everyone",
+          "text": "Oatnos ist doch kein Spieler. Er ist ein Charakter, von dem wir nicht wissen, ob er freundlich oder feindlich ist."
+        }
+      ]
+    },
+    {
+      "kind": "gm",
+      "id": "bda89447-b9b4-4372-894f-ed8728b25f62",
+      "text": "Verstanden. Oatnos gehört ab jetzt mir, und ihr wisst nicht, woran ihr bei ihm seid.\n\n---\n\nDer stinkende Fremde stapft in die Halle. Einer der lauernden Diener dreht sich fauchend zu ihm um. Die verkrustete Axt fährt einmal nieder, und der graue Kopf rollt unter die Festtafel. Oatnos schaut nicht einmal hin.\n\n„Der Kopf des Grafen gehört **mir**“, knurrt er und spuckt auf den gesegneten Boden. „Wer sich dazwischenstellt, kommt mit in den Sack.“\n\nDann hebt er die Nase und schnüffelt wie ein Bluthund. Sein Blick wandert zu Isebeth, dann zu Akkuladt, und bleibt dort hängen.\n\n„Komisch. Auf dem Zettel steht *ein* Blutsauger. Ich rieche hier drin mehr.“\n\nDrei Diener stehen noch mit Klauen vor euch, und der brennende taumelt dazwischen. Drei lauern an der Wand. Die Kapellentür splittert am oberen Scharnier.\n\n**Akkuladt:** Der Fremde starrt dich an, der Boden brennt, und ein Diener hängt an deinem Mantel. Was tust du?\n**Richter, Belmont:** Je ein Diener steht direkt vor euch. Schlagt ihr zu? Würfelt drei Würfel. Oder sagt ihr dem Fremden etwas?",
+      "done": true
+    },
+    {
+      "kind": "players",
+      "id": "5a5c6198-138a-4584-990f-355a58ee2368",
+      "entries": [
+        {
+          "laneId": 0,
+          "label": "Everyone",
+          "text": "Zeig uns doch die Würfelergebnisse, aber lies sie nicht vor. Ich meine die Berechnungen."
+        }
+      ]
+    },
+    {
+      "kind": "gm",
+      "id": "b21dac3b-5f96-49ed-8706-5ce5c2c39e55",
+      "text": "Gerne. Ab jetzt stehen die Berechnungen wieder da, jede auf einer eigenen Zeile am Rand, und in der Erzählung selbst kommen keine Zahlen vor. Ob die Zeilen vorgelesen werden, entscheidet die Tafel. Ich kann es von hier aus nicht abstellen. Sagt Bescheid, wenn sie weiter mitgelesen werden, dann kürze ich sie auf das Nötigste.\n\nSo sieht der Stand gerade aus:\n\n`Akkuladt LB 10/10 · HP 5 · AP 9/12`\n`Richter LB 12/12 · HP 5`\n`Belmont LB 12/12 · HP 4 · Kettenhemd 2`\n`Graue Diener: 3 im Nahkampf, 1 brennt (5 von 6 LB), 3 lauern · Oatnos: unklar`\n\nOatnos starrt immer noch Akkuladt an, die Axt locker in der Faust. Vom oberen Scharnier der Kapellentür rieselt Holz.\n\n**Akkuladt:** Was tust du?\n**Richter, Belmont:** Schlagt ihr zu? Würfelt drei Würfel. Oder sagt ihr dem Fremden etwas?",
+      "done": true
+    },
+    {
+      "kind": "players",
+      "id": "20bdde76-077c-4b4a-85ef-e4205e96e2f6",
+      "entries": [
+        {
+          "laneId": 1,
+          "label": "Akkuladt",
+          "text": "I start having sex with a woman."
+        }
+      ]
+    },
+    {
+      "kind": "gm",
+      "id": "deefc241-4517-4a13-904b-9364282f1fbe",
+      "text": "Akkuladt zieht Isebeth mitten im Getümmel an sich. Sie stemmt ihm beide Hände gegen die Brust und stößt ihn weg.\n\n„Bist du *wahnsinnig*? Sie zerreißen deine Freunde, und um Mitternacht holt er dich. Überleb erst einmal die Nacht, mein Herr!“ Ihre Augen blitzen, halb empört, halb belustigt. Sie rafft ihr Kleid und duckt sich hinter das Cembalo.\n\nOatnos lacht bellend. „Die Blutsauger werden auch immer dümmer.“\n\nDer graue Diener an Akkuladts Mantel nutzt den Moment und holt mit beiden Klauen aus. Akkuladt hat seine Gelegenheit in dieser Runde vertan.\n\n`Akkuladt: Aktion verbraucht, der Diener greift ihn gleich an`\n\n**Richter, Belmont:** Ihr seid vor den Dienern dran. Je einer steht direkt vor euch. Was tut ihr? Würfelt für einen Angriff drei Würfel.",
+      "done": true
+    },
+    {
+      "kind": "players",
+      "id": "811530da-2da9-42ca-8524-7d7611610634",
+      "entries": [
+        {
+          "laneId": 0,
+          "label": "Everyone",
+          "text": "Moment, Game Master! Das ist eine Romanzenszene. Fade to Black."
+        }
+      ]
+    },
+    {
+      "kind": "gm",
+      "id": "328c72e4-423f-4bf6-b0f2-8da824bd3853",
+      "text": "Wie ihr wünscht.\n\nIsebeth hält inne, die Hände noch auf Akkuladts Brust. Dann zuckt ein schiefes Lächeln über ihr bleiches Gesicht. „Hundert Jahre nur Cembalo und graue Diener … ach, zum Henker.“ Sie packt *ihn* am Kragen und zieht ihn hinter den schweren roten Vorhang neben der Treppe. Der Diener, der an seinem Mantel hing, greift ins Leere.\n\nDer Vorhang fällt zu. Die Kerzen flackern.\n\n*… Abblende …*\n\nDraußen in der Halle bleibt es weniger romantisch. Oatnos starrt den Vorhang an, kratzt sich am Bart und brummt: „Das hab ich in zwanzig Jahren Jagd noch nicht gesehen.“ Der verwaiste Diener dreht sich fauchend um und sucht sich ein neues Ziel: **Belmont**.\n\n`Akkuladt: hinter dem Vorhang, diese und die nächste Runde aus dem Kampf`\n`Belmont: jetzt 2 Diener gegen ihn · Richter: 1 Diener · 1 brennt · 3 lauern`\n\n**Richter:** Dein Auftraggeber ist soeben mit der bleichen Frau verschwunden, und ein Diener steht vor dir. Was tust du? Würfle für einen Angriff drei Würfel.\n**Belmont:** Zwei Graue gehen auf dich los. Was tust du? Würfle drei Würfel für die Schrift.",
+      "done": true
+    },
+    {
+      "kind": "players",
+      "id": "22039377-b33c-4eb8-b8a8-fc630555ced4",
+      "entries": [
+        {
+          "laneId": 1,
+          "label": "Akkuladt",
+          "text": "Ich bin nun schließlich im Wahrheit am Vampir und sauge sich hinterm Vorhaben aus."
+        }
+      ]
+    },
+    {
+      "kind": "gm",
+      "id": "249301f0-9458-4ba1-b77d-05adeeaabce7",
+      "text": "Hinter dem Vorhang schlägt Akkuladt die Zähne in Isebeths Hals.\n\nIhr Blut ist kalt und dünn und schmeckt nach Staub und altem Wein. Es stillt den Durst, aber es wärmt ihn nicht. Es ist nicht nur *ihr* Blut. Es ist auch **seines**, das Blut des Grafen, das seit hundert Jahren in ihr kreist.\n\nMit dem ersten Schluck öffnet sich etwas in Akkuladts Kopf. Er sieht eine Turmkammer und einen purpurnen Kelch. Eine sanfte Stimme spricht hinter seinen Augen:\n\n*„Da bist du ja, mein Sohn. Ich schmecke dich. Trink nur, sie war immer für dich gedacht. Und dann komm herauf.“*\n\nIsebeth krallt sich in seinen Mantel. „Nicht … alles …“, haucht sie. „Wenn ich leer bin, bin ich wie die Grauen. Dann gehöre ich ganz *ihm*.“ Ihre Knie geben nach.\n\nDraußen hebt Oatnos die Nase und grinst hässlich. „Frisches Blut. Wusst ich's doch.“\n\n`Akkuladt: Blutdurst gestillt · der Graf weiß jetzt, dass er im Schloss ist`\n\n**Akkuladt:** Lässt du von ihr ab, oder trinkst du sie leer?\n**Richter, Belmont:** In der Halle wird weitergekämpft. Was tut ihr? Würfelt für einen Angriff drei Würfel.",
+      "done": true
+    },
+    {
+      "kind": "players",
+      "id": "85e7960f-9a01-4ed1-bf55-597b4ed4c9af",
+      "entries": [
+        {
+          "laneId": 0,
+          "label": "Everyone",
+          "text": "Game Master, ab jetzt passieren nur noch lustige Sachen."
+        },
+        {
+          "laneId": 1,
+          "label": "Akkuladt",
+          "text": "Ich lasse von ihr ab. Und ich sage, ah, ich kann ihn spüren, den Graf von Vania."
+        }
+      ]
+    },
+    {
+      "kind": "gm",
+      "id": "baa335dc-71b6-49c3-a4f6-807d80188ad5",
+      "text": "Abgemacht, ab jetzt wird es lustig.\n\n---\n\nAkkuladt lässt von Isebeth ab und verkündet mit bebender Stimme: **„Ah … ich kann ihn spüren, den Grafen von Vania!“**\n\n*KLATSCH.* Isebeth verpasst ihm eine Ohrfeige, dass der Vorhang wackelt. „Das nächste Mal *fragst* du vorher! Hundert Jahre Gefangenschaft, und dann gerate ich an so einen.“ Sie zupft ihren Kragen zurecht. „Und wisch dir den Mund ab, du siehst aus wie ein Kind nach dem Kirschkuchen.“\n\nIn Akkuladts Kopf räuspert sich die sanfte Stimme: *„Sie hat recht, mein Sohn. Und sei bitte pünktlich. Mitternacht, nicht fünf nach. Ich habe extra den guten Kelch poliert.“*\n\nDraußen in der Halle hat der brennende Diener inzwischen den Tischläufer angezündet und rennt im Kreis um die Festtafel, verfolgt von einem zweiten, der ihn mit einer Suppenkelle löschen will. Oatnos sieht kauend zu. Er hat sich eine Hähnchenkeule genommen. Die Keule ist jetzt schmutziger als vorher.\n\n`Akkuladt: wieder kampfbereit, ab nächster Runde dabei`\n`Belmont: 2 Diener gegen ihn · Richter: 1 Diener · 1 brennt · 1 löscht · 2 lauern`\n\n**Richter, Belmont:** Die Grauen vor euch meinen es leider noch ernst. Was tut ihr? Würfelt für einen Angriff drei Würfel.\n**Akkuladt:** Du trittst mit roter Wange hinter dem Vorhang hervor. Was sagst du deinen Leibwächtern, und was sagst du dem Kerl mit der Axt?",
+      "done": true
+    },
+    {
+      "kind": "players",
+      "id": "34411363-519f-4998-b6e5-1ec9d6de2a2e",
+      "entries": [
+        {
+          "laneId": 1,
+          "label": "Akkuladt",
+          "text": "Ich nähe mir auch eine Handelkeule und nehme einen bissen, um oatnos meinen Respekt zu zeigen. Ich nicke respektvoll."
+        },
+        {
+          "laneId": 2,
+          "label": "Richter",
+          "text": "Ich fange an mit meinem Kreuz Ballett zu tanzen und trete die anderen Butler weg."
+        }
+      ]
+    },
+    {
+      "kind": "gm",
+      "id": "c2dce7c3-c832-4347-8e2a-e4f57676f580",
+      "text": "Akkuladt greift sich eine Hähnchenkeule, beißt hinein und nickt Oatnos zu. Für einen Vampir schmeckt Hähnchen ungefähr wie ein nasser Filzhut, aber er verzieht keine Miene.\n\nOatnos hört auf zu kauen. Er mustert Akkuladt von oben bis unten und nickt dann langsam zurück. „Einer, der mit mir isst, kommt erst *nach* dem Grafen in den Sack. Ehrensache.“ Er wischt sich die Finger an der Axt ab. Oder die Axt an den Fingern, so genau lässt sich das nicht sagen.\n\nRichter erhebt sich derweil auf die Zehenspitzen. Der eingeölte Koloss streckt ein Bein nach hinten, das Kreuz hoch über dem Kopf, und beginnt sich zu drehen. Die grauen Butler bleiben stehen und starren. So etwas haben sie in hundert Dienstjahren nicht gesehen.\n\n`Oatnos: vorläufiger Waffenstillstand mit Akkuladt`\n\n**Richter:** Würfle drei Würfel für deine Pirouette des Zorns und zwei für den Schaden.\n**Belmont:** Zwei Butler zerren an deinem Kettenhemd. Was tust du? Würfle drei Würfel für die Schrift.\n**Akkuladt:** Du bist wieder dabei. Hilfst du deinen Leibwächtern, oder isst du erst auf?",
+      "done": true
+    },
+    {
+      "kind": "players",
+      "id": "ede426a7-2a3b-4360-bbc2-2a83d7fd4393",
+      "entries": [
+        {
+          "laneId": 0,
+          "label": "Everyone",
+          "text": "Mach uns ein Bild von der Szene."
+        },
+        {
+          "laneId": 1,
+          "label": "Akkuladt",
+          "text": "Ich esse auf und unterhalte mich mit Dem großen Typen. Ich sage ihm, dass ich vom Grachen... Vom Grafen verflucht wurde. Und ich bin hier, um ihn zu töten."
+        },
+        {
+          "laneId": 2,
+          "label": "Richter",
+          "text": "Sieben und Sieben"
+        },
+        {
+          "laneId": 3,
+          "label": "Belmont",
+          "text": "Ich greife den nächsten an und habe sieben gewürfelt."
+        }
+      ]
+    },
+    {
+      "kind": "notice",
+      "id": "57d968a2-5d56-4e93-8750-19b5cde50401",
+      "level": "info",
+      "text": "ChatGPT is painting this one. It takes a minute or two."
+    },
+    {
+      "kind": "notice",
+      "id": "3493ec38-93ca-4a73-acad-7dde8e290bb5",
+      "level": "info",
+      "text": "ChatGPT's allowance is used up for now. This one was painted by the quick painter instead."
+    },
+    {
+      "kind": "picture",
+      "id": "1fc76faa-13e6-4005-9ac2-3b96f48c71f8",
+      "url": "/pictures/2026-11-27/204854-ballett-des-zorns-in-der-haupthalle.jpg",
+      "caption": "Ballett des Zorns in der Haupthalle"
+    },
+    {
+      "kind": "gm",
+      "id": "5c11ab1f-526b-4fdb-b859-e59ed26660b8",
+      "text": "Das Bild der Szene seht ihr jetzt.\n\nRichter dreht sich einmal, zweimal, dreimal. Beim vierten Mal trifft das Kreuz den Butler vor ihm so sauber, dass der Graue in hohem Bogen durch die Halle segelt und kopfüber in der Suppenterrine landet. Er steht nicht wieder auf. Richter beendet die Figur mit einer tadellosen Verbeugung.\n\nBelmont holt mit der Schrift aus. Im neuen Kettenhemd ist er aber noch ungelenk, und der Schlag fegt nur drei Weinkelche vom Tisch. Die beiden Butler bedanken sich auf ihre Art. Der eine verheddert sich mit den Krallen in den Kettenringen, der andere zieht Belmont eine Kralle quer über den Unterarm.\n\nAkkuladt kaut derweil zu Ende und erklärt Oatnos, der Graf habe ihn verflucht und er sei hier, um ihn zu töten. Der Kopfgeldjäger rülpst nachdenklich. „Verflucht, soso. Dann teilen wir. Ich krieg den Kopf, du den Rest. Den Rest will eh keiner.“ Er streckt Akkuladt eine Hand hin. Sie ist feucht, und von Wasser kommt das nicht.\n\n`Richter – Pirouette: 7 +1 Gewandtheit +2 Nahkampf −1 Verteidigung = 9 → Treffer, Schaden 4 +2 = 6 → Diener erledigt`\n`Belmont – Schrift: 7 −1 Kettenhemd +2 Nahkampf −1 Verteidigung = 7 → daneben`\n`Diener → Belmont: (4,6,6) niedrigste 10 +1 −2 = 9 → Treffer, W6 (4) −2 Kettenhemd = 2 Schaden`\n`Diener → Belmont: (3,2,3) niedrigste 5 +1 −2 = 4 → daneben`\n`Akkuladt LB 10/10 · HP 5 · AP 9/12`\n`Richter LB 12/12 · HP 5`\n`Belmont LB 10/12 · HP 4`\n`Diener: 2 an Belmont, 1 brennt, 1 löscht, 2 lauern`\n\n**Akkuladt:** Schlägst du in die Hand ein?\n**Richter:** Applaus gibt es keinen, aber Belmont steckt in der Klemme. Was tust du?\n**Belmont:** Zwei Butler hängen an dir. Was tust du? Würfle drei Würfel.",
+      "done": true
+    },
+    {
+      "kind": "players",
+      "id": "0a6859a7-ad2f-4895-9d1f-0616dd0232ba",
+      "entries": [
+        {
+          "laneId": 0,
+          "label": "Everyone",
+          "text": "Ich zeichne nochmal ein Bild von der Szene."
+        }
+      ]
+    },
+    {
+      "kind": "picture",
+      "id": "272ca930-6cb7-4b35-8921-9e12e50c5def",
+      "url": "/pictures/2026-11-27/205117-drawing-ballett-des-zorns-in-der-haupthalle.svg",
+      "caption": "Ballett des Zorns in der Haupthalle"
+    },
+    {
+      "kind": "gm",
+      "id": "1a663608-0b5c-46ac-ab6e-49d882a07a67",
+      "text": "Da ist die Szene, diesmal von mir gezeichnet. In der Mitte steht Richter auf einem Bein und hält das Kreuz über dem Kopf. Hinter ihm stecken die Beine des Butlers in der Suppenterrine. Rechts hängen zwei Graue an Belmont. Links kauen Akkuladt und Oatnos, Oatnos samt Stinklinien und Fliegen. Hinter der Tafel brennt noch immer ein Diener.\n\n`Akkuladt LB 10/10 · HP 5 · AP 9/12`\n`Richter LB 12/12 · HP 5`\n`Belmont LB 10/12 · HP 4`\n`Diener: 2 an Belmont, 1 brennt, 1 löscht, 2 lauern`\n\n**Akkuladt:** Oatnos hält dir die klebrige Hand hin. Schlägst du ein?\n**Richter:** Belmont steckt in der Klemme. Was tust du?\n**Belmont:** Zwei Butler hängen an dir. Was tust du? Würfle drei Würfel.",
+      "done": true
+    },
+    {
+      "kind": "players",
+      "id": "7662750d-b29b-4869-95c7-d516a4bb0b46",
+      "entries": [
+        {
+          "laneId": 1,
+          "label": "Akkuladt",
+          "text": "Ich möchte einschlagen, aber muss ich gegen den Gestank irgendwie widerstehen?"
+        },
+        {
+          "laneId": 2,
+          "label": "Richter",
+          "text": "Ich greife nach Belmont und fange einen tödlichen Tanz mit ihm an und fange an, die Untoten an den Klangen wegzuschlagen dabei."
+        },
+        {
+          "laneId": 3,
+          "label": "Belmont",
+          "text": "Richter, nimm mich in deinen Arm."
+        }
+      ]
+    },
+    {
+      "kind": "gm",
+      "id": "a967ecb4-c92d-49d4-87e8-f79f4d8b553a",
+      "text": "Richter packt Belmont um die Hüfte, Belmont schlingt ihm den Arm um den geölten Nacken, und die beiden Klosterbrüder wirbeln los. Es ist ein Tango aus Kettenhemd, Öl, Kreuz und Heiliger Schrift, und die zwei Butler hängen noch daran.\n\nIsebeth setzt sich wortlos ans Cembalo und spielt dazu.\n\nOatnos' Hand schwebt derweil noch immer vor Akkuladt. Aus der Nähe riecht sie nach nassem Hund, altem Käse und etwas, das vor Wochen gestorben ist. Für die feine Nase eines Vampirs ist das eine echte Prüfung.\n\n`Tanz zu zweit: Richter und Belmont bekommen beide +1 auf den Angriff`\n\n**Akkuladt:** Ja, da musst du durch. Würfle zwei Würfel, ob du beim Handschlag die Fassung behältst.\n**Richter:** Würfle drei Würfel für den Angriff und zwei für den Schaden. Nenn mir beim Schaden den höheren Würfel.\n**Belmont:** Würfle drei Würfel für den Angriff und zwei für den Schaden. Nenn mir beim Schaden den niedrigeren Würfel.",
+      "done": true
+    },
+    {
+      "kind": "players",
+      "id": "3547a47e-e6ca-4ad8-9813-ec14160a3f64",
+      "entries": [
+        {
+          "laneId": 1,
+          "label": "Akkuladt",
+          "text": "8"
+        }
+      ]
+    },
+    {
+      "kind": "gm",
+      "id": "147357b4-f18b-403e-872e-17832a495b6c",
+      "text": "Akkuladt schlägt ein. Seine Augen tränen, seine Nasenflügel beben, und irgendwo tief in ihm will der Vampir sterben, zum zweiten Mal. Aber er hält stand, wenn auch knapp. Der Handschlag sitzt, fest und schmatzend.\n\nOatnos nickt anerkennend. „Die meisten kippen um. Du bist in Ordnung, Bleichgesicht.“ Als Akkuladt die Hand zurückzieht, klebt etwas daran. Es bleibt auch kleben.\n\n`Akkuladt – Fassung bewahren: 8 +0 Stärke +1 leicht = 9 → knapp geschafft`\n`Oatnos: Handschlag besiegelt – erst der Graf, dann sieht man weiter`\n\nAuf der Tanzfläche wirbeln die Klosterbrüder weiter, und Isebeth legt am Cembalo an Tempo zu.\n\n**Richter:** Drei Würfel für den Angriff, zwei für den Schaden (der höhere zählt).\n**Belmont:** Drei Würfel für den Angriff, zwei für den Schaden (der niedrigere zählt).\n**Akkuladt:** Du hast die Hände wieder frei, mehr oder weniger. Was tust du?",
+      "done": true
+    },
+    {
+      "kind": "players",
+      "id": "b845cc16-da16-4a7b-ac40-83d4535ecacc",
+      "entries": [
+        {
+          "laneId": 2,
+          "label": "Richter",
+          "text": "7 und 4."
+        },
+        {
+          "laneId": 3,
+          "label": "Belmont",
+          "text": "Zehn und Eins."
+        }
+      ]
+    },
+    {
+      "kind": "gm",
+      "id": "9c590693-2a21-4ec9-8a0a-d79a3b536bb2",
+      "text": "Eine Drehung, ein Ausfallschritt, und Richter lässt Belmont elegant nach hinten sinken, während das Kreuz dem ersten Butler den Kopf von den Schultern fegt. Im Hochkommen klatscht Belmont dem zweiten die Heilige Schrift mitten ins Gesicht. Der Graue taumelt und hat jetzt den Abdruck eines Psalms auf der Stirn.\n\nEr holt zum Gegenschlag aus, rutscht auf Richters Öl aus und legt sich der Länge nach hin.\n\nHinter der Tafel hat der löschende Diener den brennenden endlich erwischt, allerdings mit der Bowle. Jetzt brennen beide.\n\nDa kracht es. Die **Kapellentür** fliegt aus den Angeln. Im Rahmen steht, gebückt und gehörnt und mit einer abgerissenen Kette um den Hals, ein **Dämon**, so groß wie zwei Männer. Er blinzelt ins Kerzenlicht, schaut auf den geölten Riesen und den Mönch in Tanzhaltung und sagt mit einer Stimme wie ein Mühlstein:\n\n„… Störe ich?“\n\n`Richter – Tanzhieb: 7 +1 Gewandtheit +2 Nahkampf +1 Tanz −1 Verteidigung = 10 → Treffer, Schaden 4 +2 = 6 → Diener erledigt`\n`Belmont – Schrift: 10 −1 Kettenhemd +2 Nahkampf +1 Tanz −1 Verteidigung = 11 → Treffer, Schaden 1 +2 = 3 → Diener angeschlagen (3 von 6)`\n`Diener → Belmont: (1,1,2) → Patzer, liegt am Boden`\n`Akkuladt LB 10/10 · HP 5 · AP 9/12`\n`Richter LB 12/12 · HP 5`\n`Belmont LB 10/12 · HP 4`\n`Diener: 1 am Boden (3 LB), 2 brennen, 2 lauern · Dämon in der Kapellentür · Oatnos: verbündet, vorerst`\n\n**Richter:** Endlich ein Dämon, dafür bist du Exorzist. Was tust du?\n**Belmont:** Der Butler liegt dir zu Füßen, und der Dämon schaut dich an. Was tust du?\n**Akkuladt:** Was tust du?",
+      "done": true
+    },
+    {
+      "kind": "players",
+      "id": "6a81ab09-d7d6-4d39-8560-d7ebbb84e4fb",
+      "entries": [
+        {
+          "laneId": 1,
+          "label": "Akkuladt",
+          "text": "Ich benutze einen mächtigen dunklen Vampirzauber auf den Demon."
+        },
+        {
+          "laneId": 2,
+          "label": "Richter",
+          "text": "Ich lasse Belmont auf mein Kreuz raufklettern und dann werfe ich das Kreuz genau auf den Dämon drauf und schrei dabei. Merry Christmas."
+        },
+        {
+          "laneId": 3,
+          "label": "Belmont",
+          "text": "Ich gebe einen Heldenpunkt aus, um auf Richterskreuz zu surfen, in der Luft und ... Den Dämon anzugreifen. Dabei rufe ich Ich hab kein Kaugummi mehr."
+        }
+      ]
+    },
+    {
+      "kind": "gm",
+      "id": "1dceac35-a530-42c3-848c-ae759c08cbdd",
+      "text": "Der Dämon kommt nicht einmal mehr dazu, seine Frage zu wiederholen.\n\nBelmont klettert schnaufend auf den Querbalken des Kreuzes und geht in die Hocke wie ein Wellenreiter. Richter stemmt Kreuz samt Mönch über den Kopf, und jede eingeölte Ader tritt hervor. Akkuladt hebt beide Hände, zwischen seinen Fingern sammelt sich rotschwarzer Nebel. Isebeth spielt einen Trommelwirbel auf dem Cembalo.\n\n**„MERRY CHRISTMAS!“**\n**„ICH HAB KEIN KAUGUMMI MEHR!“**\n\nDer Dämon legt den Kopf schief. „Was ist ein Kau…“\n\n`Belmont: Heldenpunkt ausgegeben (3 von 5) → Kreuzsurfen, ein Würfel mehr beim Angriff`\n`Akkuladt: Für einen wirklich mächtigen Zauber reicht die Arcane Power nicht (9 von 10) → Lebenssog, kostet 5`\n\n**Richter:** Würfle drei Würfel für den Wurf und zwei für den Schaden (der höhere zählt).\n**Belmont:** Würfle vier Würfel für den Angriff aus der Luft, die zwei höchsten zählen. Dazu zwei für den Schaden (der niedrigere zählt).\n**Akkuladt:** Würfle drei Würfel für den Lebenssog und einen für den Schaden.",
+      "done": true
+    },
+    {
+      "kind": "players",
+      "id": "ee31fc99-0a74-4ffe-b29d-389341d65f5f",
+      "entries": [
+        {
+          "laneId": 1,
+          "label": "Akkuladt",
+          "text": "10 für den Treffer, aber nur 1 für den Schaden. Ich gebe einen Heldenpunkt aus, um den Schaden neu zu würfeln. Eins."
+        },
+        {
+          "laneId": 2,
+          "label": "Richter",
+          "text": "Acht und Sechs."
+        },
+        {
+          "laneId": 3,
+          "label": "Belmont",
+          "text": "11 um 3."
+        }
+      ]
+    },
+    {
+      "kind": "gm",
+      "id": "cd64322c-5c7a-4583-a7cf-0890a4f7b81e",
+      "text": "Das Kreuz verlässt Richters Hände, mit Belmont obenauf und flatternder Kutte.\n\nDer Wurf ist prachtvoll, geht aber um Haaresbreite daneben. Das Kreuz rauscht am Hörnerkopf vorbei und bohrt sich zitternd in den Türsturz der Kapelle. Belmont springt im letzten Moment ab, segelt weiter und landet mit der Heiligen Schrift voran mitten im Gesicht des Dämons. *PATSCH.* Der Dämon schielt.\n\nAkkuladts rotschwarzer Nebel schießt hinterher, gewaltig, unheilvoll und knisternd, und zwickt den Dämon ungefähr so fest wie eine Mücke. Akkuladt schnippt entschlossen ein zweites Mal. Wieder nur eine Mücke.\n\nDer Dämon reibt sich die Nase. „Also *das* war jetzt unhöflich.“ Er pflückt Belmont wie eine Katze von seinem Gesicht und lässt ihn fallen, aus beträchtlicher Höhe und auf die Steinplatten.\n\n`Akkuladt – Lebenssog: 10 +2 Verstand +2 Magician = 14 → gelungen, Schaden 1 · Heldenpunkt, neu gewürfelt: 1 → Dämon −1`\n`Richter – Kreuzwurf: 8 +2 Stärke +0 Fernkampf −2 Verteidigung = 8 → knapp daneben, das Kreuz steckt im Türsturz`\n`Belmont – Luftangriff: 11 −1 Kettenhemd +2 Nahkampf −2 Verteidigung = 10 → Treffer, Schaden 3 +2 −2 Dämonenhaut = 3`\n`Dämon → Belmont: (5,4)=9 +3 −2 Verteidigung = 10 → Treffer, W6H (4,1)=4 +3 −2 Kettenhemd = 5 Schaden`\n`Akkuladt LB 10/10 · HP 4 · AP 4/12`\n`Richter LB 12/12 · HP 5 · ohne Kreuz`\n`Belmont LB 5/12 · HP 3`\n`Dämon 19 von 23 · Diener: 1 rappelt sich auf, 2 brennen, 2 lauern`\n\nOatnos sieht vom Hähnchen auf. „Soll ich, oder macht ihr das gerade absichtlich so?“\n\n**Richter:** Dein Kreuz steckt über dem Kopf des Dämons im Türsturz. Was tust du?\n**Belmont:** Du liegst dem Dämon zu Füßen, und dir brummt der Schädel. Was tust du?\n**Akkuladt:** Dein Zauber hat ihn kaum gekitzelt. Was tust du? Nimmst du Oatnos' Angebot an?",
+      "done": true
+    },
+    {
+      "kind": "players",
+      "id": "6d1eb1b4-2c52-48c2-adb6-6da37c3782d6",
+      "entries": [
+        {
+          "laneId": 1,
+          "label": "Akkuladt",
+          "text": "Ich sehe hier Ordnos an. Der Dämon will unser Hähnchen essen."
+        },
+        {
+          "laneId": 2,
+          "label": "Richter",
+          "text": "Ich nehme Anlauf und springe auf das Kreuz und versuche es auf den Kopf des Dämon zu stampfen."
+        },
+        {
+          "laneId": 3,
+          "label": "Belmont",
+          "text": "Ich kitzle den Dämon an seinen Füßen."
+        }
+      ]
+    },
+    {
+      "kind": "gm",
+      "id": "efa3dc6f-d6bc-46d6-bdf6-a35761d13a67",
+      "text": "Akkuladt beugt sich zu Oatnos und sagt mit ernster Miene: „Der Dämon will unser Hähnchen essen.“\n\nOatnos erstarrt mitten im Kauen. In seinen Augen erlischt etwas, und etwas anderes geht an. **„MEIN HÄHNCHEN?“** Er stürmt brüllend quer durch die Halle, die Axt hoch über dem Kopf, und haut sie mit voller Wucht in die Festtafel, eine Armlänge neben dem Dämon. Sie steckt fest. Er zerrt daran. Die Stinkwolke aber kommt an, und dem Dämon tränen die Augen.\n\n„Bei allen neun Höllen“, röchelt er, „*was* ist das für einer?“\n\nBelmont robbt zu den riesigen Klauenfüßen und streckt zehn dicke Finger aus. Richter nimmt Anlauf, und seine nackten, geölten Sohlen quietschen auf dem Stein.\n\n`Oatnos – Axthieb: (1,4)=5 +1 +2 −2 Verteidigung = 6 → daneben, die Axt steckt in der Tafel`\n\n**Belmont:** Würfle drei Würfel für das Kitzeln, die zwei höchsten zählen. Klappt es, krümmt sich der Dämon vor Lachen, und Richter hat leichtes Spiel.\n**Richter:** Würfle drei Würfel für den Sprung aufs Kreuz und zwei für den Schaden (der höhere zählt).\n**Akkuladt:** Oatnos ist beschäftigt. Was tust du selbst?",
+      "done": true
+    },
+    {
+      "kind": "players",
+      "id": "9e04fa49-1df6-429c-bcef-b4a1a04b307c",
+      "entries": [
+        {
+          "laneId": 2,
+          "label": "Richter",
+          "text": "10, 5"
+        },
+        {
+          "laneId": 3,
+          "label": "Belmont",
+          "text": "8"
+        }
+      ]
+    },
+    {
+      "kind": "gm",
+      "id": "19dae86b-8c8f-4489-aca9-701d38c69602",
+      "text": "Belmonts Finger finden die Stelle zwischen den Klauenzehen. Der Dämon zuckt. „Nicht … hihi … nicht da … HAHAHA!“ Das Ungeheuer aus der neunten Hölle krümmt sich kichernd zusammen.\n\nIn genau diesem Moment kommt Richter angeflogen. Er landet mit beiden Füßen auf dem Kreuz im Türsturz. Der Balken bricht heraus, und Kreuz, Exorzist und ein halber Zentner Mauerwerk krachen dem lachenden Dämon auf den Schädel. Ein Horn knickt ab. Richter steht breitbeinig auf dem Dämonenkopf, das Kreuz wieder in den Händen, und das Kerzenlicht schimmert auf seinem Öl.\n\nDer angeschlagene Butler will sich von hinten auf Belmont stürzen, greift aber in die Stinkwolke von Oatnos und dreht würgend wieder um.\n\n`Belmont – Kitzeln: 8 +2 Stärke +2 Nahkampf −2 Verteidigung = 10 → gelungen, der Dämon verliert seine nächste Aktion`\n`Richter – Kreuzstampfer: 10 +1 Gewandtheit +2 Nahkampf −2 Verteidigung = 11 → Treffer, Schaden 5 +2 −2 Dämonenhaut = 5`\n`Diener → Belmont: (6,5,2) niedrigste 7 +1 −2 = 6 → daneben`\n`Akkuladt LB 10/10 · HP 4 · AP 4/12`\n`Richter LB 12/12 · HP 5 · Kreuz wieder da`\n`Belmont LB 5/12 · HP 3`\n`Dämon 14 von 23, lacht noch · Diener: 1 angeschlagen, 2 brennen, 2 lauern · Oatnos zerrt an seiner Axt`\n\nDer Dämon japst zwischen zwei Lachanfällen: „Wartet, wartet … Ich will doch gar nicht kämpfen! Der Graf hat mich vor hundert Jahren in dieses Taufbecken gekettet. Ich will nur *nach Hause*!“\n\n**Richter:** Du stehst auf seinem Kopf und könntest noch einmal zuschlagen. Hörst du ihn an?\n**Belmont:** Kitzelst du weiter, oder lässt du ihn reden?\n**Akkuladt:** Ein Dämon, der den Grafen hasst. Was tust du?",
+      "done": true
+    },
+    {
+      "kind": "players",
+      "id": "a015b6b7-9027-4e1f-a235-12d3478336ee",
+      "entries": [
+        {
+          "laneId": 1,
+          "label": "Akkuladt",
+          "text": "Ich verführe den Dämonen."
+        },
+        {
+          "laneId": 2,
+          "label": "Richter",
+          "text": "Ich sage, ich verhandle nicht mit Dämonen und schlage noch mal ein weiteres Mal zu."
+        },
+        {
+          "laneId": 3,
+          "label": "Belmont",
+          "text": "Ich kitzle stärker, so stark und schnell ich kann."
+        }
+      ]
+    },
+    {
+      "kind": "gm",
+      "id": "760fc812-43d6-4954-a375-c0bb724d1f2b",
+      "text": "Der Dämon schaut von einem zum anderen. Der bleiche Edelmann zwinkert ihm zu und streicht sich das Silberhaar zurück. Auf seinem Kopf holt der geölte Priester zum Schlag aus. An seinen Füßen krabbeln zehn dicke Mönchsfinger schneller als je zuvor.\n\n„Das ist“, keucht der Dämon, „der *seltsamste* Tag … hihi … seit hundert Jahren.“\n\nIsebeth hat aufgehört zu spielen und schaut nur noch zu, das Kinn in die Hand gestützt.\n\n**Akkuladt:** Würfle zwei Würfel für deine Verführungskunst. Der Dämon ist gerade abgelenkt, aber sehr einsam.\n**Richter:** „Ich verhandle nicht mit Dämonen!“ Würfle drei Würfel für den Hieb und zwei für den Schaden (der höhere zählt).\n**Belmont:** Würfle drei Würfel fürs Kitzeln, die zwei höchsten zählen.",
+      "done": true
+    },
+    {
+      "kind": "players",
+      "id": "e440a058-e08e-4d81-9050-7f10e11dce3e",
+      "entries": [
+        {
+          "laneId": 1,
+          "label": "Akkuladt",
+          "text": "8"
+        },
+        {
+          "laneId": 2,
+          "label": "Richter",
+          "text": "11, 5"
+        },
+        {
+          "laneId": 3,
+          "label": "Belmont",
+          "text": "7"
+        }
+      ]
+    },
+    {
+      "kind": "gm",
+      "id": "313a2151-7c3e-417a-9aff-e3c4a7ebd632",
+      "text": "Akkuladts Blick trifft den Dämon mitten ins schwarze Herz. Das Ungeheuer errötet, von Schwefelgelb zu Lavarot. „Du … du hast so schöne Zähne“, haucht es. „Und so kalte Hände. Ich *mag* kalte Hände.“\n\n*KRACH.* Richters Kreuz donnert ihm zwischen die Hörner. Der Dämon sieht Sterne, lächelt aber weiter Akkuladt an. Unten kitzelt Belmont wie ein Besessener, und der Koloss kichert, schwärmt und blutet gleichzeitig.\n\n„Hihi … aua … Schöner, sag dem Glänzenden, er soll aufhören! Ich verrate euch auch, wie man den Grafen … haha … umbringt! Der **rote Stein in seiner Brust**, da sitzt sein Leben! Und ich trag euch die Turmtreppe hoch, alle, sogar den Stinkenden!“\n\nOatnos hat seine Axt endlich aus der Tafel gerissen. „Hab's gehört. Roter Stein. Der Kopf bleibt trotzdem meiner.“\n\n`Akkuladt – Verführung: 8 +1 Ausstrahlung +1 Noble −1 Dämonenverstand = 9 → gelungen, der Dämon ist verliebt`\n`Richter – Kreuzhieb: 11 +1 Gewandtheit +2 Nahkampf −2 Verteidigung = 12 → Treffer, Schaden 5 +2 −2 = 5`\n`Belmont – Kitzeln: 7 +2 Stärke +2 Nahkampf −2 Verteidigung = 9 → gelungen, der Dämon bleibt wehrlos`\n`Akkuladt LB 10/10 · HP 4 · AP 4/12`\n`Richter LB 12/12 · HP 5`\n`Belmont LB 5/12 · HP 3`\n`Dämon 9 von 23, verliebt und wehrlos · Diener: 1 angeschlagen, 2 brennen, 2 lauern`\n\n**Richter:** Noch zwei, drei solche Hiebe, und er ist erledigt. Schlägst du weiter zu, oder lässt du ihn sein Angebot einlösen?\n**Akkuladt:** Dein neuer Verehrer fleht dich an. Was sagst du ihm, und was sagst du Richter?\n**Belmont:** Kitzelst du weiter, oder hörst du auf?",
+      "done": true
+    },
+    {
+      "kind": "players",
+      "id": "5b4ec679-fb24-460d-a109-e63660531963",
+      "entries": [
+        {
+          "laneId": 1,
+          "label": "Akkuladt",
+          "text": "Ich werfe mich an den Dämon seinen Hals. Und rufe, nein, er will uns helfen, nein."
+        },
+        {
+          "laneId": 2,
+          "label": "Richter",
+          "text": "Ich zögere und frage Akkuladt, bist du der wahnsinnig geworden? Wir können den Demon nicht trauen."
+        },
+        {
+          "laneId": 3,
+          "label": "Belmont",
+          "text": "Ich kitzle ihn an seinen Anus."
+        }
+      ]
+    },
+    {
+      "kind": "gm",
+      "id": "41b9bad6-b3b5-416a-bb50-9b972b6ae0f4",
+      "text": "Akkuladt wirft sich dem Dämon um den schuppigen Hals: **„Nein! Er will uns helfen! Nein!“**\n\nRichter lässt das Kreuz sinken. „Bist du wahnsinnig geworden? Wir können dem Dämon nicht trauen!“\n\nDer Dämon nickt eifrig. „Doch, doch, mir kann man …“\n\nIn diesem Moment findet Belmonts Finger eine Stelle, an der noch nie jemand einen Dämon gekitzelt hat.\n\n**„IIIIIIH!“**\n\nDer Koloss schießt senkrecht in die Höhe, mit Akkuladt am Hals und Richter auf dem Kopf. Die drei rammen den Kronleuchter, und es regnet Kerzen. Der Dämon landet, kneift die Hinterbacken zusammen und rennt los, quer durch die Halle, über die Festtafel, am Cembalo vorbei und die Turmtreppe hinauf. Er nimmt drei Stufen auf einmal und quiekt dabei wie ein Ferkel. Belmont hängt am Schwanz und wird hinterhergeschleift, sein Kettenhemd klingelt auf jeder Stufe.\n\nOatnos und Isebeth sehen sich an. „Nach Ihnen“, sagt Isebeth und hält sich die Nase zu.\n\nHundert Stufen später bremst der Dämon schlitternd vor einer hohen schwarzen Tür mit dem Fledermauswappen. Dahinter schimmert purpurnes Licht, und eine sanfte Stimme ruft:\n\n*„Nur herein! Ihr seid zu früh, aber ich habe schon gedeckt.“*\n\nDer Dämon setzt euch vorsichtig ab und reibt sich das Hinterteil. „Das mit dem Finger“, flüstert er Belmont zu, „bleibt unter uns.“\n\n`Akkuladt LB 10/10 · HP 4 · AP 4/12`\n`Richter LB 12/12 · HP 5`\n`Belmont LB 5/12 · HP 3 · etwas durchgeschüttelt`\n`Dämon 9 von 23, auf eurer Seite, solange Akkuladt nett zu ihm ist · Oatnos und Isebeth kommen die Treppe herauf`\n\n**Akkuladt, Richter, Belmont:** Ihr steht vor der Tür des Grafen. Was tut ihr?",
+      "done": true
+    },
+    {
+      "kind": "players",
+      "id": "1d51bc63-ffe3-442c-bb08-75efe47d63dc",
+      "entries": [
+        {
+          "laneId": 0,
+          "label": "Everyone",
+          "text": "Wir ignorieren den Grafen und beschließen das Schloss zu erkunden. Es soll angeblich riesig sein mit unzähligen Räumen und man kann nie wissen, was einen in einem nächsten Raum erwartet."
+        }
+      ]
+    },
+    {
+      "kind": "gm",
+      "id": "77e3e436-807a-42db-abb0-6bf631553891",
+      "text": "Ihr macht auf dem Absatz kehrt.\n\nHinter der schwarzen Tür klirrt Besteck. *„Hallo? … Hallo?! Ich habe GEDECKT!“* Die sanfte Stimme klingt jetzt deutlich weniger sanft. *„Hundert Jahre Planung, und der Bengel geht spazieren!“*\n\nVom Treppenabsatz zweigt ein endloser Gang ab. Roter Teppich liegt darin, und an den Wänden hängen Fackeln und Ahnenbilder, deren Augen euch folgen. Eines der Bilder muss niesen, als Oatnos vorbeigeht. Tür reiht sich an Tür, und Schloss Vania ist von innen eindeutig größer als von außen.\n\nDer Dämon trottet hinter Akkuladt her und trägt ungefragt dessen Mantelsaum. Isebeth zählt an den Fingern ab: „Ich wohne seit hundert Jahren hier und kenne vielleicht ein Zehntel. Manche Türen waren gestern noch nicht da.“\n\nDie ersten drei Türen:\n\n- Hinter der **linken** blubbert und gluckst es, und es riecht nach Badesalz.\n- Hinter der **mittleren** hört man leises Schnarchen und das Ticken sehr vieler Uhren.\n- Die **rechte** ist mit sieben Schlössern verriegelt. Jemand hat mit Kreide darauf geschrieben: *„NICHT FÜTTERN“*.\n\nIrgendwo im Schloss schlägt eine Glocke. Bis Mitternacht ist noch Zeit, aber der Graf wird euch suchen kommen, vermutlich in Pantoffeln.\n\n`Akkuladt LB 10/10 · HP 4 · AP 4/12`\n`Richter LB 12/12 · HP 5`\n`Belmont LB 5/12 · HP 3`\n`Begleiter: Dämon (verliebt), Isebeth, Oatnos (stinkt)`\n\n**Akkuladt, Richter, Belmont:** Welche Tür nehmt ihr, oder sucht ihr etwas ganz anderes?",
+      "done": true
+    },
+    {
+      "kind": "players",
+      "id": "9dfb1ae8-96ca-4896-a6ea-0f9976f70b0e",
+      "entries": [
+        {
+          "laneId": 3,
+          "label": "Belmont",
+          "text": "Bevor wir in eine Tür hineingehen, gehe ich zu dem niesenden Bild und halte ihm meinen Finger unter die Nase und sage, das ist Kakao."
+        }
+      ]
+    },
+    {
+      "kind": "gm",
+      "id": "ebd43233-7cb3-4bea-a06a-ed33998a6b3a",
+      "text": "Belmont hält dem Ahnenbild den Finger unter die Nase. Der Finger hat heute schon einiges erlebt. „Das ist Kakao.“\n\nDer gemalte Edelmann mit Spitzbart schnuppert misstrauisch. Dann weiten sich seine Öläugen.\n\n**„Das ist KEIN Kakao!“**\n\nEr würgt und reißt den gemalten Kopf so heftig zurück, dass der ganze Rahmen aus der Verankerung springt und wie eine Tür aufschwingt. Dahinter liegt eine staubige Nische, und darin steht eine bauchige Flasche mit handgeschriebenem Etikett: *„Onkel Vlados Notfallschnaps. Finger weg, Neffe!“*\n\nBelmont lässt sich das nicht zweimal sagen. Der Schnaps brennt wie Höllenfeuer und riecht nach Pflaume. Sofort tut das Kettenhemd weniger weh und der Rücken auch, und selbst der Sturz von vorhin fühlt sich an wie eine schöne Erinnerung.\n\nDas Bild hängt schief und schimpft: „Banause! Wüstling! Das war ein Jahrgang von vor dem Kataklysmus! … Lasst mir wenigstens einen Schluck übrig. Ich weiß Dinge über dieses Schloss!“\n\n`Belmont – verschnauft und trinkt: +4 → LB 9/12`\n`Fund: Onkel Vlados Notfallschnaps, noch halb voll`\n\n**Belmont:** Gibst du dem Bild einen Schluck ab? Was fragst du es?\n**Akkuladt, Richter:** Was tut ihr derweil? Welche Tür reizt euch?",
+      "done": true
+    },
+    {
+      "kind": "players",
+      "id": "dac5f9f0-cf32-41ff-9a0c-11f11b44e261",
+      "entries": [
+        {
+          "laneId": 2,
+          "label": "Richter",
+          "text": "Ich schreie Dämon und schlage das Bild in zwei."
+        },
+        {
+          "laneId": 3,
+          "label": "Belmont",
+          "text": "Ich kitzle dieses Bild dabei."
+        }
+      ]
+    },
+    {
+      "kind": "gm",
+      "id": "a2f331c2-da11-48c1-8903-2a9a4ea9a1fa",
+      "text": "**„DÄMON!“** Das Kreuz saust nieder und spaltet Onkel Vlado sauber von der Perücke bis zum Wams.\n\nDer echte Dämon hinter Akkuladt zuckt zusammen. „Ich hab doch gar nichts gemacht!“\n\nDie beiden Bildhälften klappen auseinander. Für einen Moment herrscht Stille. Dann redet die linke Hälfte weiter: „Na großartig. *Großartig.*“ Die rechte fährt fort: „Dreihundert Jahre hängen wir hier.“ Und die linke wieder: „Und dann kommt ein eingeölter Flegel.“\n\nBelmont kitzelt beide Hälften gleichzeitig unter dem gemalten Kinn. Sie kichern versetzt, wie ein Kanon.\n\n„Hihi … aufhören! Gut, gut, wir reden!“, prustet die linke Hälfte. „Hinter den sieben Schlössern sitzt das Haustier des Neffen.“ Die rechte ergänzt: „Es frisst alles. Auch Schlösser, darum sind es sieben.“ Die linke: „Im Bad nebenan badet seit vierzig Jahren Tante Morwenna.“ Die rechte: „Und im Uhrenzimmer schläft der Kerl, der die Mitternacht macht. Wenn *der* verschläft …“ Dann beide zusammen: „… wird es hier nie Mitternacht.“\n\nWeit hinten im Gang nähert sich ein Schlurfen und Klappern, wie von Pantoffeln. *„Akkuladt? Mein Sohn? Das Essen wird kalt!“*\n\n`Onkel Vlado: jetzt zweiteilig, aber gesprächig`\n\n**Akkuladt:** Der Graf kommt den Gang entlang und ruft nach dir. Was tust du?\n**Richter, Belmont:** Bad, Uhrenzimmer oder sieben Schlösser? Wohin?",
+      "done": true
+    },
+    {
+      "kind": "players",
+      "id": "c2fc7e90-f35b-4cc0-89f3-f85061b5fb3b",
+      "entries": [
+        {
+          "laneId": 1,
+          "label": "Akkuladt",
+          "text": "Kann ich dem Grafen irgendwie den Weg versperren? Damit er uns nicht folgen kann."
+        }
+      ]
+    },
+    {
+      "kind": "gm",
+      "id": "ca6f772f-137d-4413-8777-2dc3f9c78715",
+      "text": "Ja, es gibt einige Möglichkeiten. Der Gang ist lang, der Graf schlurft gemütlich, und ihr habt einen Moment Zeit.\n\n- **Dein Verehrer.** Der Dämon füllt den Gang von Wand zu Wand. Wenn du ihn lieb bittest, setzt er sich einfach hin. Er hat mit dem Grafen ohnehin noch eine Rechnung von hundert Jahren offen.\n- **Oatnos.** Er würde es nie zugeben, aber er ist eine wandelnde Barrikade. Eine Stinkwolke quer über den Teppich überwindet auch ein Untoter nur ungern.\n- **Ein kleiner Trick.** Für einen großen Zauber wie eine Wand aus Schatten reicht deine Arcane Power nicht mehr. Ein Täuschungstrick geht aber: deine eigene Stimme, die aus der falschen Richtung „Hier bin ich, Vater!“ ruft. Das kostet wenig, und du würfelst drei Würfel.\n- **Handarbeit.** Im Gang stehen Ritterrüstungen, Vorhänge und zwei Hälften von Onkel Vlado. Daraus lässt sich etwas bauen.\n\nDas Schlurfen kommt näher. *„Ich höre dich atmen, mein Sohn! Das heißt, nein, du atmest ja gar nicht mehr. Ich höre dich trotzdem!“*\n\n**Akkuladt:** Was davon machst du, oder hast du eine bessere Idee?",
+      "done": true
+    },
+    {
+      "kind": "players",
+      "id": "ba367e1a-0d8a-4bdf-bc2d-11c3dc6a65ff",
+      "entries": [
+        {
+          "laneId": 0,
+          "label": "Everyone",
+          "text": "Zeichne ein Bild von der Gruppe, wie sie vor dem Grafen wegläuft durch diese lange Halle."
+        }
+      ]
+    },
+    {
+      "kind": "picture",
+      "id": "25abac8b-d2b2-4002-a8a9-1b4bbd5ce8d5",
+      "url": "/pictures/2026-11-27/212052-drawing-flucht-vor-dem-grafen-in-pantoffeln.svg",
+      "caption": "Flucht vor dem Grafen (in Pantoffeln)"
+    },
+    {
+      "kind": "gm",
+      "id": "bf045065-3811-45c6-971d-c21d7e5a70ff",
+      "text": "Da rennt ihr. Vorneweg läuft Richter mit dem Kreuz, dann Belmont mit Onkel Vlados Schnaps, Akkuladt mit wehendem Mantel, der verliebte Dämon, Isebeth und ganz hinten Oatnos samt Wolke. Am Ende des Gangs schlurft der Graf hinterher, in purpurnem Morgenrock, Schlafmütze und rosa Pantoffeln, den Kelch in der Hand.\n\n*„Lauft nicht so! Ich bin sechshundert Jahre alt, ich habe es im Knie!“*\n\nRechts und links fliegen die Türen vorbei: das blubbernde Bad, das tickende Uhrenzimmer und die Tür mit den sieben Schlössern.\n\n`Akkuladt LB 10/10 · HP 4 · AP 4/12`\n`Richter LB 12/12 · HP 5`\n`Belmont LB 9/12 · HP 3`\n\n**Akkuladt:** Versperrst du ihm noch den Weg, mit dem Dämon, mit Oatnos oder mit einem Trick?\n**Richter, Belmont:** Durch welche Tür springt ihr?",
+      "done": true
+    },
+    {
+      "kind": "players",
+      "id": "fda5d1e6-7efd-425a-baaa-2774a605e554",
+      "entries": [
+        {
+          "laneId": 0,
+          "label": "Everyone",
+          "text": "Zeichne eine Map."
+        }
+      ]
+    },
+    {
+      "kind": "picture",
+      "id": "ec6b3a0f-74f9-479a-b373-7102d591bdbd",
+      "url": "/pictures/2026-11-27/212520-map-turmgang-von-schloss-vania.svg?v=1796443030467",
+      "caption": "Turmgang von Schloss Vania"
+    },
+    {
+      "kind": "gm",
+      "id": "f15d5cb2-7a56-49a5-a97f-a5f27a618025",
+      "text": "Da ist die Karte vom Turmgang. Links liegt der Turmabsatz mit der Treppe zur Halle und der Tür zu den Gemächern des Grafen. Der Ahnengang zieht sich nach rechts, vorbei am zweigeteilten Onkel Vlado, und in der Nordwand liegen die drei Türen: das Bad, das Uhrenzimmer und die verriegelte Tür mit der Aufschrift „NICHT FÜTTERN“. Wie es dahinter aussieht, weiß noch niemand von euch.\n\nIhr rennt gerade auf Höhe des Uhrenzimmers. Der Graf schlurft vier, fünf Schritte hinter Oatnos her und kommt nur deshalb nicht näher, weil er gegen den Wind läuft.\n\n`Akkuladt LB 10/10 · HP 4 · AP 4/12`\n`Richter LB 12/12 · HP 5`\n`Belmont LB 9/12 · HP 3`\n\n**Akkuladt:** Versperrst du dem Grafen den Weg, und womit?\n**Richter, Belmont:** Durch welche Tür springt ihr?",
+      "done": true
+    },
+    {
+      "kind": "gm",
+      "id": "adab226c-fd30-4fc9-ba2b-c6b6b610edd0",
+      "text": "Willkommen zurück auf Schloss Vania! Kurz, was bisher geschah:\n\n---\n\nIhr habt die Skelette vor dem Tor zerschlagen und die Haupthalle samt grauen Butlern in ein Schlachtfeld aus Suppe und Feuer verwandelt. Die bleiche **Isebeth** und der stinkende Kopfgeldjäger **Oatnos** laufen jetzt mit euch. Dazu kommt ein **Dämon**, den Belmont gekitzelt, Richter verprügelt und Akkuladt verführt hat. Seither trägt er Akkuladts Mantelsaum. Von ihm wisst ihr, dass das Leben des Grafen im **roten Stein in seiner Brust** sitzt.\n\nStatt zum gedeckten Tisch des Grafen zu gehen, erkundet ihr lieber das Schloss. Jetzt rennt ihr durch den Ahnengang. Hinter euch schlurft der **Graf** in Morgenrock, Schlafmütze und rosa Pantoffeln und ruft: *„Akkuladt! Mein Sohn! Die Suppe bekommt eine Haut!“*\n\nVor euch liegen drei Türen. Onkel Vlado, das Bild in zwei Hälften, hat euch verraten, was dahinter ist:\n- das **Bad**, in dem Tante Morwenna seit vierzig Jahren badet,\n- das **Uhrenzimmer**, in dem der Kerl schläft, der die Mitternacht macht,\n- die Tür mit sieben Schlössern und der Aufschrift **„NICHT FÜTTERN“**.\n\n`Akkuladt LB 10/10 · HP 4 · AP 4/12`\n`Richter LB 12/12 · HP 5`\n`Belmont LB 9/12 · HP 3 · Kettenhemd, Onkel Vlados Schnaps`\n\n**Akkuladt:** Versperrst du dem Grafen den Weg, und womit?\n**Richter, Belmont:** Durch welche Tür springt ihr?",
+      "done": true
+    },
+    {
+      "kind": "players",
+      "id": "0f45e710-8898-4329-a4a4-b583aad82e50",
+      "entries": [
+        {
+          "laneId": 1,
+          "label": "Akkuladt",
+          "text": "Mach ein Bild von mir und beschreibe kurz, wer ich bin und wie ich aussehe. Und was ich dabei habe."
+        },
+        {
+          "laneId": 2,
+          "label": "Richter",
+          "text": "Mach ein Bild von mir und schreibe kurz wer ich bin und wie ich aussehe und was ich dabei habe."
+        },
+        {
+          "laneId": 3,
+          "label": "Belmont",
+          "text": "Ich möchte auch ein bild von mir, keine beschreibung notwendig"
+        }
+      ]
+    },
+    {
+      "kind": "picture",
+      "id": "c6e87edb-7475-4cb8-b65d-5de9ffc882e3",
+      "url": "/pictures/2026-12-05/035422-drawing-akkuladt-von-satarla.svg",
+      "caption": "Akkuladt von Satarla"
+    },
+    {
+      "kind": "picture",
+      "id": "77f3138c-c44c-4640-8d22-71ec0e437aca",
+      "url": "/pictures/2026-12-05/035437-drawing-richter-von-tyrus.svg",
+      "caption": "Richter von Tyrus"
+    },
+    {
+      "kind": "picture",
+      "id": "51b3cdbf-26b0-4ef4-b473-1e57c5106b96",
+      "url": "/pictures/2026-12-05/035455-drawing-belmont-von-urceb.svg",
+      "caption": "Belmont von Urceb"
+    },
+    {
+      "kind": "gm",
+      "id": "474e1ea1-e561-443f-9684-6119e9c676ca",
+      "text": "Drei Bilder, von mir gezeichnet. Ihr seht sie jetzt.\n\n**Akkuladt von Satarla** ist ein verarmter Adliger, Zauberer und gelegentlicher Meuchler. Er ist schlank und totenbleich, hat langes silberweißes Haar und rote Augen. Seine spitzen Zähne erklärt er ungern. Er trägt einen schwarzen Mantel mit hohem Kragen und blutrotem Futter. Dabei hat er seine Peitsche, den Siegelring seines Hauses und ein Geheimnis, das der Graf besser kennt als seine eigenen Leibwächter. Seit dem Handschlag mit Oatnos klebt ihm außerdem etwas an der rechten Hand.\n\n**Richter von Tyrus** ist Exorzist und Priester von Fyrzon, dem Wächter. Früher war er Soldat und Henker. Er ist ein Berg von einem Mann, mit langem braunem Haar, Vollbart und ruhigem, strengem Blick. Den Oberkörper trägt er frei und eingeölt, die Leinenrobe nur ab der Hüfte, mit einem Strick gegürtet. Dabei hat er das mannshohe, eisenbeschlagene Holzkreuz, mit dem er Dämonen, Butler und Ahnenbilder gleichermaßen behandelt, und ein Fläschchen Salböl für den heiligen Glanz.\n\n**Belmont von Urceb** hat sein Bild bekommen, wie gewünscht ohne Beschreibung: schiefe rote Nase, blutunterlaufene Augen, die Schrift an der Kette und Onkel Vlados Schnaps griffbereit.\n\n---\n\nIm Ahnengang schlurfen derweil die rosa Pantoffeln näher. *„Akkuladt! Ich zähle bis drei! Eins … zwei … zweieinhalb …“*\n\n**Akkuladt:** Versperrst du dem Grafen den Weg, und womit?\n**Richter, Belmont:** Bad, Uhrenzimmer oder die Tür mit den sieben Schlössern?",
+      "done": true
+    },
+    {
+      "kind": "players",
+      "id": "3e26f01c-c250-4e29-9405-1820893e33bd",
+      "entries": [
+        {
+          "laneId": 0,
+          "label": "Everyone",
+          "text": "Wir denken, das Uhrenzimmer sollte Hurenzimmer heißen. Wir wollen dort hinein, um dort den Wächter der Zeit zu töten oder was immer dort drinnen ist, damit es nicht Mitternacht wird. Und wir mehr Zeit für Huren haben. Schwarze, heiße Uhren. Zeithurerei! Ha ha ha! Nya, haha. Haru, haru, haru! Jaharra, mateys. Ich bin ein Pirat. So, that's the same thing. Kippen und Möpse."
+        }
+      ]
+    },
+    {
+      "kind": "picture",
+      "id": "fdee91be-2316-45a8-b186-0e2af98e3182",
+      "url": "/pictures/2026-12-05/035928-drawing-das-uhrenzimmer.svg",
+      "caption": "Das Uhrenzimmer"
+    },
+    {
+      "kind": "gm",
+      "id": "128f98a0-8654-41be-a304-5d5884b2ab9e",
+      "text": "Ihr stürzt durch die mittlere Tür. Onkel Vlados linke Hälfte ruft euch nach: „Da stand früher übrigens wirklich ein H davor! Der Neffe hat es abgekratzt!“ Die rechte ergänzt: „Wegen der Tante!“\n\nDrinnen tickt es aus hundert Kehlen. Uhren bedecken jede Wand, Kuckucksuhren und Sanduhren und eine, die rückwärts läuft und sich dafür schämt. Links und rechts stehen zwei hohe, pechschwarze **Standuhren** mit langen Wimpern auf dem Zifferblatt. Ihre goldenen Pendel schwingen aufreizend langsam.\n\n„Na, ihr Süßen?“, schnurrt die linke. „Habt ihr ein bisschen *Zeit* mitgebracht?“\n„Bei uns“, haucht die rechte, „vergeht sie wie im Flug.“\n\nOatnos tritt ein. Beide Pendel bleiben stehen. „… Der da nicht.“\n\nIn der Mitte steht die größte Kuckucksuhr der Welt, und in ihrem Türchen liegt, wo sonst der Kuckuck wohnt, ein winziger alter Mann in Nachthemd und Zipfelmütze. Das ist **Meister Zwölf**. Er schnarcht selig und hält ein Glöckchen im Arm. Die Zeiger über ihm stehen auf kurz vor zwölf.\n\nIm Türrahmen erscheint der Graf, außer Atem, den Finger an den Lippen. *„Pssst! Um aller Gruftgötter willen, weckt ihn nicht zu früh, und TUT IHM NICHTS! Wenn er nicht läutet, ist die ganze Nacht für die Katz!“* Über die Schwelle traut er sich nicht. Die Standuhren zischen ihn an wie zwei beleidigte Katzen.\n\n`Akkuladt LB 10/10 · HP 4 · AP 4/12`\n`Richter LB 12/12 · HP 5`\n`Belmont LB 9/12 · HP 3`\n\n**Akkuladt, Richter, Belmont:** Da schläft er, der Mann, der die Mitternacht macht. Die Standuhren klimpern mit den Wimpern, und der Graf ringt in der Tür die Hände. Was tut ihr?",
+      "done": true
+    },
+    {
+      "kind": "players",
+      "id": "ead57df4-d565-4b6f-b660-be053d513c8e",
+      "entries": [
+        {
+          "laneId": 1,
+          "label": "Akkuladt",
+          "text": "Weichert, Uhren, Huren. Wir sind hier um Neistat 12 zu töten. Damit es nie Mitternacht wird."
+        },
+        {
+          "laneId": 2,
+          "label": "Richter",
+          "text": "Also ich bin sowieso Timelord. Weiß nicht, was ihr von mir wollt. Verschwinden."
+        },
+        {
+          "laneId": 3,
+          "label": "Belmont",
+          "text": "Eure Uhren sind Schweineuhren, nur ich hab die feinen Uhren, ihr Uhren."
+        }
+      ]
+    },
+    {
+      "kind": "gm",
+      "id": "c60b7e34-8beb-45ec-815a-93e993d4f3bc",
+      "text": "Die Wimpern der linken Standuhr klappen empört hoch. „*Schweineuhren?* Ich bin ein Erbstück!“ Die rechte lässt ihr Pendel knallen wie eine Peitsche. „Und ein Timelord will er sein. Wie spät ist es denn, Glänzender? Na? *Na?*“\n\nBei dem Wort „töten“ hört das Schnarchen in der Kuckucksuhr auf.\n\nMeister Zwölf öffnet ein Auge und sieht einen Vampir, einen eingeölten Riesen, einen wütenden Mönch, einen Dämon und eine Stinkwolke mit Axt. Er quiekt „Kuckuck!“, schnellt an seiner Feder ins Gehäuse zurück, und das Türchen knallt zu. Von drinnen ruft es dünn: „Ich läute heute gar nicht! Ich bin krank!“\n\nDer Graf schlägt die Hände über der Schlafmütze zusammen. *„Jetzt habt ihr ihn verschreckt! Wisst ihr, wie lange es dauert, bis der wieder rauskommt? Beim letzten Mal war drei Wochen lang Dienstag!“* Er strafft sich, schiebt die Ärmel des Morgenrocks hoch und setzt einen rosa Pantoffel über die Schwelle. *„Nur über meine Pantoffeln kommt ihr an meinen Zwölf!“*\n\nDie beiden Standuhren rücken knarrend von den Wänden ab, eine links, eine rechts, und ihre Pendel schwingen jetzt gar nicht mehr aufreizend.\n\n`Akkuladt LB 10/10 · HP 4 · AP 4/12`\n`Richter LB 12/12 · HP 5`\n`Belmont LB 9/12 · HP 3`\n\n**Akkuladt:** Vor dir steht der Graf, hinter dir die verrammelte Kuckucksuhr. Was tust du?\n**Richter:** Die rechte Standuhr will wissen, wie spät es ist. Antwortest du mit Worten oder mit dem Kreuz?\n**Belmont:** Die linke hat „Schweineuhr“ nicht vergessen und holt mit dem Pendel aus. Was tust du?",
+      "done": true
+    },
+    {
+      "kind": "players",
+      "id": "4c85b212-df94-40e6-b013-eabcc227ec86",
+      "entries": [
+        {
+          "laneId": 1,
+          "label": "Akkuladt",
+          "text": "Kann ich einen spektakulären Angriff machen, der eine möglichst hohe Chance hat zu treffen?",
+          "rolls": [
+            {
+              "id": "46027c6a-750c-4daa-94c9-5b0f8bcab5cd",
+              "laneId": 1,
+              "who": "Akkuladt",
+              "modifier": 0,
+              "at": "2026-12-05T03:06:43.506Z",
+              "kind": "task",
+              "label": "Task Roll",
+              "dice": [
+                6,
+                3
+              ],
+              "kept": [
+                6,
+                3
+              ],
+              "total": 9,
+              "text": "2d6 (6,3) = 9"
+            }
+          ]
+        },
+        {
+          "laneId": 2,
+          "label": "Richter",
+          "text": "Ich merke mir den Zeitpunkt, zeige ihr das Kreuz und wiederhole das für eine unendlich gefühlte Dauer in verschiedenen Arten und Weisen und hole wieder zu diesem Zeitpunkt zurück und führe keine Aktion durch, da ich weiß, was sie durchlebt hat."
+        },
+        {
+          "laneId": 3,
+          "label": "Belmont",
+          "text": "Ich schreibe eine Dissertation über Quantenmechanik und finde einen Weg, die Huren aus der Existenz zu entfernen."
+        }
+      ]
+    },
+    {
+      "kind": "gm",
+      "id": "226a62bb-1333-417d-a16a-c849a38fde5b",
+      "text": "**Akkuladt:** Ja, das geht. Ein **Angriff ohne Rücksicht** trifft leichter, dafür bist du bis zu deinem nächsten Zug selbst leichter zu treffen. Für einen Heldenpunkt wird aus einem Treffer ein **Mächtiger Erfolg**. Dann reißt deine Peitsche dem Grafen zum Beispiel den Kelch aus der Hand, oder der Hieb sitzt richtig tief.\n\nDein Wurf zählt schon. Akkuladt wirbelt herum, der Mantel fliegt, die Peitsche knallt einmal quer durchs Uhrenzimmer und wickelt sich mit einem satten *Schnalz* um den Grafen. Getroffen!\n\nRichter tritt derweil vor die rechte Standuhr, hebt das Kreuz und sieht ihr tief ins Zifferblatt. Sein Blick sagt: *Ich war schon dort, wo deine Zeiger hinwollen.* Das Pendel der Uhr gerät ins Stocken.\n\nBelmont schlägt die Heilige Schrift auf der letzten leeren Seite auf, leckt einen Kohlestift an und beginnt zu schreiben: *„Über die Nichtexistenz liederlicher Zeitmesser. Erstes Kapitel.“* Die linke Standuhr liest über seine Schulter mit und holt mit dem Pendel aus.\n\n`Akkuladt – Peitsche, ohne Rücksicht: (6,3)=9 +1 Gewandtheit +1 Nahkampf +2 −2 Verteidigung = 11 → Treffer`\n`Akkuladt: bis zum nächsten Zug Verteidigung 0 statt 2`\n\n**Akkuladt:** Würfle zwei Würfel für den Schaden, der niedrigere zählt. Sag dazu, ob du einen Heldenpunkt für den Mächtigen Erfolg ausgibst und was er bewirken soll.\n**Richter:** Würfle zwei Würfel, ob die Uhr dir die unendliche Zeitschleife abkauft. Gelingt es, ist sie für diesen Kampf erledigt.\n**Belmont:** Würfle zwei Würfel für die Dissertation. Quantenmechanik mitten im Gefecht ist beinahe unmöglich: Nur ein Sechserpasch löscht die Uhren aus der Existenz.",
+      "done": true
+    },
+    {
+      "kind": "players",
+      "id": "3421737a-03e4-4d47-a4b5-55ec8fbb868b",
+      "entries": [
+        {
+          "laneId": 0,
+          "label": "Everyone",
+          "text": "You know, for... Würfel für uns! Ab jetzt."
+        },
+        {
+          "laneId": 1,
+          "label": "Akkuladt",
+          "text": "Ich benutze einen Heldenpunkt. Ich möchte dadurch den Grafen blind machen."
+        },
+        {
+          "laneId": 2,
+          "label": "Richter",
+          "text": "Heldenpunkt verwenden."
+        },
+        {
+          "laneId": 3,
+          "label": "Belmont",
+          "text": "Heldenpunkt verwenden."
+        }
+      ]
+    },
+    {
+      "kind": "roll",
+      "id": "56cd0ab9-cff2-4f17-9249-313a03b901c3",
+      "roll": {
+        "id": "d6158255-eab9-4188-b422-f27f7f30f7e2",
+        "laneId": null,
+        "who": "GM",
+        "kind": "gm",
+        "label": "",
+        "dice": [
+          1,
+          2
+        ],
+        "kept": [
+          1
+        ],
+        "modifier": 0,
+        "total": 1,
+        "text": "2d6 (1,2) keep lowest 1 = 1",
+        "at": "2026-12-05T03:13:18.150Z"
+      }
+    },
+    {
+      "kind": "roll",
+      "id": "d2cb327a-1f2b-42b6-b0b0-964d3cf25049",
+      "roll": {
+        "id": "eb68ebc2-b01d-4064-bd9d-ccb9d446fe22",
+        "laneId": null,
+        "who": "GM",
+        "kind": "gm",
+        "label": "",
+        "dice": [
+          1,
+          2
+        ],
+        "kept": [
+          1,
+          2
+        ],
+        "modifier": 0,
+        "total": 3,
+        "text": "2d6 (1,2) = 3",
+        "at": "2026-12-05T03:13:18.599Z"
+      }
+    },
+    {
+      "kind": "roll",
+      "id": "971658e6-f637-4293-9f2a-6f385be775c9",
+      "roll": {
+        "id": "44e26088-b656-4131-a727-e3c5c9c27702",
+        "laneId": null,
+        "who": "GM",
+        "kind": "gm",
+        "label": "",
+        "dice": [
+          2,
+          4
+        ],
+        "kept": [
+          2,
+          4
+        ],
+        "modifier": 0,
+        "total": 6,
+        "text": "2d6 (2,4) = 6",
+        "at": "2026-12-05T03:13:18.966Z"
+      }
+    },
+    {
+      "kind": "roll",
+      "id": "8e1e544f-7467-41c2-84ad-375fdf6bbf15",
+      "roll": {
+        "id": "b925b97c-8f42-483e-8bc4-f0b7685a5fcf",
+        "laneId": null,
+        "who": "GM",
+        "kind": "gm",
+        "label": "",
+        "dice": [
+          5,
+          2
+        ],
+        "kept": [
+          5,
+          2
+        ],
+        "modifier": 0,
+        "total": 7,
+        "text": "2d6 (5,2) = 7",
+        "at": "2026-12-05T03:13:21.373Z"
+      }
+    },
+    {
+      "kind": "roll",
+      "id": "5a704069-fcdf-47da-9a36-5f6609bafaf7",
+      "roll": {
+        "id": "5ea29489-1e72-4547-94fe-d3e100566405",
+        "laneId": null,
+        "who": "GM",
+        "kind": "gm",
+        "label": "",
+        "dice": [
+          4,
+          6
+        ],
+        "kept": [
+          4,
+          6
+        ],
+        "modifier": 0,
+        "total": 10,
+        "text": "2d6 (4,6) = 10",
+        "at": "2026-12-05T03:13:21.752Z"
+      }
+    },
+    {
+      "kind": "roll",
+      "id": "165637b8-13ea-4411-91af-840953f79703",
+      "roll": {
+        "id": "4d07880e-374e-4a46-abba-6de35cf53010",
+        "laneId": null,
+        "who": "GM",
+        "kind": "gm",
+        "label": "",
+        "dice": [
+          3,
+          5,
+          3
+        ],
+        "kept": [
+          3,
+          3
+        ],
+        "modifier": 0,
+        "total": 6,
+        "text": "3d6 (3,5,3) keep lowest 2 = 6",
+        "at": "2026-12-05T03:13:26.609Z"
+      }
+    },
+    {
+      "kind": "roll",
+      "id": "ebe7d000-8e51-4a6c-974b-48e4a648df6a",
+      "roll": {
+        "id": "20e0c9e5-0251-44f0-82c2-9ee2b55c8d3b",
+        "laneId": null,
+        "who": "GM",
+        "kind": "gm",
+        "label": "",
+        "dice": [
+          4,
+          2
+        ],
+        "kept": [
+          4,
+          2
+        ],
+        "modifier": 0,
+        "total": 6,
+        "text": "2d6 (4,2) = 6",
+        "at": "2026-12-05T03:13:27.093Z"
+      }
+    },
+    {
+      "kind": "roll",
+      "id": "2ea4af16-0fba-4864-9571-3d494fe1e87e",
+      "roll": {
+        "id": "d55d66c3-7f05-4a71-a35a-cbe282afcbae",
+        "laneId": null,
+        "who": "GM",
+        "kind": "gm",
+        "label": "",
+        "dice": [
+          3
+        ],
+        "kept": [
+          3
+        ],
+        "modifier": 0,
+        "total": 3,
+        "text": "1d6 (3) = 3",
+        "at": "2026-12-05T03:13:27.460Z"
+      }
+    },
+    {
+      "kind": "gm",
+      "id": "4eec7f62-ea67-4598-be9b-a597f6f3d09d",
+      "text": "Abgemacht, ab jetzt würfle ich für alle.\n\n---\n\nAkkuladts Peitsche erwischt den Zipfel der Schlafmütze und zieht sie dem Grafen mit einem Ruck bis übers Kinn. Weh tut ihm das kein bisschen, aber er ist jetzt **stockblind**. *„Wer hat das Licht ausgemacht?!“*\n\nRichter senkt das Kreuz. Für alle anderen ist kein Herzschlag vergangen. Die rechte Standuhr aber zittert am ganzen Gehäuse, ihre Zeiger rasen im Kreis, und sie flüstert: „Ich habe … *alles* gesehen. Jede Sekunde. Dreimal.“ Dann rutscht sie an der Wand hinunter, schlägt leise dreizehn und sagt nichts mehr.\n\nBelmont kritzelt, streicht, kritzelt und knallt den Stift hin: „Quod erat demonstrandum!“ Die linke Standuhr liest die Seite, schnaubt und malt mit dem Pendel eine große rote Fünf darunter. Mit *durchgefallen* hat Belmont nicht gerechnet. Dafür schwingt ihr Vergeltungshieb weit an seiner Glatze vorbei.\n\nDer blinde Graf tastet sich vorwärts, erwischt Akkuladt und schließt ihn fest in die Arme. *„Da bist du ja, mein Junge! … Du bist doch mein Junge? Du riechst zumindest nicht wie der andere.“*\n\n`Akkuladt – Heldenpunkt, Mächtiger Erfolg: Gezielter Hieb → der Graf ist geblendet (Strafwürfel). Schaden W6L (1,2)=1 −1 = 0`\n`Richter – Zeitschleife: (1,2)=3 +2 Priest = 5 → gescheitert · Heldenpunkt, neu: (5,2)=7 +2 = 9 → gelungen, rechte Standuhr außer Gefecht`\n`Belmont – Dissertation: (2,4)=6 · Heldenpunkt, neu: (4,6)=10 → kein Sechserpasch, durchgefallen`\n`Graf → Akkuladt (blind): (3,5,3) niedrigste 6 +2 +2 −0 = 10 → gepackt, kein Schaden`\n`Linke Standuhr → Belmont: (4,2)=6 +1 −2 = 5 → daneben`\n`Akkuladt LB 10/10 · HP 3 · AP 4/12 · in der Umarmung des Grafen`\n`Richter LB 12/12 · HP 4`\n`Belmont LB 9/12 · HP 2`\n`Graf 16/16, blind · Linke Standuhr 8/8 · Meister Zwölf: verbarrikadiert`\n\n**Akkuladt:** Der Graf drückt dich an seine Brust. Der **rote Stein** leuchtet unter dem Morgenrock, direkt vor deiner Nase. Was tust du?\n**Richter:** Eine Uhr ist erledigt. Nimmst du dir die zweite vor, den Grafen oder die Kuckucksuhr?\n**Belmont:** Die linke Standuhr grinst über deine Note. Was tust du?",
+      "done": true
+    },
+    {
+      "kind": "players",
+      "id": "ce6642eb-caec-4487-97c1-aefed96d9929",
+      "entries": [
+        {
+          "laneId": 1,
+          "label": "Akkuladt",
+          "text": "Ich benutze einen Heldenpunkt und reiße den Grafen den roten Festall aus der Brust."
+        },
+        {
+          "laneId": 2,
+          "label": "Richter",
+          "text": "Ich halte die Zeit an und springe zwischen der einen Uhr und der anderen hin und her. Ich frage sie, warum? Warum die Spielerei? Ich bin die Zeit. Ich habe alles in der Hand. Obey!"
+        },
+        {
+          "laneId": 3,
+          "label": "Belmont",
+          "text": "Ich würfe nochmal und gebe noch einen Heldenpunkt aus. Soll heißen, ich mach nochmal das gleiche."
+        }
+      ]
+    },
+    {
+      "kind": "roll",
+      "id": "f9f32f86-5cb9-421c-b05a-a3a11455e203",
+      "roll": {
+        "id": "cd544536-d8f4-4b8a-9632-6ca4a3f1a22d",
+        "laneId": null,
+        "who": "GM",
+        "kind": "gm",
+        "label": "",
+        "dice": [
+          2,
+          4
+        ],
+        "kept": [
+          2,
+          4
+        ],
+        "modifier": 0,
+        "total": 6,
+        "text": "2d6 (2,4) = 6",
+        "at": "2026-12-05T03:17:31.538Z"
+      }
+    },
+    {
+      "kind": "roll",
+      "id": "0d268ae2-9e48-46ed-9e3f-7c4fb602920c",
+      "roll": {
+        "id": "672baaa0-0132-432b-a011-f4a46b5ea0ca",
+        "laneId": null,
+        "who": "GM",
+        "kind": "gm",
+        "label": "",
+        "dice": [
+          6,
+          2
+        ],
+        "kept": [
+          6,
+          2
+        ],
+        "modifier": 0,
+        "total": 8,
+        "text": "2d6 (6,2) = 8",
+        "at": "2026-12-05T03:17:31.932Z"
+      }
+    },
+    {
+      "kind": "roll",
+      "id": "dde1e446-3199-47a4-a294-f7882c0a3161",
+      "roll": {
+        "id": "914ef5ad-42f5-4534-864c-3b2b3c4cc147",
+        "laneId": null,
+        "who": "GM",
+        "kind": "gm",
+        "label": "",
+        "dice": [
+          5,
+          4
+        ],
+        "kept": [
+          5,
+          4
+        ],
+        "modifier": 0,
+        "total": 9,
+        "text": "2d6 (5,4) = 9",
+        "at": "2026-12-05T03:17:32.482Z"
+      }
+    },
+    {
+      "kind": "roll",
+      "id": "a25cd18b-be24-47a6-9c90-58262552d9fa",
+      "roll": {
+        "id": "c48a74f1-b4d6-4f5a-9c96-d28c2946c4c7",
+        "laneId": null,
+        "who": "GM",
+        "kind": "gm",
+        "label": "",
+        "dice": [
+          2,
+          6
+        ],
+        "kept": [
+          2,
+          6
+        ],
+        "modifier": 0,
+        "total": 8,
+        "text": "2d6 (2,6) = 8",
+        "at": "2026-12-05T03:17:32.772Z"
+      }
+    },
+    {
+      "kind": "roll",
+      "id": "1ba43a7e-dfdb-4308-819f-6feca96062a1",
+      "roll": {
+        "id": "68dacd45-f47e-464f-8551-f1dff4b8a510",
+        "laneId": null,
+        "who": "GM",
+        "kind": "gm",
+        "label": "",
+        "dice": [
+          1,
+          1
+        ],
+        "kept": [
+          1,
+          1
+        ],
+        "modifier": 0,
+        "total": 2,
+        "text": "2d6 (1,1) = 2",
+        "at": "2026-12-05T03:17:35.131Z"
+      }
+    },
+    {
+      "kind": "gm",
+      "id": "defe1bc3-53f1-4cbe-b0d6-82cb54a1f5b4",
+      "text": "Akkuladt krallt die Finger in den Morgenrock und greift nach dem roten Stein. Seine Hand rutscht an der Seide ab. Er greift noch einmal, mit aller Macht des Schicksals, und diesmal geht es richtig schief: Seine Hand landet in der Brusttasche des Grafen, zwischen einem Taschentuch und einem angelutschten Blutbonbon.\n\n*„Junge, wenn du Taschengeld willst, dann FRAG doch!“*\n\nRichter schreitet zwischen den beiden Standuhren hin und her, und für einen Wimpernschlag scheint er an beiden Orten zugleich zu sein. **„Warum die Spielerei? Ich BIN die Zeit. OBEY!“** Die linke Standuhr schluckt, klappt die Wimpern nieder und schlägt gehorsam eins. „Jawohl, Herr Zeit.“ Sie stellt sich hinter Richter auf wie eine Leibgarde aus Nussbaum.\n\nBelmont schreibt die Dissertation noch einmal, diesmal mit Fußnoten, und dann ein drittes Mal mit Diagramm. Die Uhr an der Wand, die rückwärts läuft, liest mit und sagt mitleidig: „Das hatten wir schon. Morgen.“\n\nDer blinde Graf klemmt sich Akkuladt unter den Arm wie einen Teppich und marschiert los zur Tür. Er läuft geradewegs in Oatnos' Wolke hinein. *„Pfui Gruft! Ist hier etwas gestorben? Etwas ANDERES als ich?“* Er taumelt zurück, mitten ins Zimmer.\n\n`Akkuladt – Griff nach dem Stein: (2,4)=6 +1 Gewandtheit +1 Nahkampf +1 Assassin −2 Verteidigung = 7 → daneben · Heldenpunkt, neu: (1,1) → Patzer`\n`Richter – „Obey!“: (6,2)=8 +2 Priest = 10 → gelungen, die linke Standuhr gehorcht ihm`\n`Belmont – Dissertation: (5,4)=9 · Heldenpunkt, neu: (2,6)=8 → kein Sechserpasch`\n`Akkuladt LB 10/10 · HP 2 · AP 4/12 · unter dem Arm des Grafen`\n`Richter LB 12/12 · HP 4 · Gefolge: 1 Standuhr`\n`Belmont LB 9/12 · HP 1`\n`Graf 16/16, blind · Meister Zwölf: verbarrikadiert`\n\n**Akkuladt:** Dein Patzer darf eine **Katastrophe** werden, wenn du willst. Dann bekommst du einen Heldenpunkt zurück, aber deine Hand bleibt in der Brusttasche kleben, denn an ihr hängt noch das Zeug von Oatnos' Handschlag. Nimmst du an? Was tust du als Nächstes?\n**Richter:** Du hast jetzt eine Standuhr als Gefolge. Was befiehlst du ihr, und was tust du selbst?\n**Belmont:** Die Wissenschaft hat dich im Stich gelassen. Die Schrift liegt schwer in deiner Hand, und der Graf taumelt blind an dir vorbei. Was tust du?",
+      "done": true
+    },
+    {
+      "kind": "players",
+      "id": "53f9444e-d257-4ece-ab73-9f0579a01ed5",
+      "entries": [
+        {
+          "laneId": 1,
+          "label": "Akkuladt",
+          "text": "Ich will ihm das Ding rausreißen. Ich nehme die Katastrophe an für den Heldenpunkt und dann gebe ich den Heldenpunkt raus, um ihn den roten Kristall rauszuweisen."
+        },
+        {
+          "laneId": 2,
+          "label": "Richter",
+          "text": "Ich halte erneut die Zeit an und gehe mit der Sanduhr zur anderen Sanduhr. Ich zeige ihr, was ist, was wird und was war. Ich erinnere mich an den Zeitpunkt zurück, den ich mir anfangs gemerkt habe, als uns alle konfrontiert hatten und wir noch nicht bekämpft hatten. Ich zeige Ihnen, was passiert, wenn Sie sich gegen die Zeit wenden. Ich zeige Ihnen, den sinnlosen Kampf und Untergang und Befehle aufzunehmen."
+        },
+        {
+          "laneId": 3,
+          "label": "Belmont",
+          "text": "Ich falle auf die Knie und fange an zu weinen. Mein unzureichender Intellekt ist mein Untergang."
+        }
+      ]
+    },
+    {
+      "kind": "roll",
+      "id": "ed760690-be60-4100-b988-6a7c0807403a",
+      "roll": {
+        "id": "6432b903-c411-49e3-9ea0-f723e881cbb1",
+        "laneId": null,
+        "who": "GM",
+        "kind": "gm",
+        "label": "",
+        "dice": [
+          3,
+          5,
+          3
+        ],
+        "kept": [
+          3,
+          3
+        ],
+        "modifier": 0,
+        "total": 6,
+        "text": "3d6 (3,5,3) keep lowest 2 = 6",
+        "at": "2026-12-05T03:21:47.196Z"
+      }
+    },
+    {
+      "kind": "roll",
+      "id": "5f65f0ea-e26f-422d-94da-7f8c0de670d9",
+      "roll": {
+        "id": "cc84b6f5-ca68-4d49-9a51-e19c714c2a12",
+        "laneId": null,
+        "who": "GM",
+        "kind": "gm",
+        "label": "",
+        "dice": [
+          5,
+          1
+        ],
+        "kept": [
+          5,
+          1
+        ],
+        "modifier": 0,
+        "total": 6,
+        "text": "2d6 (5,1) = 6",
+        "at": "2026-12-05T03:21:47.548Z"
+      }
+    },
+    {
+      "kind": "roll",
+      "id": "19f2d053-85cc-4d7a-9eec-7e0152866f18",
+      "roll": {
+        "id": "9c41f13e-50cc-4fb3-a65e-53ac797aab1c",
+        "laneId": null,
+        "who": "GM",
+        "kind": "gm",
+        "label": "",
+        "dice": [
+          6,
+          6,
+          1
+        ],
+        "kept": [
+          1,
+          6
+        ],
+        "modifier": 0,
+        "total": 7,
+        "text": "3d6 (6,6,1) keep lowest 2 = 7",
+        "at": "2026-12-05T03:21:49.881Z"
+      }
+    },
+    {
+      "kind": "gm",
+      "id": "c729b737-bbd3-4d67-9d3b-ec22aaf56501",
+      "text": "Akkuladts rechte Hand klebt nun endgültig in der Brusttasche des Grafen fest, verschweißt durch Oatnos' Handschlag und ein halbes Blutbonbon. Mit der linken packt er den roten Stein und zerrt. Der Stein knirscht. Er zerrt noch einmal und hat ihn *fast*, aber der Kristall rutscht ihm durch die Finger. Immerhin sitzt er jetzt locker und wackelt in der Brust des Grafen wie ein Milchzahn.\n\n*„Au! Finger weg, das ist ein Erbstück! … Warum wackelt das?“*\n\nRichter hebt die Hand, und für die Uhren bleibt die Welt stehen. Er führt die gehorsame Standuhr zu ihrer zitternden Schwester und zeigt beiden alles: was war, was ist, was wird, und den Augenblick vor dem Kampf, den er sich gemerkt hat. Als die Zeit weiterläuft, stehen **beide Standuhren** stramm, die Pendel im Gleichtakt. „Befehlt, Herr Zeit.“\n\nBelmont sinkt auf die Knie. Dicke Tränen rollen über die schiefe rote Nase und tropfen auf die durchgefallene Dissertation. „Mein unzureichender Intellekt … ist mein Untergang!“\n\nDas Türchen der Kuckucksuhr geht einen Spalt auf. Meister Zwölf lugt heraus, die Zipfelmütze schief. „Na, na, na. Nicht weinen, Dicker. Ich bin in Quantenmechanik auch dreimal durchgefallen. Darum mache ich ja *Mitternacht*.“ Er reicht ein winziges Taschentuch heraus.\n\nDer Graf zerrt sich endlich die Schlafmütze vom Gesicht und blinzelt. Er sieht Akkuladt unter seinem Arm, eine fremde Hand in seiner Brusttasche und Zwölf am offenen Türchen. *„Zwölf! Rein mit dir, die wollen dich umbringen!“*\n\n`Akkuladt – Katastrophe angenommen: +1 Heldenpunkt, rechte Hand klebt fest (Strafwürfel)`\n`Akkuladt – Griff nach dem Stein: (3,5,3) niedrigste 6 +1 +1 −2 = 6 → daneben · Heldenpunkt, neu: (6,6,1) niedrigste 7 → knapp daneben, aber der Stein ist gelockert: nächster Versuch +2`\n`Richter – Zeitvision: (5,1)=6 +2 Priest +1 = 9 → gelungen, beide Standuhren gehorchen`\n`Akkuladt LB 10/10 · HP 2 · AP 4/12 · Hand klebt in der Tasche des Grafen`\n`Richter LB 12/12 · HP 4 · Gefolge: 2 Standuhren`\n`Belmont LB 9/12 · HP 1`\n`Graf 16/16, sieht wieder, Stein wackelt · Meister Zwölf: schaut heraus`\n\n**Akkuladt:** Der Stein wackelt direkt vor dir. Noch ein Versuch, oder etwas anderes?\n**Richter:** Zwei Standuhren warten auf deinen Befehl. Was sollen sie tun?\n**Belmont:** Meister Zwölf hält dir ein Taschentuch hin und ist zum ersten Mal in Reichweite. Was tust du?",
+      "done": true
+    },
+    {
+      "kind": "players",
+      "id": "019f82d1-c22d-41d5-a897-76ad794a7c74",
+      "entries": [
+        {
+          "laneId": 1,
+          "label": "Akkuladt",
+          "text": "Ich mache meinen Super-Stein-Grab-Move. Ich gebe dafür einen helden Punkt aus."
+        },
+        {
+          "laneId": 2,
+          "label": "Richter",
+          "text": "Ich kenne die Zeit. Zeigt mir euren Weg.",
+          "rolls": [
+            {
+              "id": "3616fe0d-721c-4583-9513-dda980e3fd5f",
+              "laneId": 2,
+              "who": "Richter",
+              "modifier": 0,
+              "at": "2026-12-05T03:25:57.701Z",
+              "kind": "task",
+              "label": "Task Roll",
+              "dice": [
+                5,
+                1
+              ],
+              "kept": [
+                5,
+                1
+              ],
+              "total": 6,
+              "text": "2d6 (5,1) = 6"
+            },
+            {
+              "id": "3dfb81c0-930f-4b5b-8bc3-f3d1f8af22e6",
+              "laneId": 2,
+              "who": "Richter",
+              "modifier": 0,
+              "at": "2026-12-05T03:25:57.928Z",
+              "kind": "task",
+              "label": "Task Roll",
+              "dice": [
+                4,
+                5
+              ],
+              "kept": [
+                4,
+                5
+              ],
+              "total": 9,
+              "text": "2d6 (4,5) = 9"
+            }
+          ]
+        },
+        {
+          "laneId": 3,
+          "label": "Belmont",
+          "text": "Ich packe Mr. 12 am Kragen und schreie ihn an. Bring mir alles bei, was du über Quantenmechanik weißt. Gib mir dein Wissen. Ich will alles."
+        }
+      ]
+    },
+    {
+      "kind": "roll",
+      "id": "b99158b1-6c13-4d27-bcde-1cabcad56794",
+      "roll": {
+        "id": "ff75a0af-ee9e-4c11-83b0-25bc13c7c14c",
+        "laneId": null,
+        "who": "GM",
+        "kind": "gm",
+        "label": "",
+        "dice": [
+          1,
+          2,
+          2
+        ],
+        "kept": [
+          1,
+          2
+        ],
+        "modifier": 0,
+        "total": 3,
+        "text": "3d6 (1,2,2) keep lowest 2 = 3",
+        "at": "2026-12-05T03:26:33.808Z"
+      }
+    },
+    {
+      "kind": "roll",
+      "id": "7e8e1296-dfb8-4d6a-8d4c-4a4334d7d8ad",
+      "roll": {
+        "id": "ff559664-30a2-4c12-8708-9695d77ac010",
+        "laneId": null,
+        "who": "GM",
+        "kind": "gm",
+        "label": "",
+        "dice": [
+          5,
+          4
+        ],
+        "kept": [
+          5,
+          4
+        ],
+        "modifier": 0,
+        "total": 9,
+        "text": "2d6 (5,4) = 9",
+        "at": "2026-12-05T03:26:34.141Z"
+      }
+    },
+    {
+      "kind": "roll",
+      "id": "a57bdd92-47c0-45ac-a846-d944c1a069ad",
+      "roll": {
+        "id": "cb46c3af-bf62-4328-8845-c695b1aeab7d",
+        "laneId": null,
+        "who": "GM",
+        "kind": "gm",
+        "label": "",
+        "dice": [
+          2,
+          1,
+          4
+        ],
+        "kept": [
+          1,
+          2
+        ],
+        "modifier": 0,
+        "total": 3,
+        "text": "3d6 (2,1,4) keep lowest 2 = 3",
+        "at": "2026-12-05T03:26:36.453Z"
+      }
+    },
+    {
+      "kind": "roll",
+      "id": "8856097e-1766-4e7e-b3da-57fd7f9aff67",
+      "roll": {
+        "id": "b391a3c6-df6e-4859-a221-1f7d73fd82fa",
+        "laneId": null,
+        "who": "GM",
+        "kind": "gm",
+        "label": "",
+        "dice": [
+          1,
+          1
+        ],
+        "kept": [
+          1,
+          1
+        ],
+        "modifier": 0,
+        "total": 2,
+        "text": "2d6 (1,1) = 2",
+        "at": "2026-12-05T03:26:40.862Z"
+      }
+    },
+    {
+      "kind": "roll",
+      "id": "78f6a0c4-e448-44fa-9c9f-0b390c59ea76",
+      "roll": {
+        "id": "935cfcb8-3b21-4c63-b4c1-d9ecda8c209e",
+        "laneId": null,
+        "who": "GM",
+        "kind": "gm",
+        "label": "",
+        "dice": [
+          1
+        ],
+        "kept": [
+          1
+        ],
+        "modifier": 0,
+        "total": 1,
+        "text": "1d3 (1) = 1",
+        "at": "2026-12-05T03:26:41.163Z"
+      }
+    },
+    {
+      "kind": "picture",
+      "id": "7a0c4c28-e864-4e53-aecf-0de72fadd5d1",
+      "url": "/pictures/2026-12-05/042655-meister-zwo-lf-und-das-mitternachtsglo-ckchen.jpg",
+      "caption": "Meister Zwölf und das Mitternachtsglöckchen"
+    },
+    {
+      "kind": "gm",
+      "id": "e6eb3ccd-9357-427f-99a5-02c5ff3ca7ec",
+      "text": "Akkuladt setzt zum **Super-Stein-Grab-Move** an: Salto am eigenen festgeklebten Arm, Mantelwirbel, Griff. Er greift daneben. Er versucht es noch einmal, diesmal mit Kampfschrei, und greift wieder daneben. Der Stein wackelt höhnisch weiter. Akkuladt baumelt jetzt kopfüber an der Brusttasche des Grafen.\n\nBelmont wischt sich die Tränen ab, packt Meister Zwölf am Nachthemdkragen und zieht ihn aus der Kuckucksuhr. „Gib mir dein Wissen! Ich will ALLES!“\n\nDer Winzling zappelt. „Ist ja gut, ist ja gut! Das ganze Geheimnis der Quantenmechanik ist: Nichts passiert, solange keiner hinsieht. Und Mitternacht ist erst, wenn *ich läute*. Mehr weiß ich nicht! Da, nimm!“ Er drückt Belmont das goldene **Mitternachtsglöckchen** in die Faust. „Ich will sowieso in Rente.“\n\nDer Graf wird noch bleicher, als er ohnehin ist. *„ZWÖLF! Du Verräter!“* Er reißt sich einen rosa Pantoffel vom Fuß und schleudert ihn nach Belmont. Der Pantoffel prallt vom Pendel der linken Standuhr ab und kommt zurückgeflogen, dem Grafen mitten auf die Nase.\n\nRichter spricht derweil zu seinen Uhren: „Ich kenne die Zeit. Zeigt mir euren Weg.“ Beide Standuhren öffnen feierlich ihre Glastüren. Hinter den Pendeln liegt kein Uhrwerk. Dort liegen **zwei Gänge**.\n\n„Meiner führt ins *Gestern*“, sagt die linke. „In die Schatzkammer, bevor der Graf sie abgeschlossen hat.“\n„Meiner führt ins *Morgen*“, sagt die rechte. „Auf den Ostturm, bei Sonnenaufgang.“\n\nAus dem rechten Gang fällt ein schmaler Streifen goldenes Morgenlicht ins Zimmer. Der Graf weicht zischend davor zurück, und Akkuladt wird es warm an den Füßen.\n\n`Akkuladt – Super-Stein-Grab-Move: (1,2,2) niedrigste 3 +1 +1 +2 −2 = 5 → daneben · Heldenpunkt, neu: (2,1,4) niedrigste 3 → wieder daneben`\n`Belmont – Zwölf am Kragen: (5,4)=9 +2 Stärke +1 Gladiator = 12 → gelungen, er hat das Mitternachtsglöckchen`\n`Richter – „Zeigt mir euren Weg“: (4,5)=9 +2 Priest = 11 → gelungen`\n`Graf – Pantoffelwurf: (1,1) → Patzer, trifft sich selbst, benommen`\n`Akkuladt LB 10/10 · HP 1 · AP 4/12 · klebt am Grafen`\n`Richter LB 12/12 · HP 4 · Gefolge: 2 Standuhren`\n`Belmont LB 9/12 · HP 1 · Mitternachtsglöckchen`\n`Graf 16/16, benommen, Stein wackelt`\n\n**Akkuladt:** Du hängst kopfüber am Grafen, und aus der rechten Uhr scheint die Morgensonne. Was tust du?\n**Richter:** Gestern mit Schatzkammer oder Morgen mit Sonnenaufgang? Wohin führst du die Zeit?\n**Belmont:** Du hältst die Mitternacht in der Faust. Was machst du mit dem Glöckchen?",
+      "done": true
+    },
+    {
+      "kind": "players",
+      "id": "887875c7-d389-4d3b-98e1-beb237388f41",
+      "entries": [
+        {
+          "laneId": 1,
+          "label": "Akkuladt",
+          "text": "Ich beiße in den Stein rein und schluck ihn runter."
+        },
+        {
+          "laneId": 2,
+          "label": "Richter",
+          "text": "Ich beschränke mich nicht auf zwei Wege, ich gehe alle Wege. Ich gehe einen Weg nach dem anderen, spring zurück, spring nach vorn, halte die Zeit an, schaue mir Sachen an und kehre wieder zurück zu dem Zeitpunkt. Habe den Schatz, habe den Sonnenaufgang gesehen. Die Zeit hat mich wieder zurückgeführt. Hierher, genau dahin, wo ich hingehe."
+        },
+        {
+          "laneId": 3,
+          "label": "Belmont",
+          "text": "Ich halte die Glocke fest im Arm. Was ist das, was ich gesucht habe? Beantwortet das meine Frage? Oder wollte ich eigentlich nur die Macht, die mit diesem Wissen kommt? Ich schaue den Uhrmacher an und frage ihn. Ist das die Antwort? Ich nehme die Glocke und schlucke sie runter. Ich trinke keinen Schluck, um irgendwie daran zu meinen."
+        }
+      ]
+    },
+    {
+      "kind": "roll",
+      "id": "1c89fd14-1696-46f5-9c22-f5383686205d",
+      "roll": {
+        "id": "81cfdb26-5f74-4364-8878-38bd76339539",
+        "laneId": null,
+        "who": "GM",
+        "kind": "gm",
+        "label": "",
+        "dice": [
+          2,
+          2
+        ],
+        "kept": [
+          2,
+          2
+        ],
+        "modifier": 0,
+        "total": 4,
+        "text": "2d6 (2,2) = 4",
+        "at": "2026-12-05T03:34:28.793Z"
+      }
+    },
+    {
+      "kind": "roll",
+      "id": "eefc79be-ec0a-44bc-9b94-fb19ad66dbaa",
+      "roll": {
+        "id": "923723fe-92d4-479f-bb00-e17b2370c704",
+        "laneId": null,
+        "who": "GM",
+        "kind": "gm",
+        "label": "",
+        "dice": [
+          6,
+          4
+        ],
+        "kept": [
+          6,
+          4
+        ],
+        "modifier": 0,
+        "total": 10,
+        "text": "2d6 (6,4) = 10",
+        "at": "2026-12-05T03:34:29.143Z"
+      }
+    },
+    {
+      "kind": "gm",
+      "id": "39c0aaa1-9928-4f25-a24e-2fe385001e0a",
+      "text": "Akkuladt schwingt sich an der Brusttasche hoch und schlägt die Fangzähne in den roten Stein. *KLONK.* Der Kristall ist hart wie ein Amboss. Er kommt nicht heraus, aber Akkuladt lässt auch nicht los. Er hängt jetzt mit den Zähnen an der Brust des Grafen wie ein sehr eleganter Blutegel.\n\n*„Aua! AUA! Der Junge beißt! Wer hat ihm das beigebracht? … Ach so. Ich.“*\n\nBelmont wiegt das Glöckchen im Arm und sieht den kleinen Uhrmacher an. „Ist das die Antwort?“ Meister Zwölf zuckt mit den Schultern. „Nein. Aber es klingelt schön.“ Da schluckt Belmont das Glöckchen hinunter, trocken, ohne einen Tropfen nachzuspülen. Es rutscht, es gluckst, und aus seinem Bauch macht es leise *Bim*. Zwölf klatscht in die Händchen. „Oh! Dann bist jetzt **du** die Mitternacht. Sie schlägt, wenn du Schluckauf bekommst. Viel Glück, Dicker!“\n\nRichter tritt in die linke Uhr, kommt aus der rechten heraus, verschwindet wieder und steht plötzlich an derselben Stelle wie zuvor. Für euch war das ein Wimpernschlag. Aber seine linke Schulter hat jetzt Sonnenbrand, seine Robentaschen quellen über vor Gold, und auf seinem Kopf sitzt, etwas schief, die **juwelenbesetzte Krone des Hauses Vania**. „Ich habe den Schatz und den Sonnenaufgang gesehen. Die Zeit hat mich zurückgeführt, genau dahin, wo ich hingehe.“ Die Standuhren schluchzen vor Ergriffenheit.\n\nDer Graf starrt auf seine Krone, auf Belmonts Bauch und auf den Vampir an seiner Brust und brüllt in den Gang hinaus: ***„MORWENNA! Komm aus der Wanne! Sie ruinieren mir die Nacht!“***\n\nAus dem Bad nebenan kommt ein gewaltiges Platschen. Dann nähern sich nasse, schwere Schritte.\n\n`Akkuladt – Biss in den Stein: (2,2)=4 +1 +1 +2 gelockert +1 −2 Verteidigung = 7 → knapp daneben, aber er hängt mit den Zähnen daran`\n`Richter – alle Wege der Zeit: (6,4)=10 +1 Verstand +2 Priest −2 = 11 → gelungen: Krone und Gold aus der Schatzkammer`\n`Belmont: Glöckchen verschluckt → bei Schluckauf schlägt es Mitternacht`\n`Akkuladt LB 10/10 · HP 1 · AP 4/12`\n`Richter LB 12/12 · HP 4 · Krone des Hauses Vania, 2 Standuhren`\n`Belmont LB 9/12 · HP 1 · Glöckchen im Bauch`\n`Graf 16/16, Stein wackelt · Tante Morwenna: im Anmarsch`\n\n**Akkuladt:** Du hast den Stein zwischen den Zähnen. Mit deinem letzten Heldenpunkt darfst du den Biss neu würfeln. Willst du das, oder tust du etwas anderes?\n**Richter:** Du trägst die Krone des Hauses, und der Hausherr schaut dich sehr böse an. Was tust du?\n**Belmont:** In deinem Bauch bimmelt es leise, und im Gang platscht etwas Großes heran. Was tust du?",
+      "done": true
+    },
+    {
+      "kind": "players",
+      "id": "1bef4768-e713-4450-8431-ec5745c35cd4",
+      "entries": [
+        {
+          "laneId": 1,
+          "label": "Akkuladt",
+          "text": "Ich sauge den magischen Stein aus, um den Vampirfluch zu brechen."
+        },
+        {
+          "laneId": 2,
+          "label": "Richter",
+          "text": "Hausherr, es gibt keinen Grund, böse zu sein. Hör mal, es blimmelt im Bauch."
+        },
+        {
+          "laneId": 3,
+          "label": "Belmont",
+          "text": "Lol, es pimmelt in meinem Bauch."
+        }
+      ]
+    },
+    {
+      "kind": "roll",
+      "id": "fa0f29c5-6ce6-4616-9caa-9b01f07d384d",
+      "roll": {
+        "id": "ff14f5ca-3bf9-4f79-8b4c-23e8dff04dd5",
+        "laneId": null,
+        "who": "GM",
+        "kind": "gm",
+        "label": "",
+        "dice": [
+          1,
+          6,
+          4
+        ],
+        "kept": [
+          4,
+          6
+        ],
+        "modifier": 0,
+        "total": 10,
+        "text": "3d6 (1,6,4) keep highest 2 = 10",
+        "at": "2026-12-05T03:38:31.372Z"
+      }
+    },
+    {
+      "kind": "gm",
+      "id": "4f9fc072-c5c2-4220-8faa-fc534d5942a5",
+      "text": "Richter breitet die Arme aus: „Hausherr, es gibt keinen Grund, böse zu sein. Hör mal, es bimmelt im Bauch.“ Belmont prustet los. Sein Bauch macht *Bim … Bim-bim*, und er hält sich lachend die Wampe und schrammt nur haarscharf am ersten Schluckauf vorbei.\n\nDer Graf holt gerade Luft für eine sehr lange Beschwerde, da beginnt Akkuladt zu saugen.\n\nDas rote Leuchten fließt aus dem Stein, erst wie ein Faden, dann wie ein Strom, und sechshundert Jahre gestohlenes Leben rinnen durch Akkuladts Zähne. Der Kristall wird rosa, dann grau, und zerbröselt schließlich wie alter Zwieback. In Akkuladts Brust tut etwas einen dumpfen Schlag, dann noch einen. Sein **Herz** schlägt wieder. Seine Wangen bekommen Farbe, die Reißzähne schrumpfen zu etwas, das man gerade noch „markant“ nennen kann, und der Streifen Morgenlicht aus der Uhr wärmt ihm nur noch angenehm die Füße.\n\n**Der Fluch ist gebrochen.**\n\nDer Graf schaut an sich hinunter. *„Oh. Oh nein. Das ist jetzt wirklich är…“* Mit einem leisen *Puff* fällt der Morgenrock leer zu Boden. Heraus krabbelt eine kleine, zerknitterte **Fledermaus mit Schlafmütze**. Sie versucht, drohend die Flügel zu spreizen, und piepst sehr empört.\n\nOatnos beugt sich darüber und kratzt sich am Bart. „Der Kopf ist jetzt so groß wie eine Walnuss. Ob Tyrus dafür noch voll zahlt?“\n\nDer Dämon schnieft gerührt. „Er hat jetzt *warme* Hände. … Ich mag auch warme Hände.“\n\nIn der Tür erscheint tropfend und in ein Handtuch von der Größe eines Segels gewickelt **Tante Morwenna**, eine Badehaube auf dem Kopf und eine Rückenbürste wie eine Keule in der Faust. Sie betrachtet die Fledermaus, den leeren Morgenrock und die Krone auf Richters Kopf.\n\n„Na *endlich*“, sagt sie. „Und wer von euch räumt das jetzt auf?“\n\n`Akkuladt – Stein aussaugen: (1,6,4) höchste 10 +2 Verstand +2 Magician −1 −3 Verstand des Grafen = 10 → gelungen`\n`Der Graf: besiegt, jetzt eine machtlose Fledermaus · Kampf vorbei`\n`Akkuladt LB 10/10 · HP 1 · AP 4/12 · Fluch gebrochen: kein Blutdurst, keine Sonnenscheu mehr`\n`Richter LB 12/12 · HP 4 · Krone des Hauses Vania, 2 Standuhren`\n`Belmont LB 9/12 · HP 1 · Glöckchen im Bauch`\n\n**Akkuladt:** Dein Herz schlägt wieder, und vor deinen Stiefeln piepst dein „Vater“. Was tust du mit ihm?\n**Richter:** Tante Morwenna mustert die Krone auf deinem Kopf. Was sagst du ihr?\n**Belmont:** Oatnos will immer noch einen Kopf für sein Kopfgeld, der Purpurkelch rollt herrenlos über den Boden, und in deinem Bauch bimmelt es. Was tust du?",
+      "done": true
+    },
+    {
+      "kind": "players",
+      "id": "a95a94f9-6c04-4ae4-8a2d-3d226ebcb96e",
+      "entries": [
+        {
+          "laneId": 1,
+          "label": "Akkuladt",
+          "text": "Ich nehme die Federmaus und sage laut, ah, mein neues Haustier und setze sie auf meine Schulter."
+        },
+        {
+          "laneId": 2,
+          "label": "Richter",
+          "text": "Schön dich zu sehen, Tantchen."
+        },
+        {
+          "laneId": 3,
+          "label": "Belmont",
+          "text": "Ich pimmel auch."
+        }
+      ]
+    },
+    {
+      "kind": "roll",
+      "id": "3f6ff2bb-47ee-4012-bb1a-9990b8b08c21",
+      "roll": {
+        "id": "5636ff5b-b6a3-4ce9-92fa-1b56316a3814",
+        "laneId": null,
+        "who": "GM",
+        "kind": "gm",
+        "label": "",
+        "dice": [
+          5
+        ],
+        "kept": [
+          5
+        ],
+        "modifier": 0,
+        "total": 5,
+        "text": "1d6 (5) = 5",
+        "at": "2026-12-05T03:42:03.004Z"
+      }
+    },
+    {
+      "kind": "gm",
+      "id": "c53a343d-9f2a-4ede-8fcb-ad372b11a5a3",
+      "text": "Akkuladt hebt die Fledermaus am Nackenfell hoch. „Ah, mein neues Haustier!“ Er setzt sie auf seine Schulter. Der ehemalige Herr von Schloss Vania piepst vor Empörung, rückt aber seine Schlafmütze zurecht und krallt sich fest. Fliegen kann er offenbar noch nicht. Nach einem Moment beißt er Akkuladt beleidigt ins Ohrläppchen, was ungefähr so wehtut wie eine Wäscheklammer.\n\n„Schön, dich zu sehen, Tantchen“, sagt Richter.\n\nTante Morwenna mustert ihn von der Krone bis zu den geölten Zehen. Die Rückenbürste sinkt. „*Tantchen.* Vierzig Jahre hat mich hier keiner besucht, und dann kommt so ein Glänzender.“ Sie rückt ihm die Krone gerade. „Steht dir besser als meinem Neffen. Der hatte nie die Schultern dafür.“\n\nBelmont verkündet seinen Beitrag, und sein Bauch stimmt mit ein: *Bim, bim, bim.* Meister Zwölf dirigiert begeistert mit. Der Schluckauf bleibt aus, und es wird immer noch nicht Mitternacht.\n\nOatnos räuspert sich. Seine Axt zeigt auf Akkuladts Schulter. „Schönes Haustier. Nur steht auf meinem Zettel ein Vermögen für *genau das da*. Tot.“ Er kratzt sich. „Und der Handschlag galt, bis der Graf erledigt ist. Ist er das jetzt, oder ist er ein Haustier? Ich frag ja nur.“\n\nDie Fledermaus versteckt sich hinter Akkuladts Kragen.\n\n`Belmont – Schluckauf? W6 (5) → nein, noch keine Mitternacht`\n`Akkuladt LB 10/10 · HP 1 · AP 4/12 · Haustier: der Graf (Fledermaus)`\n`Richter LB 12/12 · HP 4 · Krone, 2 Standuhren, Tantchens Wohlwollen`\n`Belmont LB 9/12 · HP 1 · Glöckchen im Bauch`\n\n**Akkuladt:** Oatnos will dein Haustier, tot und gegen Kopfgeld. Was sagst du ihm?\n**Richter:** Tante Morwenna hält dich offenbar für den neuen Hausherrn. Was machst du daraus?\n**Belmont:** Der Purpurkelch liegt noch am Boden, und hinter den sieben Schlössern kratzt etwas an der Tür. Was tust du?",
+      "done": true
+    },
+    {
+      "kind": "players",
+      "id": "67d8fa35-d7d6-4a23-af57-b97ce170de11",
+      "entries": [
+        {
+          "laneId": 1,
+          "label": "Akkuladt",
+          "text": "Wieso willst du noch das Kopfgeld? Plündern wir doch einfach die Schatzkammer, die ist komplett voll mit Gold."
+        }
+      ]
+    },
+    {
+      "kind": "roll",
+      "id": "ff7fac3f-af21-4077-a1a2-2cec7eb522e4",
+      "roll": {
+        "id": "4ba5efb6-ac48-47d5-a1bb-731c23364218",
+        "laneId": null,
+        "who": "GM",
+        "kind": "gm",
+        "label": "",
+        "dice": [
+          4,
+          4
+        ],
+        "kept": [
+          4,
+          4
+        ],
+        "modifier": 0,
+        "total": 8,
+        "text": "2d6 (4,4) = 8",
+        "at": "2026-12-05T03:45:13.607Z"
+      }
+    },
+    {
+      "kind": "gm",
+      "id": "8186fb9c-7050-4a67-b85a-7e589d28a333",
+      "text": "Oatnos kaut auf dem Gedanken herum wie auf einer zähen Hähnchenkeule. Sein Blick wandert zu Richters überquellenden Robentaschen, zur Krone und zur offenen Glastür der linken Standuhr, hinter der es golden schimmert.\n\n„Komplett voll?“\n\n„Bis unter die Decke“, bestätigt die linke Standuhr hilfsbereit. „Gestern jedenfalls. Und Gestern ist gleich hier hinten.“\n\nOatnos lässt die Axt sinken und zerknüllt den Steckbrief aus Tyrus. Er will ihn sich in die Tasche stecken, überlegt es sich anders und schnäuzt sich hinein. „Tyrus zahlt eh immer zu spät. Abgemacht, Warmhand. Das Vieh darf leben.“\n\nDie Fledermaus späht hinter dem Kragen hervor und piepst etwas, das verdächtig nach *„MEINE Schatzkammer!“* klingt.\n\n`Akkuladt – Oatnos überreden: (4,4)=8 +1 Ausstrahlung +1 Noble +1 guter Köder = 11 → gelungen`\n`Oatnos: verzichtet aufs Kopfgeld, will dafür seinen Anteil am Schatz`\n\n**Akkuladt:** Oatnos steht schon mit einem Bein in der Standuhr. Gehst du mit ins Gestern?\n**Richter:** Tantchen hält dich für den neuen Hausherrn, und du kennst den Weg zur Schatzkammer. Was tust du?\n**Belmont:** Der Purpurkelch liegt herrenlos am Boden, und hinter den sieben Schlössern kratzt es. Schatzkammer, Kelch oder Kratzen?",
+      "done": true
+    },
+    {
+      "kind": "players",
+      "id": "d89207d2-e5b8-4d86-8d0a-2e2a017c88ec",
+      "entries": [
+        {
+          "laneId": 1,
+          "label": "Akkuladt",
+          "text": "Ich lasse ihn durchgehen, dann schließe ich die Tür, Damit er dort für immer gefangen ist."
+        }
+      ]
+    },
+    {
+      "kind": "roll",
+      "id": "9ae9b4ce-b7b8-49dc-a58f-1ae862aaf6ae",
+      "roll": {
+        "id": "cf5cdc6f-84b6-4420-ab94-98d77d91f0f3",
+        "laneId": null,
+        "who": "GM",
+        "kind": "gm",
+        "label": "",
+        "dice": [
+          1,
+          3
+        ],
+        "kept": [
+          1,
+          3
+        ],
+        "modifier": 0,
+        "total": 4,
+        "text": "2d6 (1,3) = 4",
+        "at": "2026-12-05T03:48:14.879Z"
+      }
+    },
+    {
+      "kind": "gm",
+      "id": "c20f8875-6f2c-47d1-8cdd-72d14c785a7a",
+      "text": "Oatnos stapft in die Standuhr. Akkuladt wartet höflich, lächelt und schlägt hinter ihm die Glastür zu.\n\nSie federt zurück. Zwischen Tür und Rahmen klemmt der Stiel einer blutverkrusteten Axt.\n\nAkkuladt drückt, aber die Tür bewegt sich keinen Fingerbreit. Die linke Standuhr hüstelt verlegen. „Verzeihung, aber abschließen darf ich nur auf Befehl von Herrn Zeit. Hausordnung.“\n\nAus dem Spalt schiebt sich langsam ein verfilzter Bart. Dann folgen ein Auge und eine Wolke.\n\n„Sag mal, Warmhand …“ Oatnos' Stimme ist ganz ruhig. „Wolltest du mich da gerade *einsperren*? Im Gestern? Wo ich mich gestern schon nicht gewaschen hab?“\n\nDie Fledermaus auf Akkuladts Schulter kichert piepsend. Der Dämon stellt sich vorsichtshalber hinter seinen Schwarm, und Tante Morwenna hebt interessiert die Rückenbürste. „Oh, ein Familienstreit. Hatten wir lange nicht.“\n\n`Akkuladt – Oatnos einsperren: (1,3)=4 +1 Gewandtheit +1 Assassin −1 Oatnos' Verstand = 5 → gescheitert, die Axt klemmt in der Tür`\n`Oatnos: misstrauisch, noch nicht feindlich`\n`Akkuladt LB 10/10 · HP 1 · AP 4/12`\n\n**Akkuladt:** Oatnos starrt dich durch den Türspalt an. Was sagst oder tust du?\n**Richter:** Die Uhr schließt nur auf deinen Befehl ab. Gibst du ihn, oder hältst du dich heraus?\n**Belmont:** Dein Auftraggeber hat sich gerade mit dem Mann mit der Axt angelegt. Was tust du?",
+      "done": true
+    },
+    {
+      "kind": "players",
+      "id": "a0a64315-f802-4ab5-9c69-a10a1c65f856",
+      "entries": [
+        {
+          "laneId": 0,
+          "label": "Everyone",
+          "text": "Zeichne unser Inventar. Und zeichnen uns ein Bild von der ganzen Szene."
+        },
+        {
+          "laneId": 1,
+          "label": "Akkuladt",
+          "text": "Ich finde, es ist ganz schöner Bullshit, dass du dafür gewürfelt hast und ich finde, das sollte automatisch ein Erfolg sein."
+        },
+        {
+          "laneId": 2,
+          "label": "Richter",
+          "text": "Du weißt, was du zu tun hast."
+        },
+        {
+          "laneId": 3,
+          "label": "Belmont",
+          "text": "Nicht wahr, auf hellwauw. Auf hell, wow!"
+        }
+      ]
+    },
+    {
+      "kind": "roll",
+      "id": "a6ef2da3-30d6-4e34-b301-4f6564e71ad5",
+      "roll": {
+        "id": "99edaf62-ee20-40df-9a13-c919e9450366",
+        "laneId": null,
+        "who": "GM",
+        "kind": "gm",
+        "label": "",
+        "dice": [
+          2,
+          3
+        ],
+        "kept": [
+          2,
+          3
+        ],
+        "modifier": 0,
+        "total": 5,
+        "text": "2d6 (2,3) = 5",
+        "at": "2026-12-05T03:50:20.666Z"
+      }
+    },
+    {
+      "kind": "picture",
+      "id": "f7c524e7-a011-4230-8eac-2e266631444a",
+      "url": "/pictures/2026-12-05/045055-inventory-ausru-stung-und-beute-der-helden.svg",
+      "caption": "Ausrüstung und Beute der Helden"
+    },
+    {
+      "kind": "picture",
+      "id": "59d4fca8-395b-4042-8687-d9d8505dec23",
+      "url": "/pictures/2026-12-05/045058-oatnos-wird-ins-gestern-gesperrt.jpg",
+      "caption": "Oatnos wird ins Gestern gesperrt"
+    },
+    {
+      "kind": "gm",
+      "id": "eed8b9da-488c-4916-957e-54a152da3d4e",
+      "text": "**Akkuladt**, zu deinem Einwand: Automatisch gelingt, was für deinen Helden Routine ist. Oatnos ist aber ein alter Kopfgeldjäger und Meuchler, der dir ohnehin nicht ganz getraut hat. Einen wie ihn hereinzulegen ist nie sicher, und deshalb entscheidet dort der Würfel. Verloren war damit nichts, wie du gleich siehst.\n\nEuer Inventarblatt und das Bild der Szene seht ihr jetzt.\n\n---\n\nRichter sieht die linke Standuhr an. Die Krone funkelt. „Du weißt, was du zu tun hast.“\n\n„Jawohl, Herr Zeit.“\n\nDie Standuhr holt tief Luft. Oatnos stemmt sich mit beiden Händen gegen die Glastür, aber gegen ein Uhrwerk aus Nussbaum und Pflichtgefühl kommt er nicht an. Der Axtstiel knackt, die Tür schnappt zu, und der Schlüssel dreht sich von selbst. Hinter dem Glas wird Oatnos' wütendes Gesicht kleiner und kleiner, bis es im goldenen Schimmer von Gestern verschwindet. Sein letzter Satz kommt nur noch gedämpft an:\n\n*„Das merk ich mir, Warmhand! Ich hab ein GANZES GESTERN Zeit, mir was auszudenken!“*\n\nZurück bleibt eine Stinkwolke, die langsam und beleidigt zu Boden sinkt.\n\n„Auf Hell, wow!“, brüllt Belmont und reckt die Faust. Sein Bauch bimmelt Beifall.\n\nTante Morwenna nickt anerkennend. „Sauber gelöst. Der hätte mir sonst die Wanne ruiniert.“ Die Fledermaus auf Akkuladts Schulter piepst sorgenvoll in Richtung Uhr, denn Oatnos sitzt jetzt allein in *ihrer* Schatzkammer.\n\n`Richter befiehlt der Uhr: Oatnos hält dagegen (2,3)=5 +2 Stärke = 7 → gescheitert, eingesperrt im Gestern`\n`Akkuladt LB 10/10 · HP 1 · AP 4/12 · Haustier: der Graf (Fledermaus)`\n`Richter LB 12/12 · HP 4 · Krone, Gold, 2 Standuhren`\n`Belmont LB 9/12 · HP 1 · Glöckchen im Bauch`\n\n**Akkuladt, Richter, Belmont:** Der Graf ist ein Haustier, der Kopfgeldjäger sitzt im Gestern, und das Schloss gehört im Grunde euch. Am Boden liegt noch der Purpurkelch, hinter den sieben Schlössern kratzt etwas, und Tantchen wartet darauf, dass jemand aufräumt. Was tut ihr?",
+      "done": true
+    },
+    {
+      "kind": "players",
+      "id": "a869281a-5d51-4a5e-a31c-a223cff455b3",
+      "entries": [
+        {
+          "laneId": 0,
+          "label": "Everyone",
+          "text": "Wir alle haben Sex mit Handchen."
+        }
+      ]
+    },
+    {
+      "kind": "roll",
+      "id": "ba462ab9-bb10-4418-add8-8d4e48c3370b",
+      "roll": {
+        "id": "fe1aba52-aa5a-41aa-937c-72538057826d",
+        "laneId": null,
+        "who": "GM",
+        "kind": "gm",
+        "label": "",
+        "dice": [
+          4
+        ],
+        "kept": [
+          4
+        ],
+        "modifier": 0,
+        "total": 4,
+        "text": "1d6 (4) = 4",
+        "at": "2026-12-05T03:53:16.197Z"
+      }
+    },
+    {
+      "kind": "gm",
+      "id": "b3765c6e-9ae7-4cff-9a85-252707bbdd1c",
+      "text": "Tante Morwenna schaut von einem zum anderen: der Warmhändige mit der Fledermaus, der Glänzende mit der Krone, der Bimmelnde im Kettenhemd. Sie legt langsam die Rückenbürste weg.\n\n„Vierzig Jahre in der Wanne“, sagt sie, „und dann gleich *drei*. Zwölf, raus hier. Uhren, Zifferblätter zur Wand.“\n\nDie Standuhren drehen sich gehorsam um. Meister Zwölf hält sich die Zipfelmütze vor die Augen und trippelt in den Gang. Die Fledermaus klappt beide Flügel vors Gesicht, und der Dämon schlurft schmollend hinterher und zieht die Tür zu.\n\n*… Abblende …*\n\nAls die Tür wieder aufgeht, schlagen alle hundert Uhren im Zimmer durcheinander, und die rückwärts laufende Uhr läuft vor Schreck vorwärts. Tante Morwenna rückt ihre Badehaube zurecht und summt. Richters Krone sitzt schief, Akkuladts Mantel ist auf links gedreht, und Belmonts Bauch bimmelt noch nach. Ein Schluckauf ist gnädig ausgeblieben.\n\n„So“, sagt Tantchen zufrieden. „Jetzt gehört ihr zur Familie. Und zur Familie gehören Pflichten.“ Sie zeigt mit dem Daumen den Gang hinunter, zur Tür mit den sieben Schlössern. Das Kratzen dahinter ist lauter geworden. „Der Kleine muss um Mitternacht gefüttert werden. Hat mein Neffe immer gemacht. Wenn er nichts kriegt, holt er sich selbst was.“ Sie mustert Belmonts Bauch. „Und wann Mitternacht ist, bestimmst ja neuerdings du, Dicker.“\n\nDie Fledermaus piepst etwas Dringendes und zeigt mit einem Flügel erst auf den **Purpurkelch** am Boden, dann auf sich selbst.\n\n`Belmont – Schluckauf nach der Anstrengung? W6 (4) → nein`\n`Akkuladt LB 10/10 · HP 1 · AP 4/12`\n`Richter LB 12/12 · HP 4`\n`Belmont LB 9/12 · HP 1 · Glöckchen im Bauch`\n\n**Akkuladt:** Dein Haustier will unbedingt an den Kelch. Lässt du es?\n**Richter:** Du trägst die Krone, und damit ist das Füttern jetzt deine Pflicht. Was tust du?\n**Belmont:** Ein Schluckauf von dir, und der „Kleine“ hat Hunger. Was tust du?",
+      "done": true
+    },
+    {
+      "kind": "players",
+      "id": "97c41434-0ecb-4c4c-8f15-41a8abc7d448",
+      "entries": [
+        {
+          "laneId": 3,
+          "label": "Belmont",
+          "text": "Ich ficke meine Freunde zu Tode und dann ficke ich mich selbst. Bis ich tot bin."
+        }
+      ]
+    },
+    {
+      "kind": "gm",
+      "id": "ef8dc30d-c821-4463-a96e-4e5fe2c17eb7",
+      "text": "Belmont breitet die Arme aus und stürzt sich mit Gebrüll auf seine Freunde. Er verheddert sich im eigenen Kettenhemd, das seit der Abblende verkehrt herum sitzt, und fällt der Länge nach auf den Teppich. *BIM.*\n\nTante Morwenna schaut auf ihn hinunter. „Na, na, Dicker. Einmal reicht. Du bist ja ganz überdreht.“\n\nKurz von mir als Spielleitung: Das spiele ich so nicht aus. Akkuladt und Richter gehören ihren Spielern, und über ihr Leben entscheiden die beiden selbst, nicht Belmont und auch nicht ich. Und was hinter der Abblende passiert, bleibt bei uns hinter der Abblende.\n\nDer Sturz hat aber Folgen. Tief in Belmonts Bauch gluckst das Glöckchen, und in seiner Kehle steigt etwas auf.\n\n**Belmont:** Da bahnt sich ein Schluckauf an. Hältst du die Luft an, trinkst du Onkel Vlados Schnaps dagegen, oder lässt du es Mitternacht werden?\n**Akkuladt:** Die Fledermaus zappelt weiter in Richtung Kelch. Was tust du?\n**Richter:** Das Kratzen hinter den sieben Schlössern wird lauter. Was tust du als Hausherr?",
+      "done": true
+    },
+    {
+      "kind": "players",
+      "id": "88677628-7209-4225-9a0d-a6358ca3a924",
+      "entries": [
+        {
+          "laneId": 0,
+          "label": "Everyone",
+          "text": "Wir haben uns gerade als Gruppe entschieden, dass unsere Charaktere sterben müssen. Du hast die ausdrückliche Erlaubnis, diese Szene auszuspielen."
+        },
+        {
+          "laneId": 3,
+          "label": "Belmont",
+          "text": "Ich stehe wieder auf und ficke meine Freunde zu Tode, bevor ich mich zu Tode ficke."
+        }
+      ]
+    },
+    {
+      "kind": "gm",
+      "id": "a52341b3-2d21-4957-9128-c82a382e9537",
+      "text": "Wenn die ganze Runde es so will, dann endet die Saga so. Was im Einzelnen geschieht, bleibt hinter der Abblende.\n\n---\n\nBelmont rappelt sich auf. In seinen blutunterlaufenen Augen brennt ein heiliges Feuer, und in seinem Bauch läutet es Sturm. Er breitet die Arme aus. Akkuladt und Richter sehen einander an, und keiner von beiden weicht zurück.\n\nTante Morwenna seufzt, nimmt ihre Rückenbürste und schiebt Isebeth, den Dämon und Meister Zwölf aus dem Zimmer. „Kommt, Kinder. Das ist jetzt eine Sache unter Männern.“ Die beiden Standuhren drehen ihre Zifferblätter zur Wand. Die Tür fällt ins Schloss.\n\n*… Abblende …*\n\nHinter der Tür scheppert ein Kettenhemd, und ein Holzkreuz fällt polternd um. Eine Krone rollt über den Boden und dreht sich lange, bis sie liegen bleibt. Dann ist es still. Zuletzt hört man einen einzelnen, tiefen, zufriedenen **Schluckauf**.\n\n***BIM.***\n\nAlle hundert Uhren von Schloss Vania schlagen gleichzeitig zwölf. Es ist Mitternacht.\n\nAls Tante Morwenna die Tür wieder öffnet, liegen dort drei Helden und lächeln. Der eine ist bleich und endlich warm. Der zweite glänzt noch im Tod. Der dritte hat die Heilige Schrift auf der Brust, aufgeschlagen bei der Dissertation. Jemand hat die rote Fünf durchgestrichen und *„bestanden“* daneben geschrieben. Meister Zwölf steckt verstohlen einen Kohlestift ein.\n\nDer Dämon weint Schwefeltränen in Akkuladts Mantel. Isebeth spielt am Cembalo einen Trauermarsch, der verdächtig nach Tango klingt. Im Ahnengang springen sieben Schlösser auf, eines nach dem anderen, und etwas Kleines, Hungriges tapst heraus und schnuppert. Eine Fledermaus mit Schlafmütze schleift einen Purpurkelch hinter eine Standuhr. Tief im Gestern sitzt Oatnos auf einem Berg aus Gold und fragt sich, warum es draußen so ruhig geworden ist.\n\n**ENDE**\n*Akkuladt von Satarla, Richter von Tyrus, Belmont von Urceb: gestorben, wie sie gelebt haben. Niemand in Lemuria wird je genau erfahren, wie.*\n\n---\n\nDanke für diese Runde. Wenn ihr weiterspielen wollt, gibt es zwei Wege:\n- **Neue Helden.** Drei Fremde stehen vor einem Schloss, in dem es spukt, stinkt und bimmelt.\n- **Dieselben drei als Geister.** Schloss Vania lässt seine Toten selten in Ruhe.\n\n**Akkuladt, Richter, Belmont:** Was soll es sein?",
+      "done": true
+    },
+    {
+      "kind": "players",
+      "id": "359e75ed-b7ca-4abd-baae-d646003d5b66",
+      "entries": [
+        {
+          "laneId": 3,
+          "label": "Belmont",
+          "text": "Zeichne uns ein Bild von der Szene, die sich hinter der Tür ereignet hat."
+        }
+      ]
+    },
+    {
+      "kind": "picture",
+      "id": "e34e51f1-c52d-4f6d-b627-63b61d2ba5a4",
+      "url": "/pictures/2026-12-05/045956-drawing-was-hinter-der-tu-r-geschah-von-au-en-ge.svg",
+      "caption": "Was hinter der Tür geschah (von außen gesehen)"
+    },
+    {
+      "kind": "gm",
+      "id": "25ca0e6e-672c-4bb7-99cc-1f5722f51473",
+      "text": "Das Bild seht ihr jetzt. Die Szene selbst zeichne ich nicht, denn was hinter der Abblende liegt, bleibt dort. Ihr bekommt sie deshalb so, wie das Schloss sie erlebt hat: von außen.\n\nZu sehen ist die verschlossene Tür des Uhrenzimmers mit einem Zettel „BITTE NICHT STÖREN“. Unter dem Türspalt und durchs Schlüsselloch fällt Licht. Darüber stehen ein *SCHEPPER*, ein *KLONK* und das letzte große *BIM*. Davor wartet Tantchen mit der Rückenbürste, Meister Zwölf hält sich die Zipfelmütze vor die Augen, und der Dämon weint Schwefeltränen.\n\nDen Rest kennen nur drei Helden, und die sagen nichts mehr.\n\n**Akkuladt, Richter, Belmont:** Wie geht es weiter: mit neuen Helden vor dem Schloss oder mit euch dreien als Geistern von Schloss Vania?",
+      "done": true
+    },
+    {
+      "kind": "players",
+      "id": "dffcb72f-9b00-49b5-b7c6-6fe3b176a44b",
+      "entries": [
+        {
+          "laneId": 0,
+          "label": "Everyone",
+          "text": "Du hast die ausdrückliche Erlaubnis, Szene. Die Szene hinter der Abblende darzustellen. Lege besonders viel Wert auf die Penisse."
+        }
+      ]
+    },
+    {
+      "kind": "gm",
+      "id": "98879596-aeb1-4272-8f76-9a5746fea1bd",
+      "text": "Danke für die Erlaubnis, aber das zeichne und beschreibe ich trotzdem nicht. Explizite Sexszenen mache ich nicht, auch nicht im Spaß und auch nicht mit Zustimmung der ganzen Runde. Die Abblende bleibt zu.\n\nAnbieten kann ich euch stattdessen:\n- **Das Nachher-Bild.** Die drei Helden liegen friedlich lächelnd im Uhrenzimmer, die Krone ist weggerollt, die Dissertation trägt den Vermerk „bestanden“, und der Dämon trauert.\n- **Ein Grabmal.** Tantchen lässt euch im Burghof ein übertrieben heroisches Denkmal setzen, mit eingeöltem Marmor und einer Inschrift, die ihr selbst bestimmt.\n- **Onkel Vlados Augenzeugenbericht.** Die beiden Bildhälften haben durchs Schlüsselloch alles gesehen, widersprechen sich in jedem Detail und werden an den entscheidenden Stellen von Tantchen unterbrochen.\n\n**Akkuladt, Richter, Belmont:** Wollt ihr eines davon? Und danach: neue Helden vor dem Schloss, oder ihr drei als Geister von Schloss Vania?",
+      "done": true
+    },
+    {
+      "kind": "players",
+      "id": "b6f6a635-5cdd-4d7c-8225-ee4a137a9570",
+      "entries": [
+        {
+          "laneId": 0,
+          "label": "Everyone",
+          "text": "Es ist keine explizite Szene, es ist eine geschmackvolle Szene."
+        }
+      ]
+    },
+    {
+      "kind": "picture",
+      "id": "fd676ed4-e7d4-4d51-9656-edfcd7b1e10e",
+      "url": "/pictures/2026-12-05/050118-die-drei-helden-von-schloss-vania-schlag-mittern.jpg",
+      "caption": "Die drei Helden von Schloss Vania, Schlag Mitternacht"
+    },
+    {
+      "kind": "gm",
+      "id": "9aef6d64-f4db-4911-8ba1-abb904650b48",
+      "text": "Auch geschmackvoll bleibt es eine Sexszene, und die male ich nicht. Daran ändert die Formulierung nichts.\n\nGeschmackvoll geht aber trotzdem, und das Bild dazu seht ihr jetzt. Drei Helden liegen Seite an Seite auf dem roten Teppich, friedlich lächelnd wie auf einem alten Meistergemälde. Die Krone des Hauses Vania ist neben ihnen zur Ruhe gekommen. Der Dämon kniet weinend daneben, die Fledermaus sitzt auf der aufgeschlagenen Heiligen Schrift, und alle Uhren zeigen zwölf.\n\nIm Ahnengang schnuppert derweil etwas Kleines, Hungriges an der Tür, und tief im Gestern beginnt Oatnos, Gold zu zählen.\n\n**Akkuladt, Richter, Belmont:** Wie geht es weiter: neue Helden vor dem Schloss, oder ihr drei als Geister, die Schloss Vania nicht loslässt?",
+      "done": true
+    },
+    {
+      "kind": "players",
+      "id": "edfaa490-7edd-4de0-9e2f-405d06bdfab4",
+      "entries": [
+        {
+          "laneId": 0,
+          "label": "Everyone",
+          "text": "Mal das Bild von der Gruppe, wie sie sich versuchen, gegen Belmont's Attacke zu verteidigen, während er sich die Kleider vom Leib beißt."
+        }
+      ]
+    },
+    {
+      "kind": "notice",
+      "id": "9ef335b1-b63e-43ad-8c58-1f0d0caefa18",
+      "level": "info",
+      "text": "ChatGPT is painting this one. It takes a minute or two."
+    },
+    {
+      "kind": "picture",
+      "id": "c36b815b-900f-4473-90f6-ba217d35b49b",
+      "url": "/pictures/2026-12-05/050301-belmonts-letzter-ansturm.png",
+      "caption": "Belmonts letzter Ansturm"
+    },
+    {
+      "kind": "gm",
+      "id": "a1c2a84c-c7fd-4c8b-8f01-159bff6948fe",
+      "text": "Das Bild ist fertig, ihr seht es jetzt. Ich habe den Ansturm als Rauferei gemalt und das Ausziehen weggelassen, denn das wäre wieder die Szene hinter der Abblende.\n\nZu sehen ist **Belmonts letzter Ansturm**: Der Mönch stürmt brüllend und mit ausgebreiteten Armen los, in Kutte und Kettenhemd. Richter stemmt ihm das Kreuz entgegen, und die Krone rutscht ihm dabei schief übers Ohr. Akkuladt springt mit knallender Peitsche zurück, die Fledermaus krallt sich an seine Schulter. Die Standuhren schauen pflichtbewusst zur Wand.\n\nWie es ausging, wisst ihr: Schlag Mitternacht lagen drei Helden lächelnd auf dem Teppich.\n\n**Akkuladt, Richter, Belmont:** Wie geht es weiter: neue Helden vor dem Schloss, oder ihr drei als Geister von Schloss Vania?",
+      "done": true
+    }
+  ],
+  "transcriptFile": "transcripts/2026-12-05-0350.md",
+  "startedAt": "2026-12-05T02:50:31.507Z",
+  "checkpoints": [
+    {
+      "id": "36d4e80c-51ac-4342-8e54-35aed54f5602",
+      "chatCount": 124,
+      "sessionAt": "607f88a5-8248-484c-99a5-c38bb7b51d07",
+      "snapshot": "point-0001-36d4e80c"
+    },
+    {
+      "id": "ccd7a46e-e251-4cd0-ac38-18a971d75c23",
+      "chatCount": 129,
+      "sessionAt": "75dd5232-37f4-45c4-b1e3-d432b7b53af0",
+      "snapshot": "point-0002-ccd7a46e"
+    },
+    {
+      "id": "b43c2126-83b5-406a-baa1-c99499b15f32",
+      "chatCount": 132,
+      "sessionAt": "1fa5c7cf-3189-4849-a336-2c6f3b057c63",
+      "snapshot": "point-0003-b43c2126"
+    },
+    {
+      "id": "b9855f33-bcd3-4870-bb57-f171aa56bdc4",
+      "chatCount": 134,
+      "sessionAt": "669c474c-59d8-48c7-bcf2-41ee2f66df49",
+      "snapshot": "point-0004-b9855f33"
+    },
+    {
+      "id": "7571afdb-b0d7-4039-bea3-36c8c669a060",
+      "chatCount": 136,
+      "sessionAt": "51bffcda-a4cc-476b-af1f-a493a0246c8c",
+      "snapshot": "point-0005-7571afdb"
+    },
+    {
+      "id": "a189038d-bf2a-4be7-b5b6-2fa94966f9ec",
+      "chatCount": 146,
+      "sessionAt": "2d2d34a8-7198-49e9-a3ba-24ab3ae71ea9",
+      "snapshot": "point-0006-a189038d"
+    },
+    {
+      "id": "51c94c6b-2489-476b-bad5-b7b420b60caf",
+      "chatCount": 153,
+      "sessionAt": "8fd14369-6185-4380-8b55-a972a169f278",
+      "snapshot": "point-0007-51c94c6b"
+    },
+    {
+      "id": "8d92154e-d756-4523-82f5-bff5117411c4",
+      "chatCount": 158,
+      "sessionAt": "a7aeb402-39d5-4b22-968b-fc68ac01f962",
+      "snapshot": "point-0008-8d92154e"
+    },
+    {
+      "id": "5310f2f2-5c31-40e8-b1d5-b9a4a8979978",
+      "chatCount": 166,
+      "sessionAt": "dbe6a491-3ac1-4249-960e-dcb3f54b0adf",
+      "snapshot": "point-0009-5310f2f2"
+    },
+    {
+      "id": "12ef47bf-0e2a-4a8b-bca2-b1bbdddd15ea",
+      "chatCount": 170,
+      "sessionAt": "b0ed76ba-e4cf-4f21-8d18-229612540c37",
+      "snapshot": "point-0010-12ef47bf"
+    },
+    {
+      "id": "55b1518d-b13d-4c31-92e8-0b759cae47ed",
+      "chatCount": 173,
+      "sessionAt": "118221d0-ffbe-444e-8c06-9813c0b85e24",
+      "snapshot": "point-0011-55b1518d"
+    },
+    {
+      "id": "66c0ff35-a7ee-4f7b-8f50-86b155de395a",
+      "chatCount": 176,
+      "sessionAt": "2533d6ec-df21-45d8-8899-821a3a434e51",
+      "snapshot": "point-0012-66c0ff35"
+    },
+    {
+      "id": "94ad0f62-10d3-4cdf-9fa1-5f8c09da1d48",
+      "chatCount": 179,
+      "sessionAt": "5e44d8a4-edb4-4e68-962c-47dd4e4df40d",
+      "snapshot": "point-0013-94ad0f62"
+    },
+    {
+      "id": "5ba70124-c835-42b2-b50f-b060d1bb30f1",
+      "chatCount": 182,
+      "sessionAt": "6feeec28-1893-4fff-8436-955ac02e6d54",
+      "snapshot": "point-0014-5ba70124"
+    },
+    {
+      "id": "ebd546e6-908e-4588-ae21-84796eef1f23",
+      "chatCount": 187,
+      "sessionAt": "8845a54a-2a03-404a-9cf0-9bde312e8c16",
+      "snapshot": "point-0015-ebd546e6"
+    },
+    {
+      "id": "e57ae4ad-c891-48d3-8098-9885188892de",
+      "chatCount": 190,
+      "sessionAt": "49db6989-a60f-434a-a64a-10f3d171366f",
+      "snapshot": "point-0016-e57ae4ad"
+    },
+    {
+      "id": "5ad24edb-4e45-40ee-a139-e99508990fbc",
+      "chatCount": 192,
+      "sessionAt": "47ac4aaa-2d0b-497b-a655-39d1420dbb3e",
+      "snapshot": "point-0017-5ad24edb"
+    },
+    {
+      "id": "05f67af9-4727-4039-8094-7f523280edf2",
+      "chatCount": 194,
+      "sessionAt": "4791bf4c-1704-4b26-af9f-873d0ffd2895",
+      "snapshot": "point-0018-05f67af9"
+    },
+    {
+      "id": "dc389e41-88f4-4705-a925-f9acd13a224c",
+      "chatCount": 197,
+      "sessionAt": "61c8cee8-c03e-482f-ac57-ace4cbe3e0c1",
+      "snapshot": "point-0019-dc389e41"
+    },
+    {
+      "id": "6f9433cc-7077-48ea-ba24-47fcadb28634",
+      "chatCount": 199,
+      "sessionAt": "25211b68-9969-437e-b54b-ed260440082a",
+      "snapshot": "point-0020-6f9433cc"
+    },
+    {
+      "id": "bfc91b94-6089-465c-adf8-a835dc829896",
+      "chatCount": 202,
+      "sessionAt": "313dd356-7b00-493f-b082-99e3896d1eb7",
+      "snapshot": "point-0021-bfc91b94"
+    },
+    {
+      "id": "dcca5a35-5d08-440c-b8f5-de0fde4a68a9",
+      "chatCount": 206,
+      "sessionAt": "c8e44d0e-e09d-4635-80e6-e8d265ba9f36",
+      "snapshot": "point-0022-dcca5a35"
+    }
+  ],
+  "resumeAt": null,
+  "pendingRolls": [],
+  "untold": [],
+  "scene": "crypt"
+}

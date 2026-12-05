@@ -1,0 +1,68 @@
+import { render } from "preact";
+import { useEffect, useMemo, useRef, useState } from "preact/hooks";
+import { useAmbience } from "./useAmbience.ts";
+import { useSpeech, type Speech } from "./useSpeech.ts";
+import type { ClientMsg } from "../shared/protocol.ts";
+import { SetupScreen } from "./components/SetupScreen.tsx";
+import { SheetModal } from "./components/SheetModal.tsx";
+import { TableScreen } from "./components/TableScreen.tsx";
+import { WelcomeScreen } from "./components/WelcomeScreen.tsx";
+import { connect } from "./socket.ts";
+import { applyServer, initialState, type UiState } from "./store.ts";
+import "./styles.css";
+
+function App() {
+  const [state, setState] = useState<UiState>(initialState);
+  const [online, setOnline] = useState(false);
+  const speechRef = useRef<Speech | null>(null);
+  const socket = useMemo(
+    () =>
+      connect((msg) => {
+        setState((s) => applyServer(s, msg));
+        speechRef.current?.onServer(msg);
+      }, setOnline),
+    [],
+  );
+  const send = (msg: ClientMsg) => socket.send(msg);
+  const speech = useSpeech(state, setState, send);
+  speechRef.current = speech;
+  // Made here, not at the table, so the sound can still fade out after leaving it.
+  const ambience = useAmbience(state, speech, send);
+
+  // Quit: the tab closes itself where the browser allows that; otherwise the goodbye page stays.
+  useEffect(() => {
+    if (state.screen === "closed") window.close();
+  }, [state.screen]);
+
+  useEffect(() => {
+    document.title = state.saga ? `${state.saga} – The Lemuria Table` : "The Lemuria Table";
+  }, [state.saga]);
+
+  return (
+    <>
+      {!online && state.screen !== "connecting" && state.screen !== "closed" && (
+        <div class="offline" role="status">
+          Lost contact with the Table. Is the black window still open? Trying again…
+        </div>
+      )}
+      {state.screen === "connecting" && (
+        <div class="connecting">
+          <h1>The Lemuria Table</h1>
+          <p>Lighting the torches…</p>
+        </div>
+      )}
+      {state.screen === "closed" && (
+        <div class="connecting">
+          <h1>The Lemuria Table</h1>
+          <p>The Table is closed. You can close this tab.</p>
+        </div>
+      )}
+      {/* A new PC (or a campaigns folder that cannot be found) gets the welcome before the start page. */}
+      {state.screen === "setup" && (state.welcome ? <WelcomeScreen state={state} send={send} /> : <SetupScreen state={state} send={send} speech={speech} />)}
+      {state.screen === "table" && <TableScreen state={state} setState={setState} send={send} speech={speech} ambience={ambience} />}
+      {state.screen === "table" && state.openSheet !== null && <SheetModal state={state} setState={setState} />}
+    </>
+  );
+}
+
+render(<App />, document.getElementById("app")!);

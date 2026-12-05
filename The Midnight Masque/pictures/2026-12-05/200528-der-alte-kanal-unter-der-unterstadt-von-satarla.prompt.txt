@@ -1,0 +1,8 @@
+Caption: Der alte Kanal unter der Unterstadt von Satarla
+Quality asked for: normal
+
+Prompt:
+Pulp sword-and-sorcery illustration in the style of a 1970s fantasy paperback cover, oil painting, rich shadows, heroic anatomy. A wide old underground canal of black water under a high vaulted brick tunnel, with a narrow stone walkway along one side, seen through a broken hole in a cellar wall. Ancient brick vault, green slime on the walls, a rotten rowing boat half sunk at the walkway, the tunnel running away into darkness. Beer barrels and broken bricks in the foreground at the edge of the hole. From inside the cellar looking out through the hole and down the tunnel, wide view. Night underground, one small lantern in the foreground, faint green shimmer on the water. eerie.
+
+Short prompt (used only when this PC painted it):
+Pulp sword-and-sorcery illustration in the style of a 1970s fantasy paperback cover. A wide old underground canal of black water under a high vaulted brick tunnel, with a narrow stone walkway along one side, seen through a broken hole in a cellar wall. Ancient brick vault

@@ -1,0 +1,8 @@
+Caption: Die Haupthalle von Schloss Vania
+Quality asked for: normal
+
+Prompt:
+Pulp sword-and-sorcery illustration in the style of a 1970s fantasy paperback cover, oil painting, rich shadows, heroic anatomy. A pale woman in a white gown plays a harpsichord at the far end of a long banquet hall, while grey-skinned hunched servants in livery stand along a long feast table. Gothic great hall with a long table full of roast meat and wine, tall candelabras, red banners with a bat emblem. Seen from the entrance door, wide view down the hall. Hundreds of candles, warm and flickering. eerie.
+
+Short prompt (used only when this PC painted it):
+Pulp sword-and-sorcery illustration in the style of a 1970s fantasy paperback cover. A pale woman in a white gown plays a harpsichord at the far end of a long banquet hall, while grey-skinned hunched servants in livery stand along a long feast table. Gothic great hall with

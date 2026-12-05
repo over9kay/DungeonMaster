@@ -1,0 +1,688 @@
+import { randomUUID } from "node:crypto";
+import fs from "node:fs";
+import path from "node:path";
+import type { PictureRequest } from "./pictures/cloudflare.ts";
+import { listGallery } from "./pictures/gallery.ts";
+import type { DescribeHeroArgs, PaintArgs, PictureHooks, PictureOutcome } from "./tools/tableTools.ts";
+import { isSceneId, type SceneId } from "../shared/ambience.ts";
+import { GROUP_LANE, type RoundEntry, type ChatItem, type ClientMsg, type Lane, type PictureSource, type PicturesInfo, type ServerMsg, type AccountsInfo, type SpeechInfo, type GmModelInfo, type VoiceLang, type VoicesInfo } from "../shared/protocol.ts";
+import { SpeechStream, type Utterance } from "./speechStream.ts";
+import { Cast, castOptions, normalizeName } from "./cast.ts";
+import { createCampaign, listCampaigns, setAsideCampaign } from "./campaigns.ts";
+import { EveningStore } from "./eveningStore.ts";
+import type { GmSkillSource } from "./skill.ts";
+import type { GmOptions, GmSession } from "./gm.ts";
+import { matchLanes, readParty } from "./party.ts";
+import { buildTableNote, formatRound, openingPrompt } from "./round.ts";
+import { describeBoard, describeHeroConditions, loadBoard, saveBoard } from "./fightBoard.ts";
+import type { Rng } from "./tools/dice.ts";
+import { untoldLine } from "./untold.ts";
+import { gmRolled, onDropRoll, onRoll } from "./table/dice.ts";
+import { gmFight, onFightClick, onHeroStat } from "./table/fight.ts";
+import type { Evening } from "./table/evening.ts";
+import { describeHero, drawInventory, drawMap, drawnByGm, drawPicture, NOW_DRAWN, NOW_PAINTED, paint, PAINT_FAILED, restoreMap, updateMap } from "./table/pictures.ts";
+import { goBack, historyDir, onTurnEnd, points, WENT_BACK, type GoBackHost } from "./table/goBack.ts";
+
+export interface TableDeps {
+  /** The campaigns folder. */
+  root: string;
+  /** Where the copies for going back are kept, one folder per campaign (in app data, where the GM never looks). */
+  undoDir: string;
+  /** Where a deleted campaign's folder is moved (in app data). */
+  deletedDir: string;
+  /** Folders the GM may never touch even when they lie inside the campaigns folder (the program, the data folder). */
+  privateDirs?: string[];
+  skillsDir: string;
+  settings: { model: string | null; sendImmediately: boolean };
+  makeGm: (opts: GmOptions) => GmSession;
+  broadcast: (msg: ServerMsg) => void;
+  now?: () => Date;
+  /** The Table's dice (tests give fixed ones). */
+  rng?: Rng;
+  /** The narrator voices on offer and the choice per language. Without it there is nothing to choose. */
+  voices?: { info: () => VoicesInfo; choose: (lang: VoiceLang, id: string) => boolean };
+  /** The "Characters speak in their own voices" switch, remembered in settings.json. Without it the switch is on and not remembered. */
+  characterVoices?: { on: () => boolean; set: (on: boolean) => void };
+  /** The Claude models that can play the GM and the one in use. Without it, settings.model is used. */
+  models?: { info: () => GmModelInfo; choose: (id: string) => boolean; current: () => string | null; noteUsual?: (model: string) => boolean };
+  /** The sign-ins and keys the Table uses. Keys go in through it and never come out. */
+  accounts?: {
+    info: () => Promise<AccountsInfo>;
+    save: (msg: Extract<ClientMsg, { type: "saveKey" }>) => Promise<AccountsInfo>;
+    remove: (service: unknown) => Promise<AccountsInfo>;
+  };
+  /** Where the GM's instructions come from: the installed skill, or its backup copy. Without it the installed skill is assumed. */
+  gmSkill?: () => GmSkillSource;
+  /** Ends the program (the Quit button). Without it, Quit only says goodbye to the windows. */
+  quit?: () => void;
+  /** Replaces how a campaign folder is removed (used by tests). By default it is moved to "deleted campaigns". */
+  trash?: (dir: string) => Promise<void>;
+  /** Makes pictures. Without it the GM gets no picture tools. */
+  painter?: {
+    available?: boolean;
+    generate: (req: PictureRequest) => Promise<Buffer>;
+    /** Where pictures come from, when there is a choice. */
+    info?: () => PicturesInfo;
+    setSource?: (source: PictureSource) => void;
+    /** Something to tell the players about the last picture (e.g. it was painted locally instead). */
+    takeNote?: () => string | null;
+    /** Something to tell the players before a picture that will take long. */
+    waitNote?: (req: { quality?: string; portrait?: boolean }) => string | null;
+    /** False when the next picture does not come out of a daily allowance. */
+    metered?: () => boolean;
+  };
+}
+
+type StartMsg = Extract<ClientMsg, { type: "startEvening" }>;
+const MAX_LANES = 6;
+/** Labels that are the narrator speaking, never a character of the story. */
+const NARRATOR_LABELS = new Set(["gm", "game master", "narrator", "erzahler", "erzahlerin"]);
+
+/**
+ * Reacts to what the browser sends and keeps the one running evening.
+ * The GM's picture tools are in table/pictures.ts, going back in table/goBack.ts.
+ */
+export class Table {
+  private evening: Evening | null = null;
+  private readonly deps: TableDeps;
+  private speech: SpeechInfo = { status: "off", reason: "Speech is not installed on this PC." };
+  /** What the picture and going-back parts see of this Table. */
+  private readonly host: GoBackHost;
+
+  constructor(deps: TableDeps) {
+    this.deps = deps;
+    this.host = {
+      deps,
+      isCurrent: (e) => this.evening === e,
+      appendItem: (e, item) => this.appendItem(e, item),
+      snapshot: () => this.snapshot(),
+      tell: (text) => this.tell(text),
+      refuse: (text) => this.refuse(text),
+      partyChanged: (e) => this.partyChanged(e),
+    };
+  }
+
+  /** Used when no switch is given (tests). */
+  private characterVoicesOn = true;
+
+  private characterVoices(): boolean {
+    return this.deps.characterVoices ? this.deps.characterVoices.on() : this.characterVoicesOn;
+  }
+
+  private voices(): VoicesInfo | null {
+    const info = this.deps.voices?.info();
+    if (!info) return null;
+    return { ...info, cast: this.evening?.cast.entries() ?? null, castOptions: castOptions(this.onlineIds(info)), characterVoices: this.characterVoices() };
+  }
+
+  /** The online voices on offer, the only ones a character can be given. */
+  private onlineIds(info: VoicesInfo): string[] {
+    return info.options.filter((o) => o.online).map((o) => o.id);
+  }
+
+  /**
+   * The voice a character's sentence is spoken with, or null for the narrator: heroes and the
+   * GM are always the narrator, and so is everyone while the switch is off or nothing is on offer.
+   */
+  private characterVoice(e: Evening, speaker: string, lang: VoiceLang): { voice: string | null; changed: boolean } {
+    const info = this.deps.voices?.info();
+    if (!info || !this.characterVoices() || this.isNarratorOrHero(e, speaker)) return { voice: null, changed: false };
+    return e.cast.voiceFor(speaker, lang, this.onlineIds(info), info.chosen[lang]);
+  }
+
+  private isNarratorOrHero(e: Evening, name: string): boolean {
+    const key = normalizeName(name);
+    if (NARRATOR_LABELS.has(key)) return true;
+    // A hero is often named shorter or longer than in the party: "Grimdar" for "Grimdar Ironfist",
+    // "Bear of Valgard" for "Bear". Better the narrator reads a stranger than a hero gets a voice.
+    const first = (name: string) => name.split(" ")[0];
+    return [...e.lanes.map((l) => l.heroName ?? ""), ...e.party.heroes.map((h) => h.name)].some((h) => {
+      const hero = normalizeName(h);
+      return hero !== "" && (hero === key || first(hero) === key || first(key) === hero);
+    });
+  }
+
+  /** The narrator changed: a character holding that voice gets another one at once, so the panel is right. */
+  private recastAfterNarrator(lang: VoiceLang): void {
+    const e = this.evening;
+    const info = this.deps.voices?.info();
+    if (!e || !info) return;
+    for (const c of e.cast.entries()) if (c.voices[lang]) e.cast.voiceFor(c.name, lang, this.onlineIds(info), info.chosen[lang]);
+  }
+
+  /** Tells every window the current list of voices (it is only known once speech has warmed up). */
+  announceVoices(): void {
+    if (this.deps.voices) this.deps.broadcast({ type: "voices", voices: this.voices() });
+  }
+
+  private model(): GmModelInfo | null {
+    return this.deps.models?.info() ?? null;
+  }
+
+  /** Tells every window the current list of models (Claude reports it a moment after the start). */
+  announceModels(): void {
+    if (this.deps.models) this.deps.broadcast({ type: "model", model: this.model() });
+  }
+
+  private pictures(): PicturesInfo | null {
+    return this.deps.painter?.info?.() ?? null;
+  }
+
+  /** Tells every window which painters can be used (a key was stored or removed). */
+  announcePictures(): void {
+    this.deps.broadcast({ type: "pictures", pictures: this.pictures() });
+  }
+
+  setSpeech(info: SpeechInfo): void {
+    this.speech = { status: info.status, reason: info.reason };
+    this.deps.broadcast({ type: "speech", speech: this.speech });
+  }
+
+  /** Names the speech recogniser should know how to spell. */
+  speechHints(): string[] {
+    const e = this.evening;
+    if (!e) return [];
+    const names = [
+      ...e.lanes.map((l) => l.label),
+      ...e.party.heroes.map((h) => h.name),
+      ...e.party.companions.map((c) => c.title.replace(/^companion\s*:\s*/i, "").split(" of ")[0].trim()),
+      e.folder,
+    ];
+    return [...new Set(names.filter((n) => n.length > 0))];
+  }
+
+  get campaignDir(): string | null {
+    return this.evening?.dir ?? null;
+  }
+
+  snapshot(): ServerMsg {
+    const e = this.evening;
+    if (!e) {
+      return {
+        type: "campaigns",
+        campaigns: this.campaignsOrNone(),
+        settings: { sendImmediately: this.deps.settings.sendImmediately },
+        speech: this.speech,
+        pictures: this.pictures(),
+        voices: this.voices(),
+        model: this.model(),
+      };
+    }
+    return {
+      type: "evening",
+      folder: e.folder,
+      saga: e.folder,
+      lanes: e.lanes,
+      chat: e.store.state?.chat ?? [],
+      party: e.party,
+      busy: e.gm.busy,
+      speech: this.speech,
+      pictures: this.pictures(),
+      voices: this.voices(),
+      model: this.model(),
+      gallery: listGallery(e.dir),
+      points: points(e),
+      pendingRolls: e.store.state?.pendingRolls ?? [],
+      board: e.board,
+      scene: e.store.state?.scene ?? null,
+    };
+  }
+
+  async handle(msg: ClientMsg): Promise<void> {
+    switch (msg.type) {
+      case "hello":
+        this.deps.broadcast(this.snapshot());
+        return;
+      case "startEvening":
+        return this.startEvening(msg);
+      case "sendRound":
+        return this.sendRound(msg.entries);
+      case "stopGm":
+        this.evening?.gm.stop();
+        return;
+      case "endEvening":
+        this.endEvening();
+        this.deps.broadcast(this.snapshot());
+        return;
+      case "goBack":
+        return goBack(this.host, this.evening, msg.itemId);
+      case "roll":
+        if (this.evening) onRoll(this.host, this.evening, msg.laneId, msg.request);
+        return;
+      case "dropRoll":
+        if (this.evening) onDropRoll(this.host, this.evening, msg.laneId, msg.rollId);
+        return;
+      case "heroStat":
+        if (this.evening) onHeroStat(this.host, this.evening, msg);
+        return;
+      case "fightClick":
+        if (this.evening) onFightClick(this.host, this.evening, msg.click);
+        return;
+      case "setScene":
+        // Allowed while the GM is answering: it touches no saga file, and the GM is not told.
+        if (this.evening && (msg.scene === null || isSceneId(msg.scene))) this.setScene(this.evening, msg.scene, "players");
+        return;
+      case "quit":
+        // The evening is saved before anything ends.
+        this.endEvening();
+        this.deps.broadcast({ type: "bye" });
+        this.deps.quit?.();
+        return;
+      case "deleteCampaign":
+        return this.deleteCampaign(msg.folder);
+      case "setVoice": {
+        if (!this.deps.voices) return;
+        if ((msg.lang === "de" || msg.lang === "en") && typeof msg.voice === "string") {
+          if (this.deps.voices.choose(msg.lang, msg.voice)) this.recastAfterNarrator(msg.lang);
+        } else return;
+        // Answered either way, so a refused choice puts the window's menu back.
+        this.announceVoices();
+        return;
+      }
+      case "setCharacterVoice":
+        return this.setCharacterVoice(msg);
+      case "setCharacterVoices": {
+        if (typeof msg.on !== "boolean") return;
+        if (this.deps.characterVoices) this.deps.characterVoices.set(msg.on);
+        else this.characterVoicesOn = msg.on;
+        this.announceVoices();
+        return;
+      }
+      case "setModel": {
+        const models = this.deps.models;
+        if (!models) return;
+        // The running evening keeps its story; only who tells it changes, from the next reply on.
+        if (models.choose(msg.model)) this.evening?.gm.setModel(models.current());
+        this.announceModels();
+        return;
+      }
+      case "getAccounts":
+      case "saveKey":
+      case "removeKey": {
+        const accounts = this.deps.accounts;
+        if (!accounts) return;
+        const info = msg.type === "saveKey" ? await accounts.save(msg) : msg.type === "removeKey" ? await accounts.remove(msg.service) : await accounts.info();
+        this.deps.broadcast({ type: "accounts", accounts: info });
+        return;
+      }
+      case "setPictureSource": {
+        const painter = this.deps.painter;
+        if (!painter?.setSource || !painter.info) return;
+        if (msg.source === "auto" || msg.source === "cloudflare" || msg.source === "cloudflareFine" || msg.source === "local" || msg.source === "chatgpt" || msg.source === "claude") painter.setSource(msg.source);
+        this.deps.broadcast({ type: "pictures", pictures: painter.info() });
+        return;
+      }
+    }
+  }
+
+  /**
+   * The background sound every window plays: stored with the evening and shown to everyone.
+   * `by` says who chose it; either way the GM hears nothing of it.
+   */
+  setScene(e: Evening, scene: SceneId | null, _by: "gm" | "players"): void {
+    if (this.evening !== e || !e.store.state) return;
+    e.store.setScene(scene);
+    this.deps.broadcast({ type: "scene", scene });
+  }
+
+  /** The players chose a character's voice, or Automatic (null). Anything else from the browser is ignored. */
+  private setCharacterVoice(msg: Extract<ClientMsg, { type: "setCharacterVoice" }>): void {
+    const e = this.evening;
+    const info = this.deps.voices?.info();
+    if (!e || !info) return;
+    const { key, lang, voice } = msg;
+    const entry = typeof key === "string" ? e.cast.get(key) : undefined;
+    if (entry && (lang === "de" || lang === "en")) {
+      const offered = this.onlineIds(info);
+      if (voice === null) {
+        // Automatic: the Table chooses again at once, so the menu shows the new voice.
+        if (e.cast.set(key, lang, null)) e.cast.voiceFor(entry.name, lang, offered, info.chosen[lang]);
+      } else if (typeof voice === "string" && voice !== info.chosen[lang] && castOptions(offered).some((o) => o.id === voice && o.lang === lang)) {
+        e.cast.set(key, lang, voice);
+      }
+    }
+    // Answered either way, so a refused choice puts the window's menu back.
+    this.announceVoices();
+  }
+
+  onPartyFileChanged(): void {
+    if (this.evening) this.partyChanged(this.evening);
+  }
+
+  /** party.md changed (the GM, the +/- buttons, or by hand): read again and shown to every window. */
+  private partyChanged(e: Evening): void {
+    e.party = readParty(e.dir);
+    const lanes = matchLanes(e.lanes, e.party);
+    if (JSON.stringify(lanes) !== JSON.stringify(e.lanes)) {
+      e.lanes = lanes;
+      e.store.setLanes(lanes);
+    }
+    this.deps.broadcast({ type: "party", party: e.party, lanes: e.lanes });
+  }
+
+  /** Deletes a campaign: its whole folder is moved out of the way, so a mistake can be undone. */
+  private async deleteCampaign(folder: unknown): Promise<void> {
+    // Only a folder the Table itself lists as a campaign, named exactly, never a path.
+    const known = listCampaigns(this.deps.root).find((c) => c.folder === folder);
+    if (!known) return this.refuse("That campaign was not found, so nothing was deleted.");
+    if (this.evening?.folder === known.folder) return this.refuse("Leave the table before deleting the campaign you are playing.");
+    try {
+      // By default the folder is moved into deletedDir, and never lost.
+      if (this.deps.trash) await this.deps.trash(path.join(this.deps.root, known.folder));
+      else setAsideCampaign(this.deps.root, known.folder, this.deps.deletedDir, (this.deps.now ?? (() => new Date()))());
+      // The copies kept for going back belong to the campaign that is gone.
+      fs.rmSync(historyDir(this.deps, known.folder), { recursive: true, force: true });
+    } catch (err) {
+      console.error("delete failed:", err);
+      return this.refuse(`Could not delete "${known.folder}". Nothing was removed. Is one of its files open in another program?`);
+    }
+    this.deps.broadcast(this.snapshot());
+  }
+
+  /** The campaigns folder may not exist yet (during the welcome) or be on a drive that is gone. */
+  private campaignsOrNone(): ReturnType<typeof listCampaigns> {
+    try {
+      return listCampaigns(this.deps.root);
+    } catch {
+      return [];
+    }
+  }
+
+  /**
+   * The campaigns folder chosen in the welcome. Only between evenings: a running GM keeps the
+   * folder it started with. Every later evening (and its GM's file access) uses the new one.
+   */
+  setRoot(dir: string): boolean {
+    if (this.evening) return false;
+    this.deps.root = dir;
+    return true;
+  }
+
+  /** The program is closing: the running evening is saved and its GM stopped. */
+  close(): void {
+    this.endEvening();
+  }
+
+  private endEvening(): void {
+    if (!this.evening) return;
+    this.evening.store.flush();
+    this.evening.gm.stop();
+    this.evening.gm.removeAllListeners();
+    // A stopped GM still reports an error event after its listeners are gone; never let that throw.
+    this.evening.gm.on("error", () => {});
+    this.evening = null;
+  }
+
+  /** Shows every window a short message that is not part of the story (and is not saved). */
+  tell(text: string): void {
+    this.deps.broadcast({ type: "notice", item: { kind: "notice", id: randomUUID(), level: "info", text } });
+  }
+
+  refuse(text: string): void {
+    this.deps.broadcast({ type: "notice", item: { kind: "notice", id: randomUUID(), level: "error", text } });
+  }
+
+  private async startEvening(msg: StartMsg): Promise<void> {
+    const { root } = this.deps;
+    const isNewSaga = typeof msg.newSaga === "string" && msg.newSaga.trim().length > 0;
+    const known = listCampaigns(root).map((c) => c.folder);
+
+    if (!isNewSaga && (!msg.folder || !known.includes(msg.folder))) {
+      return this.refuse("That campaign folder was not found.");
+    }
+    if (isNewSaga && msg.copyHeroesFrom && !known.includes(msg.copyHeroesFrom)) {
+      return this.refuse("The campaign to copy heroes from was not found.");
+    }
+
+    // Work out the table before anything is created on disk.
+    const newPlayers = [...new Set(msg.newPlayers.map((p) => p.trim()).filter((p) => p.length > 0))];
+    const resumeFolder = !isNewSaga && msg.resume ? msg.folder! : null;
+    const saved = resumeFolder ? new EveningStore(path.join(root, resumeFolder), this.deps.now).load() : null;
+    if (msg.resume && !saved) return this.refuse("There is no saved evening to resume for this campaign.");
+
+    if (!saved) {
+      const sourceFolder = isNewSaga ? msg.copyHeroesFrom : msg.folder;
+      const available = sourceFolder ? readParty(path.join(root, sourceFolder)).heroes.map((h) => h.name) : [];
+      const chosen = available.filter((name) => msg.heroes.includes(name));
+      const total = chosen.length + newPlayers.length;
+      if (total === 0) return this.refuse("Nobody is at the table. Pick at least one hero or add a player.");
+      if (total > MAX_LANES) return this.refuse(`The table seats at most ${MAX_LANES} players.`);
+    }
+
+    let evening: Evening;
+    let skillNote: string | null = null;
+    try {
+      const folder = isNewSaga ? createCampaign(root, msg.newSaga!, msg.copyHeroesFrom) : msg.folder!;
+      const dir = path.join(root, folder);
+      const party = readParty(dir);
+
+      let lanes: Lane[];
+      if (saved) {
+        lanes = matchLanes(saved.lanes, party);
+      } else {
+        const heroes = party.heroes.filter((h) => msg.heroes.includes(h.name));
+        lanes = [
+          ...heroes.map((h) => ({ label: h.name, heroName: h.name, playerName: h.player })),
+          ...newPlayers.map((p) => ({ label: p, heroName: null, playerName: p })),
+        ].map((lane, i) => ({ id: i + 1, ...lane }));
+      }
+
+      // The picture tools reach the evening through this holder, which is filled in just below.
+      const holder: { evening: Evening | null } = { evening: null };
+      // The fight board: an earlier evening's fight is over, but the heroes' conditions stay.
+      const board = loadBoard(dir);
+      if (!saved && board.fight) {
+        board.fight = null;
+        try {
+          saveBoard(dir, board);
+        } catch (err) {
+          console.error("Could not clear the last evening's fight:", err);
+        }
+      }
+      const withEvening = <A,>(run: (e: Evening, args: A) => Promise<PictureOutcome>) =>
+        async (args: A): Promise<PictureOutcome> => {
+          const e = holder.evening;
+          if (!e || this.evening !== e) return { ok: false, message: PAINT_FAILED };
+          // One picture at a time, in the order they were asked for.
+          const turn = e.painting.then((): Promise<PictureOutcome> | PictureOutcome =>
+            this.evening === e ? run(e, args) : { ok: false, message: PAINT_FAILED },
+          );
+          e.painting = turn.catch(() => {});
+          return turn;
+        };
+      // The GM's instructions: the installed skill, or the backup copy when that is missing.
+      const skill: GmSkillSource = this.deps.gmSkill?.() ?? { from: "installed" };
+      skillNote =
+        skill.from === "backup"
+          ? "The GM skill is not installed on this PC, so the GM plays from the Table's backup copy of it."
+          : skill.from === "none"
+            ? "Neither the GM skill nor the Table's backup copy of it was found. The GM plays without its rules: expect mistakes, and put the skill back before the next evening."
+            : null;
+      // set_sound: not through withEvening, so the sound never waits for a picture being painted.
+      // Spread in, so GmOptions may take it as one of its hooks (gm.ts passes it on to the tool server).
+      const soundHook: Pick<PictureHooks, "scene"> = {
+        scene: (scene) => {
+          const ev = holder.evening;
+          if (ev) this.setScene(ev, scene, "gm");
+        },
+      };
+      // Pictures are offered only when a painter exists and has its key.
+      const canPaint = Boolean(this.deps.painter) && this.deps.painter!.available !== false;
+      const gm = this.deps.makeGm({
+        projectRoot: root,
+        skillsDir: this.deps.skillsDir,
+        privateDirs: this.deps.privateDirs ?? [],
+        tableNote: buildTableNote({ campaignFolder: folder, lanes, pictures: canPaint, ...(skill.from === "backup" ? { skillText: skill.text } : {}) }),
+        useSkill: skill.from === "installed",
+        sessionId: saved?.sessionId ?? undefined,
+        resumeAt: saved?.resumeAt ?? null,
+        model: this.deps.models ? this.deps.models.current() : this.deps.settings.model,
+        drawMap: withEvening<unknown>((e, raw) => drawMap(this.host, e, raw)),
+        updateMap: withEvening<unknown>((e, raw) => updateMap(this.host, e, raw)),
+        drawInventory: withEvening<unknown>((e, raw) => drawInventory(this.host, e, raw)),
+        drawPicture: withEvening<unknown>((e, raw) => drawPicture(this.host, e, raw)),
+        // Not through withEvening: rolls and the fight must not wait for a picture being painted.
+        onRoll: (result, args) => {
+          const ev = holder.evening;
+          if (ev && this.evening === ev) gmRolled(this.host, ev, result, args);
+        },
+        fight: async (call) => {
+          const ev = holder.evening;
+          if (!ev || this.evening !== ev) return { ok: false, text: "The table is not ready." };
+          return gmFight(this.host, ev, call);
+        },
+        ...soundHook,
+        ...(canPaint
+          ? {
+              paint: withEvening<PaintArgs>((e, args) => paint(this.host, e, args)),
+              describeHero: withEvening<DescribeHeroArgs>((e, args) => describeHero(this.host, e, args)),
+            }
+          : {}),
+      });
+      // Only now, with everything in hand, does the running evening give way to the new one.
+      this.endEvening();
+      const store = new EveningStore(dir, this.deps.now);
+      // A new evening starts with nothing to go back to: the copies of the last one are cleared away.
+      if (!saved) fs.rmSync(historyDir(this.deps, folder), { recursive: true, force: true });
+      store.begin(lanes, saved);
+      // The characters' voices. Read here, not with the other files: going back leaves them as they are.
+      const cast = Cast.load(dir);
+      evening = { folder, dir, lanes, party, store, gm, partial: new Map(), streams: new Map(), lang: "en", cast, saySeq: 0, painting: Promise.resolve(), picturesThisTurn: 0, picturesThisEvening: 0, finePicturesThisEvening: 0, map: null, mapVersion: 0, mapsThisTurn: 0, toldDrawn: saved ? null : false, canPaint, board };
+      evening.map = restoreMap(evening);
+      holder.evening = evening;
+    } catch (err) {
+      console.error("Could not start the evening:", err);
+      return this.refuse("The evening could not be started. Look at the black window for details and try again.");
+    }
+    this.evening = evening;
+    this.wireGm(evening);
+    const lanes = evening.lanes;
+
+    this.deps.broadcast(this.snapshot());
+    if (skillNote) this.appendItem(evening, { kind: "notice", id: randomUUID(), level: skillNote.startsWith("Neither") ? "error" : "info", text: skillNote });
+    // Resumed after going back (and before the GM answered again): it is told so with the first words.
+    const back = saved?.resumeAt ? `${WENT_BACK}
+` : "";
+    // Changes made with the buttons after the GM's last reply (before the Table was closed).
+    const told = untoldLine(evening.store.takeUntold());
+    const noMemory = saved !== null && saved.sessionId === null;
+    // A GM without its memory is told what is on screen; one with its memory still knows.
+    const hasBoard = evening.board.fight !== null || Object.keys(evening.board.heroConditions).length > 0;
+    const board = noMemory && hasBoard ? describeBoard(evening.board) : null;
+    // Otherwise only the hero conditions left from before are named (the board text already has them).
+    const conditions = board ? null : describeHeroConditions(evening.board);
+    const opening = openingPrompt({ resume: saved !== null, noMemory, lastTranscript: saved?.transcriptFile || null, lanes, isNewSaga, board, conditions });
+    await this.sendToGm(evening, back + (told ? `${told}\n` : "") + opening);
+  }
+
+  private wireGm(e: Evening): void {
+    const { broadcast } = this.deps;
+    const say = (gmId: string, stream: SpeechStream, utterances: Utterance[]) => {
+      // A hint comes before the character's first words, so it is taken first.
+      let castChanged = false;
+      for (const hint of stream.takeHints()) if (!this.isNarratorOrHero(e, hint.name)) castChanged = e.cast.hint(hint) || castChanged;
+      for (const u of utterances) {
+        e.lang = u.lang;
+        // The voice is looked up now, so a narrator chosen a moment ago is never a character's voice.
+        const cast = u.speaker ? this.characterVoice(e, u.speaker, u.lang) : { voice: null, changed: false };
+        castChanged ||= cast.changed;
+        broadcast({ type: "say", gmId, seq: ++e.saySeq, text: u.text, lang: u.lang, ...(u.speaker ? { speaker: u.speaker } : {}), ...(cast.voice ? { voice: cast.voice } : {}) });
+      }
+      if (castChanged) this.announceVoices();
+    };
+    const streamFor = (id: string) => {
+      let stream = e.streams.get(id);
+      if (!stream) e.streams.set(id, (stream = new SpeechStream(e.lang)));
+      return stream;
+    };
+    e.gm.on("delta", (id, text) => {
+      const full = (e.partial.get(id) ?? "") + text;
+      e.partial.set(id, full);
+      e.store.upsertGm(id, full, false);
+      broadcast({ type: "gmDelta", id, text });
+      const stream = streamFor(id);
+      say(id, stream, stream.push(text));
+    });
+    e.gm.on("done", (id, text) => {
+      // A message that never streamed is fed to the voice whole; otherwise only its tail is left.
+      const streamed = e.streams.has(id);
+      const stream = streamFor(id);
+      const rest = streamed ? stream.end() : [...stream.push(text), ...stream.end()];
+      e.streams.delete(id);
+      e.partial.delete(id);
+      e.store.upsertGm(id, text, true);
+      broadcast({ type: "gmDone", id, text });
+      say(id, stream, rest);
+    });
+    e.gm.on("busy", (busy) => {
+      if (busy) e.picturesThisTurn = e.mapsThisTurn = 0;
+      broadcast({ type: "busy", busy });
+    });
+    e.gm.on("session", (id) => e.store.setSession(id));
+    e.gm.on("turn", (at, complete) => onTurnEnd(this.host, e, at, complete));
+    // With "usual" chosen, the GM itself reveals which model that is; the menu then names it.
+    e.gm.on("model", (model) => {
+      const models = this.deps.models;
+      if (models && models.current() === null && models.noteUsual?.(model)) this.announceModels();
+    });
+    e.gm.on("error", (text) => this.appendItem(e, { kind: "notice", id: randomUUID(), level: "error", text }));
+  }
+
+  private appendItem(e: Evening, item: ChatItem): void {
+    e.store.append(item);
+    this.deps.broadcast({ type: "notice", item });
+  }
+
+  private async sendToGm(e: Evening, prompt: string): Promise<void> {
+    try {
+      await e.gm.send(prompt);
+    } catch (err) {
+      if (this.evening !== e) return;
+      const reason = err instanceof Error && err.message === "busy" ? "The GM is still answering." : "The GM could not be reached.";
+      this.appendItem(e, { kind: "notice", id: randomUUID(), level: "error", text: reason });
+    }
+  }
+
+  private async sendRound(entries: Extract<ClientMsg, { type: "sendRound" }>["entries"]): Promise<void> {
+    const e = this.evening;
+    if (!e) return;
+    // Labels come from the server's own lanes, never from the browser; so do the dice (each lane's waiting rolls, once).
+    const pending = e.store.state?.pendingRolls ?? [];
+    const withRolls = new Set<number>();
+    const clean = (Array.isArray(entries) ? entries : []).flatMap((entry): RoundEntry[] => {
+      const lane = entry?.laneId === GROUP_LANE.id ? GROUP_LANE : e.lanes.find((l) => l.id === entry?.laneId);
+      if (!lane) return [];
+      const text = typeof entry?.text === "string" ? entry.text.trim() : "";
+      const rolls = lane.id !== GROUP_LANE.id && !withRolls.has(lane.id) ? pending.filter((r) => r.laneId === lane.id) : [];
+      if (rolls.length) withRolls.add(lane.id);
+      if (!text && !rolls.length) return [];
+      return [{ laneId: lane.id, label: lane.label, text, ...(rolls.length ? { rolls } : {}) }];
+    });
+    clean.sort((a, b) => a.laneId - b.laneId);
+    const prompt = formatRound(clean);
+    if (prompt === null) return;
+    if (e.gm.busy) {
+      // The rolls and the untold changes stay for the next try.
+      this.deps.broadcast({
+        type: "notice",
+        item: { kind: "notice", id: randomUUID(), level: "error", text: "The GM is still answering." },
+      });
+      return;
+    }
+    this.appendItem(e, { kind: "players", id: randomUUID(), entries: clean });
+    if (withRolls.size) {
+      e.store.setPendingRolls(pending.filter((r) => r.laneId === null || !withRolls.has(r.laneId)));
+      this.deps.broadcast({ type: "pendingRolls", rolls: e.store.state?.pendingRolls ?? [] });
+    }
+    // Changes made with the buttons since the GM's last reply.
+    const told = untoldLine(e.store.takeUntold());
+    // After going back, the GM's memory is cut at its next reply; it is told why the files changed.
+    const back = e.store.state?.resumeAt ? `${WENT_BACK}\n` : "";
+    // The Pictures switch can change in the middle of an evening: the GM is told once, with the next round.
+    const drawn = drawnByGm(this.deps);
+    // After resuming, what the GM last heard is not known (the switch may have changed in between): it is said afresh.
+    const note = e.canPaint && drawn !== e.toldDrawn ? `${drawn ? NOW_DRAWN : NOW_PAINTED}\n` : "";
+    e.toldDrawn = drawn;
+    await this.sendToGm(e, back + note + (told ? `${told}\n` : "") + prompt);
+  }
+}

@@ -1,0 +1,183 @@
+{
+  "title": "Haupthalle von Schloss Vania",
+  "width": 22,
+  "height": 12,
+  "areas": [
+    {
+      "id": "hof",
+      "name": "Burghof",
+      "terrain": "dirt",
+      "walls": false,
+      "x": 0,
+      "y": 2,
+      "w": 4,
+      "h": 9
+    },
+    {
+      "id": "halle",
+      "name": "Haupthalle",
+      "terrain": "stone",
+      "walls": true,
+      "x": 4,
+      "y": 3,
+      "w": 16,
+      "h": 7
+    }
+  ],
+  "doors": [
+    {
+      "x": 4,
+      "y": 6,
+      "side": "w",
+      "kind": "open"
+    },
+    {
+      "x": 12,
+      "y": 3,
+      "side": "n",
+      "kind": "door"
+    }
+  ],
+  "features": [
+    {
+      "x": 8,
+      "y": 6,
+      "kind": "table"
+    },
+    {
+      "x": 9,
+      "y": 6,
+      "kind": "table"
+    },
+    {
+      "x": 10,
+      "y": 6,
+      "kind": "table"
+    },
+    {
+      "x": 11,
+      "y": 6,
+      "kind": "table"
+    },
+    {
+      "x": 12,
+      "y": 6,
+      "kind": "table",
+      "label": "Festtafel"
+    },
+    {
+      "x": 18,
+      "y": 6,
+      "kind": "other",
+      "label": "Cembalo"
+    },
+    {
+      "x": 19,
+      "y": 4,
+      "kind": "stairs",
+      "label": "nach oben"
+    },
+    {
+      "x": 12,
+      "y": 3,
+      "kind": "other",
+      "label": "Kapellentür"
+    },
+    {
+      "x": 13,
+      "y": 3,
+      "kind": "other",
+      "label": "Kreuz steckt fest"
+    }
+  ],
+  "tokens": [
+    {
+      "id": "akkuladt",
+      "name": "Akkuladt",
+      "kind": "hero",
+      "figure": "sorcerer",
+      "x": 7,
+      "y": 5
+    },
+    {
+      "id": "richter",
+      "name": "Richter",
+      "kind": "hero",
+      "figure": "priest",
+      "x": 11,
+      "y": 8
+    },
+    {
+      "id": "belmont",
+      "name": "Belmont",
+      "kind": "hero",
+      "figure": "priest",
+      "x": 12,
+      "y": 5
+    },
+    {
+      "id": "isebeth",
+      "name": "Isebeth",
+      "kind": "neutral",
+      "figure": "noble",
+      "x": 18,
+      "y": 5
+    },
+    {
+      "id": "diener-2",
+      "name": "Grauer Diener",
+      "kind": "foe",
+      "figure": "undead",
+      "x": 10,
+      "y": 4
+    },
+    {
+      "id": "diener-4",
+      "name": "Grauer Diener",
+      "kind": "foe",
+      "figure": "undead",
+      "x": 16,
+      "y": 4
+    },
+    {
+      "id": "diener-5",
+      "name": "Grauer Diener",
+      "kind": "foe",
+      "figure": "undead",
+      "x": 7,
+      "y": 8
+    },
+    {
+      "id": "diener-7",
+      "name": "Grauer Diener",
+      "kind": "foe",
+      "figure": "undead",
+      "x": 10,
+      "y": 9
+    },
+    {
+      "id": "diener-8",
+      "name": "Grauer Diener",
+      "kind": "foe",
+      "figure": "undead",
+      "x": 18,
+      "y": 8
+    },
+    {
+      "id": "oatnos",
+      "name": "Oatnos",
+      "kind": "neutral",
+      "figure": "warrior",
+      "x": 6,
+      "y": 5
+    },
+    {
+      "id": "daemon",
+      "name": "Dämon",
+      "kind": "foe",
+      "figure": "demon",
+      "x": 12,
+      "y": 4
+    }
+  ]
+}

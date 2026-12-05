@@ -1,0 +1,347 @@
+import { isSceneId, type SceneId } from "../shared/ambience.ts";
+import { GROUP_LANE, type CampaignInfo, type ChatItem, type Lane, type Party, type RoundEntry, type PicturesInfo, type ServerMsg, type SpeechInfo, type VoicesInfo, type GmModelInfo, type AccountsInfo, type GalleryItem, type AddonInfo, type WelcomeInfo, type SignInInfo, type BackupInfo, type Board, type TableRoll } from "../shared/protocol.ts";
+
+export interface UiState {
+  screen: "connecting" | "setup" | "table" | "closed";
+  campaigns: CampaignInfo[];
+  sendImmediately: boolean;
+  setupError: string | null;
+  /** Changes with every refusal, even when the text is the same. */
+  setupErrorId: string | null;
+  /** Something worth knowing on the start page that is not a refusal (a voice that fell back). */
+  setupNote: string | null;
+  /** The accounts and keys, once asked for. */
+  accounts: AccountsInfo | null;
+  /** Speech and pictures on this PC: installed or not, and an install under way. */
+  addons: AddonInfo[] | null;
+  /** What the Table said about the last "Copy log". */
+  logNote: { text: string; seq: number } | null;
+  /** Where backups go and when the last one was made; null until the server says. */
+  backups: BackupInfo | null;
+  /** What the Table said about the last "Back up now". */
+  backupNote: { text: string; seq: number } | null;
+  /** The welcome on a new PC (or the repair screen); null when none is pending. */
+  welcome: WelcomeInfo | null;
+  /** Whether this PC is signed in to Claude, and a sign-in under way; null until the server says. */
+  signIn: SignInInfo | null;
+  /** Pictures of earlier evenings of the running campaign, oldest first. */
+  gallery: GalleryItem[];
+  /** The points the table can go back to (chat lengths at the end of finished GM turns). */
+  points: number[];
+  /** True while the players look at an older picture: a map that moves does not pull them away. */
+  browsing: boolean;
+  saga: string;
+  lanes: Lane[];
+  chat: ChatItem[];
+  party: Party | null;
+  busy: boolean;
+  /** laneId -> text typed so far this round */
+  round: Record<number, string>;
+  /** laneId whose character sheet is open */
+  openSheet: number | null;
+  /** Id of the picture or map shown in the side panel: the newest, or the map that just changed. */
+  focusPicture: string | null;
+  speech: SpeechInfo;
+  /** Where pictures are painted; null when the table has no pictures at all. */
+  pictures: PicturesInfo | null;
+  /** The narrator voices on offer and the chosen ones; null when there is nothing to choose. */
+  voices: VoicesInfo | null;
+  /** The Claude models that can play the GM and the one in use. */
+  model: GmModelInfo | null;
+  /** The lane that is talking or whose words are being worked out. */
+  talk: { laneId: number; phase: "listening" | "working" } | null;
+  /** A short message under one lane, e.g. "Nothing understood." */
+  talkNote: { laneId: number; text: string } | null;
+  /** The players' dice-button rolls not yet sent to the GM, all lanes (the Table keeps them). */
+  pendingRolls: TableRoll[];
+  /** The fight on screen and the heroes' conditions; null until the Table says. */
+  board: Board | null;
+  /** The background sound of the scene (shared by every window); null for silence. */
+  scene: SceneId | null;
+}
+
+export const initialState: UiState = {
+  screen: "connecting",
+  campaigns: [],
+  sendImmediately: false,
+  setupError: null,
+  setupErrorId: null,
+  setupNote: null,
+  accounts: null,
+  addons: null,
+  logNote: null,
+  backups: null,
+  backupNote: null,
+  welcome: null,
+  signIn: null,
+  gallery: [],
+  points: [],
+  browsing: false,
+  saga: "",
+  lanes: [],
+  chat: [],
+  party: null,
+  busy: false,
+  round: {},
+  openSheet: null,
+  focusPicture: null,
+  speech: { status: "off", reason: "" },
+  pictures: null,
+  voices: null,
+  model: null,
+  talk: null,
+  talkNote: null,
+  pendingRolls: [],
+  board: null,
+  scene: null,
+};
+
+function upsertGm(chat: ChatItem[], id: string, change: (old: string) => string, done: boolean): ChatItem[] {
+  const index = chat.findIndex((c) => c.kind === "gm" && c.id === id);
+  if (index === -1) return [...chat, { kind: "gm", id, text: change(""), done }];
+  const old = chat[index] as Extract<ChatItem, { kind: "gm" }>;
+  const next = [...chat];
+  next[index] = { ...old, text: change(old.text), done };
+  return next;
+}
+
+export function applyServer(state: UiState, msg: ServerMsg): UiState {
+  switch (msg.type) {
+    case "campaigns":
+      return {
+        ...initialState,
+        screen: "setup",
+        campaigns: msg.campaigns,
+        sendImmediately: msg.settings.sendImmediately,
+        speech: msg.speech,
+        pictures: msg.pictures,
+        voices: msg.voices,
+        model: msg.model,
+        accounts: state.accounts,
+        addons: state.addons,
+        // The snapshot follows the welcome on connect and after every folder choice: the welcome stays.
+        welcome: state.welcome,
+        signIn: state.signIn,
+      };
+    case "evening":
+      return {
+        ...state,
+        screen: "table",
+        setupError: null,
+        saga: msg.saga,
+        lanes: msg.lanes,
+        chat: msg.chat,
+        party: msg.party,
+        busy: msg.busy,
+        speech: msg.speech,
+        pictures: msg.pictures,
+        voices: msg.voices,
+        model: msg.model,
+        gallery: Array.isArray(msg.gallery) ? msg.gallery : [],
+        points: Array.isArray(msg.points) ? msg.points : [],
+        pendingRolls: Array.isArray(msg.pendingRolls) ? msg.pendingRolls : [],
+        board: msg.board ?? null,
+        scene: isSceneId(msg.scene) ? msg.scene : null,
+        browsing: false,
+        // After a reload: the current map if there is one, else the newest picture.
+        focusPicture:
+          (msg.chat.findLast((c) => c.kind === "picture" && c.url.split("?")[0].toLowerCase().endsWith(".svg")) ??
+            msg.chat.findLast((c) => c.kind === "picture"))?.id ?? null,
+      };
+    case "gmDelta":
+      return { ...state, chat: upsertGm(state.chat, msg.id, (old) => old + msg.text, false) };
+    case "gmDone":
+      return { ...state, chat: upsertGm(state.chat, msg.id, () => msg.text, true) };
+    case "busy":
+      return { ...state, busy: msg.busy };
+    case "speech":
+      return { ...state, speech: msg.speech };
+    case "pictures":
+      return { ...state, pictures: msg.pictures };
+    case "voices":
+      return { ...state, voices: msg.voices };
+    case "model":
+      return { ...state, model: msg.model };
+    case "points":
+      return { ...state, points: msg.points };
+    case "pendingRolls":
+      return { ...state, pendingRolls: Array.isArray(msg.rolls) ? msg.rolls : [] };
+    case "board":
+      return { ...state, board: msg.board };
+    case "scene":
+      // Only the table has a sound; a late message must not follow the players to the start page.
+      if (state.screen !== "table") return state;
+      return { ...state, scene: isSceneId(msg.scene) ? msg.scene : null };
+    case "roundText": {
+      // Words put back into their boxes after going back; a box someone has typed into since is left alone.
+      const round = { ...state.round };
+      for (const e of msg.entries) {
+        if (!(round[e.laneId] ?? "").trim()) round[e.laneId] = e.text;
+      }
+      return { ...state, round };
+    }
+    case "bye":
+      return { ...initialState, screen: "closed" };
+    case "accounts":
+      return { ...state, accounts: msg.accounts };
+    case "addons":
+      return { ...state, addons: msg.addons };
+    case "logCopied":
+      return { ...state, logNote: { text: msg.text, seq: (state.logNote?.seq ?? 0) + 1 } };
+    case "backups":
+      return { ...state, backups: msg.backups };
+    case "backupDone":
+      return { ...state, backupNote: { text: msg.text, seq: (state.backupNote?.seq ?? 0) + 1 } };
+    case "welcome":
+      return { ...state, welcome: msg.welcome };
+    case "signIn":
+      return { ...state, signIn: msg.signIn };
+    case "say":
+      // Spoken by the voice player, not part of what is shown.
+      return state;
+    case "party":
+      return { ...state, party: msg.party, lanes: msg.lanes };
+    case "notice":
+      if (state.screen !== "table") {
+        if (msg.item.kind !== "notice") return state;
+        // Only a refusal is shown as a problem; anything else is a quiet note.
+        if (msg.item.level !== "error") return { ...state, setupNote: msg.item.text };
+        return { ...state, setupError: msg.item.text, setupErrorId: msg.item.id };
+      }
+      if (state.chat.some((c) => c.id === msg.item.id)) return state;
+      return {
+        ...state,
+        chat: [...state.chat, msg.item],
+        focusPicture: msg.item.kind === "picture" ? msg.item.id : state.focusPicture,
+        // A new picture is news: it is shown, whatever was being looked at.
+        browsing: msg.item.kind === "picture" ? false : state.browsing,
+      };
+    case "itemUpdate": {
+      if (state.screen !== "table") return state;
+      const item = msg.item;
+      const known = state.chat.some((c) => c.id === item.id);
+      return {
+        ...state,
+        chat: known ? state.chat.map((c) => (c.id === item.id ? item : c)) : [...state.chat, item],
+        focusPicture: item.kind === "picture" && !state.browsing ? item.id : state.focusPicture,
+      };
+    }
+  }
+}
+
+/** What the welcome says about the sagas found in the chosen folder. */
+export function sagasFoundText(sagas: string[]): string {
+  if (sagas.length === 0) return "No sagas here yet. Your first saga will be made here.";
+  return `Found ${sagas.length} ${sagas.length === 1 ? "saga" : "sagas"} here: ${sagas.join(", ")}.`;
+}
+
+export function setRoundText(state: UiState, laneId: number, text: string): UiState {
+  return { ...state, round: { ...state.round, [laneId]: text } };
+}
+
+/**
+ * What would be sent to the GM now, in lane order: lanes with words, and player lanes with dice rolled
+ * (their text may be empty). The rolls themselves are not put in: the Table attaches them.
+ */
+export function roundEntries(state: UiState): RoundEntry[] {
+  const rolled = new Set(state.pendingRolls.map((r) => r.laneId));
+  // What the whole table said comes first, then each hero's own line.
+  return [GROUP_LANE, ...state.lanes]
+    .map((lane) => ({ laneId: lane.id, label: lane.label, text: (state.round[lane.id] ?? "").trim() }))
+    .filter((e) => e.text.length > 0 || (e.laneId !== GROUP_LANE.id && rolled.has(e.laneId)));
+}
+
+export function canSend(state: UiState): boolean {
+  return !state.busy && roundEntries(state).length > 0;
+}
+
+/** Empties the lanes whose text was sent. Text a player has changed since is kept. */
+export function clearSent(state: UiState, sent: RoundEntry[]): UiState {
+  const round = { ...state.round };
+  for (const entry of sent) {
+    if ((round[entry.laneId] ?? "").trim() === entry.text) round[entry.laneId] = "";
+  }
+  return { ...state, round };
+}
+
+/** Adds recognised speech to a lane, after whatever is already there. */
+export function appendSpoken(state: UiState, laneId: number, text: string): UiState {
+  const spoken = text.trim();
+  if (!spoken) return state;
+  const existing = (state.round[laneId] ?? "").trim();
+  return setRoundText(state, laneId, existing ? `${existing} ${spoken}` : spoken);
+}
+
+export function setTalk(state: UiState, talk: UiState["talk"]): UiState {
+  return { ...state, talk };
+}
+
+export function setTalkNote(state: UiState, talkNote: UiState["talkNote"]): UiState {
+  return { ...state, talkNote };
+}
+
+export function openSheet(state: UiState, laneId: number): UiState {
+  return { ...state, openSheet: laneId };
+}
+
+export function closeSheet(state: UiState): UiState {
+  return { ...state, openSheet: null };
+}
+
+/** One entry of the Map & pictures history. */
+export interface HistoryEntry {
+  id: string;
+  url: string;
+  caption: string;
+  /** The day it was made ("2026-11-26"), "heroes" for portraits, or "" when unknown. */
+  group: string;
+}
+
+const plainAddress = (url: string) => url.split("?")[0];
+function groupOf(url: string): string {
+  const parts = plainAddress(url).split("/");
+  // "/pictures/<day or heroes>/<file>"
+  return parts.length >= 4 ? decodeURIComponent(parts[2]) : "";
+}
+
+/** Everything posted so far, oldest first: earlier evenings, then this evening's chat. Nothing twice. */
+export function pictureHistory(state: Pick<UiState, "gallery" | "chat">): HistoryEntry[] {
+  const now = state.chat.filter((c): c is Extract<ChatItem, { kind: "picture" }> => c.kind === "picture");
+  // A portrait that was repainted, or a map that is in the chat: the chat's copy is the current one.
+  const latestById = new Map<string, HistoryEntry>();
+  const order: string[] = [];
+  for (const g of state.gallery) {
+    const key = plainAddress(g.url);
+    if (!latestById.has(key)) order.push(key);
+    latestById.set(key, { id: `file:${key}`, url: g.url, caption: g.caption, group: groupOf(g.url) });
+  }
+  for (const c of now) {
+    const key = plainAddress(c.url);
+    // Shown where it was posted this evening, not where the file sorts.
+    const at = order.indexOf(key);
+    if (at !== -1) order.splice(at, 1);
+    order.push(key);
+    latestById.set(key, { id: c.id, url: c.url, caption: c.caption, group: groupOf(c.url) });
+  }
+  return order.map((key) => latestById.get(key)!);
+}
+
+/** The players chose a picture in the history (null: back to the newest). */
+export function choosePicture(state: UiState, id: string | null): UiState {
+  const history = pictureHistory(state);
+  const newest = history.at(-1)?.id ?? null;
+  const chosen = id !== null && history.some((h) => h.id === id) ? id : newest;
+  return { ...state, focusPicture: chosen, browsing: chosen !== newest };
+}
+
+/**
+ * The history entry for a picture clicked in the chat. A portrait painted twice is two chat
+ * pictures of one file; the history keeps one, and either click leads to it.
+ */
+export function historyIdFor(state: Pick<UiState, "gallery" | "chat">, id: string): string | null {
+  const history = pictureHistory(state);
+  if (history.some((h) => h.id === id)) return id;
+  const item = state.chat.find((c) => c.id === id);
+  if (item?.kind !== "picture") return null;
+  return history.find((h) => plainAddress(h.url) === plainAddress(item.url))?.id ?? null;
+}

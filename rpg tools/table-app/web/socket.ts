@@ -1,0 +1,31 @@
+import type { ClientMsg, ServerMsg } from "../shared/protocol.ts";
+
+/** One WebSocket to the table server that reconnects by itself. */
+export function connect(onMessage: (msg: ServerMsg) => void, onStatus: (online: boolean) => void) {
+  let ws: WebSocket | null = null;
+
+  const open = () => {
+    ws = new WebSocket(`ws://${location.host}/ws`);
+    ws.onopen = () => onStatus(true);
+    ws.onmessage = (ev) => {
+      try {
+        onMessage(JSON.parse(String(ev.data)));
+      } catch {
+        // ignore anything that is not a table message
+      }
+    };
+    ws.onclose = () => {
+      onStatus(false);
+      setTimeout(open, 2000);
+    };
+  };
+  open();
+
+  return {
+    send(msg: ClientMsg): boolean {
+      if (ws?.readyState !== WebSocket.OPEN) return false;
+      ws.send(JSON.stringify(msg));
+      return true;
+    },
+  };
+}

@@ -1,0 +1,8 @@
+Caption: Meister Zwölf und das Mitternachtsglöckchen
+Quality asked for: normal
+
+Prompt:
+Pulp sword-and-sorcery illustration in the style of a 1970s fantasy paperback cover, oil painting, rich shadows, heroic anatomy. A tiny old man in a nightshirt and pointed nightcap, held up by the collar by the angry bald monk, hands over a small glowing golden hand bell. A room full of ticking clocks, a giant cuckoo clock with an open hatch behind them. Close view of the two figures and the bell. Warm candlelight, the bell glows softly gold. comic. the angry bald monk is Human man, about 45, stocky and burly, bald head, wild scruffy beard, crooked broken red nose, bloodshot eyes, permanently furious scowl, stained brown monk's habit, a huge iron-bound holy book hanging on a chain..
+
+Short prompt (used only when this PC painted it):
+Pulp sword-and-sorcery illustration in the style of a 1970s fantasy paperback cover. A tiny old man in a nightshirt and pointed nightcap, held up by the collar by the angry bald monk, hands over a small glowing golden hand bell. A room full of ticking clocks, a giant cuckoo the angry bald monk: Human man, about 45, stocky and burly, bald head, wild scruffy beard, crooked

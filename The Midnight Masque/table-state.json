@@ -1,0 +1,3033 @@
+{
+  "sessionId": "dffccc49-7043-4f02-b6f6-8ce0dec25865",
+  "lanes": [
+    {
+      "id": 1,
+      "label": "Griffit",
+      "heroName": "Griffit",
+      "playerName": "Griffit"
+    },
+    {
+      "id": 2,
+      "label": "Radagast",
+      "heroName": "Radagast",
+      "playerName": "Radagast"
+    },
+    {
+      "id": 3,
+      "label": "Kaska",
+      "heroName": "Kaska",
+      "playerName": "Kaska"
+    },
+    {
+      "id": 4,
+      "label": "Gatts",
+      "heroName": "Gatts",
+      "playerName": "Gatts"
+    }
+  ],
+  "chat": [
+    {
+      "kind": "gm",
+      "id": "a4e828e3-f2b0-4c48-a47f-1070e1f43be3",
+      "text": "Willkommen zurück am Tisch, Griffit, Radagast und Kaska. Und willkommen, Gatts.\n\n## Was bisher geschah\n\nEin grauer Umschlag schickte die drei auf den Mitternachtsmaskenball des Königs von Satarla, um den Gast mit der goldenen Ebermaske zu töten. Der Saal war voller Mörder mit demselben Auftrag, denn der ganze Ball war eine Falle des **Großwesirs Ishmar Vell**. Sie erledigten den Giftmischer Gorm Hastor trotzdem, warfen den Wesir auf seinen eigenen Sprengboden und entkamen, kurz bevor der Palast der Lampen hochging. Der Wesir lebt und kennt ihre Gesichter. Das Gold ging in Monaten des Feierns drauf, für Tobins Schreiberstudium und an einen Mann mit Kapuze, der versprach, eine Klinge auf den Wesir anzusetzen.\n\n`Griffit: Lifeblood 10/10 · Hero Points 4/4 · Arcane Power 12/12`\n`Radagast: Lifeblood 11/11 · Hero Points 5/5 · Arcane Power 12/12`\n`Kaska: Lifeblood 11/11 · Hero Points 5/5`\n\n---\n\n## Der Ersoffene Hund, am Abend\n\nEs riecht nach saurem Bier, Fischöl und Radagast. Mitten in eurem Ecktisch steckt ein Messer, und darunter liegt ein **grauer Umschlag**, noch ungeöffnet. In das graue Wachs hat jemand seinen Daumen gedrückt.\n\nDaneben liegt der Steckbrief, den der Wirt eben von seiner eigenen Tür gerissen hat: **der Kartenmörder, die Banditenkönigin, die Stinkende Hexe**. Fünfhundert Goldstücke pro Kopf, im Namen des Königs, wegen Brandstiftung und Mordes am Palast der Lampen. Am Nebentisch rechnet ein Fischer mit den Lippen.\n\n<!-- voice: Wirt, man -->\n**Wirt:** \"Ich mag euch. Ihr habt mir einen goldenen Kelch dagelassen. Aber die Streife geht von Kneipe zu Kneipe. Ihr habt so lange, wie ein Mann für ein Bier braucht,\" sagt er leise.\n\nZwei Gassen weiter hört man genagelte Stiefel und eine Stimme, die Befehle ruft.\n\n`Zeit: etwa die achte Stunde am Abend`\n\n---\n\n## Gatts, dein Held\n\nKurz zum Tisch: derbe, schwarzhumorige Sword-and-Sorcery, Gewalt und grobe Witze sind willkommen, Romantik blendet ab. Ich würfle alles offen, du sagst nur, was dein Held tut. Sag Bescheid, wenn dir etwas davon nicht passt.\n\nErzähl mir zuerst, wen du spielen willst: Woher kommt dein Held, was hat er oder sie im Leben getrieben, und wie sieht er oder sie aus? Die Zahlen machen wir danach in zwei Minuten. Wenn du lieber sofort losspielst, nimm einen von diesen und ändere, was du willst:\n\n- **Der Schläger:** ein Gladiator aus den Gruben von Malakut oder ein Barbar aus Valgard, mit großer Klinge. Der Bande fehlt bisher jemand mit richtig Kraft.\n- **Die Feldscherin:** eine Heilerin aus Lysor, die ihr Handwerk in Söldnerlagern gelernt hat und ebenso gut aufschneidet wie zunäht. Einen Heiler hat die Bande auch nicht.\n- **Der Blaue Riese:** ein Händlerssohn aus den Klaar-Ebenen, zweieinhalb Schritt hoch, den in Satarla jeder anstarrt.\n\nEin Vorschlag für die Verbindung: Kaskas Bande ist über die halbe Welt verstreut. Dein Held könnte einer von ihnen sein, der heute Abend zur Tür hereinkommt, und er steht als Einziger nicht auf dem Steckbrief.\n\n**Griffit, Radagast, Kaska: Umschlag, Steckbrief, und die Streife kommt näher. Was tut ihr? Gatts: Wer kommt da gerade durch die Tür des Ersoffenen Hundes?**",
+      "done": true
+    },
+    {
+      "kind": "players",
+      "id": "d9711149-f1fd-407a-ad89-8f80a00a586e",
+      "entries": [
+        {
+          "laneId": 4,
+          "label": "Gatts",
+          "text": "Ja, herzlich willkommen. Ich bin ein großer, starker Typ. Ich habe ein großes, zweiliges Schwert, schaut aus wie ein riesiger Klumpenstahl. Ich trage eine schwarze Rüstung. Mir fehlt die rechte Hand und ich habe zuerst einen mechanischen Arm mit einer eingebauten Kanone. Inspiriert von Guts, von Berserk. Ich möchte drei boons haben. Das Schwert ist super schwer und nur ich kann es tragen."
+        }
+      ]
+    },
+    {
+      "kind": "picture",
+      "id": "28c2be1a-3a12-4cb0-ba85-80819d938d68",
+      "url": "/pictures/heroes/Gatts.jpg?v=1796495472277",
+      "caption": "Gatts"
+    },
+    {
+      "kind": "gm",
+      "id": "9dc92126-a0c2-4636-b55c-931551234f88",
+      "text": "## Gatts von Valgard\n\nDie Tür des Ersoffenen Hundes geht auf, und der Türrahmen ist voll. Ein Riese in schwarzer Rüstung muss den Kopf einziehen. Auf seinem Rücken hängt ein Schwert, so lang wie er selbst und so dick wie ein Amboss. Wo die rechte Hand sein sollte, sitzt ein Unterarm aus dunklem Eisen mit einem kurzen Rohr darin. Der Fischer am Nebentisch hört auf zu rechnen.\n\nGatts, so habe ich deinen Helden gebaut. Das Porträt siehst du schon; Haare und Gesicht habe ich ergänzt (kurzes dunkles Haar, Narben, Bartstoppeln).\n\n`Strength 4 · Agility 1 (0 in der Rüstung) · Mind 0 · Appeal 0`\n`Initiative 0 · Melee 3 · Ranged 0 · Defence 1`\n`Careers: Slave 0, Mercenary 2, Gladiator 1, Blacksmith 1`\n`Lifeblood 16/16 · Hero Points 5/5 · Protection 2 (schwarze Rüstung, mittel)`\n\n**Deine drei Boons:**\n- **Giant Strength:** Strength +1, damit startest du auf 4. Niemand sonst am Tisch kommt über 1.\n- **Trademark Weapon (das Klumpenschwert):** ein Bonuswürfel auf jeden Angriff damit.\n- **Hard-to-Kill:** +2 Lifeblood.\n\n**Der Preis dafür:** Der zweite und der dritte Boon kosten je einen Flaw (eine Schwäche).\n- **Missing Limb:** die rechte Hand. Du bekommst einen Strafwürfel bei allem Feinen, das zwei echte Hände braucht.\n- **Hot-Headed:** Du bekommst einen Strafwürfel, wenn du ruhig bleiben sollst, während dich jemand reizt. Das ist mein Vorschlag. Statt dieses Flaws kannst du dauerhaft einen Hero Point abgeben (4 statt 5), oder du nennst mir eine andere Schwäche.\n\n**Deine Waffen:**\n- **Klumpenschwert:** zweihändig, Schaden d6H+4 (zwei Würfel, der höhere zählt, plus 4). Nur du kannst es führen. Jeder andere bräuchte dafür Strength 4.\n- **Armkanone:** Schaden d6H+2, Reichweite 100 Fuß. Sie zählt als Arbalest, Nachladen dauert also zwei Runden. Du hast drei Ladungen kashtisches Feuersalz pro Abenteuer, und jeder Schuss ist in der halben Stadt zu hören.\n\n**Noch offen:**\n- **Herkunft:** Ich habe Valgard eingetragen, die Barbaren des Nordens mit den berühmten Klingen. Sag, wenn er woanders herkommen soll.\n- **Verbindung:** Ist er einer aus Kaskas verstreuter Bande, oder kennt er die drei anders?\n- **Zweiter Flaw:** Hot-Headed, ein Hero Point weniger, oder etwas Eigenes?\n\n---\n\nDraußen kommen die genagelten Stiefel näher, jetzt nur noch eine Gasse entfernt. Der Wirt schaut vom Riesen zu euch und wieder zurück.\n\n`Zeit: etwa die achte Stunde am Abend · die Streife ist eine Gasse entfernt`\n\n**Griffit, Radagast, Kaska: Der Umschlag liegt ungeöffnet vor euch, und in der Tür steht ein Mann aus Eisen. Was tut ihr? Gatts: Was sagst du zu den dreien am Ecktisch?**",
+      "done": true
+    },
+    {
+      "kind": "players",
+      "id": "6eee889c-f5e1-4293-8b33-a359e9ff8ebc",
+      "entries": [
+        {
+          "laneId": 1,
+          "label": "Griffit",
+          "text": "Ich möchte einen Floor ändern. Damit ich wieder mehr Hero Binds habe."
+        },
+        {
+          "laneId": 3,
+          "label": "Kaska",
+          "text": "Schau dir nochmal mein Charactersheet an. Normalerweise sollte ich für den Boon noch einen Floor bekommen. Hast du das richtig berechnet?"
+        },
+        {
+          "laneId": 4,
+          "label": "Gatts",
+          "text": "Also die Herkunft passt, ich bin in Söldner. Ich bin auch bei Kaska Spanda dabei. Und für den zweiten Floor halte ich gerne, dass er einen Dämonenbandmal hat. Und mach mir nochmal ein neues Bild und mach das Schwert viel größer und den Typ noch kräftiger."
+        }
+      ]
+    },
+    {
+      "kind": "picture",
+      "id": "8a467e94-2212-4680-b002-096294e4ce97",
+      "url": "/pictures/heroes/Gatts.jpg?v=1796495738000",
+      "caption": "Gatts"
+    },
+    {
+      "kind": "gm",
+      "id": "6ac328ce-08f6-4113-ae84-fafd18398845",
+      "text": "**Gatts:** Eingetragen. Gatts von Valgard ist Söldner und einer aus Kaskas Bande. Das neue Bild ist da: breiter, mit Stiernacken, und das Schwert ist jetzt größer als er selbst.\n\nDein zweiter Flaw ist das **Dämonenbrandmal** und ersetzt Hot-Headed. Ich regle es so:\n- Dämonen, Untote und alles Zauberische spüren dich und gehen zuerst auf dich los.\n- Das Mal brennt, wenn so etwas in der Nähe ist.\n- Du bekommst einen Strafwürfel, wenn du dich vor solchen Wesen versteckst oder einem Zauber widerstehen willst.\n\nIch habe das Mal an deine linke Schläfe gesetzt. Sag, wenn es woanders sitzen soll.\n\n`Gatts: Lifeblood 16/16 · Hero Points 5/5 · Klumpenschwert d6H+4 · Armkanone d6H+2 (3 Ladungen)`\n\n**Kaska:** Dein Blatt stimmt. Inspire war dein freier Boon bei der Erschaffung. Trademark Weapon hast du nach dem ersten Abenteuer mit 2 Advancement Points gekauft, und gekaufte Boons brauchen keinen Flaw. Du schuldest also nichts.\n\nWenn du trotzdem einen Flaw willst, mache ich dir ein Angebot: Du nimmst einen, er bezahlt Trademark Weapon nachträglich, und du bekommst die 2 Advancement Points zurück. Passen würde **Hunted**, denn Madame Orchidée hat die Wortbrecherin nicht vergessen.\n\n**Griffit:** Das geht. Du hast für den dritten Boon dauerhaft einen Hero Point abgegeben. Nimm stattdessen einen dritten Flaw, dann hast du wieder 5 Hero Points. Zwei passen sofort:\n- **Infamous:** Ganz Satarla kennt den Kartenmörder. Du bekommst einen Strafwürfel, wenn du bei anständigen Leuten etwas erreichen willst, die deinen Namen kennen.\n- **Hunted:** Der Messerwerfer hat einen Auftrag auf dich. Jedes Mal, wenn du eine Stadt betrittst, würfle ich einen d6, und bei einer 1 haben dich seine Leute entdeckt.\n\nWelchen nimmst du, oder hast du einen eigenen? Sobald du es sagst, trage ich es ein.\n\n---\n\nIm Ersoffenen Hund ist inzwischen keine Zeit vergangen, die ihr euch leisten könnt. Die genagelten Stiefel sind am Ende der Gasse angekommen. Eine Faust schlägt nebenan an die Tür vom Blauen Anker, und eine Stimme brüllt: \"Aufmachen, im Namen des Königs!\"\n\nDer Wirt stellt einen leeren Krug vor euch auf den Tisch. Das Bier ist ausgetrunken.\n\n`Zeit: etwa die achte Stunde am Abend · die Streife ist im Nachbarhaus`\n\n**Griffit, Radagast, Kaska, Gatts: Der graue Umschlag liegt noch ungeöffnet unter dem Messer, und die Wache ist als Nächstes bei euch. Was tut ihr?**",
+      "done": true
+    },
+    {
+      "kind": "players",
+      "id": "86ab8778-847a-43b6-9350-2902be557a8e",
+      "entries": [
+        {
+          "laneId": 1,
+          "label": "Griffit",
+          "text": "Ich nehme Hunted."
+        },
+        {
+          "laneId": 3,
+          "label": "Kaska",
+          "text": "Bei meiner Charakterstellung hätte ich zwei Boons und zwei Flaws mehr haben können. Das möchte ich nachholen."
+        },
+        {
+          "laneId": 4,
+          "label": "Gatts",
+          "text": "Ich mache das Brandmal stattdessen auf meinen Nacken. Machen wir nochmal ein neues Bild und das Schwert soll so groß sein wie er selbst."
+        }
+      ]
+    },
+    {
+      "kind": "picture",
+      "id": "dfa07ff6-c778-46e2-ba91-2a5039327327",
+      "url": "/pictures/2026-12-05/193932-drawing-gatts-von-valgard-in-der-tu-r-des-ersoff.svg",
+      "caption": "Gatts von Valgard in der Tür des Ersoffenen Hundes"
+    },
+    {
+      "kind": "gm",
+      "id": "8d615a18-1416-4406-810c-340f54cd5af6",
+      "text": "**Griffit:** Eingetragen. Du hast jetzt den Flaw **Hunted** und dafür wieder 5 Hero Points. Der Messerwerfer hat seinen Auftrag auf dich nicht vergessen. Jedes Mal, wenn du eine Stadt betrittst, würfle ich einen d6, und bei einer 1 haben dich seine Leute entdeckt.\n\n`Griffit: Lifeblood 10/10 · Hero Points 5/5 · Arcane Power 12/12`\n\n**Gatts:** Das Brandmal sitzt jetzt im Nacken, und das Schwert ist genau so groß wie du. Das neue Bild habe ich selbst gezeichnet, weil der Tisch auf Zeichnungen umgestellt hat. Das gemalte Porträt zeigt deshalb noch den alten Stand mit dem Mal an der Schläfe.\n\n**Kaska:** Du hast recht, und du darfst es nachholen. Bei der Erschaffung sind drei Boons möglich: der erste frei, der zweite und der dritte je gegen einen Flaw. Du hast damals nur Inspire genommen. Trademark Weapon hast du später gekauft, das zählt nicht mit.\n\nDu bekommst also **zwei Boons für zwei Flaws**. Mein Angebot von vorhin mit den zurückerstatteten Punkten entfällt damit. Was zu dir passen würde:\n\n- **Boons:** War Cry, Hard-to-Kill, Mountain-Born, Sneaky, Alert, Fearsome Looks\n- **Flaws:** Untrustworthy (die Wortbrecherin), Hunted (Madame Orchidée), Infamous (die Banditenkönigin), Hot-Headed, Distrust of Sorcery\n\nDu kannst auch andere nennen, wenn sie zu einer Soldatentochter aus den Axos-Bergen passen. Sag mir die vier, und ich trage sie ein.\n\n---\n\nDie Tür vom Blauen Anker nebenan fällt zu. Genagelte Stiefel, sechs Paar vielleicht, bleiben vor dem Ersoffenen Hund stehen. Durch die Ritzen der Fensterläden fällt Fackellicht. Der Wirt wischt mit dem Ärmel über den Steckbrief, als ließe er sich so wegputzen, und nickt mit dem Kinn zur Hintertür neben den Fässern.\n\n`Zeit: etwa die achte Stunde am Abend · die Streife steht vor der Tür`\n\n**Griffit, Radagast, Kaska, Gatts: Der graue Umschlag steckt noch unter dem Messer, und gleich klopft es. Was tut ihr?**",
+      "done": true
+    },
+    {
+      "kind": "players",
+      "id": "923fd28b-645a-4e92-847b-4bd3439d20d4",
+      "entries": [
+        {
+          "laneId": 2,
+          "label": "Radagast",
+          "text": "Ich möchte mit den magischen Worten die Steckbriefe verändern, so dass sie uns nicht erkennen."
+        },
+        {
+          "laneId": 3,
+          "label": "Kaska",
+          "text": "Als Nachteil möchte ich auch ein Brandmal wie Gatts und Distrust of Sorcery. Ihre Vorteile sollten gut repräsentieren, dass sie eine agile Kämpferin ist und sehr empathisch. Und eine Anführerin."
+        },
+        {
+          "laneId": 4,
+          "label": "Gatts",
+          "text": "Ich habe vergessen zu sagen, er hat noch eine mechanische Hand, die er bei der Kanone verwenden kann stattdessen.",
+          "rolls": [
+            {
+              "id": "186bcca9-b05e-435b-bacc-0391881c353a",
+              "laneId": 4,
+              "who": "Gatts",
+              "modifier": 0,
+              "at": "2026-12-05T18:39:51.232Z",
+              "kind": "task",
+              "label": "Task Roll",
+              "dice": [
+                2,
+                3
+              ],
+              "kept": [
+                2,
+                3
+              ],
+              "total": 5,
+              "text": "2d6 (2,3) = 5"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "picture",
+      "id": "19616f21-18a8-44e4-87bf-18ed29d5496b",
+      "url": "/pictures/heroes/Gatts.jpg?v=1796496280313",
+      "caption": "Gatts"
+    },
+    {
+      "kind": "gm",
+      "id": "ebb53bf5-c861-43ab-8426-56e31982d0ea",
+      "text": "**Gatts:** Eingetragen. Der Eisenarm endet in einer mechanischen Hand, und das Kanonenrohr liegt am Unterarm entlang. Du benutzt also entweder die Hand oder die Kanone. Die Eisenhand ist stark, aber grob: Der Strafwürfel für feine Arbeit bleibt. Das gemalte Porträt ist erneuert, mit Hand, Brandmal im Nacken und dem Schwert so groß wie du.\n\n**Kaska:** Eingetragen sind diese vier:\n- **Flaw: Dämonenbrandmal**, dasselbe Mal wie bei Gatts und mit denselben Folgen. Woher ihr beide es habt, dürft ihr euch ausdenken.\n- **Flaw: Distrust of Sorcery.** Du bekommst einen Strafwürfel, wenn du mit Magiern und Alchemisten zu tun hast. Dass zwei davon in deiner Bande sitzen, ist dein Problem.\n- **Boon: Born Athlete** für die agile Kämpferin. Das gibt einen Bonuswürfel beim Klettern, Springen, Schwingen und Abrollen.\n- **Boon: Detect Deception** für die Empathie. Das gibt einen Bonuswürfel, wenn du spüren willst, ob dich jemand anlügt.\n\nDie Anführerin hast du schon: Das ist **Inspire**. Wenn dir für einen der beiden neuen Boons ein anderer lieber ist, sag es.\n\n---\n\n## Der Ersoffene Hund\n\nRadagast beugt sich über den Steckbrief, murmelt in der Sprache der Sümpfe und spuckt auf das Pergament. Die Tinte beginnt zu kriechen wie Blutegel, und der halbe Schankraum sieht es. Ich nehme den Wurf vom Tisch (2,3) für diesen Zauber, weil er die einzige Probe in dieser Runde ist.\n\n`Radagast – Zauber, erste Stufe: 2d6 (2,3)=5 +2 mind +2 magician = 9 → knapp gelungen. Kosten 4 Arcane Power (offene Zauberei, Sichtlinie).`\n\nDie drei Gesichter zerfließen und setzen sich neu zusammen. Jetzt blickt ein dicker Glatzkopf mit Schnurrbart vom Blatt, daneben eine alte Frau mit Hakennase und ein bartloser Jüngling. Die Stinklinien sind auch weg. Der Zauber reicht so weit wie Radagasts Blick: Dieses eine Blatt ist verwandelt. Die Steckbriefe draußen an den Wänden und der in der Tasche des Sergeanten zeigen noch eure Gesichter.\n\nAm Nebentisch schlägt der Fischer ein Schutzzeichen und rückt seinen Stuhl weg. Jemand flüstert: \"Die Hexe.\"\n\nDann schlägt eine Faust dreimal gegen die Vordertür.\n\n<!-- voice: Sergeant, man -->\n**Sergeant:** \"Aufmachen, im Namen des Königs! Stadtwache!\" brüllt es von draußen.\n\nDer Wirt sieht euch an, dann die Hintertür neben den Fässern, dann langsam die Vordertür. Er geht so langsam zum Riegel, wie ein Mann nur gehen kann.\n\n`Zeit: etwa die achte Stunde am Abend · die Streife steht an der Vordertür`\n`Griffit: Lifeblood 10/10 · Hero Points 5/5 · Arcane Power 12/12`\n`Radagast: Lifeblood 11/11 · Hero Points 5/5 · Arcane Power 8/12`\n`Kaska: Lifeblood 11/11 · Hero Points 5/5`\n`Gatts: Lifeblood 16/16 · Hero Points 5/5`\n\n**Griffit, Kaska, Gatts: Der Riegel ist gleich offen, und der graue Umschlag steckt immer noch ungeöffnet unter dem Messer. Was tut ihr? Radagast: Du hast ein verwandeltes Blatt in der Hand. Was machst du damit?**",
+      "done": true
+    },
+    {
+      "kind": "players",
+      "id": "29d60360-0b2e-48b9-a914-2f10e0e7b1c8",
+      "entries": [
+        {
+          "laneId": 4,
+          "label": "Gatts",
+          "text": "Machen wir nochmal ein neues Bild und male es selbst."
+        }
+      ]
+    },
+    {
+      "kind": "picture",
+      "id": "3b88e7e1-6c3c-4d5d-87c4-56df60a309d4",
+      "url": "/pictures/2026-12-05/194621-drawing-gatts-von-valgard-eisenhand-armkanone-un.svg",
+      "caption": "Gatts von Valgard: Eisenhand, Armkanone und das Klumpenschwert"
+    },
+    {
+      "kind": "gm",
+      "id": "983ce540-5a71-47da-ba24-6ec1f3f937b2",
+      "text": "**Gatts:** Da ist er, von mir gezeichnet. Die Eisenhand hängt unten am rechten Arm, das Kanonenrohr liegt außen am Unterarm, und das Klumpenschwert reicht vom Boden bis über deinen Scheitel. Das Brandmal sitzt im Nacken und schaut seitlich am Hals hervor.\n\n---\n\nIm Ersoffenen Hund hat der Wirt die Hand am Riegel der Vordertür. Draußen schlägt die Faust ein zweites Mal gegen das Holz.\n\n`Zeit: etwa die achte Stunde am Abend · die Streife steht an der Vordertür`\n\n**Griffit, Kaska, Gatts: Der Riegel ist gleich offen, und der graue Umschlag steckt noch ungeöffnet unter dem Messer. Was tut ihr? Radagast: Was machst du mit dem verwandelten Steckbrief?**",
+      "done": true
+    },
+    {
+      "kind": "players",
+      "id": "4d289f3e-27df-4ad0-a025-ae04a4b3ff3f",
+      "entries": [
+        {
+          "laneId": 3,
+          "label": "Kaska",
+          "text": "Lass das Bild, das du gerade von Gatts gezeichnet hast, noch einmal von JetGPT zeichnen."
+        }
+      ]
+    },
+    {
+      "kind": "picture",
+      "id": "c63e30a8-46ee-4367-be67-cd8437da19f9",
+      "url": "/pictures/2026-12-05/194803-gatts-von-valgard-in-der-tu-r-des-ersoffenen-hun.jpg",
+      "caption": "Gatts von Valgard in der Tür des Ersoffenen Hundes"
+    },
+    {
+      "kind": "gm",
+      "id": "1cc1ebc7-d110-4356-a8cf-c77954550e10",
+      "text": "**Kaska:** Da ist dasselbe Bild noch einmal, diesmal vom Maler: Gatts in der Tür des Ersoffenen Hundes, mit Eisenhand, Armkanone und dem Schwert so groß wie er selbst.\n\n---\n\nDer Riegel der Vordertür knirscht. Der Wirt zieht ihn so langsam zurück, wie er kann, aber er zieht.\n\n`Zeit: etwa die achte Stunde am Abend · die Streife steht an der Vordertür`\n\n**Griffit, Kaska, Gatts: Der graue Umschlag steckt noch ungeöffnet unter dem Messer, und gleich steht die Wache im Raum. Was tut ihr? Radagast: Was machst du mit dem verwandelten Steckbrief?**",
+      "done": true
+    },
+    {
+      "kind": "players",
+      "id": "65b50912-2c0c-4b43-8b42-d3790d31ae9b",
+      "entries": [
+        {
+          "laneId": 0,
+          "label": "Everyone",
+          "text": "Mal uns ein Bild von der Szene mit allen Charakteren gut sichtbar."
+        }
+      ]
+    },
+    {
+      "kind": "notice",
+      "id": "bf9ff998-6e47-42c9-83be-607d6dd68246",
+      "level": "info",
+      "text": "ChatGPT is painting this one. It takes a minute or two."
+    },
+    {
+      "kind": "picture",
+      "id": "94ee058d-040a-4a78-a3c5-e20638855fdb",
+      "url": "/pictures/2026-12-05/194943-der-ecktisch-im-ersoffenen-hund-kurz-bevor-die-w.png",
+      "caption": "Der Ecktisch im Ersoffenen Hund, kurz bevor die Wache hereinkommt"
+    },
+    {
+      "kind": "gm",
+      "id": "d1a2a6e7-2b3c-4124-82d6-bc0bb101470a",
+      "text": "Das Bild ist gemalt, und die Szene läuft weiter: Ihr vier am Ecktisch, das Messer mit dem grauen Umschlag in der Mitte, der Steckbrief daneben und Gatts wie ein Schrank neben dem Tisch.\n\n---\n\nDer Riegel schnappt zurück, und die Vordertür schwingt auf. Kalte Abendluft und Fackelrauch ziehen herein. Im Türrahmen steht ein Sergeant mit Blechhaube und kurzem Schwert, hinter ihm fünf Wachleute mit Knüppeln. In der linken Hand hält er ein zusammengerolltes Pergament.\n\n**Sergeant:** \"Keiner rührt sich! Wir suchen drei Leute. Jeder zeigt mir jetzt sein Gesicht,\" sagt er und rollt das Blatt auf.\n\nNoch schaut er auf sein Pergament und nicht auf euren Ecktisch. Der Fischer am Nebentisch holt schon Luft.\n\n`Zeit: etwa die achte Stunde am Abend · ein Sergeant und fünf Wachleute stehen in der Vordertür`\n`Griffit: Lifeblood 10/10 · Hero Points 5/5 · Arcane Power 12/12`\n`Radagast: Lifeblood 11/11 · Hero Points 5/5 · Arcane Power 8/12`\n`Kaska: Lifeblood 11/11 · Hero Points 5/5`\n`Gatts: Lifeblood 16/16 · Hero Points 5/5`\n\n**Griffit, Radagast, Kaska, Gatts: Der Sergeant hebt gleich den Kopf, der Fischer will reden, und der graue Umschlag steckt noch ungeöffnet unter dem Messer. Was tut ihr?**",
+      "done": true
+    },
+    {
+      "kind": "players",
+      "id": "db0b6f9f-83af-4a37-a05e-47a8a72b2f71",
+      "entries": [
+        {
+          "laneId": 1,
+          "label": "Griffit",
+          "text": "Während der Sergeant abgelenkt ist, tausche ich heimlich die beiden Pergamente aus. Damit der Sergeant das Pargament hat, das Radagast mit Magie geändert hat."
+        },
+        {
+          "laneId": 3,
+          "label": "Kaska",
+          "text": "Ich halte den Kopf vom Sargent, damit er nicht nach oben schauen kann."
+        }
+      ]
+    },
+    {
+      "kind": "roll",
+      "id": "b53550ce-8147-4102-8568-fab6296e3a91",
+      "roll": {
+        "id": "05c4f4a8-cc84-423a-846c-23d755d0dcab",
+        "laneId": null,
+        "who": "GM",
+        "kind": "gm",
+        "label": "Kaska packt den Kopf des Sergeanten (Strength + Melee − Defence)",
+        "dice": [
+          2,
+          5
+        ],
+        "kept": [
+          2,
+          5
+        ],
+        "modifier": 2,
+        "total": 9,
+        "text": "2d6 (2,5) = 7 +2 = 9",
+        "at": "2026-12-05T18:52:57.498Z"
+      }
+    },
+    {
+      "kind": "roll",
+      "id": "2c4c9c97-adf5-4d23-916a-56180f005232",
+      "roll": {
+        "id": "d081e545-c4d7-42b4-99fa-1a5b59bea2f2",
+        "laneId": null,
+        "who": "GM",
+        "kind": "gm",
+        "label": "Griffit vertauscht die Pergamente (Agility + Thief, Schwierigkeit folgt)",
+        "dice": [
+          2,
+          6
+        ],
+        "kept": [
+          2,
+          6
+        ],
+        "modifier": 0,
+        "total": 8,
+        "text": "2d6 (2,6) = 8",
+        "at": "2026-12-05T18:52:58.387Z"
+      }
+    },
+    {
+      "kind": "roll",
+      "id": "ddec66b9-59c9-42ba-819e-fffa39d09944",
+      "roll": {
+        "id": "0df1cf70-b89e-4672-91b5-66eaa7eb2845",
+        "laneId": null,
+        "who": "GM",
+        "kind": "gm",
+        "label": "Priority Griffit (Mind 1 + Initiative 1)",
+        "dice": [
+          3,
+          3
+        ],
+        "kept": [
+          3,
+          3
+        ],
+        "modifier": 2,
+        "total": 8,
+        "text": "2d6 (3,3) = 6 +2 = 8",
+        "at": "2026-12-05T18:53:05.792Z"
+      }
+    },
+    {
+      "kind": "roll",
+      "id": "f68989af-7f58-4c25-a36d-a691c98fcec8",
+      "roll": {
+        "id": "db4d8093-5205-42f5-8cb0-0ae8279094ee",
+        "laneId": null,
+        "who": "GM",
+        "kind": "gm",
+        "label": "Priority Radagast (Mind 2 + Initiative 0)",
+        "dice": [
+          2,
+          2
+        ],
+        "kept": [
+          2,
+          2
+        ],
+        "modifier": 2,
+        "total": 6,
+        "text": "2d6 (2,2) = 4 +2 = 6",
+        "at": "2026-12-05T18:53:06.831Z"
+      }
+    },
+    {
+      "kind": "roll",
+      "id": "78d21b2c-928b-404b-8c1c-39aae3f5473f",
+      "roll": {
+        "id": "cd0cb1ae-548e-4bbe-b63d-fd20e3cd7941",
+        "laneId": null,
+        "who": "GM",
+        "kind": "gm",
+        "label": "Priority Kaska (Mind 0 + Initiative 1)",
+        "dice": [
+          4,
+          2
+        ],
+        "kept": [
+          4,
+          2
+        ],
+        "modifier": 1,
+        "total": 7,
+        "text": "2d6 (4,2) = 6 +1 = 7",
+        "at": "2026-12-05T18:53:07.888Z"
+      }
+    },
+    {
+      "kind": "roll",
+      "id": "583adfb9-cd34-4c64-9d7e-bd66ad7a60bc",
+      "roll": {
+        "id": "4a4bd282-7910-419b-b161-4a238fb696f5",
+        "laneId": null,
+        "who": "GM",
+        "kind": "gm",
+        "label": "Priority Gatts (Mind 0 + Initiative 0)",
+        "dice": [
+          4,
+          5
+        ],
+        "kept": [
+          4,
+          5
+        ],
+        "modifier": 0,
+        "total": 9,
+        "text": "2d6 (4,5) = 9",
+        "at": "2026-12-05T18:53:08.635Z"
+      }
+    },
+    {
+      "kind": "picture",
+      "id": "f1ab31ac-f493-4b27-832c-85625dd82ba0",
+      "url": "/pictures/2026-12-05/195328-map-der-ersoffene-hund-schankraum.svg?v=1796497510458",
+      "caption": "Der Ersoffene Hund, Schankraum"
+    },
+    {
+      "kind": "gm",
+      "id": "9bf8e1ad-924d-4d4a-a050-b0f3012e5e4f",
+      "text": "Kaska ist mit drei Schritten an der Tür. Bevor der Sergeant den Blick vom Pergament heben kann, hat sie ihn von hinten gepackt, eine Hand im Nacken, eine an der Blechhaube, und drückt ihm das Kinn auf die Brust. Er starrt jetzt auf seine eigenen Stiefel.\n\n`Kaska – Kopf packen: 2d6 (2,5)=7 +1 strength +2 melee −1 defence = 9 → gelungen. Der Sergeant ist in ihrem Griff.`\n\n**Sergeant:** \"Was zum… Loslassen! Das ist ein Angriff auf die Wache des Königs!\" keucht er in seinen Kragen.\n\nGriffit gleitet daneben, das verwandelte Blatt im Ärmel, und greift nach dem Steckbrief in der Faust des Sergeanten. Der Mann hält aber fest, wie nur einer festhält, dem gerade der Kopf verdreht wird. Das Pergament reißt ein Stück ein, und eine Hand schließt sich um Griffits Handgelenk. Sie gehört dem ersten Wachmann, der sich durch die Tür gedrängt hat. Er schaut Griffit ins Gesicht, dann auf das halb entrollte Blatt.\n\n`Griffit – Pergamente vertauschen: 2d6 (2,6)=8 +1 agility +0 thief −1 schwierig (Gerangel, feste Faust) = 8 → knapp misslungen.`\n\n<!-- voice: Wachmann, man, young -->\n**Wachmann:** \"Der da! Das lange helle Haar! Das ist der Kartenmörder!\" schreit er.\n\nDer Fischer am Nebentisch zeigt auf den Ecktisch und brüllt: \"Und da hinten sitzt die Hexe!\" Knüppel kommen hoch. Der Wirt duckt sich hinter ein Fass. Die Karte zeigt, wo jeder steht.\n\n**Der Kampf beginnt.** Die Reihenfolge habe ich gewürfelt:\n\n`Priority – Gatts: 2d6 (4,5)=9 → Erfolg, handelt vor der Wache.`\n`Priority – Griffit: 2d6 (3,3)=6 +2 = 8 → misslungen. Radagast: 2d6 (2,2)=4 +2 = 6 → misslungen. Kaska: 2d6 (4,2)=6 +1 = 7 → misslungen.`\n\n`Runde 1 · Reihenfolge: Gatts → Sergeant → Radagast → Griffit → Kaska → Wachleute`\n`Griffit: Lifeblood 10/10 · Hero Points 5/5 · Arcane Power 12/12 · ein Wachmann hält sein Handgelenk`\n`Radagast: Lifeblood 11/11 · Hero Points 5/5 · Arcane Power 8/12`\n`Kaska: Lifeblood 11/11 · Hero Points 5/5 · hält den Sergeanten`\n`Gatts: Lifeblood 16/16 · Hero Points 5/5`\n`Gegner: Sergeant (Lifeblood 7, in Kaskas Griff) · 5 Wachleute · die Hintertür bei den Fässern ist frei`\n\nGriffit, du kannst einen Hero Point ausgeben und den Tauschversuch neu würfeln, wenn du willst.\n\n**Gatts: Du bist als Erster dran. Du stehst am Ecktisch, zwölf Schritte von der Tür, neben dem ungeöffneten Umschlag. Was tust du?**",
+      "done": true
+    },
+    {
+      "kind": "players",
+      "id": "bd6a7e62-c269-4fc6-b01d-4b0151484370",
+      "entries": [
+        {
+          "laneId": 1,
+          "label": "Griffit",
+          "text": "Ich benutze... Ich benutze mein Raffier für einen Angriff."
+        },
+        {
+          "laneId": 2,
+          "label": "Radagast",
+          "text": "Ich schieße mit meinem Pfeil und Buh."
+        },
+        {
+          "laneId": 3,
+          "label": "Kaska",
+          "text": "Ich gebe einen Heldenpunkt aus, um den Sergeant das Genick zu brechen."
+        },
+        {
+          "laneId": 4,
+          "label": "Gatts",
+          "text": "Ich laufe auf die Wachen zu und lasse mein Schwert auf beide runter regnen."
+        }
+      ]
+    },
+    {
+      "kind": "roll",
+      "id": "de14439f-a34c-4004-b78b-549b4c6e4432",
+      "roll": {
+        "id": "f51233e0-951a-447d-9207-f75fb36757a6",
+        "laneId": null,
+        "who": "GM",
+        "kind": "gm",
+        "label": "Gatts stürmt vor: Klumpenschwert auf die Wachleute (Bonuswürfel)",
+        "dice": [
+          6,
+          2,
+          4
+        ],
+        "kept": [
+          4,
+          6
+        ],
+        "modifier": 3,
+        "total": 13,
+        "text": "3d6 (6,2,4) keep highest 2 = 10 +3 = 13",
+        "at": "2026-12-05T18:57:03.677Z"
+      }
+    },
+    {
+      "kind": "roll",
+      "id": "75049dd3-e55c-4daf-ab09-adc10bcb3a82",
+      "roll": {
+        "id": "de7d1f64-f092-4f7f-84ed-69eb815016d6",
+        "laneId": null,
+        "who": "GM",
+        "kind": "gm",
+        "label": "Sergeant will sich aus Kaskas Griff reißen",
+        "dice": [
+          1,
+          2
+        ],
+        "kept": [
+          1,
+          2
+        ],
+        "modifier": 1,
+        "total": 4,
+        "text": "2d6 (1,2) = 3 +1 = 4",
+        "at": "2026-12-05T18:57:04.763Z"
+      }
+    },
+    {
+      "kind": "roll",
+      "id": "9b6c65dc-4e9b-4362-91b8-1f6b147570f4",
+      "roll": {
+        "id": "c5f066df-9f5b-4893-9085-c9a1d622aa7f",
+        "laneId": null,
+        "who": "GM",
+        "kind": "gm",
+        "label": "Radagast schießt auf einen Wachmann (Agility 2 + Ranged 3 + 1 nah)",
+        "dice": [
+          1,
+          4
+        ],
+        "kept": [
+          1,
+          4
+        ],
+        "modifier": 6,
+        "total": 11,
+        "text": "2d6 (1,4) = 5 +6 = 11",
+        "at": "2026-12-05T18:57:05.936Z"
+      }
+    },
+    {
+      "kind": "roll",
+      "id": "3df296e6-27ab-40a7-aa16-6e2b389858e4",
+      "roll": {
+        "id": "47d82ea4-1405-4b29-a902-df6ded8cc930",
+        "laneId": null,
+        "who": "GM",
+        "kind": "gm",
+        "label": "Griffit sticht mit dem Rapier nach einem Wachmann",
+        "dice": [
+          1,
+          4
+        ],
+        "kept": [
+          1,
+          4
+        ],
+        "modifier": 3,
+        "total": 8,
+        "text": "2d6 (1,4) = 5 +3 = 8",
+        "at": "2026-12-05T18:57:06.973Z"
+      }
+    },
+    {
+      "kind": "roll",
+      "id": "0e1e105c-fd79-4dd0-978d-29eb1bc9dd0d",
+      "roll": {
+        "id": "0e8111b5-fae5-4706-9fa0-c1e27e6aa344",
+        "laneId": null,
+        "who": "GM",
+        "kind": "gm",
+        "label": "Kaska will dem Sergeanten das Genick brechen (Modifikator je nach Griff)",
+        "dice": [
+          6,
+          5
+        ],
+        "kept": [
+          6,
+          5
+        ],
+        "modifier": 0,
+        "total": 11,
+        "text": "2d6 (6,5) = 11",
+        "at": "2026-12-05T18:57:08.028Z"
+      }
+    },
+    {
+      "kind": "roll",
+      "id": "4e507275-19e1-4da1-b838-31e40c8367a6",
+      "roll": {
+        "id": "d50ae34d-358d-4a10-85f8-8d6f4e1370d9",
+        "laneId": null,
+        "who": "GM",
+        "kind": "gm",
+        "label": "Kaska, Schaden mit bloßen Händen (d3)",
+        "dice": [
+          3
+        ],
+        "kept": [
+          3
+        ],
+        "modifier": 0,
+        "total": 3,
+        "text": "1d3 (3) = 3",
+        "at": "2026-12-05T18:57:08.727Z"
+      }
+    },
+    {
+      "kind": "gm",
+      "id": "a02246f6-692e-4e5c-a80a-a0679a92b580",
+      "text": "## Runde 1\n\nGatts stößt den Ecktisch beiseite und kommt durch den Schankraum wie ein Rammbock in Schwarz. Bänke kippen. Das Klumpenschwert fährt herunter und trifft den Wachmann, der Griffits Handgelenk hält. Vom Mann bleibt ein Knüppel übrig, der über die Dielen rollt, und Griffit ist frei.\n\n`Gatts – Angriff: 3d6 (6,2,4), die zwei höchsten = 10 +0 agility +3 melee = 13 → Treffer. Ein Wachmann fällt.`\n\nDer Sergeant strampelt, tritt nach hinten und bekommt den Kopf keinen Fingerbreit hoch.\n\n`Sergeant – losreißen: 2d6 (1,2)=3 +1 = 4 → misslungen.`\n\nVom Ecktisch surrt eine Sehne. Radagasts Pfeil fliegt zwischen Gatts' Arm und Kaskas Schulter hindurch und nagelt den Wachmann in der Tür an den Rahmen.\n\n`Radagast – Angriff: 2d6 (1,4)=5 +2 agility +3 ranged +1 nahe Distanz = 11 → Treffer. Ein Wachmann fällt.`\n\nGriffit reißt das Rapier heraus und sticht nach dem nächsten Mann in der Tür. Die Klinge kratzt nur über Blech.\n\n`Griffit – Angriff: 2d6 (1,4)=5 +1 agility +2 melee = 8 → knapp daneben.`\n\nKaska fasst nach. Eine Hand liegt unter dem Kinn, die andere am Hinterkopf, und sie dreht mit ihrem ganzen Gewicht. Es knackt wie ein trockener Ast. Der Sergeant hört mitten im Fluch auf und sackt durch ihre Arme auf die Schwelle. Sein Steckbrief flattert auf die Dielen.\n\n`Kaska – Genick brechen: 2d6 (6,5)=11 +1 strength +2 melee −1 defence +1 fester Griff = 14 → Treffer. Hero Point: Mighty Success, Crushing Blow. Schaden d3 (3) +6 = 9 → der Sergeant ist tot.`\n\nDie drei übrigen Wachleute sehen ihren Sergeanten fallen und einen Riesen mit einer Stahlplatte in der Tür stehen. Sie stolpern rückwärts in die Gasse. Einer reißt eine Messingpfeife vom Hals und bläst hinein. Der Ton ist schrill und lang, und aus zwei Richtungen antworten andere Pfeifen.\n\n<!-- voice: Wachmann mit Pfeife, man -->\n**Wachmann mit Pfeife:** \"Hierher! Zum Ersoffenen Hund! Sie sind alle hier!\" schreit er.\n\nGatts, ein Hinweis für das nächste Mal: Mit einem Hero Point machst du aus einem Treffer einen Mighty Success. Gegen solches Fußvolk fällt dann pro Schadenspunkt ein Mann.\n\n`Runde 2 · Reihenfolge: Gatts → Radagast → Griffit → Kaska → Wachleute`\n`Griffit: Lifeblood 10/10 · Hero Points 5/5 · Arcane Power 12/12`\n`Radagast: Lifeblood 11/11 · Hero Points 5/5 · Arcane Power 8/12`\n`Kaska: Lifeblood 11/11 · Hero Points 4/5`\n`Gatts: Lifeblood 16/16 · Hero Points 5/5`\n`Gegner: 3 Wachleute in der Gasse, auf dem Rückzug · Verstärkung ist unterwegs · die Hintertür ist frei`\n\n**Gatts, Griffit, Kaska: Ihr steht an der Vordertür über einem toten Sergeanten, drei Wachleute pfeifen die halbe Unterstadt zusammen. Radagast: Du bist noch am Ecktisch, und neben dir steckt der ungeöffnete graue Umschlag unter dem Messer. Was tut ihr?**",
+      "done": true
+    },
+    {
+      "kind": "players",
+      "id": "03588c26-dff8-4a84-8420-16eca68145c4",
+      "entries": [
+        {
+          "laneId": 1,
+          "label": "Griffit",
+          "text": "I love you. Ich nehme den Mund. Ich nehme den Umschlag und werfe ihn ins offene Kaminfeuer. Und ich sage extra cool, dafür haben wir gerade keine Zeit."
+        },
+        {
+          "laneId": 2,
+          "label": "Radagast",
+          "text": "Thank you, dude."
+        },
+        {
+          "laneId": 3,
+          "label": "Kaska",
+          "text": "Ich schaue Griffit an und sage auch, I love you. Ich nehme auch seinen Mund."
+        },
+        {
+          "laneId": 4,
+          "label": "Gatts",
+          "text": "Ich verbarrikadiere die Tür."
+        }
+      ]
+    },
+    {
+      "kind": "gm",
+      "id": "db0a359b-dde1-4c76-861d-8f18ac35f79f",
+      "text": "## Runde 2\n\nGatts schiebt den toten Sergeanten mit dem Stiefel über die Schwelle in die Gasse und wirft die Tür zu. Er legt den Riegel vor, kippt den nächsten Tisch davor und stellt eine Bank quer. Bei seiner Kraft braucht das keinen Wurf. Von draußen kracht ein Knüppel gegen das Holz, und die Tür gibt keinen Fingerbreit nach.\n\nGriffit ist mit vier Schritten zurück am Ecktisch. Er zieht den grauen Umschlag unter dem Messer hervor, ohne das Daumensiegel auch nur anzusehen, und schnippt ihn in den offenen Kamin.\n\nDas Wachs zischt und läuft grau über die Scheite. Das Papier rollt sich ein, wird braun, dann schwarz. Was auch immer darin geschrieben stand, liest jetzt niemand mehr.\n\nEtwas im Umschlag brennt aber nicht. Zwischen den Flammen liegt eine dünne Schnur aus Stahldraht mit kleinen Perlen daran und glüht langsam rot. Es ist ein Rosenkranz aus Draht. Kaska, du hast so einen schon einmal gesehen, um das Handgelenk einer frommen Frau mit einer goldenen Ebermaske.\n\nWas Kaska danach mit Griffit am Kamin tut, übersieht der Schankraum höflich. Der Fischer schaut an die Decke.\n\nDraußen wird es lauter. Mehr genagelte Stiefel kommen, mehr Pfeifen, und eine neue Stimme gibt Befehle:\n\n<!-- voice: Hauptmann der Streife, man, old -->\n**Hauptmann der Streife:** \"Vier Mann bleiben vorn! Der Rest mit mir nach hinten, in den Hof! Keiner kommt da lebend raus, außer in Ketten!\" ruft er.\n\nDer Wirt kriecht hinter seinem Fass hervor und sieht auf die Barrikade, die Blutspur und den Kamin.\n\n**Wirt:** \"Der Hof hinter der Hintertür hat nur einen Ausgang, und zu dem laufen sie gerade. Unter der Theke ist die Luke zum Bierkeller. Der Keller hat ein Loch zum alten Kanal. Ich habe euch nie gesehen,\" flüstert er.\n\n`Der Kampf ruht · die Vordertür ist verbarrikadiert · die Wache umstellt das Haus`\n`Griffit: Lifeblood 10/10 · Hero Points 5/5 · Arcane Power 12/12`\n`Radagast: Lifeblood 11/11 · Hero Points 5/5 · Arcane Power 8/12`\n`Kaska: Lifeblood 11/11 · Hero Points 4/5`\n`Gatts: Lifeblood 16/16 · Hero Points 5/5`\n\n**Kaska: Im Kamin glüht ein Rosenkranz aus Draht, den du kennst. Griffit, Radagast, Gatts: Die Wache läuft um das Haus herum, und ihr habt nur noch wenige Atemzüge. Was tut ihr?**",
+      "done": true
+    },
+    {
+      "kind": "players",
+      "id": "ca357227-8b1e-4858-b12a-451707e28405",
+      "entries": [
+        {
+          "laneId": 1,
+          "label": "Griffit",
+          "text": "Ich rufe laut, Zeit für ein Kanalabenteuer. Dieser Kanal ist extra groß und lang, ich sehe es schon. Wahrscheinlich gibt es da unten ganze Zivilisationen, haha."
+        },
+        {
+          "laneId": 2,
+          "label": "Radagast",
+          "text": "Секе охвейт."
+        },
+        {
+          "laneId": 3,
+          "label": "Kaska",
+          "text": "Ich komme mit."
+        },
+        {
+          "laneId": 4,
+          "label": "Gatts",
+          "text": "Ich klopfe den Wirt auf die Schulter und sage ihm Thanks Bro und dann gehe ich in den Keller."
+        }
+      ]
+    },
+    {
+      "kind": "notice",
+      "id": "34e4f272-ef6b-4ed3-8d3b-7480fc5b7ed9",
+      "level": "info",
+      "text": "ChatGPT is painting this one. It takes a minute or two."
+    },
+    {
+      "kind": "picture",
+      "id": "c2ad84d0-7af3-478f-9d1f-42ca88a0f867",
+      "url": "/pictures/2026-12-05/200528-der-alte-kanal-unter-der-unterstadt-von-satarla.png",
+      "caption": "Der alte Kanal unter der Unterstadt von Satarla"
+    },
+    {
+      "kind": "gm",
+      "id": "ea1a086e-9bac-43ee-8f5d-fffd34350ce7",
+      "text": "Das Bild vom Kanal ist fertig, und es geht hinunter.\n\n## Unter dem Ersoffenen Hund\n\nGatts' Eisenhand landet auf der Schulter des Wirts, und der Mann geht dabei leicht in die Knie. Dann zieht der Wirt hinter der Theke eine Falltür auf. Darunter führt eine Leiter in den Geruch von altem Bier und nassem Stein.\n\nGriffit ruft sein Kanalabenteuer in den Schankraum, so laut, dass es der Fischer bestimmt nicht vergisst. Er steigt als Erster hinab, Kaska folgt, und Gatts kommt als Dritter. Unter ihm biegt sich jede Sprosse, und das Klumpenschwert passt nur schräg durch die Luke.\n\nOben kracht es an der Hintertür. Stiefel poltern in den Hof.\n\nDer Bierkeller ist niedrig und voller Fässer. In der hinteren Wand klafft ein Loch, wo vor langer Zeit die Ziegel herausgebrochen sind. Dahinter öffnet sich ein Gewölbe, das viel zu groß ist für das, was über ihm steht. Es ist ein alter Kanal mit schwarzem Wasser, breit wie eine Straße, unter einer hohen Ziegeldecke. An einer Seite läuft ein schmaler Steinsteg entlang, daran liegt ein halb versunkenes Ruderboot. Grüner Schleim schimmert an den Wänden, und der Tunnel verliert sich nach beiden Seiten im Dunkeln.\n\nGriffit, dein Scherz liegt näher an der Wahrheit, als dir lieb sein kann. Satarla ist alt, und auf diesen Steinen hat schon einmal eine andere Stadt gestanden. Irgendwo weit links tropft es. Von rechts kommt ein leiser Luftzug, der nach Rauch und Badeöl riecht.\n\n`Zeit: kurz nach der achten Stunde am Abend · die Wache durchsucht gleich den Schankraum`\n`Griffit: Lifeblood 10/10 · Hero Points 5/5 · Arcane Power 12/12`\n`Radagast: Lifeblood 11/11 · Hero Points 5/5 · Arcane Power 8/12`\n`Kaska: Lifeblood 11/11 · Hero Points 4/5`\n`Gatts: Lifeblood 16/16 · Hero Points 5/5`\n\n**Radagast: Dich habe ich nicht verstanden. Du stehst als Letzter oben an der Luke, im Kamin glüht noch der Drahtrosenkranz, und die Hintertür splittert. Tust du noch etwas, bevor du hinabsteigst? Griffit, Kaska, Gatts: Ihr steht am Loch zum Kanal. Geht ihr nach links, nach rechts oder ins Boot?**",
+      "done": true
+    },
+    {
+      "kind": "players",
+      "id": "4502320a-aff6-4bf3-9774-d878c06c2cf4",
+      "entries": [
+        {
+          "laneId": 0,
+          "label": "Everyone",
+          "text": "Wir gehen alle ins Boot."
+        },
+        {
+          "laneId": 2,
+          "label": "Radagast",
+          "text": "Ich steige ins Boot."
+        }
+      ]
+    },
+    {
+      "kind": "roll",
+      "id": "a6fe29a0-a0c7-4dc2-89aa-03356a83b12f",
+      "roll": {
+        "id": "895c3b07-2853-41ef-a531-bd94c66b958e",
+        "laneId": null,
+        "who": "GM",
+        "kind": "gm",
+        "label": "Gatts steigt in Rüstung ins morsche Boot (Agility 0, schwierig)",
+        "dice": [
+          1,
+          5
+        ],
+        "kept": [
+          1,
+          5
+        ],
+        "modifier": -1,
+        "total": 5,
+        "text": "2d6 (1,5) = 6 -1 = 5",
+        "at": "2026-12-05T19:09:05.746Z"
+      }
+    },
+    {
+      "kind": "notice",
+      "id": "d13365b1-290b-41d5-acb8-a97d7ee2fc6d",
+      "level": "info",
+      "text": "ChatGPT is painting this one. It takes a minute or two."
+    },
+    {
+      "kind": "picture",
+      "id": "47c17ad5-883a-44ef-9bd8-293340602c45",
+      "url": "/pictures/2026-12-05/200911-ein-bischof-mit-laterne-am-alten-kanal.png",
+      "caption": "Ein Bischof mit Laterne am alten Kanal"
+    },
+    {
+      "kind": "gm",
+      "id": "36f79a2d-d56a-4400-804f-28d782752671",
+      "text": "Das Bild ist gemalt, und ihr sitzt im Boot.\n\n## Im alten Kanal\n\nRadagast lässt den Kamin Kamin sein und klettert als Letzter durch die Luke. Über ihm schiebt der Wirt ein Fass auf die Falltür. Der glühende Rosenkranz aus Draht bleibt im Feuer zurück.\n\nGriffit, Kaska und Radagast steigen in das Ruderboot, und es hält, auch wenn es schmatzt. Dann setzt Gatts einen Stiefel hinein, mit Rüstung, Eisenarm und einem Schwert vom Gewicht eines Ambosses.\n\n`Gatts – vorsichtig einsteigen: 2d6 (1,5)=6 +0 agility −1 schwierig = 5 → misslungen.`\n\nEs knirscht, und Gatts steht bis zum Knie im Kanal, mit dem Fuß durch den Bootsboden. Das Boot sinkt bis zum Rand ein, aber nicht tiefer. Ihr sitzt jetzt alle vier bis zur Hüfte in schwarzem, kaltem Wasser in einem Kahn, der eher treibt als schwimmt. Ruder gibt es keine. Solange ihr darin sitzt, bekommt ihr einen Strafwürfel auf alles Flinke und Leise.\n\nDie Strömung nimmt euch trotzdem mit, langsam und nach rechts, dem Luftzug entgegen. Hinter euch poltern gedämpft Stiefel über die Dielen des Ersoffenen Hundes, dann verschluckt das Gewölbe auch das. Ratten laufen neben euch auf dem Steg mit. Radagasts Frettchen sieht ihnen hungrig nach.\n\nNach einer Weile wird der Geruch stärker: kalter Rauch, verbranntes Holz und darunter süßes Badeöl. Voraus schwimmt ein gelber Lichtpunkt auf dem Wasser. Auf einem steinernen Anleger unter einem rußschwarzen Torbogen steht ein dicker Mann im Bischofsornat und hält eine Laterne hoch. Als er den Kopf dreht, klirrt es in seiner hohen Mitra.\n\nGriffit, Radagast, Kaska: Dieses Klirren kennt ihr. So klang der \"Bischof\", der auf dem Maskenball in der Hecke stand.\n\n<!-- voice: Bischof, man, old -->\n**Bischof:** \"Bei allen zwanzig Göttern. Ihr kommt vier Stunden zu früh, ihr kommt im Sitzen, und einer von euch ist ein Schrank. Hat eigentlich einer von euch den Brief gelesen?\" fragt er und leuchtet euch ins Gesicht.\n\n`Zeit: etwa halb neun am Abend · das Boot treibt auf den Anleger zu`\n`Griffit: Lifeblood 10/10 · Hero Points 5/5 · Arcane Power 12/12`\n`Radagast: Lifeblood 11/11 · Hero Points 5/5 · Arcane Power 8/12`\n`Kaska: Lifeblood 11/11 · Hero Points 4/5`\n`Gatts: Lifeblood 16/16 · Hero Points 5/5`\n\n**Griffit: Der Bischof schaut vor allem dich an, und der Brief ist Asche. Was antwortest du? Kaska, Radagast, Gatts: Das Boot stößt gleich an den Anleger. Was tut ihr?**",
+      "done": true
+    },
+    {
+      "kind": "players",
+      "id": "0c199651-09b7-490c-a88f-1eaadde811df",
+      "entries": [
+        {
+          "laneId": 0,
+          "label": "Everyone",
+          "text": "Wir dachten, das Boot ist kaputt. Wir sind gleich mit dem Boot weitergefahren. Wie sind wir mit dem Hochweiler gefahren?"
+        },
+        {
+          "laneId": 3,
+          "label": "Kaska",
+          "text": "Gatts ist kein Schrank, er ist ein Mensch."
+        }
+      ]
+    },
+    {
+      "kind": "gm",
+      "id": "e98a7893-7ff7-4282-b9d8-c24efbd1128d",
+      "text": "**Zum Boot:** Es ist kaputt, aber es geht nicht unter. Der Kahn ist morsch, hat jetzt ein Loch im Boden und ist bis zum Rand vollgelaufen. Nasses Holz schwimmt trotzdem. Ihr sitzt also bis zur Hüfte im Wasser auf einem treibenden Wrack. Gefahren seid ihr nicht: Die Strömung hat euch mitgenommen, langsam und immer nach rechts, bis zu diesem Anleger.\n\n---\n\nDer Kahn stößt dumpf gegen den Stein. Der Bischof senkt die Laterne und mustert Gatts von der Eisenhand bis zum Scheitel, dann das Schwert, dann wieder Gatts.\n\n**Bischof:** \"Ein Mensch. Verzeihung. Ich habe in meinem Leben viele Menschen gesehen, Bergtochter, aber noch keinen, durch den ein Boot sinkt, wenn er nur einen Fuß hineinsetzt,\" sagt er zu Kaska und schlägt ein müdes Segenszeichen in Gatts' Richtung.\n\nIn der Mitra klirrt es wieder. Er hält sie mit einer Hand fest, als wäre ihm das Geräusch peinlich.\n\n**Bischof:** \"Also keiner hat ihn gelesen. Dann sage ich es so kurz, wie es im Brief stand: Die Klinge, die ihr für euer Gold auf den Wesir angesetzt habt, ist gefasst. Und sie hat eure Namen gesagt. Den Rest erzählt euch jemand, der besser sitzt als ich. Kommt herauf und tropft nicht auf die Stufen,\" sagt er.\n\nEr tritt zur Seite. Hinter ihm führt eine Treppe durch den rußschwarzen Torbogen nach oben, und von dort kommen Kerzenschein, der Geruch von kaltem Rauch und Badeöl und das Murmeln mehrerer alter Stimmen. Griffit und Radagast kennen die verkohlten Kacheln mit dem schwarzen Aal: Über euch liegt, was vom Badehaus \"Zum Vergoldeten Aal\" übrig ist.\n\n`Zeit: etwa halb neun am Abend · am Anleger unter dem Vergoldeten Aal`\n`Griffit: Lifeblood 10/10 · Hero Points 5/5 · Arcane Power 12/12`\n`Radagast: Lifeblood 11/11 · Hero Points 5/5 · Arcane Power 8/12`\n`Kaska: Lifeblood 11/11 · Hero Points 4/5`\n`Gatts: Lifeblood 16/16 · Hero Points 5/5`\n\n**Griffit, Radagast, Kaska, Gatts: Der Bischof wartet mit der Laterne an der Treppe. Geht ihr mit ihm hinauf, oder wollt ihr vorher noch etwas von ihm wissen?**",
+      "done": true
+    },
+    {
+      "kind": "players",
+      "id": "6d7d6a3b-62a6-437d-bb88-a54afdfd7da2",
+      "entries": [
+        {
+          "laneId": 0,
+          "label": "Everyone",
+          "text": "Wir sagen, wir haben keine Zeit, wir müssen die Stadt verlassen. Wir suchen einen Weg, Fragen machen einen Weg, gute Kanalisation raus."
+        }
+      ]
+    },
+    {
+      "kind": "gm",
+      "id": "0414dadd-649d-42dd-b7ca-0d537bcae6a1",
+      "text": "Der Bischof lässt die Laterne sinken und sieht euch der Reihe nach an, wie ein Mann, der schon viele dumme Pläne gehört hat und diesen einordnet.\n\n**Bischof:** \"Raus aus der Stadt. Sicher. Der Kanal führt dorthin: immer mit der Strömung, eine Stunde in diesem Sarg da, bis zum Wassertor am Hafen. Dort hängt ein Eisengitter, armdick, und den Schlüssel hat die Hafenwache. Heute Nacht stehen dort doppelt so viele wie sonst, euretwegen. Das ist der Weg. Ich lüge euch nicht an, ich habe schließlich euer Geld genommen,\" sagt er.\n\nEr klopft sich verlegen an die Mitra. Es klirrt.\n\n**Bischof:** \"Ja, das war ich, der Mann mit der Kapuze. Und die Klinge, die wir für euch geschickt haben, war Schwester Velvet. Sie kam bis ins Schlafgemach des Wesirs. Morgen zur Mittagsstunde wirft er sie in der Arena dem Tier vor, vor dem König und der ganzen Stadt,\" sagt er leiser.\n\nKaska, das ist die Frau mit dem Drahtrosenkranz, die dir auf dem Ball die Wahrheit über den Saal gesagt hat.\n\n**Bischof:** \"Lauft ruhig. Aber die Steckbriefe laufen schneller, fünfhundert Gold pro Kopf, in jede Stadt, in der es einen Nagel und eine Wand gibt. Solange der Wesir lebt, seid ihr drei der Brand im Palast der Lampen. Wir da oben sind elf Alte und Verbrannte. Wir können es nicht selbst, deshalb der Brief. Wir bieten einen Weg hinein, ein Boot, das schwimmt, und das Gold, das der Wesir vierzig Mördern für die zweite Hälfte schuldig geblieben ist. Hört es euch an. Das dauert so lange wie ein Becher Wein. Danach zeige ich euch das Wassertor selbst, wenn ihr dann noch wollt,\" sagt er.\n\nEr wartet mit einem Fuß auf der untersten Stufe. Das Wrack unter euch gluckst und sinkt noch einen Fingerbreit.\n\n`Zeit: etwa halb neun am Abend · am Anleger unter dem Vergoldeten Aal`\n`Griffit: Lifeblood 10/10 · Hero Points 5/5 · Arcane Power 12/12`\n`Radagast: Lifeblood 11/11 · Hero Points 5/5 · Arcane Power 8/12`\n`Kaska: Lifeblood 11/11 · Hero Points 4/5`\n`Gatts: Lifeblood 16/16 · Hero Points 5/5`\n\n**Griffit, Radagast, Kaska, Gatts: Treibt ihr weiter zum Wassertor und seinem Gitter, oder steigt ihr aus und hört euch an, was die Alten da oben zu sagen haben?**",
+      "done": true
+    },
+    {
+      "kind": "players",
+      "id": "4deffc06-31b7-4603-b57c-a5c1cbf5c780",
+      "entries": [
+        {
+          "laneId": 0,
+          "label": "Everyone",
+          "text": "Wir entscheiden uns fürs erste Mal unterzutauchen und aus der Stadt zu verschwinden. Und dann sehen wir weiter. Vielleicht können wir in der Kanalisation leben."
+        },
+        {
+          "laneId": 2,
+          "label": "Radagast",
+          "text": "Ich helfe ihm beim Abschöpfen des Wassers."
+        },
+        {
+          "laneId": 3,
+          "label": "Kaska",
+          "text": "Ich schöpfe durchgehend Wasser aus dem Boot, damit er nicht weiter sinkt."
+        }
+      ]
+    },
+    {
+      "kind": "notice",
+      "id": "43a5673b-05a2-45af-ac9a-62b5ae8ae21e",
+      "level": "info",
+      "text": "ChatGPT is painting this one. It takes a minute or two."
+    },
+    {
+      "kind": "picture",
+      "id": "718d2adc-add6-41f8-afcc-2f866c6ad713",
+      "url": "/pictures/2026-12-05/201842-das-wassertor-am-hafen-von-satarla.png",
+      "caption": "Das Wassertor am Hafen von Satarla"
+    },
+    {
+      "kind": "picture",
+      "id": "8dd6c2f3-44a2-4d13-9ec0-7858567eeee1",
+      "url": "/pictures/2026-12-05/201954-map-das-wassertor-am-hafen.svg?v=1796499106057",
+      "caption": "Das Wassertor am Hafen"
+    },
+    {
+      "kind": "gm",
+      "id": "6f2da850-2889-4401-be51-aa249404060a",
+      "text": "Bild und Karte vom Wassertor sind fertig, und ihr treibt weiter.\n\n## Zum Wassertor\n\nDer Bischof nimmt den Fuß von der Stufe. Er sieht eher müde aus als zornig.\n\n**Bischof:** \"Dann lauft. Wir sitzen bis Mitternacht hier unten, falls euch das Gitter nicht gefällt. Schwester Velvet hat morgen Mittag keine Zeit mehr,\" sagt er und stößt euren Kahn mit dem Fuß zurück in die Strömung.\n\nSein Licht wird hinter euch kleiner und verschwindet.\n\nKaska schöpft mit beiden Händen und einem alten Krug, den sie im Schlick des Bootes findet, und Radagast hilft mit seinem Hut. Das braucht keinen Wurf, nur Ausdauer. Der Kahn hebt sich um eine Handbreit und bleibt so, solange ihr nicht aufhört. Es plätschert dabei, und leise seid ihr nicht.\n\nEine Stunde lang zieht die Unterstadt über euch hinweg. Ihr treibt an vermauerten Bögen vorbei, an Seitentunneln, aus denen warme Luft kommt, und an einer Treppe, die ins Wasser hinabführt und unter euch weitergeht. Einmal hängt Wäsche an einer Leine über einem Seitenarm. Hier unten wohnt schon jemand.\n\nDann wird die Luft salzig, und voraus fällt Mondlicht in Streifen auf das Wasser. Der Kanal endet am **Wassertor**: einem Fallgitter aus armdickem Eisen von der Decke bis unter die Wasserlinie. Dahinter liegen der offene Hafen, Schiffsmasten und die Nacht.\n\nAuf dem Steg links stehen sechs Mann der Hafenwache mit Fackeln und Knüppeln. Einer ist ein Sergeant mit einem Schlüsselring am Gürtel. Neben dem Gitter sitzt eine Winde mit Kette, und aus der Tür der Wachstube dahinter kommen Würfelklappern und weitere Stimmen.\n\nNoch liegt ihr vierzig Schritte entfernt im Dunkeln, und niemand schaut in den Tunnel. Die Strömung schiebt euch aber langsam weiter ins Licht.\n\n`Zeit: etwa halb zehn am Abend · vierzig Schritte vor dem Wassertor, noch unbemerkt`\n`Griffit: Lifeblood 10/10 · Hero Points 5/5 · Arcane Power 12/12`\n`Radagast: Lifeblood 11/11 · Hero Points 5/5 · Arcane Power 8/12`\n`Kaska: Lifeblood 11/11 · Hero Points 4/5`\n`Gatts: Lifeblood 16/16 · Hero Points 5/5`\n`Zu sehen: ein Sergeant mit Schlüsselbund und 5 Hafenwachen auf dem Steg · weitere Stimmen in der Wachstube · Gitter geschlossen`\n\n**Griffit, Radagast, Kaska, Gatts: Zwischen euch und dem Hafen hängt das Gitter, und in ein paar Atemzügen treibt euer Wrack ins Fackellicht. Was tut ihr?**",
+      "done": true
+    },
+    {
+      "kind": "players",
+      "id": "263c3705-24ac-4e9b-895d-ae9cd6186fff",
+      "entries": [
+        {
+          "laneId": 1,
+          "label": "Griffit",
+          "text": "Ich springe im Dunkeln elegant auf den Steg."
+        },
+        {
+          "laneId": 2,
+          "label": "Radagast",
+          "text": "Ich möchte durch meine Zaubererei den Gestank so erhöhen, dass die Wachen sich schon fast übergeben müssen."
+        },
+        {
+          "laneId": 3,
+          "label": "Kaska",
+          "text": "Ich gebe Gatts Rückendeckung. Ich inspire Gatts."
+        },
+        {
+          "laneId": 4,
+          "label": "Gatts",
+          "text": "Ich springe auf den Steg und bin an der Wand entlang bei allen Wachen vorbei und versuche, sie so in das Wasser zu stoßen, nach der Reihe nach. Ich möchte nach Möglichkeit auch einen Hero Point ausgeben."
+        }
+      ]
+    },
+    {
+      "kind": "roll",
+      "id": "ce0abac8-847a-4d56-ae16-f7d201624abf",
+      "roll": {
+        "id": "4dc796bb-cb35-46fb-89f7-a29315df00db",
+        "laneId": null,
+        "who": "GM",
+        "kind": "gm",
+        "label": "Radagast zaubert Gestank (Mind 2 + Magician 2)",
+        "dice": [
+          1,
+          6
+        ],
+        "kept": [
+          1,
+          6
+        ],
+        "modifier": 4,
+        "total": 11,
+        "text": "2d6 (1,6) = 7 +4 = 11",
+        "at": "2026-12-05T19:25:12.599Z"
+      }
+    },
+    {
+      "kind": "roll",
+      "id": "9647b0e2-2bd8-4a3e-823f-47ac3abc1547",
+      "roll": {
+        "id": "2674dbac-0aba-48a2-b733-eefee3062a65",
+        "laneId": null,
+        "who": "GM",
+        "kind": "gm",
+        "label": "Priority Griffit (+2 Mind/Initiative, +2 Hinterhalt)",
+        "dice": [
+          5,
+          3
+        ],
+        "kept": [
+          5,
+          3
+        ],
+        "modifier": 4,
+        "total": 12,
+        "text": "2d6 (5,3) = 8 +4 = 12",
+        "at": "2026-12-05T19:25:13.862Z"
+      }
+    },
+    {
+      "kind": "roll",
+      "id": "5229cd58-8869-4453-b68e-8595b1f3b3a1",
+      "roll": {
+        "id": "92d92b8a-cc8d-4813-9c09-2c7d06084b4c",
+        "laneId": null,
+        "who": "GM",
+        "kind": "gm",
+        "label": "Priority Radagast (+2 Mind, +2 Hinterhalt)",
+        "dice": [
+          6,
+          6
+        ],
+        "kept": [
+          6,
+          6
+        ],
+        "modifier": 4,
+        "total": 16,
+        "natural": 12,
+        "text": "2d6 (6,6) = 12 +4 = 16",
+        "at": "2026-12-05T19:25:14.990Z"
+      }
+    },
+    {
+      "kind": "roll",
+      "id": "606f8a68-fdb4-4ff7-9ab3-56d8e8f39a4b",
+      "roll": {
+        "id": "390fa338-cbed-4480-8311-fcbdb74aba43",
+        "laneId": null,
+        "who": "GM",
+        "kind": "gm",
+        "label": "Priority Kaska (+1 Initiative, +2 Hinterhalt)",
+        "dice": [
+          1,
+          6
+        ],
+        "kept": [
+          1,
+          6
+        ],
+        "modifier": 3,
+        "total": 10,
+        "text": "2d6 (1,6) = 7 +3 = 10",
+        "at": "2026-12-05T19:25:16.024Z"
+      }
+    },
+    {
+      "kind": "roll",
+      "id": "d92dd7d3-3eaa-4060-961e-480822509a12",
+      "roll": {
+        "id": "977a93fa-0e67-44c4-9ad2-1098baaf29b1",
+        "laneId": null,
+        "who": "GM",
+        "kind": "gm",
+        "label": "Priority Gatts (+2 Hinterhalt)",
+        "dice": [
+          6,
+          2
+        ],
+        "kept": [
+          6,
+          2
+        ],
+        "modifier": 2,
+        "total": 10,
+        "text": "2d6 (6,2) = 8 +2 = 10",
+        "at": "2026-12-05T19:25:17.076Z"
+      }
+    },
+    {
+      "kind": "roll",
+      "id": "efa8755a-34f4-4a2b-a10f-90bc662b46ba",
+      "roll": {
+        "id": "bb73d968-c640-4eab-bb04-d328dac33194",
+        "laneId": null,
+        "who": "GM",
+        "kind": "gm",
+        "label": "Gatts, Rabble Slayer: so viele Wachen fliegen ins Wasser (d3 + halbe Strength)",
+        "dice": [
+          1
+        ],
+        "kept": [
+          1
+        ],
+        "modifier": 2,
+        "total": 3,
+        "text": "1d3 (1) = 1 +2 = 3",
+        "at": "2026-12-05T19:25:19.622Z"
+      }
+    },
+    {
+      "kind": "roll",
+      "id": "d0744779-47b7-457a-8d70-ca856abf301f",
+      "roll": {
+        "id": "dbb614eb-3f28-420b-957a-2ba2bdd3498a",
+        "laneId": null,
+        "who": "GM",
+        "kind": "gm",
+        "label": "Griffit springt lautlos auf den Steg (Agility 1)",
+        "dice": [
+          3,
+          5
+        ],
+        "kept": [
+          3,
+          5
+        ],
+        "modifier": 1,
+        "total": 9,
+        "text": "2d6 (3,5) = 8 +1 = 9",
+        "at": "2026-12-05T19:25:22.638Z"
+      }
+    },
+    {
+      "kind": "roll",
+      "id": "c043fabe-bf26-4985-b527-050c722603d1",
+      "roll": {
+        "id": "5d65a704-e3e8-4591-9665-f25b7d0b1bd4",
+        "laneId": null,
+        "who": "GM",
+        "kind": "gm",
+        "label": "Gatts stößt die Wachen ins Wasser (Strength 4 + Melee 3, Inspire)",
+        "dice": [
+          6,
+          1,
+          6
+        ],
+        "kept": [
+          6,
+          6
+        ],
+        "modifier": 7,
+        "total": 19,
+        "natural": 12,
+        "text": "3d6 (6,1,6) keep highest 2 = 12 +7 = 19",
+        "at": "2026-12-05T19:25:23.957Z"
+      }
+    },
+    {
+      "kind": "gm",
+      "id": "10a52a1a-989f-47ff-9906-e1b699ed777f",
+      "text": "## Am Wassertor, Runde 1\n\nIhr schlagt aus dem Dunkeln zu, und die Würfel sind mit euch. Radagast würfelt bei der Priority eine Doppelsechs, einen Mighty Success. Die Wache verliert deshalb die gesamte erste Runde.\n\n`Priority (+2 Hinterhalt) – Radagast: 2d6 (6,6)=12 +4 = 16 → Mighty Success. Griffit: (5,3)=8 +4 = 12 → Erfolg. Kaska: (1,6)=7 +3 = 10 → Erfolg. Gatts: (6,2)=8 +2 = 10 → Erfolg.`\n\n**Radagast** hebt die Arme im sinkenden Kahn, murmelt etwas Sumpfiges, und der Geruch geht von ihm aus wie eine Welle: Faulschlamm, nasser Hund, drei Monate alter Fisch. Auf dem Steg lässt der erste Mann die Fackel fallen und hält sich die Nase zu, der zweite würgt über das Geländer.\n\n`Radagast – Zauber, erste Stufe: 2d6 (1,6)=7 +2 mind +2 magician = 11 → gelungen. Kosten 4 Arcane Power. Alle Wachen haben in dieser und der nächsten Runde einen Strafwürfel.`\n\n**Griffit** stößt sich vom Bootsrand ab und landet auf dem Steg wie eine Katze auf einem Samtkissen, kein Laut, im Schatten hinter der letzten Fackel.\n\n`Griffit – Sprung: 2d6 (3,5)=8 +1 agility = 9 → gelungen (Born Athlete und das Wrack heben sich auf). Niemand hat ihn bemerkt.`\n\n**Kaska** steht im Kahn auf und brüllt, wie ihr Vater es vor der Schlachtreihe getan hat: \"Jetzt, Gatts! Räum sie ab!\" Das ist ihr Inspire für heute.\n\n**Gatts** wuchtet sich aus dem Wasser auf den Steg und rennt los, die Schulter an der Wand, die Eisenhand voraus. Er gibt einen Hero Point aus.\n\n`Gatts – Stoßen: 3d6 (6,1,6), die zwei höchsten = 12 +4 strength +3 melee = 19 → Doppelsechs, Mighty Success. Mit dem Hero Point: Legendary Success, zweimal Rabble Slayer. Der erste Wurf (d3 (1) +2 = 3) räumt drei Mann ab, der zweite hat mindestens drei, also sind alle fünf weg.`\n\nEr hält nicht einmal an. Der erste Wachmann fliegt mit der Fackel in der Hand über das Geländer, der zweite reißt den dritten mit. Den vierten hebt die Eisenhand am Kragen hoch und lässt ihn fallen, und der fünfte springt lieber selbst. Es klatscht fünfmal, das Wasser schluckt die Fackeln, und im Kanal treiben fünf prustende Männer, die sich ans Gitter klammern.\n\nAuf dem Steg steht nur noch der Sergeant, grün im Gesicht, eine Hand vor dem Mund, die andere am Schlüsselring. Hinter ihm fliegt die Tür der Wachstube auf, und fünf weitere Hafenwachen stolpern heraus, Würfelbecher noch in der Hand, und laufen mitten in Radagasts Wolke.\n\n<!-- voice: Hafensergeant, man -->\n**Hafensergeant:** \"Alarm… urgh… Alarm! Schlagt die Glocke!\" würgt er hervor.\n\n`Runde 2 · Reihenfolge: Radagast → Griffit → Kaska → Gatts → Hafensergeant → Hafenwachen`\n`Griffit: Lifeblood 10/10 · Hero Points 5/5 · Arcane Power 12/12 · unbemerkt auf dem Steg`\n`Radagast: Lifeblood 11/11 · Hero Points 5/5 · Arcane Power 4/12 · im Kahn`\n`Kaska: Lifeblood 11/11 · Hero Points 4/5 · im Kahn · Inspire für heute verbraucht`\n`Gatts: Lifeblood 16/16 · Hero Points 4/5 · vor dem Sergeanten`\n`Gegner: Hafensergeant (Lifeblood 7, würgt, hat die Schlüssel) · 5 Hafenwachen aus der Wachstube (würgen) · Gitter geschlossen, Winde neben dem Sergeanten`\n\n**Radagast, du bist zuerst dran, dann Griffit, Kaska und Gatts: Der Sergeant will Alarm schlagen lassen, die Schlüssel hängen an seinem Gürtel, und das Gitter ist noch zu. Was tut ihr?**",
+      "done": true
+    },
+    {
+      "kind": "players",
+      "id": "ad48e175-a6ce-436a-81cd-4b07e0541072",
+      "entries": [
+        {
+          "laneId": 1,
+          "label": "Griffit",
+          "text": "Ich möchte den Sergeant mit meiner noblen Eleganz einschüchtern, sodass er uns gehen lasst, falls ihn sein Leben lieb ist."
+        },
+        {
+          "laneId": 2,
+          "label": "Radagast",
+          "text": "Thank you. Ich versuche mit meinem Pfeil und Bogen jeden daran zu hindern, die Glocke zu läuten."
+        },
+        {
+          "laneId": 4,
+          "label": "Gatts",
+          "text": "Ich versuche den Wachmann von der Glocke mit meinem Körper abzuglocken. Ich halte mein Schwarz drohend an seinen Schwachstellen."
+        }
+      ]
+    },
+    {
+      "kind": "roll",
+      "id": "2426d9b7-7c3d-419b-b6ba-c5c2c4233a2f",
+      "roll": {
+        "id": "2bf5d647-0975-4aa4-af6b-611585f2f92c",
+        "laneId": null,
+        "who": "GM",
+        "kind": "gm",
+        "label": "Radagast schießt auf den Mann an der Glocke (Strafwürfel: Wrack)",
+        "dice": [
+          4,
+          5,
+          6
+        ],
+        "kept": [
+          4,
+          5
+        ],
+        "modifier": 6,
+        "total": 15,
+        "text": "3d6 (4,5,6) keep lowest 2 = 9 +6 = 15",
+        "at": "2026-12-05T19:31:36.786Z"
+      }
+    },
+    {
+      "kind": "roll",
+      "id": "5596ab3c-debd-4430-9ad9-e4e33ecabb03",
+      "roll": {
+        "id": "5885da05-1d79-4768-b016-d314cce67a48",
+        "laneId": null,
+        "who": "GM",
+        "kind": "gm",
+        "label": "Griffit schüchtert den Sergeanten ein (Appeal 3 + Noble 1 + 1 Gatts)",
+        "dice": [
+          4,
+          2,
+          4
+        ],
+        "kept": [
+          4,
+          4
+        ],
+        "modifier": 5,
+        "total": 13,
+        "text": "3d6 (4,2,4) keep highest 2 = 8 +5 = 13",
+        "at": "2026-12-05T19:31:38.211Z"
+      }
+    },
+    {
+      "kind": "gm",
+      "id": "8056db9a-5ab9-4c0d-b1cd-b1bfb7fa1ba4",
+      "text": "## Am Wassertor, Runde 2\n\nEiner der Männer aus der Wachstube hält sich den Ärmel vor die Nase und rennt zur Alarmglocke neben der Tür. Er hat die Hand schon am Strick, als Radagasts Pfeil aus dem wackelnden Wrack kommt.\n\n`Radagast – Angriff: 3d6 (4,5,6), die zwei niedrigsten = 9 +2 agility +3 ranged +1 nahe Distanz = 15 → Treffer trotz Strafwürfel. Ein Wachmann fällt.`\n\nDer Mann sinkt am Strick herunter. Die Glocke schwingt einmal lautlos aus und bleibt still.\n\nGatts stellt sich zwischen die Glocke und den Rest der Wache und legt dem Sergeanten die Kante des Klumpenschwerts quer unter das Kinn. Das Ding ist so breit, dass der Mann daran vorbei nichts mehr sieht. Dafür braucht es keinen Wurf.\n\nDann tritt Griffit aus dem Schatten und zupft sich die nassen Manschetten zurecht, als stünde er in einem Ballsaal und nicht in einer Kloake. Er erklärt dem Sergeanten in bestem Hofton, wie sehr er es bedauern würde, wenn dieser heute Abend nicht mehr nach Hause käme.\n\n`Griffit – einschüchtern: 3d6 (4,2,4), die zwei höchsten = 8 +3 appeal +1 noble +1 Gatts' Schwert = 13 → gelungen (Silver Tongue).`\n\nDer Sergeant schaut auf die Stahlkante, dann auf die fünf Männer im Wasser und auf den Toten unter der Glocke. Er nestelt den Schlüsselring vom Gürtel und hält ihn Griffit mit zwei Fingern hin.\n\n**Hafensergeant:** \"Knüppel weg, alle! Ich habe drei Kinder und eine Schwiegermutter. Nehmt die Schlüssel. Ihr seid der Kartenmörder, oder? Ich habe nichts gesehen. Ich sehe sowieso schlecht,\" keucht er.\n\nVier Knüppel klappern auf den Stein. Die Hafenwachen drücken sich würgend an die Wand der Wachstube. Niemand hat Alarm geschlagen.\n\nDas Gitter ist noch unten. Der Schlüssel passt auf das Schloss an der Winde, und die Kette ist für zwei kräftige Männer gedacht. Draußen vor den Stäben schaukelt im Mondlicht das Ruderboot der Hafenwache an einem Poller. Es ist trocken, heil und hat vier Riemen. Hinter euch gluckst es: Euer Wrack geht gerade endgültig unter, und Kaska und Radagast stehen bis zur Brust im Kanal.\n\n`Der Kampf ist vorbei · etwa Viertel vor zehn am Abend`\n`Griffit: Lifeblood 10/10 · Hero Points 5/5 · Arcane Power 12/12 · hat die Schlüssel`\n`Radagast: Lifeblood 11/11 · Hero Points 5/5 · Arcane Power 4/12`\n`Kaska: Lifeblood 11/11 · Hero Points 4/5 · Inspire für heute verbraucht`\n`Gatts: Lifeblood 16/16 · Hero Points 4/5`\n\n**Kaska: Du hast in dieser Runde noch nichts getan und watest gerade aus dem Kanal. Was machst du mit dem Sergeanten und seinen neun Leuten, die euch alle gesehen haben? Griffit, Radagast, Gatts: Das Gitter hängt noch, das Wachboot wartet draußen, und dahinter liegen Hafen und offenes Meer. Was tut ihr, und wohin wollt ihr?**",
+      "done": true
+    },
+    {
+      "kind": "players",
+      "id": "4a4b1b8f-35ca-4bbc-a06b-161de8f71e01",
+      "entries": [
+        {
+          "laneId": 3,
+          "label": "Kaska",
+          "text": "Ich hebe meine Hand und sage, ihr habt nichts gesehen."
+        }
+      ]
+    },
+    {
+      "kind": "roll",
+      "id": "0c8a77db-4667-4bb4-8c46-3a74fbc4a22d",
+      "roll": {
+        "id": "0972c430-3adc-4694-8297-7c754f2f1f19",
+        "laneId": null,
+        "who": "GM",
+        "kind": "gm",
+        "label": "",
+        "dice": [],
+        "kept": [],
+        "modifier": 0,
+        "total": 0,
+        "text": "",
+        "at": "2026-12-05T19:34:04.237Z",
+        "secret": true
+      }
+    },
+    {
+      "kind": "gm",
+      "id": "3986d67b-5642-4125-940e-9f462900b24b",
+      "text": "Kaska steigt triefend aus dem Kanal auf den Steg, hebt die flache Hand vor das Gesicht des Sergeanten und sagt es langsam, wie zu Rekruten: \"Ihr habt nichts gesehen.\"\n\nIch würfle dafür verdeckt. Ob so ein Satz hält, zeigt sich erst, wenn ihr fort seid.\n\nDer Sergeant nickt so heftig, dass ihm die Blechhaube ins Gesicht rutscht.\n\n**Hafensergeant:** \"Nichts. Gar nichts. Wir haben gewürfelt. Fünf von uns sind ins Wasser gefallen, das kommt vor,\" sagt er und schaut dabei sorgfältig an die Decke.\n\nDie vier Männer an der Wand nicken mit. Die fünf im Wasser halten sich am Gitter fest und versuchen, wie Treibholz auszusehen. Den Toten unter der Glocke sieht keiner von ihnen an.\n\n`Zeit: etwa Viertel vor zehn am Abend · am Wassertor, kein Alarm`\n`Griffit: Lifeblood 10/10 · Hero Points 5/5 · Arcane Power 12/12 · hat die Schlüssel`\n`Radagast: Lifeblood 11/11 · Hero Points 5/5 · Arcane Power 4/12`\n`Kaska: Lifeblood 11/11 · Hero Points 4/5`\n`Gatts: Lifeblood 16/16 · Hero Points 4/5`\n\n**Griffit, Radagast, Gatts: Das Gitter hängt noch im Wasser, und die Winde wartet auf den Schlüssel und auf starke Arme. Draußen liegt das Wachboot. Wer öffnet das Tor, und wohin rudert ihr dann: aufs offene Meer, die Küste entlang oder zu einem Schiff im Hafen?**",
+      "done": true
+    },
+    {
+      "kind": "players",
+      "id": "5a645131-9077-4c8a-85ad-7e4c21c4228b",
+      "entries": [
+        {
+          "laneId": 0,
+          "label": "Everyone",
+          "text": "Wir öffnen das Uhr und nehmen das Boot. Ich teste vorher, ob ich das Boot stark genug ist, weil wir Gatts."
+        }
+      ]
+    },
+    {
+      "kind": "notice",
+      "id": "2e4e3e51-07c1-4a6a-b263-9f6e793be9fc",
+      "level": "info",
+      "text": "ChatGPT is painting this one. It takes a minute or two."
+    },
+    {
+      "kind": "picture",
+      "id": "7425acb3-6766-40db-b28a-7aad7b7cc30d",
+      "url": "/pictures/2026-12-05/203540-der-hafen-von-satarla-bei-nacht.png",
+      "caption": "Der Hafen von Satarla bei Nacht"
+    },
+    {
+      "kind": "gm",
+      "id": "511aa2a1-8ace-444f-a56e-ab22b52f35ef",
+      "text": "Das Hafenbild ist fertig, und ihr rudert hinaus.\n\n## Der Hafen von Satarla\n\nGriffit dreht den Schlüssel im Schloss der Winde, und Gatts packt die Kurbel mit der Eisenhand. Die Kette ist für zwei Männer gedacht, er schafft es allein und ohne Wurf. Das Fallgitter hebt sich triefend aus dem Wasser, Glied um Glied. Die fünf Hafenwachen, die sich daran festgehalten haben, fahren ein Stück mit nach oben und lassen dann lieber los.\n\nDraußen liegt das Wachboot am Poller. Einer von euch steigt zuerst hinein, wippt und tritt gegen die Planken: gutes Eichenholz, frisch geteert, gebaut für sechs Mann in Rüstung. Dann kommt Gatts. Das Boot sinkt eine Handbreit tiefer, ächzt einmal und trägt ihn. Vier Riemen liegen bereit.\n\nIhr rudert aus dem Tunnel in die Nacht. Der Mond steht voll über dem Wasser, und nach Bierkeller und Kloake riecht die Luft nach Salz und Teer. Hinter euch senkt jemand sehr leise das Gitter wieder.\n\nVor euch liegt der Hafen, und drei Dinge fallen euch sofort auf.\n\nDie **Hafenausfahrt** ist geschlossen. Zwischen zwei Türmen mit Leuchtfeuern hängt eine schwere Kette knapp über dem Wasser. Daneben liegt eine Kriegsgaleere mit Laternen an jeder Rah. Gerade wird ein Fischerkahn längsseits gezogen und durchsucht, bis in die Netze.\n\nIn der Hafenmitte ankern dunkle **Handelsschiffe** mit gerefften Segeln. Auf zweien brennt Licht, und auf einem wird gesungen.\n\nAm rechten Ufer ragt über den Dächern ein schlanker **Turm**, behängt mit Hunderten kleiner Glocken, die im Nachtwind leise klingeln. Sie klingen genau wie die Glöckchen aus dem Bart des Wesirs. Gleich daneben liegt das große Rund der **Arena**, hell von Fackeln. Hammerschläge hallen über das Wasser, denn dort wird noch in der Nacht etwas gezimmert. Eine Ausruferstimme übt ihren Text: \"…morgen zur Mittagsstunde, vor den Augen Seiner Majestät…\"\n\n`Zeit: etwa die zehnte Stunde am Abend · im Wachboot mitten im Hafen, unbemerkt`\n`Griffit: Lifeblood 10/10 · Hero Points 5/5 · Arcane Power 12/12`\n`Radagast: Lifeblood 11/11 · Hero Points 5/5 · Arcane Power 4/12`\n`Kaska: Lifeblood 11/11 · Hero Points 4/5`\n`Gatts: Lifeblood 16/16 · Hero Points 4/5`\n\n**Griffit, Radagast, Kaska, Gatts: Ihr sitzt in einem Boot der Hafenwache, die Ausfahrt ist mit Kette und Galeere gesperrt, und jede Minute im Mondlicht kann euch jemand sehen. Wohin rudert ihr?**",
+      "done": true
+    },
+    {
+      "kind": "players",
+      "id": "7becac65-19ca-4e93-b5bb-19bbafebb006",
+      "entries": [
+        {
+          "laneId": 0,
+          "label": "Everyone",
+          "text": "Wir wollen weiter auswärts. Wir wollen das Boot umdrehen, also kentern und versuchen so unter der Luftblase des Bootes durchzugleiten von der Wache. Wir wollen am Meeresgrund entlang gehen und die Luftblase vom Boot benutzen um zu atmen. Und so entkommen."
+        }
+      ]
+    },
+    {
+      "kind": "roll",
+      "id": "6427afea-11da-4c8d-ad27-c23a3905ae3c",
+      "roll": {
+        "id": "38719d97-bedb-4787-8d24-0ac111625385",
+        "laneId": null,
+        "who": "GM",
+        "kind": "gm",
+        "label": "Unter dem gekenterten Boot an der Galeere vorbei (Radagast führt, schwierig)",
+        "dice": [
+          3,
+          5
+        ],
+        "kept": [
+          3,
+          5
+        ],
+        "modifier": 2,
+        "total": 10,
+        "text": "2d6 (3,5) = 8 +2 = 10",
+        "at": "2026-12-05T19:41:00.307Z"
+      }
+    },
+    {
+      "kind": "gm",
+      "id": "3e822442-34d0-4f71-81b0-a603de54c57f",
+      "text": "## Unter dem Boot\n\nGatts lehnt sich einmal nach links, und das Wachboot schlägt um wie ein Pfannkuchen. Unter dem Rumpf steht eine schwarze Luftblase, die nach Teer riecht und in der vier Köpfe gerade Platz haben.\n\nDer Meeresgrund macht nicht mit. Der Hafen ist hier zehn Mannslängen tief, und ein Eichenboot voller Luft will nach oben und nicht nach unten. Selbst Gatts hängt mit seinem Schwert daran wie ein Anker an einem Korken und bekommt keinen Fuß auf den Boden.\n\nDer andere Teil eures Plans funktioniert. Ihr hängt euch von innen an die Ruderbänke und tretet Wasser, und der Kahn treibt kieloben auf die Ausfahrt zu wie irgendein Wrack. Radagast gibt flüsternd den Takt an und bestimmt, wann ihr tretet und wann ihr stillhaltet. Im Sumpf hat er so Enten gejagt.\n\n`Radagast führt – unbemerkt treiben: 2d6 (3,5)=8 +2 agility +1 hunter −1 schwierig (Mondlicht, wache Galeere) = 10 → gelungen.`\n\nÜber euch dröhnen Stimmen durch das Holz. Ein Bootshaken kratzt einmal über den Kiel, und jemand sagt: \"Nur ein gekenterter Kahn, lass treiben.\" Dann schrammt die Hafenkette über den Rumpf, so nah, dass ihr sie durch die Planken spürt. Dahinter wird das Wasser kälter, die Dünung länger, und die Stimmen bleiben zurück.\n\nIhr seid aus Satarla heraus.\n\n## Der Strand unter der Seemauer\n\nEine halbe Stunde später zieht ihr das Boot auf einen Kiesstrand nördlich der Ausfahrt, unter der hohen Seemauer der Stadt. Ihr seid nass bis auf die Knochen. Gatts, deine drei Ladungen Feuersalz sind feucht geworden. Die Kanone schießt erst wieder, wenn sie eine Stunde an einem Feuer getrocknet sind.\n\nAm Strand steht ein kleiner Fischerschrein für Shazzadion, den Meeresgott, mit einem Öllicht darin. An seinem Pfosten hängen zwei frische Blätter. Das eine kennt ihr: drei Gesichter, fünfhundert Gold pro Kopf. Das andere ist ein Ausruferzettel: **Morgen zur Mittagsstunde in der Großen Arena, vor den Augen Seiner Majestät: eine Mörderin der grauen Zunft wird dem Tier vorgeworfen. Eintritt frei.**\n\nOben auf der Küstenstraße trommeln Hufe. Zwei Reiter mit Pergamentrollen am Sattel jagen aus dem Landtor, einer nach Norden und einer nach Süden.\n\n`Zeit: etwa die elfte Stunde am Abend · am Strand vor den Mauern von Satarla`\n`Griffit: Lifeblood 10/10 · Hero Points 5/5 · Arcane Power 12/12`\n`Radagast: Lifeblood 11/11 · Hero Points 5/5 · Arcane Power 4/12`\n`Kaska: Lifeblood 11/11 · Hero Points 4/5`\n`Gatts: Lifeblood 16/16 · Hero Points 4/5 · Feuersalz feucht`\n\n**Griffit, Radagast, Kaska, Gatts: Ihr seid draußen, frei und tropfnass. Die Steckbriefe reiten schneller, als ihr rudert, und in der Stadt hinter euch stirbt morgen Mittag die Frau, die ihr bezahlt habt. Was tut ihr jetzt?**",
+      "done": true
+    },
+    {
+      "kind": "players",
+      "id": "6bf3b740-6177-4f72-a495-aca040b4c8e2",
+      "entries": [
+        {
+          "laneId": 0,
+          "label": "Everyone",
+          "text": "Also die Frau ist uns echt jetzt mal egal. Gatts, aufhören Sie die ganze Zeit zu auf ihn. Danke. Aus den Nazis wahrscheinlich verdient zu sterben."
+        },
+        {
+          "laneId": 1,
+          "label": "Griffit",
+          "text": "Zeit, eine tropische Insel zu finden und dort unser neues Abenteuer zu tragen."
+        },
+        {
+          "laneId": 3,
+          "label": "Kaska",
+          "text": "Die Erwischen, die Fremdsprache, die neue Insel und fürs neue Leben."
+        }
+      ]
+    },
+    {
+      "kind": "notice",
+      "id": "2ef073a1-8b1c-4ffb-85eb-6da3b0108414",
+      "level": "info",
+      "text": "ChatGPT is painting this one. It takes a minute or two."
+    },
+    {
+      "kind": "picture",
+      "id": "8f391bbc-ba18-43ab-bda0-5bccace34717",
+      "url": "/pictures/2026-12-05/204544-kapita-nin-yssa-marrow-an-der-reling-der-lachend.png",
+      "caption": "Kapitänin Yssa Marrow an der Reling der Lachenden Witwe"
+    },
+    {
+      "kind": "gm",
+      "id": "c6043f48-7b0f-461b-9550-86851e45cda5",
+      "text": "Verstanden, Satarla liegt hinter euch, und ich dränge nicht weiter. Das Bild der Kapitänin ist fertig, und es geht aufs Meer.\n\n## Die Lachende Witwe\n\nIhr kehrt der Stadt den Rücken. Hinter der Seemauer klingeln die Glocken des Wesirs im Nachtwind, und keiner von euch dreht sich um.\n\nFür eine tropische Insel braucht ihr mehr als ein Ruderboot. Eine Meile vor der Küste liegt ein Zweimaster mit schwarzen, gerefften Segeln vor Anker. Er hält genug Abstand zur Hafenkette, dass niemand an Bord kommt und Fragen stellt. Am Bug hängt eine geschnitzte Frau, die aus vollem Hals lacht. Ihr rudert hinüber.\n\nÜber der Reling erscheint eine Laterne und darunter ein Gesicht: eine drahtige Frau um die fünfzig mit grauem Zopf, einem Goldzahn und einer Halskette aus Schiffsnägeln. Neben ihr schaut ein Blauer Riese herunter, ein Kerl noch größer als Gatts, und er sieht ein wenig seekrank aus.\n\n<!-- voice: Kapitänin Yssa, woman, old -->\n**Kapitänin Yssa:** \"Sieh an. Ein Boot der Hafenwache, und kein einziger Hafenwächter drin. Dafür ein Schönling, ein Zottel, eine mit Säbel und ein Schrank aus Eisen. Ihr riecht nach Kanal und nach Ärger. Ich bin Yssa Marrow, das hier ist die Lachende Witwe, und wir fahren mit der Flut nach Süden, zu den warmen Inseln. Mir fehlen sechs Hände an Deck, das Fieber hat sie geholt. Was wollt ihr, und was könnt ihr?\" ruft sie herunter und grinst.\n\nGatts, sie hat auch Schrank gesagt.\n\nHinter ihr sammelt sich die Mannschaft an der Reling, ein Dutzend sonnenverbrannter Gestalten mit Messern im Gürtel. Jemand lässt schon eine Strickleiter herunter, hält sie aber noch fest.\n\n`Zeit: kurz vor Mitternacht · im Wachboot längsseits der Lachenden Witwe, eine Meile vor Satarla`\n`Griffit: Lifeblood 10/10 · Hero Points 5/5 · Arcane Power 12/12`\n`Radagast: Lifeblood 11/11 · Hero Points 5/5 · Arcane Power 4/12`\n`Kaska: Lifeblood 11/11 · Hero Points 4/5`\n`Gatts: Lifeblood 16/16 · Hero Points 4/5 · Feuersalz feucht`\n\n**Griffit, Radagast, Kaska, Gatts: Die Kapitänin wartet auf eine Antwort, und die Strickleiter hängt eine Armlänge über euch. Was sagt ihr ihr, und was bietet ihr für die Überfahrt?**",
+      "done": true
+    },
+    {
+      "kind": "players",
+      "id": "735c7820-0355-482e-96b8-cfea8c8fac5e",
+      "entries": [
+        {
+          "laneId": 1,
+          "label": "Griffit",
+          "text": "Ich halte eine noble Rede und demonstriere, Dass ich ein Meister der Diplomatie bin."
+        },
+        {
+          "laneId": 2,
+          "label": "Radagast",
+          "text": "Ich kann stinken!"
+        },
+        {
+          "laneId": 3,
+          "label": "Kaska",
+          "text": "Ja, und ich kann auch Sachen."
+        },
+        {
+          "laneId": 4,
+          "label": "Gatts",
+          "text": "Das ist ganz freundlich. Aber was ist ein Schrank?"
+        }
+      ]
+    },
+    {
+      "kind": "roll",
+      "id": "41609e10-c3d9-45cd-acc5-bbaadce12b27",
+      "roll": {
+        "id": "dc740b9f-7d65-4561-af4f-fa81852d1fd1",
+        "laneId": null,
+        "who": "GM",
+        "kind": "gm",
+        "label": "Griffits noble Rede an die Kapitänin (Appeal 3 + Noble 1, leicht +1)",
+        "dice": [
+          5,
+          1,
+          2
+        ],
+        "kept": [
+          2,
+          5
+        ],
+        "modifier": 5,
+        "total": 12,
+        "text": "3d6 (5,1,2) keep highest 2 = 7 +5 = 12",
+        "at": "2026-12-05T19:50:41.284Z"
+      }
+    },
+    {
+      "kind": "gm",
+      "id": "65b31f48-a97a-4c91-8e8a-1057ad397afb",
+      "text": "Griffit stellt einen Fuß auf die Ruderbank, wirft das nasse Haar zurück und hält im schaukelnden Kahn eine Rede, wie man sie sonst nur in Thronsälen hört. Er spricht von vier Reisenden von Stand, die das Schicksal und ein Missverständnis mit der Hafenbehörde ans Meer geführt haben, und von sechs fehlenden Händen, denen er acht gegenüberstellt, eine davon aus Eisen.\n\n`Griffit – Rede: 3d6 (5,1,2), die zwei höchsten = 7 +3 appeal +1 noble +1 leicht (sie braucht Leute) = 12 → gelungen (Silver Tongue).`\n\nRadagast ruft dazwischen, dass er stinken kann. Der Wind dreht in diesem Augenblick, und die halbe Reling tritt einen Schritt zurück. Kaska legt die Hand auf den Säbelgriff und sagt, sie könne auch Sachen. Die Kapitänin lacht, bis der Goldzahn blitzt.\n\n**Kapitänin Yssa:** \"Ein Schrank, mein Großer, ist ein Möbel. Hoch, breit, aus hartem Holz, man stellt ihn in die Ecke, und niemand kommt daran vorbei. Bei mir ist das ein Lob. Lasst die Leiter runter!\" ruft sie.\n\nDie Strickleiter fällt. Als Gatts als Letzter hinaufsteigt, legt sich die Lachende Witwe spürbar auf die Seite. Der Blaue Riese hilft ihm über die Reling und sieht ihn zum ersten Mal auf Augenhöhe an, sichtlich erleichtert, dass er nicht mehr der Einzige ist, der sich überall den Kopf stößt.\n\n**Kapitänin Yssa:** \"Der Handel ist einfach: Ihr arbeitet an Deck, ich bringe euch nach Süden, und der Zottel schläft in Lee. Der Schönling darf beim Essen reden. Anker auf, Brugo, die Flut wartet nicht,\" sagt sie.\n\nDie schwarzen Segel fallen und füllen sich. Die Lichter von Satarla werden hinter dem Heck kleiner und verschwinden schließlich hinter der Kimm. Die Luft wird mit jeder Stunde wärmer.\n\nSpäter in der Nacht steht die Kapitänin mit einem Becher Rum neben euch am Ruder.\n\n**Kapitänin Yssa:** \"Ich könnte euch im nächsten Hafen absetzen. Oder ihr verdient euch einen vollen Anteil. Drei Tage südwestlich liegt eine Dschungelinsel, Kesh-Anu. In ihrer Lagune liegt ein Wrack aus der Zeit der Hexerkönige, die Ertrunkene Königin, den Bauch voller Perlen. Die halbe Karte dorthin trägt Brugo auf dem Rücken. Meine letzten Leute, die dort an Land gingen, sind nicht zurückgekommen. Deshalb frage ich Leute, die ein Wachboot stehlen, ohne dass ein Wächter drin sitzt,\" sagt sie leise.\n\n`Zeit: nach Mitternacht · an Bord der Lachenden Witwe, Kurs Süd`\n`Griffit: Lifeblood 10/10 · Hero Points 5/5 · Arcane Power 12/12`\n`Radagast: Lifeblood 11/11 · Hero Points 5/5 · Arcane Power 4/12`\n`Kaska: Lifeblood 11/11 · Hero Points 4/5`\n`Gatts: Lifeblood 16/16 · Hero Points 4/5 · Feuersalz feucht`\n\n**Griffit, Radagast, Kaska, Gatts: Da habt ihr eure tropische Insel, samt Perlen und einer verschwundenen Mannschaft. Was antwortet ihr der Kapitänin, und was treibt jeder von euch in den drei Tagen auf See?**",
+      "done": true
+    },
+    {
+      "kind": "players",
+      "id": "5d5cf120-ba7a-4848-99ac-c3453a9cb189",
+      "entries": [
+        {
+          "laneId": 1,
+          "label": "Griffit",
+          "text": "Ich bereite eine magische Karte vor mit dem Plan, die Kapitänin in ihren Band zu ziehen, damit sie uns dann der Schiff und die Karte tauschen. Und ich möchte nach Möglichkeit einen Hero Point ausgeben."
+        },
+        {
+          "laneId": 2,
+          "label": "Radagast",
+          "text": "Ich füttere dabei mein Frettchen und meinen Vogel."
+        },
+        {
+          "laneId": 3,
+          "label": "Kaska",
+          "text": "Ich erzähle der Witwenkapitänin, dass Griffit super cool ist und immer alle Probleme löst."
+        },
+        {
+          "laneId": 4,
+          "label": "Gatts",
+          "text": "Was sind Möbel?"
+        }
+      ]
+    },
+    {
+      "kind": "roll",
+      "id": "742c3f21-5dd4-42cb-981d-2447e1fea55a",
+      "roll": {
+        "id": "9448404e-5529-4d95-9580-b52d76761218",
+        "laneId": null,
+        "who": "GM",
+        "kind": "gm",
+        "label": "Griffit erschafft eine magische Karte (Mind 1 + Magician 2, Bonuswürfel)",
+        "dice": [
+          4,
+          1,
+          1
+        ],
+        "kept": [
+          1,
+          4
+        ],
+        "modifier": 3,
+        "total": 8,
+        "text": "3d6 (4,1,1) keep highest 2 = 5 +3 = 8",
+        "at": "2026-12-05T19:56:03.040Z"
+      }
+    },
+    {
+      "kind": "roll",
+      "id": "e70ee270-4935-4846-8707-87ec0debf414",
+      "roll": {
+        "id": "e9fd90c0-a09b-40b2-b937-a09795800c6b",
+        "laneId": null,
+        "who": "GM",
+        "kind": "gm",
+        "label": "Griffit: Schiff und Karte gegen die Zauberkarte (Appeal, anspruchsvoll)",
+        "dice": [
+          4,
+          3,
+          5
+        ],
+        "kept": [
+          4,
+          5
+        ],
+        "modifier": 1,
+        "total": 10,
+        "text": "3d6 (4,3,5) keep highest 2 = 9 +1 = 10",
+        "at": "2026-12-05T19:56:04.469Z"
+      }
+    },
+    {
+      "kind": "roll",
+      "id": "39877119-c6a6-49b7-85d7-39ee6ff86d4e",
+      "roll": {
+        "id": "e87df950-5c10-4c31-80cb-9c65c3315d94",
+        "laneId": null,
+        "who": "GM",
+        "kind": "gm",
+        "label": "Griffit, Hero Point: die Karte noch einmal (Luck of the Gods)",
+        "dice": [
+          2,
+          1,
+          1
+        ],
+        "kept": [
+          1,
+          2
+        ],
+        "modifier": 3,
+        "total": 6,
+        "text": "3d6 (2,1,1) keep highest 2 = 3 +3 = 6",
+        "at": "2026-12-05T19:56:09.187Z"
+      }
+    },
+    {
+      "kind": "notice",
+      "id": "cc9dfa39-7a93-4b55-b73d-d019b791d648",
+      "level": "info",
+      "text": "ChatGPT is painting this one. It takes a minute or two."
+    },
+    {
+      "kind": "picture",
+      "id": "abd22a99-d7b9-469c-8c09-cf54503c1bea",
+      "url": "/pictures/2026-12-05/205632-kesh-anu-im-morgenlicht.png",
+      "caption": "Kesh-Anu im Morgenlicht"
+    },
+    {
+      "kind": "gm",
+      "id": "31a56dba-7e2f-4301-8c80-2dc8299e6813",
+      "text": "Das Bild der Insel ist fertig, und hier sind eure drei Tage auf See.\n\n## Drei Tage Kurs Südwest\n\nKaska fängt noch in der ersten Nacht an. Sie erzählt der Kapitänin am Ruder, dass Griffit der klügste Mann sei, den sie kenne, dass er jedes Problem löse und noch nie beim Kartenspiel betrogen habe. Yssa hört zu und schaut immer öfter zu dem Schönling hinüber.\n\nDer sitzt derweil im Laderaum zwischen den Fässern und versucht, aus Tinte, Kerzenruß und Magie eine neue Karte zu machen. Das Schiff rollt, die Tinte läuft, und die Karte bleibt ein nasses Stück Pappe.\n\n`Griffit – Karte erschaffen: 3d6 (4,1,1), die zwei höchsten = 5 +1 mind +2 magician = 8 → knapp misslungen.`\n`Hero Point (Luck of the Gods), neu gewürfelt: 3d6 (2,1,1), die zwei höchsten = 3 +3 = 6 → misslungen. Dieser Wurf gilt. Kosten 5 Arcane Power.`\n\nAlso nimmt er, was er hat: die seltene Karte aus seinem eigenen Deck, die mit dem goldenen Rand. Am ersten Abend zeigt er sie der Kapitänin nur, am zweiten lässt er sie damit spielen. Am dritten Abend sitzt Yssa Marrow mit roten Augen in ihrer Kajüte, hat seit zwei Nächten nicht geschlafen und kann die Finger nicht von dem Ding lassen.\n\n`Griffit – Schiff und Karte gegen die Zauberkarte: 3d6 (4,3,5), die zwei höchsten = 9 +3 appeal +1 merchant −1 ihr mind −4 anspruchsvoll +1 seltene Karte +1 Kaskas Lob = 10 → gelungen (Silver Tongue).`\n\n**Kapitänin Yssa:** \"Dreißig Jahre gehört mir dieses Schiff. Gib mir die Karte. Gib sie her, und ich unterschreibe, bei Shazzadion, ich unterschreibe alles,\" flüstert sie.\n\nSie unterschreibt. Griffit, du hältst jetzt ein Pergament in der Hand, nach dem die Lachende Witwe und Yssas Anspruch auf die Schatzkarte dir gehören. Die seltene Karte gehört ihr, und in deinem Deck sind noch zwei gewöhnliche. Yssa bleibt als Schiffsführerin an Bord, \"bis ich sie zurückgewonnen habe\". Die vierzehn Mann der Besatzung halten das Ganze für einen guten Witz ihrer Kapitänin und gehorchen weiter ihr. Die halbe Schatzkarte sitzt nach wie vor auf Brugos Rücken, und der gehört niemandem außer Brugo.\n\nRadagast verbringt die Tage im Bug. Das Frettchen frisst sich an Schiffsratten rund, und der Vogel sitzt im Mast und meldet jede Möwe.\n\nGatts fragt den Blauen Riesen, was Möbel sind.\n\n<!-- voice: Brugo, man -->\n**Brugo:** \"Möbel sind Sachen, auf denen kleine Leute sitzen und die unter uns kaputtgehen. Ein Schrank ist das einzige Möbel, das stärker ist als wir,\" sagt er ernst und übergibt sich dann über die Reling.\n\n## Der vierte Morgen\n\nIm Morgengrauen ruft der Ausguck. Aus einem türkisfarbenen Meer steigt eine steile Insel: schwarzer Sand, dampfender Dschungel und über den Baumkronen eine dunkle Stufenruine. Vor dem Strand bricht sich die Brandung an einem Riff, und dahinter liegt still und grün die Lagune.\n\nGatts und Kaska: In dem Augenblick, in dem die Insel in Sicht kommt, fängt das Brandmal in eurem Nacken an zu brennen wie ein frisches Eisen.\n\n`Zeit: Morgen des vierten Tages · vor dem Riff von Kesh-Anu`\n`Griffit: Lifeblood 10/10 · Hero Points 4/5 · Arcane Power 12/12 · besitzt die Lachende Witwe auf dem Papier`\n`Radagast: Lifeblood 11/11 · Hero Points 5/5 · Arcane Power 12/12`\n`Kaska: Lifeblood 11/11 · Hero Points 4/5 · Inspire wieder bereit · das Brandmal brennt`\n`Gatts: Lifeblood 16/16 · Hero Points 4/5 · Feuersalz trocken · das Brandmal brennt`\n\n**Griffit: Es ist dein Schiff, also wartet die Mannschaft auf dein Wort, wie und wo ihr an Land geht. Gatts und Kaska: Was tut ihr, als das Mal zu brennen beginnt? Radagast: Dein Vogel kann über die Insel fliegen, wenn du ihn schickst. Was soll er für dich suchen?**",
+      "done": true
+    },
+    {
+      "kind": "players",
+      "id": "11b6fc5e-6af8-4162-8c07-c2ca8a677f2d",
+      "entries": [
+        {
+          "laneId": 1,
+          "label": "Griffit",
+          "text": "Ja, spacklos."
+        },
+        {
+          "laneId": 2,
+          "label": "Radagast",
+          "text": "Der Vogel soll inzwischen spähen und mir berichten, wenn er magische Wesen oder irgendetwas anderes findet."
+        },
+        {
+          "laneId": 3,
+          "label": "Kaska",
+          "text": "Ah, oh, oh, es brennt, es gut wie... Ispio des Patios."
+        },
+        {
+          "laneId": 4,
+          "label": "Gatts",
+          "text": "Ich drehe mich zur Gruppe, Investor, Investor, Dämonen, oder Insel, Spacklo."
+        }
+      ]
+    },
+    {
+      "kind": "roll",
+      "id": "3d38ab0c-8237-44e2-b28f-9190d86ff87b",
+      "roll": {
+        "id": "e7bada1b-239b-47b2-b386-8734b39b3b5d",
+        "laneId": null,
+        "who": "GM",
+        "kind": "gm",
+        "label": "Radagasts Vogel späht über der Insel (Mind 2 + Beastmaster 2)",
+        "dice": [
+          4,
+          1
+        ],
+        "kept": [
+          4,
+          1
+        ],
+        "modifier": 4,
+        "total": 9,
+        "text": "2d6 (4,1) = 5 +4 = 9",
+        "at": "2026-12-05T20:01:43.196Z"
+      }
+    },
+    {
+      "kind": "gm",
+      "id": "81c951c2-fc9a-4839-a5b7-8e1f9d811b91",
+      "text": "Kaska greift sich in den Nacken und flucht auf Axianisch. Gatts dreht sich zur Gruppe um, die Eisenhand am eigenen Mal, und sagt es so, dass auch die Mannschaft es hört: Auf dieser Insel sind Dämonen. Zwei Matrosen schlagen Schutzzeichen. Brugo wird noch eine Spur blasser blau.\n\n**Kapitänin Yssa:** \"Dämonen. Ich hatte schon vermutet, dass meine Leute nicht einfach desertiert sind,\" sagt sie und dreht die seltene Karte zwischen den Fingern, ohne hinzusehen.\n\nRadagast flüstert seinem Vogel etwas ins Gefieder und wirft ihn in den Wind. Der kleine Schatten zieht über das Riff, über die Lagune und den Dschungel und kommt nach einer halben Stunde zurück auf seine Schulter.\n\n`Radagast – Vogel späht: 2d6 (4,1)=5 +2 mind +2 beastmaster = 9 → gelungen.`\n\nDer Vogel erzählt es auf Vogelart, und Radagast übersetzt:\n\n- **Das Riff:** Auf der Westseite ist ein Loch in der weißen Brandung, breit genug für ein Boot, aber nicht für das Schiff.\n- **Die Lagune:** Ein großes totes Schiff liegt unter dem Wasser, schief und mit Korallen bewachsen. Daneben ist ein Schatten, groß und langsam, und kein Fisch. Die Fische schwimmen dort nicht hin, und der Vogel wollte auch nicht tiefer fliegen.\n- **Der schwarze Strand:** Dort liegt ein leeres Boot mit Krebsen darin, und Fußspuren führen in den Wald.\n- **Das Ostende der Lagune:** Auf Stelzen über dem Wasser steht ein Nest von Zweibeinern, viele Hütten mit Rauch. Es sind mehr Zweibeiner als auf diesem Schiff.\n- **Der Steinhügel:** Der Weg hinauf ist mit Stangen gesäumt, auf denen Köpfe ohne Fleisch stecken. Oben sitzt eine alte Zweibeinerin, rot angemalt, und hat zum Vogel hochgeschaut, als hätte sie auf ihn gewartet.\n\nDie Lachende Witwe dreht bei und liegt eine halbe Meile vor dem Riff. Die Mannschaft macht das Beiboot klar, das acht Leute fasst. Alle schauen zu Griffit, dem neuen Eigner, und dann vorsichtshalber zu Yssa.\n\n`Zeit: Vormittag des vierten Tages · vor dem Riff von Kesh-Anu`\n`Griffit: Lifeblood 10/10 · Hero Points 4/5 · Arcane Power 12/12`\n`Radagast: Lifeblood 11/11 · Hero Points 5/5 · Arcane Power 12/12`\n`Kaska: Lifeblood 11/11 · Hero Points 4/5 · das Brandmal brennt`\n`Gatts: Lifeblood 16/16 · Hero Points 4/5 · das Brandmal brennt`\n\n**Griffit, dich habe ich nicht ganz verstanden. Ich nehme es als \"los geht's\". Griffit, Radagast, Kaska, Gatts: Wo landet ihr mit dem Beiboot, und wen nehmt ihr von der Mannschaft mit?**",
+      "done": true
+    },
+    {
+      "kind": "players",
+      "id": "9639856f-eb2f-4592-8cf9-df9abe86d615",
+      "entries": [
+        {
+          "laneId": 1,
+          "label": "Griffit",
+          "text": "Ich wette, in der Lagune ist ein Schatz, aber auch sicher ein großes Monster."
+        },
+        {
+          "laneId": 2,
+          "label": "Radagast",
+          "text": "Das große Monster hört sich interessant an. Vielleicht kann ich mit ihm reden."
+        },
+        {
+          "laneId": 3,
+          "label": "Kaska",
+          "text": "Ich rede weiter auf meiner Heimatsprache. Bibidi-Bubidi, Bavidi-Bah, Bavidi-Bubidi, Hatsa-Zapapapa. Zapp, Zapp, Zapp."
+        },
+        {
+          "laneId": 4,
+          "label": "Gatts",
+          "text": "Große Monster sind kein Problem. Das Monster ist sicher riesig und hat riesige Eingeweide. Ich bin ja nicht rangig. Nein, wie ein Schrank."
+        }
+      ]
+    },
+    {
+      "kind": "notice",
+      "id": "bc12c76a-6de5-44e9-ba45-0596afbf4b3c",
+      "level": "info",
+      "text": "ChatGPT is painting this one. It takes a minute or two."
+    },
+    {
+      "kind": "picture",
+      "id": "2a094751-095c-47bf-b0aa-31a07cf874ed",
+      "url": "/pictures/2026-12-05/210652-die-ertrunkene-ko-nigin-in-der-lagune-von-kesh-a.png",
+      "caption": "Die Ertrunkene Königin in der Lagune von Kesh-Anu"
+    },
+    {
+      "kind": "gm",
+      "id": "3f8a36e9-c668-43ca-9b7b-bae9ae364e2d",
+      "text": "Das Bild der Lagune ist fertig. Ich nehme eure Worte als Entscheidung: Ihr fahrt zur Lagune, zum Schatz und zum Monster.\n\n## Die Lagune von Kesh-Anu\n\nDas Beiboot schießt mit der Dünung durch die Lücke im Riff. Vier Matrosen rudern, Yssa steht am Steuer und liest die Brandung. Bei ihrer Erfahrung braucht das keinen Wurf. Brugo bleibt mit dem Rest der Mannschaft auf der Lachenden Witwe. Hinter dem Riff wird das Wasser auf einen Schlag still, grün und klar wie Glas.\n\nKaska murmelt immer noch auf Axianisch vor sich hin. Die Matrosen halten es für ein Gebet und rudern ein wenig schneller.\n\nSechs oder sieben Mannslängen unter dem Kiel liegt die **Ertrunkene Königin**: eine Galeere, doppelt so lang wie die Lachende Witwe, schief auf weißem Sand und von Korallen überwachsen. An ihrem Bug sitzt eine Frauenfigur ohne Gesicht. Aus einem Riss in ihrer Flanke quillt etwas Helles über den Grund, faustgroße, milchige Kugeln, Hunderte davon. Yssa hört auf zu atmen. Griffit, deine Wette ist schon halb gewonnen.\n\nVom Ostufer rollt ein dumpfer Ton über das Wasser, dann noch einer. Im Pfahldorf schlägt jemand Trommeln. Man hat euch gesehen.\n\nDann gewinnt Griffit auch die zweite Hälfte seiner Wette. Unter dem Wrack schiebt sich der Schatten hervor. Er hat keine Form, die man benennen könnte, nur eine Länge, drei Boote lang, und er steigt langsam und ohne Eile auf euch zu. Die Fische stieben auseinander.\n\nGatts und Kaska: Das Brandmal brennt nicht mehr nur. Durch das Mal hört ihr beide eine Stimme, tief und nass, und nur ihr hört sie. Sie sagt ein einziges Wort: **\"Meine.\"**\n\n`Zeit: später Vormittag · im Beiboot über dem Wrack, der Schatten steigt`\n`Griffit: Lifeblood 10/10 · Hero Points 4/5 · Arcane Power 12/12`\n`Radagast: Lifeblood 11/11 · Hero Points 5/5 · Arcane Power 12/12`\n`Kaska: Lifeblood 11/11 · Hero Points 4/5 · das Brandmal brennt`\n`Gatts: Lifeblood 16/16 · Hero Points 4/5 · das Brandmal brennt · Kanone geladen, 3 Ladungen`\n`Im Boot: Kapitänin Yssa und vier Matrosen · vom Dorf her Trommeln`\n\n**Radagast: Du wolltest mit dem Monster reden, und es ist in wenigen Atemzügen unter dem Boot. Was sagst du ihm, und wie? Gatts, Kaska: Die Stimme meint euch. Was tut ihr? Griffit: Unter dir liegen die Perlen, und dazwischen schwimmt dieses Ding. Was machst du?**",
+      "done": true
+    },
+    {
+      "kind": "players",
+      "id": "cd5111d6-cf94-41f1-b5cc-f4e6da36d99e",
+      "entries": [
+        {
+          "laneId": 1,
+          "label": "Griffit",
+          "text": "Ich möchte, dass Griffits Gier getriggert wird. Kann ich dafür einen helden Punkt kriegen?"
+        },
+        {
+          "laneId": 2,
+          "label": "Radagast",
+          "text": "Ich versuche dem Monster zu sagen, wer ich bin und wer es ist."
+        },
+        {
+          "laneId": 3,
+          "label": "Kaska",
+          "text": "Ich bereite mich mental auf einen Kampf vor und ziehe mein Schwert."
+        },
+        {
+          "laneId": 4,
+          "label": "Gatts",
+          "text": "Ich ziehe auch immer eine Waffe und mache mich bereit, anzugreifen, wenn nötig."
+        }
+      ]
+    },
+    {
+      "kind": "roll",
+      "id": "86ba986b-6151-4722-9fef-a3dcacaef301",
+      "roll": {
+        "id": "2aaf8be4-97a1-4e10-af77-282962800464",
+        "laneId": null,
+        "who": "GM",
+        "kind": "gm",
+        "label": "Radagast spricht das Wesen an (Mind 2 + Magician 2, schwierig −1)",
+        "dice": [
+          6,
+          3
+        ],
+        "kept": [
+          6,
+          3
+        ],
+        "modifier": 3,
+        "total": 12,
+        "text": "2d6 (6,3) = 9 +3 = 12",
+        "at": "2026-12-05T20:11:49.280Z"
+      }
+    },
+    {
+      "kind": "notice",
+      "id": "60385eeb-d380-40e2-96ce-29ed53f02a5c",
+      "level": "info",
+      "text": "ChatGPT is painting this one. It takes a minute or two."
+    },
+    {
+      "kind": "picture",
+      "id": "e0b12fe2-b41b-4e95-adf1-b3f04c48face",
+      "url": "/pictures/2026-12-05/211158-das-ding-aus-der-lagune.png",
+      "caption": "Das Ding aus der Lagune"
+    },
+    {
+      "kind": "gm",
+      "id": "db1a47c8-a338-440b-8d50-3d4391f29af0",
+      "text": "Das Bild des Wesens ist fertig, und es geht weiter.\n\n**Griffit, zu deiner Frage:** Ja, das geht, und ich regle es so. Wenn du deiner Gier wirklich nachgibst und dir das echten Ärger einbringt, bekommst du dafür einen Hero Point, bis zu deinem Höchstwert von 5. Der Wunsch allein reicht nicht, Griffit muss etwas Gieriges und Gefährliches tun. Hier hieße das: Du springst jetzt nach den Perlen, obwohl das Ding im Wasser ist. Sag es, und der Punkt gehört dir.\n\n---\n\nKaskas Säbel fährt aus der Scheide. Gatts hebt das Klumpenschwert, und das Beiboot neigt sich bedenklich. Beide warten ab und können eingreifen, sobald etwas geschieht.\n\nRadagast stellt sich in den Bug, breitet die Arme aus und ruft über das Wasser, wer er ist: Radagast aus den Festrel-Sümpfen, Freund aller Tiere. Dann fragt er, wer oder was da unten schwimmt.\n\n`Radagast – das Wesen ansprechen: 2d6 (6,3)=9 +2 mind +2 magician −1 schwierig (kein Tier, ein Ding der Zauberei) = 12 → gelungen.`\n\nDas Wasser neben dem Boot wölbt sich. Dann steigt es heraus, triefend und höher als euer Mast: aufgequollenes schwarzes Fleisch, von Korallen und Muscheln verkrustet, mit einem Kranz bleicher Augen um ein Maul, breit wie eine Ladeluke. Um seinen Leib liegt eine rostige Kette, dick wie ein Mann, und sie führt hinunter zum Wrack. Die vier Matrosen lassen die Riemen fallen. Yssa steckt die seltene Karte zum ersten Mal seit drei Tagen weg.\n\nEs spricht, und diesmal hören es alle, wie einen Gong unter Wasser.\n\n<!-- voice: Uth-Shagga, man, old -->\n**Uth-Shagga:** \"Du riechst wie mein Schlamm, kleiner Mann. Das gefällt mir. Ich bin Uth-Shagga, der Ballast der Königin. Die Könige mit den kalten Händen haben mich an ihr Schiff gekettet, und das Schiff ist gesunken, und ich bin noch da. Die rote Frau auf dem Hügel füttert mich, aber sie füttert mich schlecht,\" dröhnt es.\n\nDer Kranz aus Augen dreht sich langsam weg von Radagast, zu Gatts und zu Kaska.\n\n**Uth-Shagga:** \"Die zwei dort tragen das Zeichen. Das Zeichen heißt: versprochen. Gebt mir die zwei, und nehmt die weißen Steine, so viele euer Holz trägt. Ich habe lange gewartet, da kann ich auch noch auf eure Antwort warten,\" sagt es.\n\nVom Ostufer lösen sich drei lange Einbäume, jeder voll mit rot bemalten Paddlern. Die Trommeln werden schneller.\n\n`Zeit: später Vormittag · im Beiboot über dem Wrack, Uth-Shagga längsseits`\n`Griffit: Lifeblood 10/10 · Hero Points 4/5 · Arcane Power 12/12`\n`Radagast: Lifeblood 11/11 · Hero Points 5/5 · Arcane Power 12/12`\n`Kaska: Lifeblood 11/11 · Hero Points 4/5 · Säbel gezogen, wartet ab`\n`Gatts: Lifeblood 16/16 · Hero Points 4/5 · Schwert gezogen, wartet ab`\n`Zu sehen: Uth-Shagga, angekettet am Wrack · drei Einbäume vom Dorf, noch weit · Yssa und vier Matrosen im Boot`\n\n**Radagast: Es hört dir zu, und es mag deinen Geruch. Was antwortest du auf sein Angebot? Gatts, Kaska: Es will euch beide. Was tut ihr? Griffit: Springst du nach den Perlen?**",
+      "done": true
+    },
+    {
+      "kind": "players",
+      "id": "25c5f116-4f1e-4eed-9477-a6ac71159f13",
+      "entries": [
+        {
+          "laneId": 1,
+          "label": "Griffit",
+          "text": "Ich springe mit meiner Akrobatik ins Wasser Und nehmen wir die Perlen."
+        },
+        {
+          "laneId": 2,
+          "label": "Radagast",
+          "text": "Ich versuche ihm ein Gegenangebot zu machen, die zwei bekommt er nicht, aber ich kann ihn befreien von seinen Ketten dafür."
+        }
+      ]
+    },
+    {
+      "kind": "roll",
+      "id": "79edb1eb-c1f2-4eb9-be0a-d0f31c51e94f",
+      "roll": {
+        "id": "e1a4e861-c685-46c8-9d31-bb81b2d1b919",
+        "laneId": null,
+        "who": "GM",
+        "kind": "gm",
+        "label": "Griffit taucht zum Wrack (Agility 1, schwierig −1, Born Athlete)",
+        "dice": [
+          6,
+          5,
+          2
+        ],
+        "kept": [
+          5,
+          6
+        ],
+        "modifier": 0,
+        "total": 11,
+        "text": "3d6 (6,5,2) keep highest 2 = 11",
+        "at": "2026-12-05T20:17:01.785Z"
+      }
+    },
+    {
+      "kind": "roll",
+      "id": "784d616b-2c40-4c09-be51-0014a86cf026",
+      "roll": {
+        "id": "cc23f8d4-d54e-412d-bfab-850fd543cb56",
+        "laneId": null,
+        "who": "GM",
+        "kind": "gm",
+        "label": "Radagasts Gegenangebot: Freiheit statt der zwei (Appeal −1, Magician 2, +1)",
+        "dice": [
+          6,
+          1
+        ],
+        "kept": [
+          6,
+          1
+        ],
+        "modifier": 2,
+        "total": 9,
+        "text": "2d6 (6,1) = 7 +2 = 9",
+        "at": "2026-12-05T20:17:02.915Z"
+      }
+    },
+    {
+      "kind": "gm",
+      "id": "e90fc526-5206-4ca3-b713-399787f5a031",
+      "text": "Griffit ist schon in der Luft, bevor jemand \"nicht jetzt\" sagen kann. Er macht einen Salto über die Bordwand, taucht ohne einen Spritzer ein, und die Stahlplatten ziehen ihn hinab wie einen Pfeil. Für die Gier bekommt er seinen Hero Point zurück.\n\n`Griffit – Tauchgang: 3d6 (6,5,2), die zwei höchsten = 11 +1 agility −1 schwierig (sieben Mannslängen, Rüstung) = 11 → gelungen (Born Athlete). Hero Points 5/5.`\n\nUnten ist es grün und still. Die Perlen liegen im Sand wie verschüttete Monde, jede so groß wie eine Faust und innen leise leuchtend. Griffit stopft sich das Hemd voll, etwa ein Dutzend, mehr trägt er nicht nach oben. Schon das ist ein Vermögen.\n\nBeim Auftauchen fällt dem Magier in ihm etwas auf. Die Kette des Wesens endet an einem Bronzering am Kiel des Wracks. Verschlossen ist der Ring mit einem armlangen Bronzestift, der über und über mit den Zeichen der Hexerkönige bedeckt ist. Wer den Stift zieht, löst die Kette.\n\nGriffit bricht prustend durch die Oberfläche, einen Arm voll Mondlicht. Über ihm verhandelt Radagast gerade mit einem Dämon.\n\nDer Sumpfmann schüttelt den Kopf: Die zwei bekomme es nicht. Er könne ihm aber etwas Besseres geben und es von seiner Kette befreien.\n\n`Radagast – Gegenangebot: 2d6 (6,1)=7 −1 appeal +2 magician +1 (es mag seinen Geruch, und er bietet, was es wirklich will) = 9 → knapp gelungen.`\n\nDer Augenkranz steht still. Die Kette klirrt einmal tief unten am Wrack, als hätte das ganze Ding gezuckt.\n\n**Uth-Shagga:** \"Frei. Das Wort habe ich seit tausend Sommern nicht gehört. Gut, kleiner Stinkender. Löst die Kette, und ich vergesse das Zeichen auf den zweien. Die weißen Steine gehören dann euch. Aber die rote Frau kommt mit ihren Booten, und sie will mich behalten. Hänge ich noch am Schiff, wenn sie hier ist, dann nehme ich mir, was versprochen ist,\" sagt es, und es klingt beinahe freundlich.\n\nEs sinkt bis zu den Augen ins Wasser zurück und wartet. Die drei Einbäume sind auf halbem Weg, und man erkennt schon Speere und rote Gesichter. Im mittleren steht eine alte Frau aufrecht im Bug.\n\n**Kapitänin Yssa:** \"Ihr wollt das da LOSLASSEN? In meinem Meer? Ich fahre in diesem Meer zur See!\" zischt sie und rafft dabei mit beiden Händen Perlen aus Griffits Hemd ins Boot.\n\n`Zeit: kurz vor Mittag · im Beiboot über dem Wrack · die Einbäume sind in wenigen Minuten hier`\n`Griffit: Lifeblood 10/10 · Hero Points 5/5 · Arcane Power 12/12 · im Wasser am Boot, ein Dutzend Perlen`\n`Radagast: Lifeblood 11/11 · Hero Points 5/5 · Arcane Power 12/12`\n`Kaska: Lifeblood 11/11 · Hero Points 4/5 · Säbel gezogen, das Brandmal brennt`\n`Gatts: Lifeblood 16/16 · Hero Points 4/5 · Schwert gezogen, das Brandmal brennt`\n`Zu sehen: Uth-Shagga wartet · der Bronzestift am Kiel, sieben Mannslängen tief · drei Einbäume mit je etwa acht Kriegern und der roten Frau`\n\n**Gatts, Kaska: Der Handel hängt an euren Köpfen, und ihr habt beide noch nichts dazu gesagt. Was tut ihr? Griffit, Radagast: Wer zieht den Stift da unten und wie, oder überlegt ihr es euch anders, bevor die Boote hier sind?**",
+      "done": true
+    },
+    {
+      "kind": "players",
+      "id": "fbd12f96-67fe-4a6b-9e60-27455004acc9",
+      "entries": [
+        {
+          "laneId": 1,
+          "label": "Griffit",
+          "text": "Ich erzähle der Gruppe, was ich gesehen habe."
+        },
+        {
+          "laneId": 2,
+          "label": "Radagast",
+          "text": "Ich rede dabei noch mit dem Monster, ich will wissen, was es gerne isst."
+        },
+        {
+          "laneId": 3,
+          "label": "Kaska",
+          "text": "Eure Gats an. Gats, Gats, Gats."
+        },
+        {
+          "laneId": 4,
+          "label": "Gatts",
+          "text": "Ich versuche die Kette mit meiner puren Kraft und meinem Klopschwert zu schlagen."
+        }
+      ]
+    },
+    {
+      "kind": "roll",
+      "id": "39b78c23-d848-476f-a9c7-01e22a64a5e9",
+      "roll": {
+        "id": "96205f40-8b0a-4542-8b68-59ff567bc5eb",
+        "laneId": null,
+        "who": "GM",
+        "kind": "gm",
+        "label": "Gatts schlägt die Kette durch (Strength 4 + Blacksmith 1, −4, 2 Bonuswürfel)",
+        "dice": [
+          6,
+          1,
+          3,
+          1
+        ],
+        "kept": [
+          3,
+          6
+        ],
+        "modifier": 1,
+        "total": 10,
+        "text": "4d6 (6,1,3,1) keep highest 2 = 9 +1 = 10",
+        "at": "2026-12-05T20:21:37.283Z"
+      }
+    },
+    {
+      "kind": "gm",
+      "id": "ed9db3c6-e666-4642-97df-1b642f7da3a4",
+      "text": "Griffit hängt an der Bordwand und erzählt hastig, was er unten gesehen hat: den Bronzering am Kiel und den Stift voller Zeichen. Wer den Stift zieht, löst die Kette.\n\nRadagast will derweil wissen, was das Monster gerne isst. Der Augenkranz wendet sich ihm zu, sichtlich erfreut über die Frage.\n\n**Uth-Shagga:** \"Seeleute, denn die sind salzig. Die roten Leute schmecken nach Farbe und nach Angst. Am liebsten waren mir immer die mit dem Zeichen. Aber ich habe es versprochen, kleiner Stinkender. Ich esse heute rot,\" sagt es.\n\nGatts hat genug gehört und hält sieben Mannslängen für zu weit. Er stellt einen Stiefel auf die Bordwand und zeigt mit der Eisenhand auf die Kette, wo sie mannsdick und rostig neben dem Boot aus dem Wasser steigt. Das Wesen versteht ihn und hebt die Kette ein Stück an, triefend und straff wie eine Ankertrosse.\n\nKaska schlägt mit dem Säbel den Takt auf die Ruderbank: \"Gatts! Gatts! Gatts!\" Die Matrosen fallen ein, weil ihnen nichts Besseres einfällt. Das ist ihr Inspire für heute, und Gatts schlägt mit einem zweiten Bonuswürfel zu.\n\n`Gatts – Kette durchschlagen: 4d6 (6,1,3,1), die zwei höchsten = 9 +4 strength +1 blacksmith −4 anspruchsvoll (Kette der Hexerkönige) = 10 → gelungen. Bonuswürfel: Trademark Weapon und Inspire.`\n\nDer Schmied in ihm sieht das eine Glied, an dem tausend Jahre Salz gefressen haben. Das Klumpenschwert kommt mit beiden Armen von ganz oben herunter. Es klingt wie eine Glocke, die zerspringt. Die Kette reißt, das lose Ende peitscht über das Wasser und versinkt, und das Beiboot tanzt auf der Welle.\n\nEinen Atemzug lang rührt sich Uth-Shagga nicht. Dann lacht es, und die Lagune zittert.\n\n**Uth-Shagga:** \"Das Zeichen ist vergessen. Die weißen Steine sind euer. Jetzt esse ich rot,\" dröhnt es.\n\nGatts und Kaska: Das Brennen im Nacken erlischt, als hätte jemand Wasser darübergegossen. Die Narbe bleibt.\n\nDer Dämon wälzt sich herum und geht den drei Einbäumen entgegen wie eine Flutwelle aus schwarzem Fleisch. Der erste zerbricht in der Mitte, der zweite fliegt durch die Luft. Aus dem dritten stürzt die alte rote Frau ins Wasser und schreit dabei Flüche in einer Sprache, die keiner von euch kennt. Ihr seht nicht alles, was danach geschieht, und das ist gut so. Als das Wasser wieder still ist, zieht ein langer Schatten über das Riff hinaus ins offene Meer und kommt nicht zurück.\n\nAm Ostufer kriecht eine einzelne rote Gestalt an Land. Im Pfahldorf schreien Menschen durcheinander.\n\n**Kapitänin Yssa:** \"Dreißig Jahre fahre ich zur See, und heute sehe ich zu, wie mir vier Landratten einen Dämon ins Fahrwasser setzen. Dafür liegen da unten mehr Perlen, als die Witwe tragen kann. Ich weiß ehrlich nicht, ob ich euch küssen oder ersäufen soll,\" sagt sie heiser.\n\n`Zeit: Mittag · im Beiboot über dem Wrack, die Lagune ist still`\n`Griffit: Lifeblood 10/10 · Hero Points 5/5 · Arcane Power 12/12`\n`Radagast: Lifeblood 11/11 · Hero Points 5/5 · Arcane Power 12/12`\n`Kaska: Lifeblood 11/11 · Hero Points 4/5 · Inspire für heute verbraucht`\n`Gatts: Lifeblood 16/16 · Hero Points 4/5`\n`Im Boot: ein Dutzend Perlen, Yssa und vier Matrosen · unten im Wrack: Hunderte weitere · am Ostufer: das Pfahldorf in Aufruhr und die rote Frau, die lebt`\n\n**Griffit, Radagast, Kaska, Gatts: Das Wrack liegt unbewacht unter euch, die rote Frau ist entkommen, und von Yssas verschwundener Mannschaft fehlt noch jede Spur. Was tut ihr als Nächstes?**",
+      "done": true
+    },
+    {
+      "kind": "players",
+      "id": "d5c67390-4a8b-4cbc-bee6-747f4ec3004a",
+      "entries": [
+        {
+          "laneId": 1,
+          "label": "Griffit",
+          "text": "Ich nehme einen Kuss als Bezahlung an."
+        },
+        {
+          "laneId": 2,
+          "label": "Radagast",
+          "text": "Wir stellen ein Camp auf der Insel auf."
+        },
+        {
+          "laneId": 3,
+          "label": "Kaska",
+          "text": "Ich küsse Griffit."
+        },
+        {
+          "laneId": 4,
+          "label": "Gatts",
+          "text": "Ich sagte der Frau, der Kapitänin, dass sie die Perlen aufs Brot schaffen sollen."
+        }
+      ]
+    },
+    {
+      "kind": "notice",
+      "id": "e72ae849-a5d1-46a1-aaca-ab9268f6e287",
+      "level": "info",
+      "text": "ChatGPT is painting this one. It takes a minute or two."
+    },
+    {
+      "kind": "picture",
+      "id": "debbfb25-0da9-46d9-a855-2407c3d78a77",
+      "url": "/pictures/2026-12-05/212626-das-lager-am-schwarzen-strand-und-das-rote-feuer.png",
+      "caption": "Das Lager am schwarzen Strand, und das rote Feuer auf dem Hügel"
+    },
+    {
+      "kind": "gm",
+      "id": "4416c2ae-cc0b-44ad-8095-c43f99732be0",
+      "text": "Das Lagerbild ist fertig, und der Nachmittag ist erzählt.\n\n## Der schwarze Strand\n\nYssa Marrow nimmt Griffit beim Kragen und bezahlt ihn mit einem Kuss, der nach Rum und dreißig Jahren Seefahrt schmeckt. Kaska schiebt sie beiseite und küsst ihn gleich hinterher. Die Matrosen johlen, und alles Weitere geht niemanden etwas an.\n\nGatts zeigt mit der Eisenhand auf das Wasser und sagt der Kapitänin, sie solle die Perlen ins Boot schaffen. Yssa lässt sich das nicht zweimal sagen.\n\n**Kapitänin Yssa:** \"Ihr habt den Schrank gehört! Jeder, der schwimmen kann, geht runter, und wer nicht schwimmen kann, lernt es heute!\" brüllt sie über die Lagune.\n\nDen ganzen Nachmittag tauchen ihre Leute zum Wrack, und das braucht keinen Wurf. Das Beiboot fährt sechsmal zwischen Lagune und Strand hin und her. Bei Sonnenuntergang stehen **drei Seekisten voller Perlen** im schwarzen Sand. Jede Perle ist faustgroß, milchig und leuchtet innen ein wenig. Für eine einzige bekäme man in Satarla ein Stadthaus. Ihr habt mehrere Hundert.\n\nRadagast lässt auf der Westseite ein Lager aufschlagen, dort, wo das leere Boot mit den Krebsen liegt. Es gibt ein Feuer aus Treibholz, gebratenen Fisch und ein Fass Rum von der Witwe. Acht Matrosen sitzen bei euch am Strand, und Brugo hält mit dem Rest das Schiff jenseits des Riffs. Das Frettchen schläft auf einer Perlenkiste.\n\nAls es dunkel wird, geschehen zwei Dinge.\n\nÜber die stille Lagune kommt aus dem Pfahldorf eine brüchige Männerstimme, die ein Lied von den Pirateninseln singt, falsch und stur. Yssa lässt den Becher sinken.\n\n**Kapitänin Yssa:** \"Das ist Hark, mein Bootsmann. Der singt das immer, wenn er Angst hat. Meine Leute leben noch, da drüben in dem Dorf,\" sagt sie leise.\n\nUnd oben auf der Stufenruine über dem Dschungel flammt ein einzelnes rotes Feuer auf. Die Trommeln setzen wieder ein, langsam diesmal und gleichmäßig. Die rote Frau hat etwas begonnen.\n\n`Zeit: Abenddämmerung · Lager am schwarzen Strand von Kesh-Anu`\n`Griffit: Lifeblood 10/10 · Hero Points 5/5 · Arcane Power 12/12`\n`Radagast: Lifeblood 11/11 · Hero Points 5/5 · Arcane Power 12/12`\n`Kaska: Lifeblood 11/11 · Hero Points 4/5 · Inspire für heute verbraucht`\n`Gatts: Lifeblood 16/16 · Hero Points 4/5 · 3 Ladungen Feuersalz`\n`Am Strand: drei Kisten Perlen, zwei Boote, Yssa und acht Matrosen · im Dorf: Yssas gefangene Leute · auf dem Hügel: das rote Feuer`\n\n**Griffit, Radagast, Kaska, Gatts: Ihr sitzt auf einem Vermögen, drüben singt ein gefangener Bootsmann, und auf dem Hügel trommelt die rote Frau. Was tut ihr in dieser Nacht?**",
+      "done": true
+    },
+    {
+      "kind": "players",
+      "id": "7a317b5a-d1af-4b30-b4a1-cad149b178d3",
+      "entries": [
+        {
+          "laneId": 3,
+          "label": "Kaska",
+          "text": "Wir haben so viele Perlen, dass wir eine ganze Großstadt aufkaufen können. Das ist das moderne Äquivalent zu mehreren Trillionen von Euro. Ich denke mal lang drüber nach. Wir trommeln unsere alte ... Die Söldnerbande des Falken. Wir trommeln alle wieder zusammen und verwenden unsere Ressourcen, unsere Perlen, unser Geld, um gegen den Großvisier hervorzugehen und ihn endlich zu töten und die Leute, die er unterjocht, zu befreien. Sofern die Gruppe damit einverstanden ist."
+        }
+      ]
+    },
+    {
+      "kind": "gm",
+      "id": "5046f189-0fec-4725-9c39-231fec19c046",
+      "text": "Kaska starrt lange ins Feuer und dann auf die drei Kisten. Als sie es ausspricht, hören auch die Matrosen auf zu kauen.\n\n**Zum Wert der Perlen:** Eine ganze Großstadt kauft ihr damit nicht. Es sind ein paar Hundert Perlen, und jede ist ein Stadthaus wert. Das reicht, um eine Söldnerkompanie anzuwerben, auszurüsten und zu verschiffen und nebenbei eine halbe Stadtwache zu bestechen. Für einen Krieg gegen einen Großwesir ist das genug, für einen Thron nicht. Außerdem erwarten Yssa und ihre vierzehn Leute ihren Anteil.\n\n**Zum Plan:** Das geht. Kaskas alte Bande, die Söldnerbande des Falken, ist über die halbe Welt verstreut. Sie zusammenzutrommeln kostet Wochen, Botschaften in mehrere Häfen und einen guten Teil der Perlen. Ihr hättet dann aber eine Truppe hinter euch, wenn ihr nach Satarla zurückkehrt, und müsstet nicht zu viert vor dem Turm der Glocken stehen.\n\nDie Kapitänin hat zugehört und spuckt einen Fischkopf ins Feuer.\n\n**Kapitänin Yssa:** \"Einen Großwesir stürzen, mit Perlen aus einem Hexerkönigswrack. Das hat Stil, Bergtochter. Die Witwe kann eine Söldnerbande fahren, wenn der Anteil stimmt. Aber erst hole ich Hark und meine Leute aus diesem Dorf. Ohne die fahre ich hier nicht weg,\" sagt sie.\n\nÜber der Lagune singt der Bootsmann immer noch. Auf dem Hügel ist das rote Feuer höher geworden, und die Trommeln sind eine Spur schneller.\n\n`Zeit: früher Abend · Lager am schwarzen Strand von Kesh-Anu`\n`Griffit: Lifeblood 10/10 · Hero Points 5/5 · Arcane Power 12/12`\n`Radagast: Lifeblood 11/11 · Hero Points 5/5 · Arcane Power 12/12`\n`Kaska: Lifeblood 11/11 · Hero Points 4/5 · Inspire für heute verbraucht`\n`Gatts: Lifeblood 16/16 · Hero Points 4/5 · 3 Ladungen Feuersalz`\n\n**Griffit, Radagast, Gatts: Kaska will die Falken zusammenrufen und den Wesir töten. Seid ihr dabei? Und an alle vier: Die Nacht ist noch jung. Holt ihr erst Yssas Leute aus dem Pfahldorf, steigt ihr zum roten Feuer hinauf, oder bleibt ihr bei den Kisten?**",
+      "done": true
+    },
+    {
+      "kind": "players",
+      "id": "63a653e4-3ae5-46a0-984c-5b10748b4eb2",
+      "entries": [
+        {
+          "laneId": 0,
+          "label": "Everyone",
+          "text": "Wir stimmen alle dem Plan von Kaska zu und wollen zuerst in das Dorf stürmen."
+        }
+      ]
+    },
+    {
+      "kind": "roll",
+      "id": "23d0dcd3-d827-43d7-be98-1ccc03bd7be2",
+      "roll": {
+        "id": "0075f29f-2ca1-4790-a058-cd414614ecc5",
+        "laneId": null,
+        "who": "GM",
+        "kind": "gm",
+        "label": "Priority Griffit (Mind 1 + Initiative 1 − 1 Kriegsführer)",
+        "dice": [
+          3,
+          5
+        ],
+        "kept": [
+          3,
+          5
+        ],
+        "modifier": 1,
+        "total": 9,
+        "text": "2d6 (3,5) = 8 +1 = 9",
+        "at": "2026-12-05T20:36:41.474Z"
+      }
+    },
+    {
+      "kind": "roll",
+      "id": "2dbb2011-021b-441a-9101-aea5fc0fbe4f",
+      "roll": {
+        "id": "c93db651-c740-40c9-9468-0fecec78a171",
+        "laneId": null,
+        "who": "GM",
+        "kind": "gm",
+        "label": "Priority Radagast (Mind 2 − 1 Kriegsführer)",
+        "dice": [
+          6,
+          5
+        ],
+        "kept": [
+          6,
+          5
+        ],
+        "modifier": 1,
+        "total": 12,
+        "text": "2d6 (6,5) = 11 +1 = 12",
+        "at": "2026-12-05T20:36:42.562Z"
+      }
+    },
+    {
+      "kind": "roll",
+      "id": "24f61b27-8d12-4749-af78-992c70a098b9",
+      "roll": {
+        "id": "d473a577-e74f-46fd-b210-0bdb6aa5862b",
+        "laneId": null,
+        "who": "GM",
+        "kind": "gm",
+        "label": "Priority Kaska (Initiative 1 + Mercenary 2 − 1 Kriegsführer)",
+        "dice": [
+          4,
+          2
+        ],
+        "kept": [
+          4,
+          2
+        ],
+        "modifier": 2,
+        "total": 8,
+        "text": "2d6 (4,2) = 6 +2 = 8",
+        "at": "2026-12-05T20:36:43.779Z"
+      }
+    },
+    {
+      "kind": "roll",
+      "id": "8be35d7d-7f85-4781-a77b-c90ad829b4d1",
+      "roll": {
+        "id": "e1a70fb7-5f9c-4f23-ac8e-91b7a622796e",
+        "laneId": null,
+        "who": "GM",
+        "kind": "gm",
+        "label": "Priority Gatts (Mercenary 2 − 1 Kriegsführer)",
+        "dice": [
+          6,
+          5
+        ],
+        "kept": [
+          6,
+          5
+        ],
+        "modifier": 1,
+        "total": 12,
+        "text": "2d6 (6,5) = 11 +1 = 12",
+        "at": "2026-12-05T20:36:44.934Z"
+      }
+    },
+    {
+      "kind": "notice",
+      "id": "1456844e-a81c-4bde-9498-c9c385ce63fe",
+      "level": "info",
+      "text": "ChatGPT is painting this one. It takes a minute or two."
+    },
+    {
+      "kind": "picture",
+      "id": "244d9b50-426d-46f3-9045-6328db6aca58",
+      "url": "/pictures/2026-12-05/213648-das-pfahldorf-von-kesh-anu.png",
+      "caption": "Das Pfahldorf von Kesh-Anu"
+    },
+    {
+      "kind": "picture",
+      "id": "20a1d3d5-80d2-43da-9ad7-31fc10f9111c",
+      "url": "/pictures/2026-12-05/213801-map-das-pfahldorf-von-kesh-anu.svg?v=1796503428788",
+      "caption": "Das Pfahldorf von Kesh-Anu"
+    },
+    {
+      "kind": "gm",
+      "id": "9bd3671b-9e7e-427c-8ff0-02ab182bf095",
+      "text": "Bild, Karte und Kampfreihenfolge stehen. Der Sturm auf das Dorf beginnt.\n\n## Das Pfahldorf\n\nAlle vier sind sich einig: Erst kommt das Dorf dran, dann die Falken, dann der Wesir. Yssa lässt die drei Perlenkisten vorher zur Lachenden Witwe hinausrudern, wo Brugo und sechs Mann darauf sitzen. Dann stoßen zwei Boote vom schwarzen Strand ab, im einen ihr vier, im anderen die Kapitänin mit acht Matrosen und Entermessern.\n\nLeise ist dabei nichts, und das soll es auch nicht sein. Die Trommeln im Dorf brechen ab, als eure Riemen ins Fackellicht kommen. Das Dorf steht auf mannshohen Stelzen über dem schwarzen Wasser, mit Bambushütten, Hängestegen und einem Feuer auf der großen Plattform. Unter der Plattform hängen drei Bambuskäfige knapp über der Lagune. Aus einem streckt sich ein Arm.\n\n<!-- voice: Hark, man, old -->\n**Hark:** \"Käpt'n! Käpt'n, hier unten! Die mästen uns wie Gänse!\" krächzt es aus dem Käfig.\n\nOben stehen sie schon: etwa fünfzehn rot bemalte Krieger mit Speeren, an den Hütten einige mit Blasrohren. Vorn am Kopf des Landestegs wartet ein breiter Mann mit einem Kopfschmuck aus Haizähnen und einem langen Speer. Er zeigt mit der Spitze auf Gatts und Kaska und ruft etwas, das wie ein Befehl klingt. Die beiden sollen offenbar lebend genommen werden.\n\n`Priority – Radagast: 2d6 (6,5)=11 +1 = 12 → Erfolg. Gatts: (6,5)=11 +1 = 12 → Erfolg. Griffit: (3,5)=8 +1 = 9 → Erfolg. Kaska: (4,2)=6 +2 = 8 → knapp misslungen.`\n\n`Runde 1 · Reihenfolge: Radagast → Griffit → Gatts → Kriegsführer → Kaska → Rote Krieger`\n`Griffit: Lifeblood 10/10 · Hero Points 5/5 · Arcane Power 12/12`\n`Radagast: Lifeblood 11/11 · Hero Points 5/5 · Arcane Power 12/12`\n`Kaska: Lifeblood 11/11 · Hero Points 4/5 · Inspire für heute verbraucht`\n`Gatts: Lifeblood 16/16 · Hero Points 4/5 · Kanone geladen, 3 Ladungen`\n`Gegner: Kriegsführer (Lifeblood 7) · 15 rote Krieger, davon 6 mit Blasrohren an den Hütten · Verbündete: Yssa und 8 Matrosen im zweiten Boot`\n\nEure Boote stoßen an den Landesteg. Der Steg ist nur einen Mann breit und führt zwischen den Speeren hindurch hinauf zur Plattform. Die Käfige hängen links und rechts davon unter dem Bambus.\n\n**Radagast, du bist zuerst dran, dann Griffit, dann Gatts, und Kaska nach dem Kriegsführer: Was tut ihr?**",
+      "done": true
+    },
+    {
+      "kind": "players",
+      "id": "6e41ae00-09c0-45ae-aa5b-3be2b429131c",
+      "entries": [
+        {
+          "laneId": 1,
+          "label": "Griffit",
+          "text": "Ich benutze mein Charisma, um mich lustig zu machen über die Eingeborenen. Und ich mache laute Affengeräusche und nehme mich wie ein Affe. Damit sie abgelenkt sind."
+        },
+        {
+          "laneId": 2,
+          "label": "Radagast",
+          "text": "Ich schieße gleich einen Pfeil auf einen anderen Fernkämpfer. Ich benutze einen Hero Point. Falls ich getroffen habe, um gleich mehrere zu erledigen."
+        },
+        {
+          "laneId": 3,
+          "label": "Kaska",
+          "text": "Ich schreie vor Schreck. Oh Gott, die gefangene Mannschaft, die im wilden Unterkörper. Ihnen fehlt der Unterkörper. I'll see. Ich renne hinter Gatts her und setze auch einen Heldenpunkt ein, um zu kämpfen. Ich schreie, ihr kranken Schweine, was habt ihr mit den Unterkörpern gemacht?"
+        },
+        {
+          "laneId": 4,
+          "label": "Gatts",
+          "text": "Ich spüre mich auf die anderen ein und... Schlager mit einem Schwert, Winkel, um möglichst viele zu treffen. Ich benutze einen Hero Point."
+        }
+      ]
+    },
+    {
+      "kind": "roll",
+      "id": "6529d89d-c226-4342-9232-9d18cf0cf6c2",
+      "roll": {
+        "id": "50af3215-39f1-473a-9ce4-31654f72a23c",
+        "laneId": null,
+        "who": "GM",
+        "kind": "gm",
+        "label": "Radagast schießt auf die Blasrohrschützen (Agility 2 + Ranged 3 + 1 nah)",
+        "dice": [
+          4,
+          4
+        ],
+        "kept": [
+          4,
+          4
+        ],
+        "modifier": 6,
+        "total": 14,
+        "text": "2d6 (4,4) = 8 +6 = 14",
+        "at": "2026-12-05T20:43:15.647Z"
+      }
+    },
+    {
+      "kind": "roll",
+      "id": "1b6d63aa-b916-4f78-87df-9709a58d16ec",
+      "roll": {
+        "id": "e08f712b-2df6-4b10-958f-3b0c23e17bd4",
+        "laneId": null,
+        "who": "GM",
+        "kind": "gm",
+        "label": "Radagast, Rabble Slayer: Bogenschaden d6+1 = gefällte Krieger",
+        "dice": [
+          3
+        ],
+        "kept": [
+          3
+        ],
+        "modifier": 1,
+        "total": 4,
+        "text": "1d6 (3) = 3 +1 = 4",
+        "at": "2026-12-05T20:43:16.737Z"
+      }
+    },
+    {
+      "kind": "roll",
+      "id": "36b13dd9-fdf0-4bf4-9938-6d01eea621a2",
+      "roll": {
+        "id": "ddb04f00-e4fd-4266-8fd8-6d61456b9eb4",
+        "laneId": null,
+        "who": "GM",
+        "kind": "gm",
+        "label": "Griffit macht den Affen und verhöhnt die Krieger (Appeal 3)",
+        "dice": [
+          3,
+          2
+        ],
+        "kept": [
+          3,
+          2
+        ],
+        "modifier": 3,
+        "total": 8,
+        "text": "2d6 (3,2) = 5 +3 = 8",
+        "at": "2026-12-05T20:43:17.944Z"
+      }
+    },
+    {
+      "kind": "roll",
+      "id": "2476d53e-ede1-4d7d-b70d-6ba38ffb3169",
+      "roll": {
+        "id": "36ce63b3-ce52-44fb-9183-e2433b36cf8d",
+        "laneId": null,
+        "who": "GM",
+        "kind": "gm",
+        "label": "Gatts fegt mit dem Klumpenschwert über den Steg (Melee 3, Bonuswürfel)",
+        "dice": [
+          5,
+          3,
+          1
+        ],
+        "kept": [
+          3,
+          5
+        ],
+        "modifier": 3,
+        "total": 11,
+        "text": "3d6 (5,3,1) keep highest 2 = 8 +3 = 11",
+        "at": "2026-12-05T20:43:19.551Z"
+      }
+    },
+    {
+      "kind": "roll",
+      "id": "af518914-38f3-4d50-b1b4-6e06e2133f9a",
+      "roll": {
+        "id": "e78cbb87-06f7-41db-9620-baf32bfd1879",
+        "laneId": null,
+        "who": "GM",
+        "kind": "gm",
+        "label": "Gatts, Rabble Slayer: Schaden d6H+4 = gefällte Krieger",
+        "dice": [
+          4,
+          5
+        ],
+        "kept": [
+          5
+        ],
+        "modifier": 4,
+        "total": 9,
+        "text": "2d6 (4,5) keep highest 1 = 5 +4 = 9",
+        "at": "2026-12-05T20:43:20.904Z"
+      }
+    },
+    {
+      "kind": "roll",
+      "id": "cadbe0b2-130b-48f6-93d2-06e69b806ce0",
+      "roll": {
+        "id": "b57c064f-3ccd-4051-bc14-a46f6332f21a",
+        "laneId": null,
+        "who": "GM",
+        "kind": "gm",
+        "label": "Kaska schlägt mit dem Säbel zu (Agility 1 + Melee 2, Bonuswürfel)",
+        "dice": [
+          3,
+          4,
+          1
+        ],
+        "kept": [
+          3,
+          4
+        ],
+        "modifier": 3,
+        "total": 10,
+        "text": "3d6 (3,4,1) keep highest 2 = 7 +3 = 10",
+        "at": "2026-12-05T20:43:22.429Z"
+      }
+    },
+    {
+      "kind": "roll",
+      "id": "2dfce391-8371-4e00-ae75-a12fb0321c9e",
+      "roll": {
+        "id": "0f24773a-3b97-47cd-bf08-359ad271b3f3",
+        "laneId": null,
+        "who": "GM",
+        "kind": "gm",
+        "label": "Kaska, Schaden Säbel d6+1",
+        "dice": [
+          2
+        ],
+        "kept": [
+          2
+        ],
+        "modifier": 1,
+        "total": 3,
+        "text": "1d6 (2) = 2 +1 = 3",
+        "at": "2026-12-05T20:43:23.232Z"
+      }
+    },
+    {
+      "kind": "roll",
+      "id": "b12d4add-ce24-4cb7-a7b8-a5c96b7f9786",
+      "roll": {
+        "id": "3b262f9c-a5ff-480a-a8b4-74ab294ff6e1",
+        "laneId": null,
+        "who": "GM",
+        "kind": "gm",
+        "label": "Kriegsführer sticht nach Gatts (+3 − Defence 1)",
+        "dice": [
+          5,
+          5
+        ],
+        "kept": [
+          5,
+          5
+        ],
+        "modifier": 2,
+        "total": 12,
+        "text": "2d6 (5,5) = 10 +2 = 12",
+        "at": "2026-12-05T20:43:33.081Z"
+      }
+    },
+    {
+      "kind": "roll",
+      "id": "b57049d5-13b5-4b5a-b6e1-f9dee4bd51df",
+      "roll": {
+        "id": "ac165d52-8fe1-43cd-a07e-bd7690b5da51",
+        "laneId": null,
+        "who": "GM",
+        "kind": "gm",
+        "label": "Kriegsführer, Speerschaden d6+1 (vor Gatts' Rüstung 2)",
+        "dice": [
+          6
+        ],
+        "kept": [
+          6
+        ],
+        "modifier": 1,
+        "total": 7,
+        "text": "1d6 (6) = 6 +1 = 7",
+        "at": "2026-12-05T20:43:34.078Z"
+      }
+    },
+    {
+      "kind": "roll",
+      "id": "5e310be0-6c3e-4c8c-955a-95353c52843b",
+      "roll": {
+        "id": "b6d70cd0-7692-4bd3-8bc6-e5bd888c3a94",
+        "laneId": null,
+        "who": "GM",
+        "kind": "gm",
+        "label": "Zwei Blasrohre auf Griffit (+2 Horde − Defence 1)",
+        "dice": [
+          2,
+          4
+        ],
+        "kept": [
+          2,
+          4
+        ],
+        "modifier": 1,
+        "total": 7,
+        "text": "2d6 (2,4) = 6 +1 = 7",
+        "at": "2026-12-05T20:43:35.285Z"
+      }
+    },
+    {
+      "kind": "roll",
+      "id": "01b8126e-13bc-450f-acc9-a524450ff648",
+      "roll": {
+        "id": "490f5574-cda9-4a66-8967-6a4faf021b20",
+        "laneId": null,
+        "who": "GM",
+        "kind": "gm",
+        "label": "Blasrohrpfeile, Schaden d6L (vor Griffits Rüstung 1)",
+        "dice": [
+          1,
+          5
+        ],
+        "kept": [
+          1
+        ],
+        "modifier": 0,
+        "total": 1,
+        "text": "2d6 (1,5) keep lowest 1 = 1",
+        "at": "2026-12-05T20:43:36.345Z"
+      }
+    },
+    {
+      "kind": "gm",
+      "id": "346d7a42-ce10-4ce6-b42e-c0d3d2043402",
+      "text": "## Der Sturm auf das Pfahldorf\n\n**Radagast** steht im schwankenden Boot auf und schickt einen Pfeil zu den Hütten hinauf, dann gleich drei weitere hinterher.\n\n`Radagast – Angriff: 2d6 (4,4)=8 +2 agility +3 ranged +1 nahe Distanz = 14 → Treffer. Hero Point: Mighty Success, Rabble Slayer. Schaden d6 (3) +1 = 4 → vier Blasrohrschützen fallen.`\n\nVier rote Gestalten kippen von den Hüttenstegen ins Wasser, und ihre Blasrohre klappern hinterher.\n\n**Griffit** springt auf den Steg, kratzt sich unter den Achseln, hüpft im Kreis und brüllt wie ein Affe aus dem Qo-Dschungel.\n\n`Griffit – ablenken: 2d6 (3,2)=5 +3 appeal = 8 → knapp misslungen.`\n\nDie Krieger schauen ihm einen halben Atemzug lang zu, ungefähr so, wie man einem Betrunkenen zusieht. Dann schauen sie wieder auf den schwarzen Riesen hinter ihm, und das ist ihr Fehler.\n\n**Gatts** stampft den Steg hinauf und holt mit dem Klumpenschwert von ganz hinten aus, flach und auf Hüfthöhe, so weit die Plattform breit ist.\n\n`Gatts – Angriff: 3d6 (5,3,1), die zwei höchsten = 8 +3 melee = 11 → Treffer. Hero Point: Mighty Success, Rabble Slayer. Schaden d6H (4,5)=5 +4 = 9 → neun Krieger fallen.`\n\nEs ist ein einziger Schlag. Neun Speere und neun Krieger fliegen in einem roten Bogen von der Plattform, links und rechts in die Lagune. Der Bambus unter Gatts' Füßen splittert.\n\nDer **Kriegsführer** mit den Haizähnen steht noch. Er taucht unter dem Rückschwung durch und rammt Gatts den langen Speer in die Seite, genau zwischen zwei Rüstungsplatten.\n\n`Kriegsführer – Angriff: 2d6 (5,5)=10 +3 −1 defence = 12 → Treffer. Schaden d6 (6) +1 = 7 −2 Rüstung = 5. Gatts: Lifeblood 11/16.`\n\n**Kaska** hat unter der Plattform die Käfige gesehen: bleiche Oberkörper hinter Bambus, und darunter nichts als schwarzes Wasser. Sie schreit, die kranken Schweine hätten ihnen die Unterkörper genommen, und ist mit zwei Sätzen an Gatts vorbei.\n\n`Kaska – Angriff: 3d6 (3,4,1), die zwei höchsten = 7 +1 agility +2 melee = 10 −1 defence = 9 → Treffer. Hero Point: Mighty Success, Bloody Slash. Schaden d6 (2) +1 +6 = 9 → der Kriegsführer ist tot.`\n\nDer Säbel geht durch Haizähne, Kopfschmuck und alles darunter. Der Kriegsführer fällt rückwärts ins Dorffeuer.\n\nDie letzten beiden Blasrohrschützen pusten noch zwei Pfeile nach dem Affenmann, treffen aber nur Bambus.\n\n`Blasrohre auf Griffit: 2d6 (2,4)=6 +2 −1 defence = 7 → daneben.`\n\nDann springen auch sie ins Wasser und schwimmen um ihr Leben.\n\n## Nach dem Kampf\n\nEs hat keine halbe Minute gedauert. Yssas Matrosen hatten nichts zu tun außer Käfige aufzuschneiden. Heraus kommen Hark und zwei Matrosen, aufgeschwemmt, runzlig und fett gefüttert, aber vollständig. Kaska, ihre Beine hingen nur im Wasser.\n\n**Hark:** \"Unterkörper? Meiner ist noch dran, Mädchen, er ist bloß seit drei Wochen eingeweicht,\" krächzt er und fällt seiner Kapitänin um den Hals.\n\nIn den Hütten kauern Alte und Kinder und wagen nicht zu atmen. Gatts zieht sich die Speerspitze aus der Seite. Nach einem Schluck Rum und einem Verband ist die Hälfte der Wunde vergessen.\n\n`Gatts: Lifeblood 14/16 nach der Rast.`\n\nDann wird es still. Die Trommeln auf dem Hügel haben aufgehört. Das rote Feuer auf der Stufenruine wird erst weiß und dann grün wie Lagunenwasser.\n\nGatts und Kaska: Das Mal in eurem Nacken, das seit Mittag geschwiegen hat, beginnt wieder zu brennen. Diesmal ist es nicht der Dämon. Jemand dort oben greift mit Zauberei nach euch.\n\n`Zeit: Nacht · im eroberten Pfahldorf`\n`Griffit: Lifeblood 10/10 · Hero Points 5/5 · Arcane Power 12/12`\n`Radagast: Lifeblood 11/11 · Hero Points 4/5 · Arcane Power 12/12`\n`Kaska: Lifeblood 11/11 · Hero Points 3/5 · das Brandmal brennt`\n`Gatts: Lifeblood 14/16 · Hero Points 3/5 · das Brandmal brennt · 3 Ladungen Feuersalz`\n`Bei euch: Yssa, acht Matrosen, Hark und zwei Befreite · auf dem Hügel: grünes Feuer`\n\n**Griffit, Radagast, Kaska, Gatts: Das Dorf gehört euch, und Yssas Leute sind frei. Oben auf der Ruine wirkt die rote Frau einen Zauber auf die beiden mit dem Mal. Was tut ihr?**",
+      "done": true
+    },
+    {
+      "kind": "players",
+      "id": "67279eb9-dc1e-4421-a7cc-049458518a79",
+      "entries": [
+        {
+          "laneId": 1,
+          "label": "Griffit",
+          "text": "Ich durchsuche die Hütten nach etwas Leckerem zum Essen und zu trinken. Und wir machen eine kurze Rast."
+        },
+        {
+          "laneId": 2,
+          "label": "Radagast",
+          "text": "Ich rufe nach meinem Freund im Seeungeheuer und möchte ihm sagen, dass es die Leichen im Wasser aufessen darf."
+        },
+        {
+          "laneId": 3,
+          "label": "Kaska",
+          "text": "Oh, au, au, mein Brandmal tut wieder so weh. Au, was soll ich nur tun? Ich halte meine kalte Kaffeetasse an meinem Brandmahl, damit es wieder heiß wird und trinke leckeren, heißen, schwarzen Kaffee."
+        },
+        {
+          "laneId": 4,
+          "label": "Gatts",
+          "text": "Ich esse und sage dabei, lecker, au, lecker, au."
+        }
+      ]
+    },
+    {
+      "kind": "roll",
+      "id": "8bd51ac8-f426-4086-bc4a-e3cf3bfcb829",
+      "roll": {
+        "id": "86889c60-c229-401b-aa05-5ea4ab6f135d",
+        "laneId": null,
+        "who": "GM",
+        "kind": "gm",
+        "label": "Kaska widersteht dem Fluch (Mind 0, Strafwürfel: Dämonenbrandmal)",
+        "dice": [
+          3,
+          3,
+          4
+        ],
+        "kept": [
+          3,
+          3
+        ],
+        "modifier": 0,
+        "total": 6,
+        "text": "3d6 (3,3,4) keep lowest 2 = 6",
+        "at": "2026-12-05T20:47:58.096Z"
+      }
+    },
+    {
+      "kind": "roll",
+      "id": "34b9468e-ce67-414b-a39d-c8c72dcbe654",
+      "roll": {
+        "id": "e9e53a36-0143-4c41-a48a-d937488dd66e",
+        "laneId": null,
+        "who": "GM",
+        "kind": "gm",
+        "label": "Gatts widersteht dem Fluch (Mind 0, Strafwürfel: Dämonenbrandmal)",
+        "dice": [
+          2,
+          3,
+          5
+        ],
+        "kept": [
+          2,
+          3
+        ],
+        "modifier": 0,
+        "total": 5,
+        "text": "3d6 (2,3,5) keep lowest 2 = 5",
+        "at": "2026-12-05T20:47:59.313Z"
+      }
+    },
+    {
+      "kind": "gm",
+      "id": "86dd6d89-8f6d-4782-8fd5-68df89f1f488",
+      "text": "## Rast im Pfahldorf\n\nGriffit geht durch die Hütten wie ein Edelmann durch eine fremde Speisekammer. Er findet Kalebassen mit süßem Palmwein, geräucherten Fisch, Körbe voll gelber Früchte und einen großen Topf Eintopf über dem Dorffeuer.\n\n**Hark:** \"Nicht den Eintopf. Fragt nicht, warum, aber nicht den Eintopf,\" sagt er sehr schnell.\n\nDer Rest ist gut. Ihr setzt euch auf die Plattform und esst.\n\nRadagast stellt sich an den Rand und ruft über die Lagune nach seinem Freund, dem Seeungeheuer: Es dürfe die Leichen im Wasser gern aufessen. Es kommt keine Antwort. Uth-Shagga ist seit Mittag weit draußen im offenen Meer. Dafür ziehen nach einer Weile dreieckige Flossen durch das Fackellicht. Die Haie nehmen die Einladung an.\n\nKaska findet neben dem Feuer eine Schale mit kaltem, bitterem Bohnensud, den die Krieger vor dem Kampf getrunken haben. Sie hält sie sich in den Nacken, an das brennende Mal. Nach ein paar Atemzügen dampft die Schale tatsächlich, und sie trinkt ihn heiß und schwarz. Gatts kaut daneben Räucherfisch und sagt bei jedem Bissen \"lecker\" und bei jedem Stich im Nacken \"au\".\n\nNiemand geht den Hügel hinauf. Die rote Frau bringt ihren Zauber ungestört zu Ende.\n\nDas grüne Feuer auf der Ruine lodert einmal hoch auf. Im selben Augenblick platzt bei Gatts und Kaska das Mal im Nacken auf wie eine alte Naht, und warmes Blut läuft ihnen den Rücken hinunter. Gatts fällt der Fisch aus der Hand.\n\n`Kaska – dem Fluch widerstehen: 3d6 (3,3,4), die zwei niedrigsten = 6 +0 mind → misslungen (Strafwürfel: Dämonenbrandmal).`\n`Gatts – dem Fluch widerstehen: 3d6 (2,3,5), die zwei niedrigsten = 5 +0 mind → misslungen (Strafwürfel: Dämonenbrandmal).`\n\n**Der Blutfluch:** Kaska und Gatts verlieren je 1 Lifeblood. Solange das grüne Feuer auf dem Hügel brennt, habt ihr beide einen Strafwürfel auf alle eure Würfe. Der Fluch endet, wenn das Feuer gelöscht wird oder die rote Frau tot oder versöhnt ist. Jeder von euch kann einen Hero Point ausgeben und den Widerstandswurf wiederholen.\n\nVom Hügel kommt ein dünnes, altes Lachen, das der Wind über die Lagune trägt. Hinter dem Dorf beginnt ein Pfad in den Dschungel, gesäumt von Stangen mit Schädeln, und er führt hinauf zum grünen Licht.\n\n`Zeit: tiefe Nacht · im Pfahldorf`\n`Griffit: Lifeblood 10/10 · Hero Points 5/5 · Arcane Power 12/12`\n`Radagast: Lifeblood 11/11 · Hero Points 4/5 · Arcane Power 12/12`\n`Kaska: Lifeblood 10/11 · Hero Points 3/5 · Blutfluch (Strafwürfel auf alles)`\n`Gatts: Lifeblood 13/16 · Hero Points 3/5 · Blutfluch (Strafwürfel auf alles) · 3 Ladungen Feuersalz`\n\n**Kaska, Gatts: Wollt ihr einen Hero Point ausgeben und den Wurf gegen den Fluch wiederholen? Griffit, Radagast, Kaska, Gatts: Der Schädelpfad führt zum grünen Feuer hinauf. Was tut ihr?**",
+      "done": true
+    },
+    {
+      "kind": "players",
+      "id": "21500944-a70f-4ef9-b79f-cb7874e34b46",
+      "entries": [
+        {
+          "laneId": 1,
+          "label": "Griffit",
+          "text": "Ich akzeptiere übrigens immer noch an einen Kuss für meine gute Affenvorstellung."
+        },
+        {
+          "laneId": 3,
+          "label": "Kaska",
+          "text": "Ich halte Gatts vorher noch kurz auf und sage, es tut mir leid, ich weiß nicht, dass ihn mich gefahren ist, ich liebe eigentlich nur dich, Griffit bedeutet mir nichts und küsse ihn vorher."
+        },
+        {
+          "laneId": 4,
+          "label": "Gatts",
+          "text": "Ich ziehe mein Schwert und laufe brüllend den Pferd entlang zum Feuer."
+        }
+      ]
+    },
+    {
+      "kind": "notice",
+      "id": "099a6f8a-0552-4a2c-b07c-4844d84114c0",
+      "level": "info",
+      "text": "ChatGPT is painting this one. It takes a minute or two."
+    },
+    {
+      "kind": "picture",
+      "id": "79c8071d-9b39-4438-8c54-308876c5be93",
+      "url": "/pictures/2026-12-05/215127-die-rote-frau-am-gru-nen-feuer.png",
+      "caption": "Die rote Frau am grünen Feuer"
+    },
+    {
+      "kind": "gm",
+      "id": "2de8af9f-7eb6-4098-bda1-cb532e95ba29",
+      "text": "Das Bild der roten Frau ist fertig, und Gatts stürmt den Hügel hinauf.\n\n## Der Schädelpfad\n\nGriffit verbeugt sich vor seinem Publikum und wartet auf den Kuss für seine Affennummer. Die Matrosen sehen aufs Wasser, und Yssa zählt im Kopf Perlen. Nur der aufgeweichte Bootsmann hebt den Becher.\n\n**Hark:** \"Also ich fand den Affen gut. Aber küssen tu ich dich nicht, Junge, ich habe drei Wochen im Wasser gehangen,\" sagt er.\n\nKaska hält Gatts am Eisenarm fest, bevor er losrennt. Blut läuft ihr noch den Nacken hinunter, als sie ihm sagt, es tue ihr leid, sie wisse nicht, was in sie gefahren sei. Sie liebe eigentlich nur ihn, und Griffit bedeute ihr nichts. Dann küsst sie ihn. Griffit steht zwei Schritte daneben und hört jedes Wort.\n\nGatts zieht das Klumpenschwert und rennt los. Sein Brüllen hört man bis zur Lachenden Witwe draußen am Riff. Kaska rennt hinter ihm her. Der Pfad steigt steil durch den Dschungel, links und rechts stehen Stangen mit Schädeln, und manche tragen noch Seemannsmützen. Der Fluch macht jeden Schritt schwer wie nassen Sand, aber oben wird das grüne Licht größer.\n\nDann endet der Wald an den Stufen der Ruine. Auf der flachen Spitze brennt ein mannshohes grünes Feuer. Dahinter steht eine uralte, dürre Frau, von Kopf bis Fuß rot bemalt, das weiße Haar voller kleiner Knochen. In der einen Hand hält sie ein Knochenmesser, in der anderen eine Schale. Auf den Stufen unter ihr kauern die zwei Krieger, die aus dem Dorf geflohen sind, die Blasrohre an den Lippen.\n\nSie spricht Lemurisch, langsam und mit schwerem Akzent, wie etwas, das sie vor langer Zeit von Gefangenen gelernt hat.\n\n<!-- voice: Die rote Frau, woman, old -->\n**Die rote Frau:** \"Da kommen sie von selbst, die zwei mit dem Zeichen. Ihr habt meinen Gott von der Kette gelassen, und ihr habt meine Söhne ins Wasser geworfen. Euer Blut läuft schon. Noch ein wenig davon ins Feuer, und er kommt zurück und trägt wieder Eisen. Kommt nur herauf,\" sagt sie und lächelt mit schwarzen Zähnen.\n\n`Zeit: tiefe Nacht · auf den Stufen der Ruine`\n`Griffit: Lifeblood 10/10 · Hero Points 5/5 · Arcane Power 12/12 · noch im Dorf`\n`Radagast: Lifeblood 11/11 · Hero Points 4/5 · Arcane Power 12/12 · noch im Dorf`\n`Kaska: Lifeblood 10/11 · Hero Points 3/5 · Blutfluch (Strafwürfel auf alles)`\n`Gatts: Lifeblood 13/16 · Hero Points 3/5 · Blutfluch (Strafwürfel auf alles) · 3 Ladungen Feuersalz`\n`Zu sehen: die rote Frau hinter dem grünen Feuer · zwei Krieger mit Blasrohren auf den Stufen`\n\n**Gatts: Du stehst zehn Stufen unter ihr, das Schwert in der Hand, zwei Blasrohre sind auf dich gerichtet. Was genau tust du? Kaska: Du bist direkt hinter ihm. Was tust du? Griffit, Radagast: Bleibt ihr im Dorf, oder lauft ihr den beiden nach?**",
+      "done": true
+    },
+    {
+      "kind": "players",
+      "id": "777ab66f-9845-407d-b5e0-214f5a8e8d07",
+      "entries": [
+        {
+          "laneId": 1,
+          "label": "Griffit",
+          "text": "Ich laufe auch nach und habe mein entgegengezückt, bereit zum Angriff. Mir fällt ein, dass ich im Eventar ein rotes Ei mit einem Gesicht habe. Es heißt Beherit. Nachdem Kaska Gatts geküsst hat, hole ich das Ei kurz in meiner Tasche und schaue es an und dann sage ich zu mir, Radagast."
+        },
+        {
+          "laneId": 2,
+          "label": "Radagast",
+          "text": "Ich laufe den beiden nach."
+        },
+        {
+          "laneId": 3,
+          "label": "Kaska",
+          "text": "Ich hab voll so rote Wangen und so. Ich bin voll schüchtert und ich renne gerade hinterher."
+        },
+        {
+          "laneId": 4,
+          "label": "Gatts",
+          "text": "Ich springe schreiend die Stufen rauf und schlage mit meinem Schwert sie ins Bein. Mit einem hellen Punkt schlage ich Sie in zwei Stücke."
+        }
+      ]
+    },
+    {
+      "kind": "roll",
+      "id": "d76a0e25-b9e6-4d6b-aad4-86a47a63b35e",
+      "roll": {
+        "id": "1dca9589-4886-4b81-a3ed-844ae0f46288",
+        "laneId": null,
+        "who": "GM",
+        "kind": "gm",
+        "label": "Priority Griffit (+2 − 1 rote Frau)",
+        "dice": [
+          4,
+          6
+        ],
+        "kept": [
+          4,
+          6
+        ],
+        "modifier": 1,
+        "total": 11,
+        "text": "2d6 (4,6) = 10 +1 = 11",
+        "at": "2026-12-05T20:57:48.800Z"
+      }
+    },
+    {
+      "kind": "roll",
+      "id": "0c342dd4-d306-4ab7-acf7-2fe9b8c4c48f",
+      "roll": {
+        "id": "673df4da-c316-442f-ac09-f273c0c4df1a",
+        "laneId": null,
+        "who": "GM",
+        "kind": "gm",
+        "label": "Priority Radagast (+2 − 1 rote Frau)",
+        "dice": [
+          4,
+          4
+        ],
+        "kept": [
+          4,
+          4
+        ],
+        "modifier": 1,
+        "total": 9,
+        "text": "2d6 (4,4) = 8 +1 = 9",
+        "at": "2026-12-05T20:57:49.827Z"
+      }
+    },
+    {
+      "kind": "roll",
+      "id": "77beeef0-6135-45e0-9c89-6dc2bff2b429",
+      "roll": {
+        "id": "9347a06a-4ffb-47ad-a7ff-a178a18d1a1b",
+        "laneId": null,
+        "who": "GM",
+        "kind": "gm",
+        "label": "Priority Kaska (+1 − 1, Strafwürfel: Blutfluch)",
+        "dice": [
+          2,
+          3,
+          3
+        ],
+        "kept": [
+          2,
+          3
+        ],
+        "modifier": 0,
+        "total": 5,
+        "text": "3d6 (2,3,3) keep lowest 2 = 5",
+        "at": "2026-12-05T20:57:51.115Z"
+      }
+    },
+    {
+      "kind": "roll",
+      "id": "62a3d22c-c739-48a3-8100-caee65b26e91",
+      "roll": {
+        "id": "624e3777-77ca-4a40-bb9c-8f9a4e110587",
+        "laneId": null,
+        "who": "GM",
+        "kind": "gm",
+        "label": "Priority Gatts (0 − 1, Strafwürfel: Blutfluch)",
+        "dice": [
+          1,
+          2,
+          1
+        ],
+        "kept": [
+          1,
+          1
+        ],
+        "modifier": -1,
+        "total": 1,
+        "natural": 2,
+        "text": "3d6 (1,2,1) keep lowest 2 = 2 -1 = 1",
+        "at": "2026-12-05T20:57:52.359Z"
+      }
+    },
+    {
+      "kind": "roll",
+      "id": "5ae92fb9-9f51-4ff0-ad02-81c7c7779b27",
+      "roll": {
+        "id": "c9c9431a-d6d3-480b-b776-21f69429dd08",
+        "laneId": null,
+        "who": "GM",
+        "kind": "gm",
+        "label": "Die rote Frau ruft Gatts' Blut ins Feuer (Blutzauber)",
+        "dice": [
+          2,
+          6
+        ],
+        "kept": [
+          2,
+          6
+        ],
+        "modifier": 6,
+        "total": 14,
+        "text": "2d6 (2,6) = 8 +6 = 14",
+        "at": "2026-12-05T20:58:05.589Z"
+      }
+    },
+    {
+      "kind": "roll",
+      "id": "8c57f4f6-9081-49dc-bdd4-ab05d813e04c",
+      "roll": {
+        "id": "6c617211-5383-4fb0-8823-527ae453e8ea",
+        "laneId": null,
+        "who": "GM",
+        "kind": "gm",
+        "label": "Blutzauber, Schaden d6L (Rüstung hilft nicht)",
+        "dice": [
+          3,
+          3
+        ],
+        "kept": [
+          3
+        ],
+        "modifier": 0,
+        "total": 3,
+        "text": "2d6 (3,3) keep lowest 1 = 3",
+        "at": "2026-12-05T20:58:06.597Z"
+      }
+    },
+    {
+      "kind": "gm",
+      "id": "2995e12c-3167-4cc7-a28e-6f82a570ff59",
+      "text": "## Auf der Ruine, Runde 1\n\n**Griffit, zum roten Ei:** So etwas hast du nicht bei dir. In deiner Tasche stecken dein Kartendeck und eine der Perlen aus dem Wrack, die du beim Tauchen für dich behalten hast. Eine Möglichkeit bleibt dir: Für einen Hero Point (Twist of Fate) hat genau diese eine Perle im grünen Licht einen roten Schimmer und Flecken, die wie Augen, Nase und Mund aussehen. Ob sie mehr kann als unheimlich aussehen, entscheide ich später. Sag, ob du den Punkt dafür ausgibst.\n\nGriffit bleibt am Fuß des Hügels kurz stehen, nachdem Kaska Gatts geküsst hat. Er holt die Perle heraus, schaut sie lange an, sagt leise etwas zu Radagast und steckt sie wieder ein. Dann laufen beide den Schädelpfad hinauf, Griffit mit gezogenem Rapier. Sie erreichen die Stufen der Ruine, als oben schon geschrien wird. Kaska kommt mit roten Wangen direkt hinter Gatts an.\n\n`Priority – Griffit: 2d6 (4,6)=10 +1 = 11 → Erfolg. Radagast: (4,4)=8 +1 = 9 → Erfolg.`\n`Priority – Kaska: 3d6 (2,3,3), die zwei niedrigsten = 5 → misslungen (Blutfluch).`\n`Priority – Gatts: 3d6 (1,2,1), die zwei niedrigsten = 2 −1 = 1 → natürliche 2, misslungen (Blutfluch).`\n\nGriffit und Radagast haben in dieser Runde nur den Lauf bergauf geschafft und stehen jetzt kampfbereit auf den unteren Stufen.\n\nDie **rote Frau** ist schneller als ein Riese mit einem Fluch im Nacken. Sie zieht sich das Knochenmesser durch die eigene Handfläche und schleudert das Blut ins grüne Feuer.\n\n`Die rote Frau – Blutzauber: 2d6 (2,6)=8 +6 = 14 → gelungen. Schaden d6L (3,3) = 3, die Rüstung hilft nicht. Gatts: Lifeblood 10/16.`\n\nGatts, das Blut aus deinem Nacken löst sich in einem dünnen roten Faden von der Haut. Es zieht durch die Luft an dir vorbei und zischt in die Flammen. Das Feuer wird heller.\n\n**Die rote Frau:** \"Mehr! Er riecht es schon, draußen im tiefen Wasser!\" kreischt sie.\n\n**Gatts, zwei Dinge musst du entscheiden, bevor dein Schlag kommt:**\n\n- **Die natürliche 2 bei der Priority.** Du kannst sie zum Calamitous Failure erklären. Dann stolperst du auf den blutglatten Stufen, verlierst deine Aktion in dieser ersten Runde und bekommst dafür einen Hero Point dazu. Lässt du es bei einem einfachen Fehlschlag, schlägst du noch in dieser Runde zu.\n- **Der Schlag selbst.** Dein Trademark-Bonuswürfel hebt den Strafwürfel des Fluchs auf. Die rote Frau hat aber die Gunst ihres Blutgottes und gibt dir damit einen weiteren Strafwürfel. Triffst du und gibst den Hero Point aus, ist es ein Bloody Slash mit 6 Schaden zusätzlich.\n\n`Runde 1 · Reihenfolge: Griffit → Radagast → Die rote Frau → Kaska → Gatts → Blasrohrkrieger`\n`Griffit: Lifeblood 10/10 · Hero Points 5/5 · Arcane Power 12/12`\n`Radagast: Lifeblood 11/11 · Hero Points 4/5 · Arcane Power 12/12`\n`Kaska: Lifeblood 10/11 · Hero Points 3/5 · Blutfluch (Strafwürfel auf alles)`\n`Gatts: Lifeblood 10/16 · Hero Points 3/5 · Blutfluch (Strafwürfel auf alles)`\n`Gegner: die rote Frau (Lifeblood 8) hinter dem grünen Feuer · 2 Blasrohrkrieger auf den Stufen`\n\n**Kaska: Du bist jetzt dran. Was tust du? Gatts: Calamitous Failure oder gleich zuschlagen? Griffit: Gibst du den Hero Point für die Perle mit dem Gesicht aus?**",
+      "done": true
+    },
+    {
+      "kind": "players",
+      "id": "b0a304ee-84e6-44ff-8fb6-e38e8021b881",
+      "entries": [
+        {
+          "laneId": 1,
+          "label": "Griffit",
+          "text": "Ich gebe einen Heroquant aus, damit diese Perle in Wirklichkeit der Beherit ist. Und ich stürme mit meinem Degen voraus auf die Hexe zu. Ich gebe einen Neuro Point für extra viele Schaden aus."
+        },
+        {
+          "laneId": 2,
+          "label": "Radagast",
+          "text": "Ich schieße weitere Pfeile, also ... Auf die Hexe! Ich gebe noch dazu einen Hero Point aus."
+        },
+        {
+          "laneId": 3,
+          "label": "Kaska",
+          "text": "Ich merke, dass Gatts kurz davor ist, sein Gleichgewicht zu verlieren und stütze ihn."
+        },
+        {
+          "laneId": 4,
+          "label": "Gatts",
+          "text": "Nein, ich will zuschlagen."
+        }
+      ]
+    },
+    {
+      "kind": "roll",
+      "id": "160f6355-1cad-471d-bb3e-e437fca99a51",
+      "roll": {
+        "id": "5e9c0893-f4be-451a-b04e-1aa03c5c4cee",
+        "laneId": null,
+        "who": "GM",
+        "kind": "gm",
+        "label": "Gatts schlägt nach der roten Frau (Melee 3 − Defence 1 + 1 Kaska, Strafwürfel)",
+        "dice": [
+          5,
+          5,
+          1
+        ],
+        "kept": [
+          1,
+          5
+        ],
+        "modifier": 3,
+        "total": 9,
+        "text": "3d6 (5,5,1) keep lowest 2 = 6 +3 = 9",
+        "at": "2026-12-05T21:03:17.174Z"
+      }
+    },
+    {
+      "kind": "roll",
+      "id": "0ded832a-28f8-49fd-b720-0816fa777e23",
+      "roll": {
+        "id": "321e982f-3509-4c15-bb4c-27a79480757d",
+        "laneId": null,
+        "who": "GM",
+        "kind": "gm",
+        "label": "Gatts, Schaden Klumpenschwert d6H+4",
+        "dice": [
+          1,
+          1
+        ],
+        "kept": [
+          1
+        ],
+        "modifier": 4,
+        "total": 5,
+        "text": "2d6 (1,1) keep highest 1 = 1 +4 = 5",
+        "at": "2026-12-05T21:03:18.250Z"
+      }
+    },
+    {
+      "kind": "gm",
+      "id": "c508fa0c-e6b8-47cc-87cd-8eb633962085",
+      "text": "## Auf der Ruine\n\n**Griffit, zur Perle:** Der Hero Point ist ausgegeben, und du bekommst, was ich angeboten habe. Die Perle in deiner Tasche hat einen roten Schimmer und ein Gesicht mit geschlossenen Augen, einer Nase und einem Mund. Sie stammt aus dem Wrack der Hexerkönige. Nenn sie, wie du willst. Was sie wirklich ist und ob sie etwas kann, entscheide ich, und heute Nacht erfährst du es nicht.\n\n`Griffit: Hero Points 4/5 (Twist of Fate).`\n\nGatts will nicht stolpern, er will zuschlagen. Auf den blutglatten Stufen rutscht ihm trotzdem der Stiefel weg. Da ist Kaska neben ihm und stemmt die Schulter unter seinen Eisenarm, und der Riese steht wieder. Mehr tut sie in dieser Runde nicht, aber es genügt.\n\nDie rote Frau hebt die blutige Hand, und ihr Gott zieht an Gatts' Schwertarm wie eine Strömung.\n\n`Gatts – Angriff: 3d6 (5,5,1), die zwei niedrigsten = 6 +3 melee −1 defence +1 Kaskas Stütze = 9 → Treffer, ganz knapp. Trademark Weapon hebt den Blutfluch auf, der Strafwürfel stammt von ihrem Blutgott.`\n`Hero Point: Mighty Success, Bloody Slash. Schaden d6H (1,1)=1 +4 +6 = 11 gegen Lifeblood 8.`\n\nOhne Kaskas Schulter wäre der Hieb vorbeigegangen. So kommt das Klumpenschwert tief und flach, erst durch das Bein, dann weiter nach oben. Die alte Frau hat nicht einmal Zeit, das Lächeln abzulegen. Was von ihr übrig ist, fällt rückwärts in ihr eigenes Feuer.\n\nDie grünen Flammen schlagen einmal hoch, werden gelb, dann rot und sinken zu gewöhnlicher Glut zusammen. Das dünne Lachen über der Lagune ist verstummt.\n\nKaska und Gatts: Das Mal in eurem Nacken hört auf zu bluten. Die Schwere fällt von euch ab wie ein nasser Mantel. **Der Blutfluch ist gebrochen.**\n\nDie zwei Blasrohrkrieger auf den Stufen sehen ihre Priesterin brennen, lassen die Rohre fallen und rennen in den Dschungel, ohne sich umzudrehen. Griffit, der mit gezücktem Degen die Stufen heraufstürmt, und Radagast mit dem Pfeil auf der Sehne finden niemanden mehr, der stehen geblieben wäre. Eure Hero Points dafür habt ihr nicht gebraucht und behaltet sie.\n\nGriffit, die Perle in deiner Tasche ist warm. Als du nachsiehst, hat sich das kleine Gesicht zur erlöschenden Glut gedreht.\n\n`Der Kampf ist vorbei · tiefe Nacht · auf der Stufenruine über Kesh-Anu`\n`Griffit: Lifeblood 10/10 · Hero Points 4/5 · Arcane Power 12/12`\n`Radagast: Lifeblood 11/11 · Hero Points 4/5 · Arcane Power 12/12`\n`Kaska: Lifeblood 10/11 · Hero Points 3/5`\n`Gatts: Lifeblood 10/16 · Hero Points 2/5 · 3 Ladungen Feuersalz`\n\n## Der Morgen danach\n\nVon der Ruine aus seht ihr im ersten Licht die ganze Insel: das stille Pfahldorf, das Wrack als dunklen Fleck in der Lagune und jenseits des Riffs die Lachende Witwe mit drei Kisten Perlen im Bauch. Yssa hat ihre Leute wieder. Das Meer ist leer bis zum Horizont, und irgendwo dahinter schwimmt etwas Großes in Freiheit.\n\nDie Insel ist gewonnen. In Lemuria bleibt aber kein Schatz lange in denselben Händen, und davon hängt ab, was eure Helden aus diesem Abenteuer mitnehmen.\n\n**Griffit, Radagast, Kaska, Gatts: Erzählt mir jeder kurz, was euer Held mit seinem Anteil an den Perlen macht. Kaska will die Falken zusammenrufen. Wofür geht euer Anteil drauf, und wie verliert ihr den Rest?**",
+      "done": true
+    },
+    {
+      "kind": "players",
+      "id": "a8ed7457-9c91-43f1-9586-de62df9c2d20",
+      "entries": [
+        {
+          "laneId": 1,
+          "label": "Griffit",
+          "text": "Nein, ich möchte bestimmen, was es kann. Ich habe ja extra einen Nero-Point dafür ausgegeben. Und zwar ist es ein magisches Objekt, ähnlich wie aus dem Manga Berserk. Mit dem man viele Menschen opfern kann, um zu einem Dämon-Gott zu werden. Und bevor das Abenteuer endet, benutze ich noch meine restliche Magie und meine restlichen Bureau Points, um extra seltene Karten herzustellen."
+        },
+        {
+          "laneId": 2,
+          "label": "Radagast",
+          "text": "Ich möchte mich mit diesem Seeungeheuer anfreunden. Ich habe einen Hero-Pointer mit dafür ausgedrückt. Und ich möchte dem Seemonster dafür sagen, jeder der so eine Perle hat, der soll er nicht angreifen."
+        },
+        {
+          "laneId": 3,
+          "label": "Kaska",
+          "text": "Ich schaue zum Himmel und rufe den Göttern von Lemuria zu. Ihr könnt uns nicht aufhalten, wir schmieden uns eigenes Schicksal. Game Master, zeichne uns ein Bild davon, wie die Götter aus dem Himmel runterschauen und unsere Gruppe beobachten."
+        },
+        {
+          "laneId": 4,
+          "label": "Gatts",
+          "text": "Ich schaue ganz cool in den Himmel hinauf zu den Gattern."
+        }
+      ]
+    },
+    {
+      "kind": "roll",
+      "id": "497a6f22-1cd9-4ab6-912c-f716386e75e6",
+      "roll": {
+        "id": "a508f5a6-462f-4fa3-9afd-7aacc1b35956",
+        "laneId": null,
+        "who": "GM",
+        "kind": "gm",
+        "label": "Griffit, erste Karte (Mind 1 + Magician 2, Bonuswürfel)",
+        "dice": [
+          3,
+          6,
+          2
+        ],
+        "kept": [
+          3,
+          6
+        ],
+        "modifier": 3,
+        "total": 12,
+        "text": "3d6 (3,6,2) keep highest 2 = 9 +3 = 12",
+        "at": "2026-12-05T21:09:10.549Z"
+      }
+    },
+    {
+      "kind": "roll",
+      "id": "432417e3-8cba-42bd-ada4-056ab0ee353a",
+      "roll": {
+        "id": "87e92ec1-3384-4ebb-9d6d-3788bff50f1b",
+        "laneId": null,
+        "who": "GM",
+        "kind": "gm",
+        "label": "Griffit, zweite Karte (Mind 1 + Magician 2, Bonuswürfel)",
+        "dice": [
+          3,
+          4,
+          6
+        ],
+        "kept": [
+          4,
+          6
+        ],
+        "modifier": 3,
+        "total": 13,
+        "text": "3d6 (3,4,6) keep highest 2 = 10 +3 = 13",
+        "at": "2026-12-05T21:09:11.931Z"
+      }
+    },
+    {
+      "kind": "roll",
+      "id": "ee49d0ff-721e-4977-95df-1e3b4422da79",
+      "roll": {
+        "id": "7259601f-c16b-4af0-ad57-13673b6febd2",
+        "laneId": null,
+        "who": "GM",
+        "kind": "gm",
+        "label": "Radagast bittet Uth-Shagga um Schonung der Perlenträger (schwierig)",
+        "dice": [
+          3,
+          4
+        ],
+        "kept": [
+          3,
+          4
+        ],
+        "modifier": 1,
+        "total": 8,
+        "text": "2d6 (3,4) = 7 +1 = 8",
+        "at": "2026-12-05T21:09:12.945Z"
+      }
+    },
+    {
+      "kind": "picture",
+      "id": "0991e47c-db46-40ba-8c1d-d9d86cb3a655",
+      "url": "/pictures/2026-12-05/221012-drawing-die-go-tter-lemurias-schauen-auf-kesh-an.svg",
+      "caption": "Die Götter Lemurias schauen auf Kesh-Anu herab"
+    },
+    {
+      "kind": "gm",
+      "id": "5f08ecd8-1f5c-4cb8-a5f7-18d172bd9a99",
+      "text": "Das Götterbild ist gezeichnet, und das Abenteuer auf der Insel ist abgeschlossen.\n\n## Morgengrauen auf der Ruine\n\n**Griffit, zur Perle:** Ich habe deinen Einwand gehört, und es bleibt bei meiner Entscheidung. Ein Hero Point als Twist of Fate kauft ein Detail der Szene, und das hast du bekommen: eine Perle der Hexerkönige mit einem Gesicht. Ein Ding, mit dem man Menschen opfert und zum Dämonengott wird, kauft er nicht, und ich übernehme auch kein fertiges Artefakt aus einer anderen Geschichte. Eines bekommst du dazu: Die Priester der Dunklen Götter erzählen sich genau so eine Sage über Perlen mit Gesichtern. Ob sie stimmt und was sie kostet, findet ihr im Spiel heraus.\n\nDie Karten dagegen gehen. Griffit setzt sich in die warme Asche des Feuers und zeichnet mit Ruß, Glut und großer Geste zwei Karten, vor den Augen aller.\n\n`Griffit – erste Karte: 3d6 (3,6,2), die zwei höchsten = 9 +3 = 12 → gelungen. Hero Point: Mighty Success, eine seltene Karte.`\n`Griffit – zweite Karte: 3d6 (3,4,6), die zwei höchsten = 10 +3 = 13 → gelungen. Hero Point: Mighty Success, eine seltene Karte.`\n\nEr hat jetzt zwei neue Karten mit goldenem Rand. Sein Deck zählt damit 2 gewöhnliche und 2 seltene Karten. Das hat 10 Arcane Power und 2 Hero Points gekostet.\n\n**Radagast** steigt im ersten Licht zum Riff hinunter und ruft aufs Meer hinaus. Er gibt einen Hero Point dafür aus, dass sein Freund noch in Hörweite ist. Tatsächlich hebt sich draußen vor der Brandung ein schwarzer Rücken aus der Dünung, und ein Kranz bleicher Augen blinzelt in die Sonne. Uth-Shagga ist umgekehrt, um zu sehen, wer die rote Frau getötet hat. Radagast bittet es, niemanden anzugreifen, der eine der weißen Perlen trägt.\n\n`Radagast – Bitte an den Dämon: 2d6 (3,4)=7 −1 appeal +2 magician +1 (es mag ihn) −1 schwierig = 8 → knapp misslungen.`\n\n**Uth-Shagga:** \"Dich esse ich nicht, kleiner Stinkender. Du riechst nach zu Hause. Aber die weißen Steine sind bloß Steine, und Hunger ist Hunger. Für die anderen verspreche ich nichts,\" dröhnt es über das Riff.\n\nDann taucht es ab, und diesmal bleibt es fort. Radagast hat einen Freund im Meer, aber nur für sich allein.\n\n**Kaska** steht auf der höchsten Stufe, das Blut im Nacken ist getrocknet. Sie ruft in den Morgenhimmel, die Götter Lemurias könnten euch nicht aufhalten, ihr würdet euer Schicksal selbst schmieden. **Gatts** steht daneben, das Klumpenschwert auf der Schulter, und schaut ganz ruhig hinauf.\n\nÜber Kesh-Anu türmen sich die Wolken im Morgenrot, und wer will, sieht Gesichter darin: Hurm mit der Krone, Zalkyr in der aufgehenden Sonne, Shazzadion über dem Meer, die würfelnde Piandra und am Rand, im Schatten, Nemmereth. Sie schauen herunter und sagen nichts. Das Bild dazu habe ich euch gezeichnet.\n\n## Ende des Abenteuers\n\nÜber die Perlen habt ihr am Feuer schon entschieden: Alle vier stecken ihren Anteil in Kaskas Plan. Das bedeutet Boten in ein Dutzend Häfen, Handgeld, Waffen und Schiffsraum, um die Söldnerbande des Falken wieder zusammenzurufen und gegen den Großwesir zu ziehen. Die Perlen sind damit ausgegeben, wie es sich in Lemuria gehört. Yssa Marrow hat ihre Leute wieder, ist reich und fährt euch auf der Lachenden Witwe, die auf dem Papier Griffit gehört.\n\n**Jeder Held bekommt 3 Advancement Points**, weil der Plan für die Perlen gleich das nächste Abenteuer anstößt. Hero Points, Lifeblood und Arcane Power sind wieder voll.\n\n`Griffit: Lifeblood 10/10 · Hero Points 5/5 · Arcane Power 12/12 · 4 Advancement Points`\n`Radagast: Lifeblood 11/11 · Hero Points 5/5 · Arcane Power 12/12 · 4 Advancement Points`\n`Kaska: Lifeblood 11/11 · Hero Points 5/5 · 3 Advancement Points`\n`Gatts: Lifeblood 16/16 · Hero Points 5/5 · 3 Advancement Points`\n\n**Griffit, Radagast, Kaska, Gatts: Wofür gebt ihr eure Advancement Points aus? Ihr könnt ein Attribut oder eine Kampffähigkeit steigern, einen Career-Rang erhöhen oder einen neuen Boon kaufen. Wer es noch nicht weiß, kann die Punkte auch aufsparen. Und Kaska: Wer von den alten Falken soll als Erster deinem Ruf folgen?**",
+      "done": true
+    },
+    {
+      "kind": "players",
+      "id": "1e3c6e8a-90ff-4b94-bf16-175330c25e79",
+      "entries": [
+        {
+          "laneId": 0,
+          "label": "Everyone",
+          "text": "Mach uns ein Bild von dem Moment, in dem die Hexe stirbt. Und zeigt darauf alle Gruppemitglieder, was sie gerade machen in der Situation."
+        }
+      ]
+    },
+    {
+      "kind": "notice",
+      "id": "e03361d3-825c-4d54-9f0b-c0ad534d5e30",
+      "level": "info",
+      "text": "ChatGPT is painting this one. It takes a minute or two."
+    },
+    {
+      "kind": "picture",
+      "id": "cacd8ff6-1433-4e63-bd53-4a5ff0551a29",
+      "url": "/pictures/2026-12-05/221356-der-tod-der-roten-frau-auf-der-ruine-von-kesh-an.png",
+      "caption": "Der Tod der roten Frau auf der Ruine von Kesh-Anu"
+    },
+    {
+      "kind": "gm",
+      "id": "525182da-f974-4147-8bd4-cc4036f560e6",
+      "text": "Das Bild ist gemalt, diesmal vom besseren Maler, weil es der große Moment des Abends war.\n\nEs zeigt den Augenblick auf der Stufenruine, in dem das grüne Feuer erlischt:\n\n- **Gatts** zieht das Klumpenschwert tief und flach durch die rote Frau, und sie stürzt rückwärts in ihre eigenen Flammen.\n- **Kaska** stemmt die Schulter unter seinen Eisenarm, damit er auf den blutglatten Stufen nicht fällt. Ohne sie wäre der Hieb vorbeigegangen.\n- **Griffit** stürmt mit gezücktem Rapier die Stufen herauf, die warme Perle mit dem Gesicht in der Tasche.\n- **Radagast** steht ein paar Stufen tiefer, den Pfeil auf der Sehne, und kommt nicht mehr zum Schuss.\n\n`Griffit: Lifeblood 10/10 · Hero Points 5/5 · Arcane Power 12/12 · 4 Advancement Points`\n`Radagast: Lifeblood 11/11 · Hero Points 5/5 · Arcane Power 12/12 · 4 Advancement Points`\n`Kaska: Lifeblood 11/11 · Hero Points 5/5 · 3 Advancement Points`\n`Gatts: Lifeblood 16/16 · Hero Points 5/5 · 3 Advancement Points`\n\n**Griffit, Radagast, Kaska, Gatts: Wofür gebt ihr eure Advancement Points aus, oder spart ihr sie auf? Und Kaska: Wer von den alten Falken soll als Erster deinem Ruf folgen?**",
+      "done": true
+    },
+    {
+      "kind": "players",
+      "id": "a41ea9e8-2bf8-4b0b-9cca-5f004a092b44",
+      "entries": [
+        {
+          "laneId": 1,
+          "label": "Griffit",
+          "text": "Ich möchte meine Geschicklichkeit erhöhen und meine Diebes-Kunst. Und ich möchte einen stärkeren Zauber lernen, der mich gleich mehrere Karten herstellen lasst."
+        },
+        {
+          "laneId": 2,
+          "label": "Radagast",
+          "text": "Ich möchte besser mit Tieren überreden können. Oder auch in diesem Fall Monster."
+        },
+        {
+          "laneId": 3,
+          "label": "Kaska",
+          "text": "Ich hole zuerst Pippin und Quarkus als Gefolgsleute dazu. Pippin soll sie erst folgen. Ich möchte meine Advancement Points ausgeben, um die Gruppe besser unterstützen zu können."
+        },
+        {
+          "laneId": 4,
+          "label": "Gatts",
+          "text": "Ich will an der Fähigkeit, dass ich stärker werde je weniger Lebenspunkte ich habe."
+        }
+      ]
+    },
+    {
+      "kind": "gm",
+      "id": "38a0e318-42ff-44bf-8fe5-0e753d9d1587",
+      "text": "## Was die Helden dazulernen\n\nAuf der Rückfahrt hat jeder Zeit, auf dem Deck der Lachenden Witwe an sich zu arbeiten. Alles Folgende ist eingetragen.\n\n**Griffit**\n- **Agility 1 → 2** für 3 Punkte. Er wird schneller mit Klinge und Fingern.\n- **Thief 0 → 1** für 1 Punkt.\n- **Neuer Zauber: Kartenfächer.** Zauber kosten keine Advancement Points, ein Magier erfindet sie. Mehrere Karten auf einmal kann kein gewöhnlicher Mensch herstellen, deshalb ist es ein Zauber der zweiten Stufe:\n  - Eine Anwendung ergibt d3+1 Karten.\n  - Er kostet 10 Arcane Power, in der Rüstung 11.\n  - Zum Wirken brauchst du entweder mehrere Stunden Ritual (d6×2) oder Bluttinte aus der eigenen Ader (d6+1 Lifeblood).\n  - Der Wurf ist 2d6 + 3 − 2 mit deinem Bonuswürfel. Bei Erfolg sind alle Karten gewöhnlich, bei einem Mighty Success alle selten.\n  - Arcane Power der zweiten Stufe kommt nur mit 4 Punkten pro Mondmonat zurück. Das geht also etwa einmal pro Abenteuer.\n\n`Griffit: 0 Advancement Points übrig.`\n\n**Radagast**\n- **Beastmaster 2 → 3** für 3 Punkte. Das zählt bei jedem Wurf, mit dem du Tiere und tierhafte Ungeheuer lockst, beruhigst oder überredest.\n- Bei Dämonen und anderen Dingen der Zauberei würfelst du weiter mit Magician, so wie bei Uth-Shagga.\n- Wenn dir stattdessen Appeal von −1 auf 0 lieber ist, kostet das 2 Punkte, und ich tausche es.\n\n`Radagast: 1 Advancement Point übrig.`\n\n**Gatts**\n- **Neuer Boon: Blutrausch** für 2 Punkte. Den gibt es im Buch nicht, also habe ich ihn für dich gebaut:\n  - Bei halbem Lifeblood oder weniger (8 und darunter) machst du im Nahkampf 2 Schaden mehr.\n  - Bei 4 oder weniger bekommst du dazu einen Bonuswürfel auf Nahkampfangriffe.\n\n`Gatts: 1 Advancement Point übrig.`\n\n**Kaska**\n- **Pippin und Quarkus** folgen dir als Gefolgsleute, für je 1 Punkt. Beide sind alte Falken und kampferprobt. Pippin kommt als Erster. Er wartet schon am Kai des ersten Hafens, den die Witwe anläuft, als hätte er nie etwas anderes vorgehabt.\n\n`Pippin: Lifeblood 8 · Hammer d6H+2 · Rüstung 2`\n`Quarkus: Lifeblood 6 · Schwert d6 · Rüstung 1 · versteht sich aufs Stehlen`\n\n- Sie kämpfen für dich. Wer sie als Schutzschild verheizt, verliert sie aber wieder.\n- Du hast noch 1 Punkt. Für die Gruppe wäre **Physician 0** als neuer Career nützlich: Du lernst als Feldscherin, Sterbende zu stabilisieren und Wunden zu versorgen. Oder du sparst den Punkt für einen Boon wie War Cry, der 2 Punkte kostet.\n\n`Kaska: 1 Advancement Point übrig.`\n\n`Griffit: Lifeblood 10/10 · Hero Points 5/5 · Arcane Power 12/12`\n`Radagast: Lifeblood 11/11 · Hero Points 5/5 · Arcane Power 12/12`\n`Kaska: Lifeblood 11/11 · Hero Points 5/5`\n`Gatts: Lifeblood 16/16 · Hero Points 5/5`\n\n**Kaska: Nimmst du Physician oder sparst du den letzten Punkt? Und erzähl mir, wie Pippin und Quarkus aussehen und was für Kerle sie sind. Radagast, Gatts: Passt euch das so, oder wollt ihr tauschen?**",
+      "done": true
+    },
+    {
+      "kind": "players",
+      "id": "8f3c21c0-d9ed-456e-8906-2618a0ca61cf",
+      "entries": [
+        {
+          "laneId": 1,
+          "label": "Griffit",
+          "text": "Ich schaue meine Pferde an und sage leise, bald."
+        },
+        {
+          "laneId": 2,
+          "label": "Radagast",
+          "text": "Peace Master ist gut."
+        },
+        {
+          "laneId": 3,
+          "label": "Kaska",
+          "text": "Gib mir Physician. Pippin ist klein und sehr treu und kann gut kämpfen und Kakos ist dick und Alkoholiker."
+        },
+        {
+          "laneId": 4,
+          "label": "Gatts",
+          "text": "Ich gucke meinen letzten Punkt noch aus wie irgendetwas, was meinen Schaden noch verbessert."
+        }
+      ]
+    },
+    {
+      "kind": "gm",
+      "id": "4052a29e-9bfc-47e2-89c0-b840ea343b0c",
+      "text": "**Kaska:** Physician 0 ist eingetragen, und damit sind deine Punkte aufgebraucht. Du kannst jetzt Sterbende stabilisieren und einmal am Tag versuchen, die Heilung eines Verwundeten zu verdoppeln. Sofort Lifeblood zurückgeben kannst du erst ab Rang 1.\n\nDeine beiden Falken stehen so auf dem Blatt:\n- **Pippin** ist klein, treu bis in den Tod und ein sehr guter Kämpfer. Er ist ein kleiner Mann mit einem sehr großen Hammer.\n- **Quarkus** ist dick und ein Säufer. Vor jeder wichtigen Aufgabe würfle ich für ihn einen d6, und bei einer 1 ist er zu betrunken, um zu helfen.\n\n**Radagast:** Beastmaster 3 bleibt, und ein Punkt ist aufgespart.\n\n**Gatts:** Für einen einzelnen Punkt gibt es nichts, was deinen Schaden erhöht, also sparst du ihn. Nach dem nächsten Abenteuer hast du mindestens drei Punkte. Dann gehen zum Beispiel:\n- **Gladiator 2** für 2 Punkte. In einem passenden Moment darfst du den Rang einmal pro Gegner zum Schaden oder zum Angriff addieren.\n- **Ein weiterer Boon** für 2 Punkte.\n- **Melee 4** für 5 Punkte, wenn du länger sparst.\n\n---\n\n## Kurs Nord\n\nDie Lachende Witwe läuft mit vollem Bauch und schwarzen Segeln von Kesh-Anu ab. Hark steht wieder am Ruder und singt, diesmal ohne Angst und trotzdem falsch. Yssa sitzt auf einer Perlenkiste und mischt mit geschlossenen Augen eine einzelne Karte. Brugo hängt über der Reling.\n\nGriffit lehnt am Bug und holt die Perle mit dem Gesicht aus der Tasche. Er schaut sie lange an und sagt leise: \"Bald.\" Das kleine Gesicht hat die Augen geschlossen, aber die Perle ist immer noch warm.\n\nKaska schreibt Namen auf ein Stück Segeltuch, einen für jeden Hafen. Gatts schleift die Scharte aus dem Klumpenschwert, die eine tausend Jahre alte Kette hineingeschlagen hat. Radagasts Vogel fliegt voraus nach Norden, wo irgendwo hinter der Kimm ein Turm voller Glocken steht.\n\nDamit endet dieses Abenteuer. Beim nächsten Mal sammeln sich die Falken.\n\n`Griffit: Lifeblood 10/10 · Hero Points 5/5 · Arcane Power 12/12 · 0 Advancement Points`\n`Radagast: Lifeblood 11/11 · Hero Points 5/5 · Arcane Power 12/12 · 1 Advancement Point`\n`Kaska: Lifeblood 11/11 · Hero Points 5/5 · 0 Advancement Points · Gefolge: Pippin, Quarkus`\n`Gatts: Lifeblood 16/16 · Hero Points 5/5 · 1 Advancement Point`\n\n**Griffit, Radagast, Kaska, Gatts: Wenn ihr heute noch weiterspielen wollt, sagt mir, welchen Hafen die Witwe zuerst anläuft, um die Falken zu rufen. Sonst machen wir hier Schluss, und alles ist für das nächste Mal festgehalten.**",
+      "done": true
+    },
+    {
+      "kind": "players",
+      "id": "ee67ff98-a619-45df-bcd1-b0e639c2ad1c",
+      "entries": [
+        {
+          "laneId": 0,
+          "label": "Everyone",
+          "text": "Mach uns noch ein Abschlussbild, wie wir alle am Schiff sind und alle gerade das tun, was du geschrieben hast."
+        }
+      ]
+    },
+    {
+      "kind": "notice",
+      "id": "d7b25b57-8f44-4b86-94df-12f59d2f87d8",
+      "level": "info",
+      "text": "ChatGPT is painting this one. It takes a minute or two."
+    },
+    {
+      "kind": "picture",
+      "id": "88aa11f4-1e14-4fa9-b8d4-157bddfab6bc",
+      "url": "/pictures/2026-12-05/222754-kurs-nord-an-deck-der-lachenden-witwe.png",
+      "caption": "Kurs Nord: an Deck der Lachenden Witwe"
+    },
+    {
+      "kind": "gm",
+      "id": "4294fede-ccbf-4ee4-a085-6c98e41d0d8e",
+      "text": "Das Abschlussbild ist gemalt.\n\nEs zeigt das Deck der Lachenden Witwe in der Morgensonne, mit Kesh-Anu klein am Horizont:\n\n- **Griffit** lehnt am Bug und betrachtet die Perle mit dem Gesicht in seiner Hand.\n- **Gatts** sitzt daneben und schleift die Scharte aus dem Klumpenschwert.\n- **Kaska** sitzt auf einer Seekiste und schreibt die Namen der Falken auf ein Stück Segeltuch.\n- **Radagast** steht an der Reling und lässt seinen Vogel nach Norden fliegen, das Frettchen auf der Schulter.\n\nUm sie herum stehen die offenen Perlenkisten, und über allem hängen die schwarzen Segel.\n\n`Griffit: Lifeblood 10/10 · Hero Points 5/5 · Arcane Power 12/12`\n`Radagast: Lifeblood 11/11 · Hero Points 5/5 · Arcane Power 12/12`\n`Kaska: Lifeblood 11/11 · Hero Points 5/5 · Gefolge: Pippin, Quarkus`\n`Gatts: Lifeblood 16/16 · Hero Points 5/5`\n\nDamit ist der Abend festgehalten. Beim nächsten Mal sammeln sich die Falken, und ihr sagt mir, welchen Hafen die Witwe zuerst anläuft.",
+      "done": true
+    }
+  ],
+  "transcriptFile": "transcripts/2026-12-05-1923.md",
+  "startedAt": "2026-12-05T18:23:12.253Z",
+  "checkpoints": [
+    {
+      "id": "94969afc-7d15-4396-a020-cd1c095036ef",
+      "chatCount": 1,
+      "sessionAt": "82028f10-e9cd-4560-98a6-effd7f76309c",
+      "snapshot": "point-0001-94969afc"
+    },
+    {
+      "id": "58a0813f-9cab-40de-a62c-d956dc3c04d3",
+      "chatCount": 4,
+      "sessionAt": "d5fd6580-d959-4642-8d99-a021fbc1e833",
+      "snapshot": "point-0002-58a0813f"
+    },
+    {
+      "id": "1dc748e6-9b9e-49aa-9ff0-1b42b55f3cc1",
+      "chatCount": 7,
+      "sessionAt": "fb454dd8-cd86-4700-9708-6b534c229641",
+      "snapshot": "point-0003-1dc748e6"
+    },
+    {
+      "id": "17cb9945-a65b-47c5-a593-e7d800551a3a",
+      "chatCount": 10,
+      "sessionAt": "d7a5d566-e0dc-4148-a6f7-4c42c5875e1c",
+      "snapshot": "point-0004-17cb9945"
+    },
+    {
+      "id": "24fc0fc0-9785-4322-9838-ebbb912ff95a",
+      "chatCount": 13,
+      "sessionAt": "47de7483-7b5d-4861-a565-3539709d1b88",
+      "snapshot": "point-0005-24fc0fc0"
+    },
+    {
+      "id": "2e257777-5a4b-4d99-94f9-357a30f62e8e",
+      "chatCount": 16,
+      "sessionAt": "68ba97ed-900f-4792-ad4f-db18ebedc960",
+      "snapshot": "point-0006-2e257777"
+    },
+    {
+      "id": "dd756965-9561-4c74-9687-bb2952b3e907",
+      "chatCount": 19,
+      "sessionAt": "200c6c8c-6eed-4246-a542-579b09e57c50",
+      "snapshot": "point-0007-dd756965"
+    },
+    {
+      "id": "85e99938-391a-4ac3-a470-2616a4de2ad9",
+      "chatCount": 23,
+      "sessionAt": "f524e5ba-e8ad-4a1a-ae93-424d379055e4",
+      "snapshot": "point-0008-85e99938"
+    },
+    {
+      "id": "1e915709-bec0-4d3f-8bbf-4f8f6ce1d4a6",
+      "chatCount": 32,
+      "sessionAt": "1fb9dda5-2b97-40e2-a975-c412c122f1e4",
+      "snapshot": "point-0009-1e915709"
+    },
+    {
+      "id": "23d9633b-d48b-499e-a243-d5774b1e0bd8",
+      "chatCount": 40,
+      "sessionAt": "22b02350-1e9f-4d44-941f-5e0bc97534cd",
+      "snapshot": "point-0010-23d9633b"
+    },
+    {
+      "id": "15cb05dc-1504-40b6-ae05-44a6a0a9ef29",
+      "chatCount": 42,
+      "sessionAt": "6c83a499-c657-4da5-8984-191c17fd4abf",
+      "snapshot": "point-0011-15cb05dc"
+    },
+    {
+      "id": "5622e20d-400f-4000-80cc-9968b2e68de4",
+      "chatCount": 46,
+      "sessionAt": "50a4b0d1-bc39-47ae-bd34-190d50eac1d6",
+      "snapshot": "point-0012-5622e20d"
+    },
+    {
+      "id": "b53ca7fb-ada1-473b-ba4d-d688a942549f",
+      "chatCount": 51,
+      "sessionAt": "57229a8b-18d4-459b-bbd1-f2515c049bc4",
+      "snapshot": "point-0013-b53ca7fb"
+    },
+    {
+      "id": "2a349acd-e552-4c9b-b799-8712a2f722d9",
+      "chatCount": 53,
+      "sessionAt": "54be0bc3-bea8-49d8-a2c7-b3f5e85c6660",
+      "snapshot": "point-0014-2a349acd"
+    },
+    {
+      "id": "0661ad01-8c96-4b5f-b15d-a7bae017fba6",
+      "chatCount": 55,
+      "sessionAt": "1492a7ea-3dcd-4427-9a96-23dd4b62a01a",
+      "snapshot": "point-0015-0661ad01"
+    },
+    {
+      "id": "331fa9ec-a71c-49b5-ba45-d53c18fd0677",
+      "chatCount": 60,
+      "sessionAt": "ecb7cc71-279a-4ca4-989d-b198e65a5d37",
+      "snapshot": "point-0016-331fa9ec"
+    },
+    {
+      "id": "397acd92-70f3-44c2-b4d3-98ddbf9eca45",
+      "chatCount": 70,
+      "sessionAt": "a57d8afe-8c03-4c58-80b6-e00bb34f731a",
+      "snapshot": "point-0017-397acd92"
+    },
+    {
+      "id": "8e92cc1c-a8f9-46d8-bf89-e1ed139d0361",
+      "chatCount": 74,
+      "sessionAt": "63976ff8-3b99-4aeb-9677-51b659939d6a",
+      "snapshot": "point-0018-8e92cc1c"
+    },
+    {
+      "id": "953ad4be-cef8-495e-9278-79559deb1a9b",
+      "chatCount": 77,
+      "sessionAt": "b4543ea3-65b0-4d7f-9e1c-4a9551141def",
+      "snapshot": "point-0019-953ad4be"
+    },
+    {
+      "id": "da2e903d-b761-406f-8749-c2227d7cbd11",
+      "chatCount": 81,
+      "sessionAt": "cb52be5a-a8bf-4e50-8f82-52dfa3e1fb13",
+      "snapshot": "point-0020-da2e903d"
+    },
+    {
+      "id": "01d3ff0a-d899-4d02-a91f-9419626f99ee",
+      "chatCount": 84,
+      "sessionAt": "d4c10bb9-8b94-4299-b504-5e7c23238f80",
+      "snapshot": "point-0021-01d3ff0a"
+    },
+    {
+      "id": "fc2081ab-cabc-4b83-b3ce-68d8736e8b3e",
+      "chatCount": 88,
+      "sessionAt": "afab9c71-4bdd-4b18-84a9-f8ffb61d6cbb",
+      "snapshot": "point-0022-fc2081ab"
+    },
+    {
+      "id": "745e2e1f-6fd5-4801-a556-dbfa6428dc72",
+      "chatCount": 91,
+      "sessionAt": "7466a03b-8d6f-480c-849c-bc3f619ebe63",
+      "snapshot": "point-0023-745e2e1f"
+    },
+    {
+      "id": "6f4da7ed-058a-4b4d-8750-ef1ee6e08cd7",
+      "chatCount": 98,
+      "sessionAt": "4c21d473-b2e8-40a0-b009-303db8e18e81",
+      "snapshot": "point-0024-6f4da7ed"
+    },
+    {
+      "id": "556a0e18-63c9-41e9-8e91-e76ac3a51552",
+      "chatCount": 101,
+      "sessionAt": "39f71f2c-36b0-4eef-942d-862ef5131802",
+      "snapshot": "point-0025-556a0e18"
+    },
+    {
+      "id": "76b0c016-6941-40d0-afa4-b01c6fd8e221",
+      "chatCount": 105,
+      "sessionAt": "1092789a-de46-45cb-a19c-571cfa0d1431",
+      "snapshot": "point-0026-76b0c016"
+    },
+    {
+      "id": "23e68a7d-92df-4ca8-8b39-7f12c1929282",
+      "chatCount": 110,
+      "sessionAt": "34264b00-0f0b-4666-b505-417bee862e4d",
+      "snapshot": "point-0027-23e68a7d"
+    },
+    {
+      "id": "ee6ff994-235f-416b-bf45-d59c2001ea98",
+      "chatCount": 114,
+      "sessionAt": "13247bcf-46ca-404d-ae25-0b6e48b7d231",
+      "snapshot": "point-0028-ee6ff994"
+    },
+    {
+      "id": "63918813-e4aa-4fef-b5f6-c30032e78ecf",
+      "chatCount": 117,
+      "sessionAt": "1644563d-45c4-46e2-bc2e-c3caaffe08ac",
+      "snapshot": "point-0029-63918813"
+    },
+    {
+      "id": "7b4aaa9d-7055-4f69-b81b-bbdef3126b3a",
+      "chatCount": 121,
+      "sessionAt": "4547f3a9-421b-4fc3-8741-08b0b223b28c",
+      "snapshot": "point-0030-7b4aaa9d"
+    },
+    {
+      "id": "0d3176d7-f4f9-41f4-9aee-1f934f70c48f",
+      "chatCount": 123,
+      "sessionAt": "71a339bc-3b1b-465d-8c16-360b70f42487",
+      "snapshot": "point-0031-0d3176d7"
+    },
+    {
+      "id": "94484855-877d-41de-823d-1d27d7be374b",
+      "chatCount": 132,
+      "sessionAt": "7305bf56-6427-445b-90e0-b946524328db",
+      "snapshot": "point-0032-94484855"
+    },
+    {
+      "id": "2bff679c-262b-4952-aeff-da9f5a71ff62",
+      "chatCount": 145,
+      "sessionAt": "5338d597-507b-4bf2-89f4-0bc6e3479594",
+      "snapshot": "point-0033-2bff679c"
+    },
+    {
+      "id": "07616261-50c2-497f-9f51-6836e79c31ae",
+      "chatCount": 149,
+      "sessionAt": "bd1c0b2b-82d5-4e3d-a178-056846ceea1b",
+      "snapshot": "point-0034-07616261"
+    },
+    {
+      "id": "752777e4-cc2e-478c-a6fa-b6fc8a973015",
+      "chatCount": 153,
+      "sessionAt": "0a2744d5-3cab-4f02-be4e-cb7017187dc6",
+      "snapshot": "point-0035-752777e4"
+    },
+    {
+      "id": "db25b313-f5ae-4fae-8fe8-51203d0933ef",
+      "chatCount": 161,
+      "sessionAt": "622b14e5-4c78-40ac-abd5-b5757831f2fd",
+      "snapshot": "point-0036-db25b313"
+    },
+    {
+      "id": "25175644-cf9e-4fde-b6f6-6006ac75926e",
+      "chatCount": 165,
+      "sessionAt": "43a8bcf0-5893-47e5-8ecb-982a0475e0b4",
+      "snapshot": "point-0037-25175644"
+    },
+    {
+      "id": "fdf9a79c-1525-46a5-882f-21ff4eecb090",
+      "chatCount": 171,
+      "sessionAt": "8cca25f4-b83b-420e-8144-371826e4c36e",
+      "snapshot": "point-0038-fdf9a79c"
+    },
+    {
+      "id": "bf74c095-8598-4b5b-aa6f-703c66787d2a",
+      "chatCount": 175,
+      "sessionAt": "8b2fc721-d497-4649-94fb-7a14dda11c88",
+      "snapshot": "point-0039-bf74c095"
+    },
+    {
+      "id": "07aebfeb-79e5-479e-9583-7c270b49725c",
+      "chatCount": 177,
+      "sessionAt": "7faac7dd-bf71-4ff6-a473-209abbb90985",
+      "snapshot": "point-0040-07aebfeb"
+    },
+    {
+      "id": "9533192a-12e9-426d-9f85-ff2b1ee974db",
+      "chatCount": 179,
+      "sessionAt": "2b944f61-faad-4439-b098-5da6701aeefd",
+      "snapshot": "point-0041-9533192a"
+    },
+    {
+      "id": "8899f9d1-fd03-450d-a30e-eb1e5782b61f",
+      "chatCount": 183,
+      "sessionAt": "ce49ec9e-75ac-4e47-94a3-3f2b456ecb73",
+      "snapshot": "point-0042-8899f9d1"
+    }
+  ],
+  "resumeAt": null,
+  "pendingRolls": [],
+  "untold": [],
+  "scene": "night"
+}

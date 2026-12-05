@@ -1,0 +1,109 @@
+{
+  "version": 1,
+  "characters": {
+    "wirt": {
+      "name": "Wirt",
+      "voices": {
+        "de": "azure:de-DE-BerndNeural"
+      },
+      "byPlayers": {},
+      "gender": "man"
+    },
+    "sergeant": {
+      "name": "Sergeant",
+      "voices": {
+        "de": "azure:de-DE-KasperNeural"
+      },
+      "byPlayers": {},
+      "gender": "man"
+    },
+    "wachmann": {
+      "name": "Wachmann",
+      "voices": {
+        "de": "azure:de-DE-ConradNeural"
+      },
+      "byPlayers": {},
+      "gender": "man",
+      "age": "young"
+    },
+    "wachmann mit pfeife": {
+      "name": "Wachmann mit Pfeife",
+      "voices": {
+        "de": "azure:de-DE-KillianNeural"
+      },
+      "byPlayers": {},
+      "gender": "man"
+    },
+    "hauptmann der streife": {
+      "name": "Hauptmann der Streife",
+      "voices": {
+        "de": "azure:de-DE-ChristophNeural"
+      },
+      "byPlayers": {},
+      "gender": "man",
+      "age": "old"
+    },
+    "bischof": {
+      "name": "Bischof",
+      "voices": {
+        "de": "azure:de-DE-RalfNeural"
+      },
+      "byPlayers": {},
+      "gender": "man",
+      "age": "old"
+    },
+    "hafensergeant": {
+      "name": "Hafensergeant",
+      "voices": {
+        "de": "azure:de-DE-KillianNeural"
+      },
+      "byPlayers": {},
+      "gender": "man"
+    },
+    "kapitanin yssa": {
+      "name": "Kapitänin Yssa",
+      "voices": {
+        "de": "azure:de-DE-TanjaNeural",
+        "en": "azure:en-IE-EmilyNeural"
+      },
+      "byPlayers": {},
+      "gender": "woman",
+      "age": "old"
+    },
+    "brugo": {
+      "name": "Brugo",
+      "voices": {
+        "de": "azure:de-DE-ChristophNeural"
+      },
+      "byPlayers": {},
+      "gender": "man"
+    },
+    "uth-shagga": {
+      "name": "Uth-Shagga",
+      "voices": {
+        "de": "azure:de-DE-ConradNeural"
+      },
+      "byPlayers": {},
+      "gender": "man",
+      "age": "old"
+    },
+    "hark": {
+      "name": "Hark",
+      "voices": {
+        "de": "azure:de-DE-KasperNeural"
+      },
+      "byPlayers": {},
+      "gender": "man",
+      "age": "old"
+    },
+    "rote frau": {
+      "name": "Die rote Frau",
+      "voices": {
+        "de": "azure:de-DE-KlarissaNeural"
+      },
+      "byPlayers": {},
+      "gender": "woman",
+      "age": "old"
+    }
+  }
+}

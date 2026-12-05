@@ -1,0 +1,187 @@
+{
+  "title": "Turmgang von Schloss Vania",
+  "width": 23,
+  "height": 10,
+  "areas": [
+    {
+      "id": "absatz",
+      "name": "Turmabsatz",
+      "terrain": "stone",
+      "walls": true,
+      "x": 0,
+      "y": 4,
+      "w": 3,
+      "h": 4
+    },
+    {
+      "id": "gang",
+      "name": "Ahnengang",
+      "terrain": "stone",
+      "walls": true,
+      "x": 3,
+      "y": 5,
+      "w": 19,
+      "h": 2
+    },
+    {
+      "id": "uhren",
+      "name": "Uhrenzimmer",
+      "terrain": "wood",
+      "walls": true,
+      "x": 11,
+      "y": 1,
+      "w": 5,
+      "h": 4
+    }
+  ],
+  "doors": [
+    {
+      "x": 3,
+      "y": 5,
+      "side": "w",
+      "kind": "open"
+    },
+    {
+      "x": 3,
+      "y": 6,
+      "side": "w",
+      "kind": "open"
+    },
+    {
+      "x": 1,
+      "y": 4,
+      "side": "n",
+      "kind": "door"
+    },
+    {
+      "x": 9,
+      "y": 5,
+      "side": "n",
+      "kind": "door"
+    },
+    {
+      "x": 13,
+      "y": 5,
+      "side": "n",
+      "kind": "door"
+    },
+    {
+      "x": 17,
+      "y": 5,
+      "side": "n",
+      "kind": "locked"
+    }
+  ],
+  "features": [
+    {
+      "x": 0,
+      "y": 7,
+      "kind": "stairs",
+      "label": "zur Halle"
+    },
+    {
+      "x": 1,
+      "y": 4,
+      "kind": "other",
+      "label": "Gemächer des Grafen"
+    },
+    {
+      "x": 6,
+      "y": 5,
+      "kind": "other",
+      "label": "Onkel Vlado (2 Hälften)"
+    },
+    {
+      "x": 9,
+      "y": 5,
+      "kind": "other",
+      "label": "Bad"
+    },
+    {
+      "x": 13,
+      "y": 5,
+      "kind": "other",
+      "label": "Uhrenzimmer"
+    },
+    {
+      "x": 17,
+      "y": 5,
+      "kind": "other",
+      "label": "NICHT FÜTTERN"
+    },
+    {
+      "x": 13,
+      "y": 1,
+      "kind": "bed",
+      "label": "Meister Zwölf"
+    },
+    {
+      "x": 11,
+      "y": 2,
+      "kind": "other",
+      "label": "Standuhr"
+    },
+    {
+      "x": 15,
+      "y": 2,
+      "kind": "other",
+      "label": "Standuhr"
+    },
+    {
+      "x": 13,
+      "y": 3,
+      "kind": "bones",
+      "label": "Hier ruhen drei Helden"
+    }
+  ],
+  "tokens": [
+    {
+      "id": "graf",
+      "name": "Der Graf",
+      "kind": "neutral",
+      "figure": "flyer",
+      "x": 13,
+      "y": 4
+    },
+    {
+      "id": "isebeth",
+      "name": "Isebeth",
+      "kind": "ally",
+      "figure": "noble",
+      "x": 12,
+      "y": 4
+    },
+    {
+      "id": "daemon",
+      "name": "Dämon",
+      "kind": "ally",
+      "figure": "demon",
+      "x": 14,
+      "y": 2
+    },
+    {
+      "id": "uhr-links",
+      "name": "Linke Standuhr",
+      "kind": "ally",
+      "figure": "brute",
+      "x": 11,
+      "y": 3
+    },
+    {
+      "id": "uhr-rechts",
+      "name": "Rechte Standuhr",
+      "kind": "ally",
+      "figure": "brute",
+      "x": 15,
+      "y": 3
+    },
+    {
+      "id": "morwenna",
+      "name": "Tante Morwenna",
+      "kind": "neutral",
+      "figure": "noble",
+      "x": 12,
+      "y": 4
+    }
+  ]
+}

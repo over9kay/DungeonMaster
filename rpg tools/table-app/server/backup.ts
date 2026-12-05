@@ -1,0 +1,364 @@
+// Automatic backups: every saga, the Table's settings, the program's history (git) and the owner's notes,
+// packed into one zip file in a folder of their own, when the Table shuts down (at most once an hour)
+// and when "Back up now" is pressed. Never the keys (*.env), the log or the window's own files.
+
+import { execFile } from "node:child_process";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { listCampaigns } from "./campaigns.ts";
+import type { TableConfig } from "./paths.ts";
+import { exportSaga as realExportSaga } from "./sagaTransfer.ts";
+import { writeZip, zipNameOk, ZipError, type ZipEntry } from "./sagaZip.ts";
+
+const win = path.win32;
+
+/** "Lemuria backup 2026-11-29 2105.zip": the only files this code ever makes or removes in the backup folder. */
+const NAME = /^Lemuria backup (\d{4})-(\d{2})-(\d{2}) (\d{2})(\d{2})\.zip$/;
+const PARTIAL = /^Lemuria backup \d{4}-\d{2}-\d{2} \d{4}\.zip\.partial$/;
+export const BACKUP_EVERY_MS = 60 * 60 * 1000;
+/** How many of the newest backups are always kept. Older ones: the newest of each month. */
+export const KEEP_NEWEST = 20;
+/** The shutdown waits at most this long for a backup. */
+export const SHUTDOWN_LIMIT_MS = 30_000;
+const DEFAULT_FOLDER = "Lemuria Table Backups";
+
+/** Files beside the program in a dev checkout ("rpg tools"), backed up as they are. docs is taken whole. */
+const TOOLS_FILES = ["GMSkill/SKILL.md", "CLAUDE.md", "Playing at a friend's place.md", "Start the Table.cmd"];
+/** The only files taken from the data folder. Never the keys (*.env), the log or the window's state. */
+const DATA_FILES = ["config.json", "settings.json"];
+
+/** Runs git with these arguments in this folder; rejects when git fails or is not installed. */
+export type GitRunner = (args: string[], cwd: string, timeoutMs: number) => Promise<void>;
+
+export interface BackupOptions {
+  /** Where backups go. Made when missing. */
+  folder: string;
+  campaigns: string;
+  appData: string;
+  program: string;
+  /** True for "Back up now": the once-an-hour rule does not apply. */
+  force?: boolean;
+  /** The time used for the file name and the once-an-hour rule. */
+  now?: () => Date;
+  /** Milliseconds, for the time limit only. */
+  clock?: () => number;
+  /** Stops a backup that takes longer (the shutdown must not wait for long). */
+  timeLimitMs?: number;
+  git?: GitRunner;
+  exportSaga?: (root: string, folder: string) => { fileName: string; data: Buffer };
+  writeFile?: (file: string, data: Buffer) => Promise<void>;
+  log?: (line: string) => void;
+}
+
+export type BackupResult = { status: "done"; file: string; text: string } | { status: "skipped"; text: string } | { status: "failed"; text: string };
+
+/** The folder from config.json when it is a full path; otherwise Documents\Lemuria Table Backups. */
+export function backupFolderFor(config: TableConfig, documentsDir: string): string {
+  const chosen = config.backupFolder?.trim();
+  if (chosen && (/^[a-zA-Z]:[\\/]/.test(chosen) || /^\\\\[^\\?.]/.test(chosen))) return win.resolve(chosen);
+  return win.join(documentsDir, DEFAULT_FOLDER);
+}
+
+const two = (n: number) => String(n).padStart(2, "0");
+
+/** The file name of a backup made at this (local) time. */
+export function backupFileName(d: Date): string {
+  return `Lemuria backup ${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())} ${two(d.getHours())}${two(d.getMinutes())}.zip`;
+}
+
+/** The time in a backup's file name; null for any other name. */
+export function backupTime(name: string): Date | null {
+  const m = NAME.exec(name);
+  if (!m) return null;
+  const [y, mo, d, h, mi] = m.slice(1).map(Number);
+  const date = new Date(y, mo - 1, d, h, mi);
+  // "2026-13-01" would roll over into another date: not a name this code makes.
+  if (date.getFullYear() !== y || date.getMonth() !== mo - 1 || date.getDate() !== d || date.getHours() !== h || date.getMinutes() !== mi) return null;
+  return date;
+}
+
+/** The backups in the folder (files only, by name), newest first. */
+function listBackups(folder: string): { name: string; time: Date }[] {
+  let items: fs.Dirent[];
+  try {
+    items = fs.readdirSync(folder, { withFileTypes: true });
+  } catch {
+    return [];
+  }
+  const out: { name: string; time: Date }[] = [];
+  for (const item of items) {
+    if (!item.isFile()) continue;
+    const time = backupTime(item.name);
+    if (time) out.push({ name: item.name, time });
+  }
+  return out.sort((a, b) => b.time.getTime() - a.time.getTime() || b.name.localeCompare(a.name));
+}
+
+/** When the newest backup in the folder was made; null when there is none (or no folder). */
+export function lastBackupTime(folder: string): Date | null {
+  return listBackups(folder)[0]?.time ?? null;
+}
+
+/**
+ * Keeps the 20 newest backups and the newest backup of every month (so one per earlier month stays for good);
+ * removes the rest.
+ * Only files named like a backup are ever removed. Returns the names removed.
+ */
+export function pruneBackups(folder: string, log: (line: string) => void = console.log): string[] {
+  const all = listBackups(folder);
+  const keep = new Set(all.slice(0, KEEP_NEWEST).map((b) => b.name));
+  const months = new Set<string>();
+  for (const b of all) {
+    const month = `${b.time.getFullYear()}-${b.time.getMonth()}`;
+    if (!months.has(month)) {
+      months.add(month);
+      keep.add(b.name);
+    }
+  }
+  const removed: string[] = [];
+  for (const b of all) {
+    if (keep.has(b.name)) continue;
+    try {
+      fs.rmSync(win.join(folder, b.name));
+      removed.push(b.name);
+    } catch (e) {
+      log(`Could not remove the old backup ${b.name}: ${e instanceof Error ? e.message : e}`);
+    }
+  }
+  return removed;
+}
+
+/** Runs git without a shell and without a window. */
+export const runGit: GitRunner = (args, cwd, timeoutMs) =>
+  new Promise((resolve, reject) => {
+    execFile("git", args, { cwd, windowsHide: true, timeout: Math.max(1000, timeoutMs) }, (err) => (err ? reject(err) : resolve()));
+  });
+
+class OutOfTime extends Error {}
+
+/** Every file under dir (no links), as paths with "/" relative to dir. */
+function filesUnder(dir: string): string[] {
+  const out: string[] = [];
+  const walk = (abs: string, rel: string, depth: number) => {
+    if (depth > 12) return;
+    let items: fs.Dirent[];
+    try {
+      items = fs.readdirSync(abs, { withFileTypes: true });
+    } catch {
+      return;
+    }
+    for (const item of items) {
+      const r = rel ? `${rel}/${item.name}` : item.name;
+      if (item.isSymbolicLink()) continue;
+      if (item.isDirectory()) walk(path.join(abs, item.name), r, depth + 1);
+      else if (item.isFile()) out.push(r);
+    }
+  };
+  walk(dir, "", 0);
+  return out.sort();
+}
+
+const neverTaken = (name: string) => /\.env$/i.test(name) || name.toLowerCase().split("/").some((p) => p === ".env");
+
+function readme(o: { when: Date; sagas: string[]; skipped: string[]; code: string | null; tools: boolean; data: string[] }): string {
+  const lines = [
+    "The Lemuria Table - backup",
+    `Made on ${o.when.toLocaleString("en-GB")}.`,
+    "",
+    "WHAT IS INSIDE",
+    "",
+    o.sagas.length ? `sagas\\  Every saga, one file each: ${o.sagas.join(", ")}.` : "sagas\\  No sagas were found.",
+  ];
+  if (o.skipped.length) lines.push(`        These sagas could NOT be packed and are missing from this backup: ${o.skipped.join(", ")}.`);
+  lines.push(
+    o.code === null
+      ? "code\\   The program's history (a git bundle of all branches): table-app.bundle."
+      : `code\\   The program's code was not included: ${o.code}`,
+  );
+  lines.push(
+    o.tools
+      ? "rpg-tools\\  The GM skill's backup copy, the docs, CLAUDE.md, \"Playing at a friend's place.md\" and \"Start the Table.cmd\"."
+      : "rpg-tools\\  Not included: this is an installed copy of the Table, not the working copy in \"rpg tools\".",
+  );
+  lines.push(
+    o.data.length
+      ? `data\\   The Table's settings: ${o.data.join(", ")}. Your keys (*.env files) are NOT in the backup; type them in again under Accounts & keys.`
+      : "data\\   No settings files were found.",
+  );
+  lines.push(
+    "",
+    "HOW TO RESTORE",
+    "",
+    "Sagas: open the Table, and on the start page use \"Import a saga...\" with the .lemuria file from the sagas folder.",
+    "Code: in the folder where the program should go, run:  git clone \"<path to>\\code\\table-app.bundle\" table-app",
+    "       then run \"npm install\" and \"npm run build\" in table-app (see docs\\DEVELOPING.md).",
+    "The rest: copy the files from rpg-tools back into the \"rpg tools\" folder, and the files from data back into",
+    "       %APPDATA%\\Lemuria Table (with the Table closed).",
+    "",
+  );
+  return lines.join("\r\n");
+}
+
+/** Makes one backup. Never throws: every problem comes back as a plain sentence. */
+export async function makeBackup(o: BackupOptions): Promise<BackupResult> {
+  const now = (o.now ?? (() => new Date()))();
+  const clock = o.clock ?? Date.now;
+  const started = clock();
+  const limit = o.timeLimitMs ?? Infinity;
+  const left = () => limit - (clock() - started);
+  const checkTime = () => {
+    if (left() <= 0) throw new OutOfTime();
+  };
+  const log = o.log ?? console.log;
+  const git = o.git ?? runGit;
+  const exportSaga = o.exportSaga ?? realExportSaga;
+  const writeFile = o.writeFile ?? ((file: string, data: Buffer) => fs.promises.writeFile(file, data));
+  const folder = o.folder;
+  const fileName = backupFileName(now);
+  const target = win.join(folder, fileName);
+  const partial = `${target}.partial`;
+  const cantWrite = `The backup could not be saved: the folder ${folder} can not be written to. Is the drive plugged in?`;
+
+  try {
+    fs.mkdirSync(folder, { recursive: true });
+  } catch {
+    return { status: "failed", text: cantWrite };
+  }
+  // A backup cut off earlier (the PC was switched off) leaves a partial file: never a whole backup, so it goes.
+  try {
+    for (const name of fs.readdirSync(folder)) {
+      if (PARTIAL.test(name)) fs.rmSync(win.join(folder, name), { force: true });
+    }
+  } catch {
+    // only tidying
+  }
+  if (!o.force) {
+    const last = lastBackupTime(folder);
+    const since = last ? now.getTime() - last.getTime() : Infinity;
+    if (since >= 0 && since < BACKUP_EVERY_MS) return { status: "skipped", text: `No backup was made: the last one is less than an hour old (in ${folder}).` };
+  }
+
+  let tmp: string | null = null;
+  try {
+    const entries: ZipEntry[] = [];
+    const yieldNow = () => new Promise<void>((r) => setImmediate(r));
+
+    // The sagas, each as a saga file that "Import a saga..." takes back.
+    let sagas: string[] = [];
+    try {
+      sagas = listCampaigns(o.campaigns).map((c) => c.folder);
+    } catch {
+      sagas = [];
+    }
+    const packed: string[] = [];
+    const skipped: string[] = [];
+    const used = new Set<string>();
+    for (const saga of sagas) {
+      checkTime();
+      try {
+        const { fileName: sagaFile, data } = exportSaga(o.campaigns, saga);
+        let name = `sagas/${sagaFile}`;
+        for (let n = 2; used.has(name.toLowerCase()); n++) name = `sagas/${sagaFile.replace(/\.lemuria$/, "")} (${n}).lemuria`;
+        used.add(name.toLowerCase());
+        entries.push({ name, data, store: true });
+        packed.push(saga);
+      } catch (e) {
+        skipped.push(saga);
+        log(`The saga "${saga}" could not be packed for the backup: ${e instanceof Error ? e.message : e}`);
+      }
+      await yieldNow();
+    }
+
+    // The program's history, when this is the git working copy and git is installed.
+    checkTime();
+    let codeProblem: string | null = "the program folder is not a git working copy.";
+    if (fs.existsSync(win.join(o.program, ".git"))) {
+      try {
+        tmp = fs.mkdtempSync(path.join(os.tmpdir(), "lemuria-backup-"));
+        const bundle = path.join(tmp, "table-app.bundle");
+        await git(["bundle", "create", bundle, "--all"], o.program, Math.min(left(), 20_000));
+        entries.push({ name: "code/table-app.bundle", data: fs.readFileSync(bundle), store: true });
+        codeProblem = null;
+      } catch (e) {
+        const missing = (e as NodeJS.ErrnoException)?.code === "ENOENT";
+        codeProblem = missing ? "git is not installed on this PC." : "git could not pack it.";
+        log(`The program's code was not put into the backup: ${missing ? "git is not installed" : e instanceof Error ? e.message : e}`);
+      }
+    }
+
+    // The owner's notes beside the program, only in the working copy ("rpg tools\table-app").
+    checkTime();
+    const tools = win.dirname(win.resolve(o.program));
+    const isDevCopy = win.basename(tools).toLowerCase() === "rpg tools";
+    if (isDevCopy) {
+      const wanted = [...TOOLS_FILES, ...filesUnder(win.join(tools, "docs")).map((f) => `docs/${f}`)];
+      for (const rel of wanted) {
+        if (neverTaken(rel) || !zipNameOk(`rpg-tools/${rel}`)) continue;
+        const abs = win.join(tools, ...rel.split("/"));
+        try {
+          if (!fs.lstatSync(abs).isFile()) continue;
+          entries.push({ name: `rpg-tools/${rel}`, data: fs.readFileSync(abs) });
+        } catch {
+          // a missing file is simply not there
+        }
+      }
+    }
+
+    // The Table's settings, by name only.
+    const data: string[] = [];
+    for (const name of DATA_FILES) {
+      const abs = win.join(o.appData, name);
+      try {
+        if (!fs.lstatSync(abs).isFile()) continue;
+        entries.push({ name: `data/${name}`, data: fs.readFileSync(abs) });
+        data.push(name);
+      } catch {
+        // not there
+      }
+    }
+
+    entries.unshift({ name: "README.txt", data: Buffer.from(readme({ when: now, sagas: packed, skipped, code: codeProblem, tools: isDevCopy, data })) });
+
+    checkTime();
+    let zip: Buffer;
+    try {
+      zip = writeZip(entries, { date: now });
+    } catch (e) {
+      if (e instanceof ZipError) return { status: "failed", text: "The backup was not made: everything together is too big for one backup file (4 GB or more)." };
+      throw e;
+    }
+    checkTime();
+    try {
+      await writeFile(partial, zip);
+      // Once the file is fully written it is kept, even if that took longer than planned: a whole backup is worth it.
+      fs.renameSync(partial, target);
+    } catch (e) {
+      fs.rmSync(partial, { force: true });
+      if (e instanceof OutOfTime) throw e;
+      log(`The backup could not be written: ${e instanceof Error ? e.message : e}`);
+      return { status: "failed", text: `The backup could not be saved in ${folder}. Is the drive full or unplugged?` };
+    }
+    pruneBackups(folder, log);
+    const mb = (zip.length / (1024 * 1024)).toFixed(1);
+    const missing = skipped.length ? ` These sagas could not be packed and are missing from it: ${skipped.join(", ")}.` : "";
+    return { status: "done", file: target, text: `The backup was saved as ${target} (${mb} MB).${missing}` };
+  } catch (e) {
+    try {
+      fs.rmSync(partial, { force: true });
+    } catch {
+      // nothing more to do
+    }
+    if (e instanceof OutOfTime) return { status: "failed", text: "The backup took too long and was stopped. Press \"Back up now\" while the Table is open to make one." };
+    log(`The backup failed: ${e instanceof Error ? e.stack ?? e.message : e}`);
+    return { status: "failed", text: `The backup could not be made. The Table's log says why.` };
+  } finally {
+    if (tmp) {
+      try {
+        fs.rmSync(tmp, { recursive: true, force: true, maxRetries: 3, retryDelay: 200 });
+      } catch {
+        // a leftover in the temp folder, cleared by Windows in time
+      }
+    }
+  }
+}

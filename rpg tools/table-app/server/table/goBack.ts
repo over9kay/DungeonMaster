@@ -1,0 +1,118 @@
+import { randomUUID } from "node:crypto";
+import fs from "node:fs";
+import path from "node:path";
+import { GROUP_LANE, type ServerMsg } from "../../shared/protocol.ts";
+import { pointFor } from "../../shared/goBack.ts";
+import type { Checkpoint } from "../eveningStore.ts";
+import { logUndone, restoreCampaign, snapshotCampaign } from "../history.ts";
+import { matchLanes, readParty } from "../party.ts";
+import type { TableDeps } from "../table.ts";
+import type { Evening, TableHost } from "./evening.ts";
+import { restoreMap } from "./pictures.ts";
+import { loadBoard } from "../fightBoard.ts";
+import { MAX_ROLLS_PER_LANE } from "./dice.ts";
+
+// Going back: every finished GM turn becomes a point (a copy of the campaign files), and the table can return to one.
+
+export const WENT_BACK = "(Table: the players have gone back in time to this point of the story. Whatever came after it did not happen and must not be referred to; the campaign files are as they were at this point. Carry on from here.)";
+
+/** What going back needs from the Table besides the evening itself. */
+export interface GoBackHost extends TableHost {
+  snapshot(): ServerMsg;
+  tell(text: string): void;
+}
+
+/** Where the copies for going back are kept for one campaign. */
+export function historyDir(deps: TableDeps, folder: string): string {
+  return path.join(deps.undoDir, folder);
+}
+
+export function points(e: Evening): number[] {
+  return (e.store.state?.checkpoints ?? []).map((c) => c.chatCount);
+}
+
+/** A GM turn ended. A finished one becomes a point the table can go back to. */
+export function onTurnEnd(host: TableHost, e: Evening, at: string | null, complete: boolean): void {
+  if (!host.isCurrent(e) || !e.store.state) return;
+  // The GM has written on from the point gone back to: its memory is cut there for good.
+  if (at) e.store.setResumeAt(null);
+  if (!complete || !at) return;
+  try {
+    const state = e.store.state;
+    const id = randomUUID();
+    const snapshot = `point-${String(state.checkpoints.length + 1).padStart(4, "0")}-${id.slice(0, 8)}`;
+    // The current map is redrawn in place, so its drawing and data belong to the copy.
+    const extras = e.map ? [e.map.file, e.map.file.replace(/\.svg$/, ".json")] : [];
+    snapshotCampaign(e.dir, path.join(historyDir(host.deps, e.folder), snapshot), extras);
+    e.store.addCheckpoint({ id, chatCount: state.chat.length, sessionAt: at, snapshot });
+    host.deps.broadcast({ type: "points", points: points(e) });
+  } catch (err) {
+    // Without the copy this turn simply offers no way back; the game goes on.
+    console.error("Could not record a point to go back to:", err);
+  }
+}
+
+/** Goes back to the point of a chat message: the chat, the GM's memory and the campaign files. */
+export async function goBack(host: GoBackHost, e: Evening | null, itemId: unknown): Promise<void> {
+  const state = e?.store.state;
+  if (!e || !state || typeof itemId !== "string") return;
+  if (e.gm.busy) return host.refuse("The GM is still answering. Press Stop first, then go back.");
+  const count = pointFor(state.chat, points(e), itemId);
+  const point = count === null ? undefined : state.checkpoints.findLast((c: Checkpoint) => c.chatCount === count);
+  if (!point) return host.refuse("The table cannot go back to that message.");
+  const item = state.chat.find((c) => c.id === itemId)!;
+  const history = historyDir(host.deps, e.folder);
+  const at = (host.deps.now ?? (() => new Date()))();
+  try {
+    // Pictures still being painted belong to what is undone: let them finish first.
+    await e.painting;
+    if (!host.isCurrent(e)) return;
+    const stamp = at.toISOString().replace(/[:.]/g, "-");
+    let aside = `undone-${stamp}`;
+    for (let n = 2; fs.existsSync(path.join(history, aside)); n++) aside = `undone-${stamp}-${n}`;
+    const extras = e.map ? [e.map.file, e.map.file.replace(/\.svg$/, ".json")] : [];
+    // First a copy of how things are now, then the files as they were at the point.
+    snapshotCampaign(e.dir, path.join(history, aside), extras);
+    restoreCampaign(e.dir, path.join(history, point.snapshot));
+    // The fight on screen is the one of that point again (fight.json is part of the copy).
+    e.board = loadBoard(e.dir);
+    e.gm.rewindTo(point.sessionAt);
+    const { undone, dropped } = e.store.rewind(point);
+    for (const d of dropped) fs.rmSync(path.join(history, d.snapshot), { recursive: true, force: true });
+    try {
+      logUndone(e.dir, { at, backTo: state.chat.at(-1), kept: state.chat.length, undone, filesAside: path.join(history, aside) });
+    } catch (err) {
+      console.error("Could not write undone.md:", err);
+    }
+    // The map on the table is the one of that point again; its restored drawing gets a new address so no window shows a stale one.
+    e.map = restoreMap(e);
+    if (e.map) {
+      e.mapVersion = Math.max(Date.now(), e.mapVersion + 1);
+      const url = `/${e.map.file.split("/").map(encodeURIComponent).join("/")}?v=${e.mapVersion}`;
+      e.store.replace({ kind: "picture", id: e.map.itemId, url, caption: e.map.caption });
+    }
+    e.partial.clear();
+    e.streams.clear();
+    e.party = readParty(e.dir);
+    const lanes = matchLanes(e.lanes, e.party);
+    if (JSON.stringify(lanes) !== JSON.stringify(e.lanes)) {
+      e.lanes = lanes;
+      e.store.setLanes(lanes);
+    }
+    // Gone back to before a players' message: their dice come back too, unless a player has rolled anew since.
+    if (item.kind === "players" && e.store.state) {
+      const pending = e.store.state.pendingRolls;
+      const back = item.entries.flatMap((en) =>
+        en.rolls?.length && e.lanes.some((l) => l.id === en.laneId) && !pending.some((r) => r.laneId === en.laneId) ? en.rolls.slice(0, MAX_ROLLS_PER_LANE) : [],
+      );
+      if (back.length) e.store.setPendingRolls([...pending, ...back]);
+    }
+    host.deps.broadcast(host.snapshot());
+    // Gone back to before a players' message: their words are in their boxes again, to change or send anew.
+    if (item.kind === "players") host.deps.broadcast({ type: "roundText", entries: item.entries.filter((en) => en.laneId === GROUP_LANE.id || e.lanes.some((l) => l.id === en.laneId)) });
+    host.tell("The table went back to this point. What came after is undone (and noted in undone.md); Lifeblood, Hero Points and the fight are as they were then.");
+  } catch (err) {
+    console.error("going back failed:", err);
+    host.refuse("Going back did not work. Nothing was undone in the chat; look at the black window for details.");
+  }
+}
