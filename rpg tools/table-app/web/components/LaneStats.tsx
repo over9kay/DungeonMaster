@@ -41,26 +41,29 @@ function StatControl({ label, name, stat, busy, low, onStep }: { label: string; 
   );
 }
 
-/** A hero's Lifeblood and Hero Points with [−]/[+], and "Your turn" during a fight. */
+/** A hero's Lifeblood and Hero Points with [−]/[+]. */
 export function LaneStats({ lane, hero, state, send }: { lane: Lane; hero: Hero | null; state: UiState; send: Send }): JSX.Element | null {
   const lb = hero?.lifeblood ?? null;
   const low = !!lb && lb.current / Math.max(1, lb.max) <= 0.34;
   const step = (stat: "lifeblood" | "heroPoints") => (delta: 1 | -1) => send({ type: "heroStat", laneId: lane.id, stat, delta });
-  const myTurn = isTurnOf(state.board ?? null, hero?.name ?? lane.heroName);
   return (
     <>
       <StatControl label="LB" name="Lifeblood" stat={lb} busy={state.busy} low={low} onStep={step("lifeblood")} />
       <StatControl label="HP" name="Hero Points" stat={hero?.heroPoints ?? null} busy={state.busy} onStep={step("heroPoints")} />
-      {myTurn && <span class="turn-tag">Your turn</span>}
     </>
   );
+}
+
+/** "Your turn" during a fight (it also outlines the whole box). */
+export function LaneTurn({ lane, hero, state }: { lane: Lane; hero: Hero | null; state: UiState }): JSX.Element | null {
+  return isTurnOf(state.board ?? null, hero?.name ?? lane.heroName) ? <span class="turn-tag">Your turn</span> : null;
 }
 
 /**
  * Condition chips with ✕ and a "+ Condition" list (the usual ones plus "Other…", a small text field).
  * Used under each hero's box and on each foe in the fight panel.
  */
-export function ConditionEditor({ conditions, busy, onChange, label }: { conditions: string[]; busy: boolean; onChange: (condition: string, on: boolean) => void; label: string }) {
+export function ConditionEditor({ conditions, busy, onChange, label, compact = false }: { conditions: string[]; busy: boolean; onChange: (condition: string, on: boolean) => void; label: string; compact?: boolean }) {
   const [open, setOpen] = useState(false);
   const [typing, setTyping] = useState(false);
   const [text, setText] = useState("");
@@ -94,8 +97,15 @@ export function ConditionEditor({ conditions, busy, onChange, label }: { conditi
         </button>
       ))}
       {!open && conditions.length < 6 && (
-        <button type="button" class="fcond-add" disabled={busy} title={busy ? BUSY_TITLE : `Give ${label} a condition`} onClick={pressed(() => setOpen(true))}>
-          + Condition
+        <button
+          type="button"
+          class="fcond-add"
+          disabled={busy}
+          title={busy ? BUSY_TITLE : `Give ${label} a condition`}
+          aria-label={`Give ${label} a condition`}
+          onClick={pressed(() => setOpen(true))}
+        >
+          {compact ? "+ Cond." : "+ Condition"}
         </button>
       )}
       {open && !typing && (
@@ -150,7 +160,7 @@ export function LaneConditions({ hero, state, send }: { lane: Lane; hero: Hero |
   };
   return (
     <div class="lane-conds">
-      <ConditionEditor conditions={conditionsOf(state.board ?? null, hero.name)} busy={state.busy} onChange={click} label={hero.name} />
+      <ConditionEditor conditions={conditionsOf(state.board ?? null, hero.name)} busy={state.busy} onChange={click} label={hero.name} compact />
     </div>
   );
 }

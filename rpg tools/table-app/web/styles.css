@@ -478,8 +478,6 @@ a.btn { text-decoration: none; display: inline-block; }
 .roll-chip.is-mighty .roll-chip-natural { color: var(--bronze-bright); }
 .roll-chip.is-calamity .roll-chip-natural { color: var(--blood-bright); }
 .roll-waiting { position: relative; display: inline-flex; align-items: center; gap: 0.25rem; }
-.roll-waiting.is-big { display: flex; align-items: flex-start; }
-.roll-waiting.is-big .roll-card { flex: 1; }
 .roll-drop { flex: none; width: 24px; height: 24px; padding: 0; border: 1px solid var(--edge); border-radius: 999px; background: var(--stone-3); color: var(--parchment-dim); font-size: 0.7rem; line-height: 1; cursor: pointer; }
 .roll-drop:hover { border-color: var(--blood-bright); color: var(--blood-bright); }
 .roll-secret { font-family: var(--sans); font-size: 0.75rem; font-style: italic; color: var(--parchment-dim); }
@@ -490,7 +488,6 @@ a.btn { text-decoration: none; display: inline-block; }
 .dice-pick.is-on { border-color: var(--bronze); color: var(--bronze-bright); background: #33261a; }
 .dice-pick.is-on b { color: var(--bronze-bright); }
 .dice-pick:disabled { opacity: 0.4; cursor: not-allowed; }
-.roll-note { font-family: var(--sans); font-size: 0.65rem; color: var(--parchment-dim); font-style: italic; }
 
 /* The GM's rolls in the story: a centred dice card. */
 .msg-roll { display: grid; justify-items: center; gap: 0.3rem; text-align: center; }
@@ -508,3 +505,52 @@ a.btn { text-decoration: none; display: inline-block; }
 .voice-switch input { accent-color: var(--bronze); }
 .cast-row { display: grid; gap: 0.35rem; }
 .cast-name { font-family: var(--sans); font-size: 0.8rem; color: var(--parchment); }
+
+/* ---------- compact player boxes ---------- */
+/* Kept short so four to six players fit without scrolling: name + LB/HP, one tool line, a slim text box. */
+section.lane { gap: 0.25rem; padding: 0.25rem 0.7rem 0.35rem; }
+.players .lane { min-height: 0; }
+section.lane .lane-head { gap: 0.4rem; flex-wrap: nowrap; }
+section.lane .lane-head h3 { flex: 1 1 0; min-width: 2.5em; font-size: 1rem; line-height: 1.2; }
+/* The name opens the hero's sheet. */
+.lane-name { all: unset; display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; border-bottom: 1px dotted transparent; }
+.lane-name:hover, .lane-name:focus-visible { border-bottom-color: var(--bronze); color: #ffd58a; }
+/* LB and HP on the right of the name. */
+section.lane .lane-head .lane-stats { flex: none; margin-left: auto; gap: 0.4rem; flex-wrap: nowrap; }
+section.lane .lane-stats .fstat { gap: 0.15rem; }
+section.lane .lane-stats .fstat b { margin-right: 0.1em; }
+section.lane .lane-stats .fstat-num { font-size: 0.95rem; min-width: 1.9em; }
+/* −/+ float over the neighbours while the mouse is on a number, so the name keeps its room. */
+section.lane .lane-head .fstat { position: relative; padding-inline: 0.15rem; border-radius: 4px; }
+section.lane .lane-head .fstat:hover, section.lane .lane-head .fstat:focus-within { background: var(--stone-2); }
+section.lane .lane-stats .fstep { position: absolute; top: 50%; transform: translateY(-50%); z-index: 2; width: 22px; height: 22px; font-size: 0.9rem; visibility: hidden; background: var(--stone-3); }
+section.lane .lane-stats .fstep:first-of-type { right: 100%; }
+section.lane .lane-stats .fstep:last-of-type { left: 100%; }
+section.lane .lane-head .fstat:hover .fstep, section.lane .lane-head .fstat:focus-within .fstep { visibility: visible; }
+/* Dice, sheet, conditions, "your turn", the talk note and the waiting rolls share one wrapping line. */
+.lane-tools { line-height: 1.2; display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 0.35rem; min-width: 0; font-family: var(--sans); }
+.lane-tools .dice-buttons .btn { min-height: 24px; padding-block: 0; }
+.lane-tools .lane-conds { min-width: 0; }
+.lane-tools .fcond, .lane-tools .fcond-add, .lane-tools .fcond-pick { padding: 0.1em 0.55em; }
+.lane-tools .talk-state { margin-left: 0; }
+.lane-tools .talk-state:empty { display: none; }
+/* The text box: one or two lines, taller while typed in. */
+.players .lane .lane-input { min-height: 1.7rem; height: 1.7rem; max-height: 6rem; padding-block: 0.2rem; line-height: 1.3; }
+.players .lane .lane-input:not(:placeholder-shown) { field-sizing: content; height: auto; }
+.players .lane .lane-input:focus { min-height: 4rem; }
+/* The rolls waiting for the round: the newest as a chip, the earlier ones unfold below. */
+.lane-rolls { flex: 0 1 auto; min-width: 0; gap: 0.25rem; }
+.lane-rolls-line { display: flex; align-items: center; flex-wrap: wrap; gap: 0.35rem; min-width: 0; }
+.lane-rolls .roll-waiting.is-newest .roll-chip { border-color: var(--bronze); background: var(--stone-0); }
+.lane-rolls .roll-waiting.is-newest .roll-chip-total { font-size: 0.95rem; }
+.lane-rolls .roll-waiting.is-newest .roll-chip.is-mighty { border-color: var(--bronze-bright); box-shadow: 0 0 0.6rem #e8b96455; }
+.lane-rolls .roll-waiting.is-newest .roll-chip.is-calamity { border-color: var(--blood-bright); box-shadow: 0 0 0.6rem #e0563f55; }
+.lane-rolls .roll-drop { width: 20px; height: 20px; font-size: 0.6rem; }
+.roll-more { font-family: var(--sans); font-size: 0.7rem; padding: 0.1em 0.45em; border: 1px dashed var(--edge); border-radius: 999px; background: none; color: var(--parchment-dim); cursor: pointer; white-space: nowrap; }
+.roll-more:hover, .roll-more.is-on { border-color: var(--bronze); color: var(--bronze-bright); }
+.lane-rolls .roll-chips { padding-left: 0.6rem; border-left: 2px solid var(--edge); }
+/* When the line is full, "+ Condition" is the part that moves down, not the roll just made. */
+.lane-tools .lane-conds { order: 5; }
+.lane-tools .dice-tray { order: 10; }
+.lane-rolls .roll-chip { gap: 0.25rem; padding: 0 0.4rem; min-height: 22px; }
+.lane-rolls .roll-waiting { gap: 0.15rem; }

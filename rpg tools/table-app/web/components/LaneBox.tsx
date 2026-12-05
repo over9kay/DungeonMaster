@@ -1,22 +1,32 @@
-import { useRef } from "preact/hooks";
+import { useEffect, useRef } from "preact/hooks";
 import type { ClientMsg, Lane } from "../../shared/protocol.ts";
 import { heroForLane } from "../sheet.ts";
 import { openSheet, setRoundText, type UiState } from "../store.ts";
 import type { Speech } from "../useSpeech.ts";
 import { LaneDice, LaneRolls } from "./DiceTray.tsx";
-import { LaneConditions, LaneStats } from "./LaneStats.tsx";
+import { LaneConditions, LaneStats, LaneTurn } from "./LaneStats.tsx";
 import { tabToNextBox } from "./tabToNextBox.ts";
 
 type SetState = (update: (s: UiState) => UiState) => void;
 
+/**
+ * One player's box, kept short so many players fit without scrolling: the name with LB and HP on one line,
+ * dice, conditions and the waiting rolls on the next, then a slim text box that grows while typed in.
+ * The name opens the hero's sheet.
+ */
 export function LaneBox({ lane, index, state, setState, speech, send }: { lane: Lane; index: number; state: UiState; setState: SetState; speech: Speech; send: (m: ClientMsg) => boolean }) {
   const hero = heroForLane(lane, state.party);
   const talking = state.talk?.laneId === lane.id ? state.talk.phase : null;
   const note = state.talkNote?.laneId === lane.id ? state.talkNote.text : null;
   /** The rolls this window took back with ✕: their going away is not the round being sent. */
   const dropped = useRef(new Set<string>()).current;
+  const box = useRef<HTMLElement>(null);
+  // A player who holds their key may sit below the fold: bring their box into view.
+  useEffect(() => {
+    if (talking === "listening") box.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }, [talking]);
   return (
-    <section class={`lane ${talking ? "is-talking" : ""}`}>
+    <section ref={box} class={`lane ${talking ? "is-talking" : ""}`}>
       <header class="lane-head">
         <button
           type="button"
@@ -34,25 +44,37 @@ export function LaneBox({ lane, index, state, setState, speech, send }: { lane: 
         >
           {lane.id}
         </button>
-        <h3>{lane.label}</h3>
-        <LaneDice lane={lane} hero={hero} state={state} send={send} dropped={dropped} />
-        <button type="button" class="btn btn-small" onClick={() => setState((s) => openSheet(s, lane.id))}>
-          Sheet
-        </button>
+        <h3>
+          <button
+            type="button"
+            class="lane-name"
+            title={`Open ${lane.label}'s sheet`}
+            onClick={(e) => {
+              (e.currentTarget as HTMLElement).blur();
+              setState((s) => openSheet(s, lane.id));
+            }}
+          >
+            {lane.label}
+          </button>
+        </h3>
+        <span class="lane-stats">
+          <LaneStats lane={lane} hero={hero} state={state} send={send} />
+        </span>
       </header>
-      <div class="lane-stats">
-        <LaneStats lane={lane} hero={hero} state={state} send={send} />
+      <div class="lane-tools">
+        <LaneDice lane={lane} hero={hero} state={state} send={send} dropped={dropped} />
+        <LaneConditions lane={lane} hero={hero} state={state} send={send} />
+        <LaneTurn lane={lane} hero={hero} state={state} />
         <span class={`talk-state ${talking ? "is-live" : ""}`} role="status">
           {talking === "listening" ? "Listening…" : talking === "working" ? "Working it out…" : (note ?? "")}
         </span>
+        <LaneRolls lane={lane} state={state} send={send} dropped={dropped} />
       </div>
-      <LaneConditions lane={lane} hero={hero} state={state} send={send} />
-      <LaneRolls lane={lane} state={state} send={send} dropped={dropped} />
       <textarea
         class="lane-input"
         data-lane-index={index}
         data-lane-id={lane.id}
-        rows={2}
+        rows={1}
         value={state.round[lane.id] ?? ""}
         placeholder={`What does ${lane.label} do?`}
         aria-label={`What does ${lane.label} do?`}

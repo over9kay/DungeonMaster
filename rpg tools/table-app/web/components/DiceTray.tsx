@@ -198,13 +198,21 @@ export function LaneDice({ lane, hero, state, send, dropped }: { lane: Lane; her
 }
 
 /**
- * The lane's rolls waiting for the round: the newest big, the earlier ones as chips, each with a ✕ that takes it
- * back (the GM never hears of it). Gone once sent.
+ * The lane's rolls waiting for the round, in one slim line: the newest as a chip, and "+N" that unfolds the
+ * earlier ones below it. Each has a ✕ that takes it back (the GM never hears of it). Gone once sent.
  */
 export function LaneRolls({ lane, state, send, dropped }: { lane: Lane; state: UiState; send: (m: ClientMsg) => boolean; dropped: Set<string> }) {
   const rolls = rollsFor(state.pendingRolls, lane.id);
+  const [showAll, setShowAll] = useState(false);
+  // Folded again once the round has taken the rolls.
+  useEffect(() => {
+    if (rolls.length <= 1) setShowAll(false);
+  }, [rolls.length]);
   if (rolls.length === 0) return null;
+  // A plain "Task Roll" needs no name in the box: it is what the Roll button makes. Damage and the like keep theirs.
+  const plain = (r: (typeof rolls)[number]) => (r.label === "Task Roll" ? { ...r, label: "" } : r);
   const newest = rolls[rolls.length - 1];
+  const earlier = rolls.slice(0, -1).reverse();
   const takeBack = (r: (typeof rolls)[number]) => (
     <button
       type="button"
@@ -219,22 +227,35 @@ export function LaneRolls({ lane, state, send, dropped }: { lane: Lane; state: U
     </button>
   );
   return (
-    <div class="lane-rolls" aria-live="polite">
-      <div class="roll-waiting is-big" key={newest.id}>
-        <RollCard roll={newest} size="big" />
-        {takeBack(newest)}
+    <div class="lane-rolls" aria-live="polite" aria-label={`${lane.label}'s rolls, sent with the round`} title="Rolled: goes to the GM with the round">
+      <div class="lane-rolls-line">
+        <span class="roll-waiting is-newest" key={newest.id}>
+          <RollCard roll={plain(newest)} size="chip" />
+          {takeBack(newest)}
+        </span>
+        {earlier.length > 0 && (
+          <button
+            type="button"
+            class={`roll-more ${showAll ? "is-on" : ""}`}
+            aria-expanded={showAll}
+            title={showAll ? "Hide the earlier rolls" : "Show the earlier rolls"}
+            aria-label={`${earlier.length} earlier ${earlier.length === 1 ? "roll" : "rolls"} of ${lane.label}`}
+            onClick={blurred(() => setShowAll(!showAll))}
+          >
+            +{earlier.length}
+          </button>
+        )}
       </div>
-      {rolls.length > 1 && (
+      {showAll && earlier.length > 0 && (
         <div class="roll-chips">
-          {rolls.slice(0, -1).map((r) => (
+          {earlier.map((r) => (
             <span class="roll-waiting" key={r.id}>
-              <RollCard roll={r} size="chip" />
+              <RollCard roll={plain(r)} size="chip" />
               {takeBack(r)}
             </span>
           ))}
         </div>
       )}
-      <p class="roll-note">Goes to the GM with the round.</p>
     </div>
   );
 }

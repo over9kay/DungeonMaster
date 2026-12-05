@@ -53,7 +53,7 @@ Start menu or the desktop icon. It is the same window. How to install it there:
    at the bottom is for what the whole table says or does together. **Enter** sends
    everything that has been typed or spoken, from every box, to the GM. **Shift+Enter** makes
    a new line.
-4. **Sheet** opens a hero's character sheet. It and the Lifeblood / Hero Point numbers update
+4. Click a hero's **name** to open their character sheet. It and the Lifeblood / Hero Point numbers update
    by themselves when the GM changes them.
    After sending, the keyboard leaves the text box by itself (as after **Esc**), so the
    talk keys work at once.

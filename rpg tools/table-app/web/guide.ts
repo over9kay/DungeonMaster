@@ -110,8 +110,8 @@ export const GUIDE: GuideSection[] = [
     id: "sheets",
     heading: "Character sheets",
     blocks: [
-      p("**Sheet** next to a hero's name opens their character sheet. [Esc] closes it."),
-      p("The sheet and the numbers under each name, Lifeblood (LB) and Hero Points (HP), update by themselves when the GM changes them."),
+      p("Click a hero's name in their box to open their character sheet. [Esc] closes it."),
+      p("The sheet and the numbers beside each name, Lifeblood (LB) and Hero Points (HP), update by themselves when the GM changes them. Move the mouse over a number to show its − and + buttons."),
     ],
   },
   {
