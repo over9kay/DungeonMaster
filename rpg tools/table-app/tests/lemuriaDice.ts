@@ -170,7 +170,7 @@ async function tool() {
     entries,
     probes,
     aBadCall: bad,
-    aGoodCall: { isError: good.isError ?? null, text: String(good.content[0].text).replace(/\d/g, "N"), told: seen },
+    aGoodCall: { isError: good.isError ?? null, text: String(good.content[0].text).replace(/\d+/g, "N").replace(/, natural N$/, ""), told: seen },
   };
 }
 
