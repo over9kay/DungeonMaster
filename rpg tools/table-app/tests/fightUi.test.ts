@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import type { Board, Foe } from "../shared/protocol.ts";
-import { CONDITIONS, conditionsOf, conditionsWithoutLane, foeLine, isDown, isTurnOf, nextTurnState, statButtons, stripText, turnText } from "../web/fight.ts";
+import { CONDITIONS, conditionsOf, conditionsWithoutLane, foeLine, isDown, isTurnOf, nextTurnState, stripText, turnText } from "../web/fight.ts";
 
 const goblins: Foe = { id: "goblins", name: "Goblins", kind: "rabble", count: 4, start: 5, conditions: [] };
 const priest: Foe = { id: "skull-priest", name: "Skull-Priest", kind: "villain", lifeblood: { current: 6, max: 10 }, conditions: ["Stunned"] };
@@ -73,18 +73,7 @@ test("stripText leaves out a missing turn and marks foes that are down", () => {
   expect(stripText({ fight: null, heroConditions: {} })).toBe("");
 });
 
-test("statButtons: hidden for a number the GM keeps", () => {
-  expect(statButtons(null, false)).toEqual({ show: false, disabled: true, title: "The GM keeps this one" });
-  expect(statButtons(null, true)).toEqual({ show: false, disabled: true, title: "The GM keeps this one" });
-});
-
-test("statButtons: disabled while the GM is busy", () => {
-  expect(statButtons({ current: 3, max: 5 }, true)).toEqual({ show: true, disabled: true, title: "Wait until the GM has finished" });
-});
-
-test("statButtons: usable between turns", () => {
-  expect(statButtons({ current: 3, max: 5 }, false)).toEqual({ show: true, disabled: false, title: "" });
-});
+// The buttons of a hero's live numbers (once statButtons here) are trackerButtons of web\sheet.ts: tests\sheetUi.test.ts.
 
 test("conditionsWithoutLane lists hero and companion conditions no lane shows", () => {
   const b: Board = { fight: null, heroConditions: { Bear: ["Prone"], Izzara: ["Poisoned"], wolf: ["Stunned"], Empty: [] } };

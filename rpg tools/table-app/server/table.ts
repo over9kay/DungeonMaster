@@ -13,6 +13,9 @@ import { EveningStore } from "./eveningStore.ts";
 import type { GmSkillSource } from "./skill.ts";
 import type { GmOptions, GmSession } from "./gm.ts";
 import { matchLanes, readParty } from "./party.ts";
+import { blankTracker } from "./sheet/read.ts";
+import { statusWords } from "../shared/sheet.ts";
+import { statusPattern } from "./speechFilter.ts";
 import { buildTableNote, formatRound, openingPrompt, type NoteGame } from "./round.ts";
 import { DEFAULT_SYSTEM, readCampaignFile, type CampaignRead } from "./systems/campaignFile.ts";
 import { laterProse, loadPacks, packFor, startProse, type Pack, type PackState } from "./systems/registry.ts";
@@ -21,7 +24,7 @@ import { describeBoard, describeHeroConditions, loadBoard, saveBoard } from "./f
 import type { Rng } from "./tools/dice.ts";
 import { untoldLine } from "./untold.ts";
 import { gmRolled, onDropRoll, onRoll } from "./table/dice.ts";
-import { gmFight, onFightClick, onHeroStat } from "./table/fight.ts";
+import { gmFight, onFightClick, onTracker } from "./table/fight.ts";
 import type { Evening } from "./table/evening.ts";
 import { describeHero, drawInventory, drawMap, drawnByGm, drawPicture, NOW_DRAWN, NOW_PAINTED, paint, PAINT_FAILED, restoreMap, updateMap } from "./table/pictures.ts";
 import { goBack, historyDir, onTurnEnd, points, WENT_BACK, type GoBackHost } from "./table/goBack.ts";
@@ -246,6 +249,7 @@ export class Table {
       lanes: e.lanes,
       chat: e.store.state?.chat ?? [],
       party: e.party,
+      blankTrackers: e.sheet.trackers.filter((t) => !t.optional).map(blankTracker),
       busy: e.gm.busy,
       speech: this.speech,
       pictures: this.pictures(),
@@ -283,8 +287,8 @@ export class Table {
       case "dropRoll":
         if (this.evening) onDropRoll(this.host, this.evening, msg.laneId, msg.rollId);
         return;
-      case "heroStat":
-        if (this.evening) onHeroStat(this.host, this.evening, msg);
+      case "tracker":
+        if (this.evening) onTracker(this.host, this.evening, msg);
         return;
       case "fightClick":
         if (this.evening) onFightClick(this.host, this.evening, msg.click);
@@ -382,7 +386,7 @@ export class Table {
 
   /** party.md changed (the GM, the +/- buttons, or by hand): read again and shown to every window. */
   private partyChanged(e: Evening): void {
-    e.party = readParty(e.dir);
+    e.party = readParty(e.dir, e.sheet);
     const lanes = matchLanes(e.lanes, e.party);
     if (JSON.stringify(lanes) !== JSON.stringify(e.lanes)) {
       e.lanes = lanes;
@@ -571,7 +575,7 @@ export class Table {
         console.error("Could not look for the rulebooks:", err);
       }
       campaignPath = path.relative(workFolder, dir) || folder;
-      const party = readParty(dir);
+      const party = readParty(dir, pack.system.sheet);
 
       let lanes: Lane[];
       if (saved) {
@@ -678,7 +682,7 @@ export class Table {
       if (!saved || saved.sessionId === null) store.setCampaignPath(campaignPath);
       // The characters' voices. Read here, not with the other files: going back leaves them as they are.
       const cast = Cast.load(dir);
-      evening = { folder, dir, lanes, party, store, gm, partial: new Map(), streams: new Map(), lang: "en", cast, saySeq: 0, painting: Promise.resolve(), picturesThisTurn: 0, picturesThisEvening: 0, finePicturesThisEvening: 0, map: null, mapVersion: 0, mapsThisTurn: 0, toldDrawn: saved ? null : false, canPaint, board, lostMemory: false, movedOwed: false, recapOwed: false, campaignPath, game };
+      evening = { folder, dir, sheet: pack.system.sheet, lanes, party, store, gm, partial: new Map(), streams: new Map(), lang: "en", cast, saySeq: 0, painting: Promise.resolve(), picturesThisTurn: 0, picturesThisEvening: 0, finePicturesThisEvening: 0, map: null, mapVersion: 0, mapsThisTurn: 0, toldDrawn: saved ? null : false, canPaint, board, lostMemory: false, movedOwed: false, recapOwed: false, campaignPath, game };
       evening.map = restoreMap(evening);
       holder.evening = evening;
     } catch (err) {
@@ -736,7 +740,7 @@ export class Table {
     };
     const streamFor = (id: string) => {
       let stream = e.streams.get(id);
-      if (!stream) e.streams.set(id, (stream = new SpeechStream(e.lang)));
+      if (!stream) e.streams.set(id, (stream = new SpeechStream(e.lang, statusPattern(statusWords(e.sheet)))));
       return stream;
     };
     e.gm.on("delta", (id, text) => {

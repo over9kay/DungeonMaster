@@ -13,8 +13,12 @@ import { z } from "zod";
 //   slots           Consequences: Mild (2): Twisted Ankle; Moderate (4): -
 //   tags            Aspects: Disgraced Harbour Inspector; Owes the Wrong People [1]
 
-/** The key of a "Key: value" line: a capital letter, then letters, spaces, "/" and "-". No digits, brackets or apostrophes. */
-export const SHEET_KEY_SOURCE = "\\p{Lu}[\\p{L}\\p{M} /-]*";
+/**
+ * The key of a "Key: value" line: words of letters, "/" and "-" with one space between them, the first with a
+ * capital letter ("Hero Points", "Arcane Power / Fate"). No digits, brackets or apostrophes, and never two spaces
+ * in a row: those part two pairs on one line.
+ */
+export const SHEET_KEY_SOURCE = "\\p{Lu}[\\p{L}\\p{M}/-]*(?: [\\p{L}\\p{M}/-]+)*";
 const SHEET_KEY = new RegExp(`^${SHEET_KEY_SOURCE}$`, "u");
 
 /** The highest number a counter can be clicked up to when its pack names no limit. */
@@ -22,16 +26,18 @@ export const COUNTER_HIGHEST = 999_999_999;
 /** How many boxes a ticked track may have. */
 export const MAX_TICKED = 24;
 
-const id = z.string().regex(/^[a-z][A-Za-z0-9]{0,23}$/, "must be a short name in letters and digits that starts with a small letter");
+const id = z.string().regex(/^[a-z][A-Za-z0-9]{0,23}$/, "must be a name of at most 24 letters and digits that starts with a small letter");
 /** A line's key as it stands in party.md. The reader matches it exactly, capitals included. */
 const lineKey = z
   .string()
   .max(40)
-  .regex(SHEET_KEY, "must be a line's name as the sheet has it: a capital letter, then letters, spaces, / or -")
-  .refine((v) => v === v.trim(), "must not end with a space");
+  .regex(SHEET_KEY, "must be a line's name as the sheet has it: words of letters, / or - with one space between them, the first with a capital letter");
 const short = z.string().regex(/^[\p{L}\p{N}]{1,4}$/u, "must be one to four letters or digits");
-const word = z.string().regex(/^[\p{L}][\p{L} '-]{0,30}$/u, "must be a plain word");
+const word = z.string().regex(/^[\p{L}](?:[\p{L} '-]{0,29}[\p{L}])?$/u, "must be a plain word (letters, with spaces, ' or - only inside it)");
 const whole = z.int().min(-COUNTER_HIGHEST).max(COUNTER_HIGHEST);
+
+/** A switch that is either written as true or left out. */
+const yes = z.literal(true, { error: "can only be true: leave the entry out otherwise" });
 
 const common = {
   /** The tracker's lasting name inside the Table: in clicks, and in what the Game Master is told. */
@@ -41,12 +47,12 @@ const common = {
   /** Its label on the closed player box: "LB". */
   short: short.optional(),
   /** True: it stands on the closed player box. */
-  onBox: z.literal(true).optional(),
+  onBox: yes.optional(),
   /** True: only some characters have it (a cyberdeck's track). Without it, a sheet that lacks the line shows a dash. */
-  optional: z.literal(true).optional(),
+  optional: yes.optional(),
 };
 /** True: shown without buttons; the Game Master keeps the number. */
-const gmKept = z.literal(true).optional();
+const gmKept = yes.optional();
 
 const pool = z.strictObject({
   ...common,
@@ -103,7 +109,9 @@ const slots = z.strictObject({
 const { onBox: _onBox, short: _short, ...tagCommon } = common;
 const tags = z.strictObject({ ...tagCommon, kind: z.literal("tags") });
 
-const tracker = z.discriminatedUnion("kind", [pool, counter, z.discriminatedUnion("mode", [countBoxes, tickedBoxes]), slots, tags]);
+const tracker = z.discriminatedUnion("kind", [pool, counter, z.discriminatedUnion("mode", [countBoxes, tickedBoxes], { error: 'must be "count" (written 2/11) or "ticked" (written [x][ ][ ])' }), slots, tags], {
+  error: 'must be one of "pool", "counter", "boxes", "slots" or "tags"',
+});
 
 const ratingGroup = z.strictObject({
   /** The group's lasting name inside the Table: rolls name it. */
@@ -115,7 +123,7 @@ const ratingGroup = z.strictObject({
   /** "words": names and numbers follow each other ("Strength 3 Agility 1"). "list": one per comma or semicolon ("Barbarian 2, Hunter 1"). Without it: "words". */
   split: z.enum(["words", "list"]).optional(),
   /** True: numbers such as 1.2 are meant. */
-  decimals: z.literal(true).optional(),
+  decimals: yes.optional(),
 });
 
 export const sheetSchema = z
@@ -147,8 +155,16 @@ export const sheetSchema = z
       idOnce(t.id, ["trackers", i, "id"]);
       lineOnce(t.line, ["trackers", i, "line"]);
       if ("onBox" in t && t.onBox && !t.short) ctx.addIssue({ code: "custom", path: ["trackers", i, "short"], message: `"${t.id}" stands on the player box and needs a short label` });
-      if ((t.kind === "pool" || t.kind === "counter") && typeof t.lowest === "number" && t.highest !== undefined && t.lowest > t.highest) {
-        ctx.addIssue({ code: "custom", path: ["trackers", i, "lowest"], message: `the lowest number of "${t.id}" is above its highest` });
+      if ((t.kind === "pool" || t.kind === "counter") && t.highest !== undefined && t.lowest !== "-max") {
+        // Without a lowest number a click stops at 0.
+        const lowest = t.lowest ?? 0;
+        if (lowest > t.highest) {
+          ctx.addIssue({
+            code: "custom",
+            path: ["trackers", i, t.lowest === undefined ? "highest" : "lowest"],
+            message: t.lowest === undefined ? `the highest number of "${t.id}" is under 0, where a click stops without a lowest number` : `the lowest number of "${t.id}" is above its highest`,
+          });
+        }
       }
     });
     sheet.ratings.forEach((r, i) => {
@@ -163,7 +179,7 @@ export type SheetDef = z.infer<typeof sheetSchema>;
 export type TrackerDef = SheetDef["trackers"][number];
 export type RatingDef = SheetDef["ratings"][number];
 
-/** A sheet without any pack: only the headings are read (who the characters are). */
+/** A sheet without any pack: who the characters are comes from the headings, and no line is taken for a number (every "Key: value" line is one of the other lines). */
 export const NO_SHEET: SheetDef = { trackers: [], ratings: [], lists: [] };
 
 // ---- what the Table reads from a sheet ----
@@ -232,7 +248,7 @@ export type Tracker = TrackerBase &
     | { kind: "counter"; value: number; /** The second number, from the pack's bracket word: refresh 3. */ aside?: { word: string; value: number } }
     | { kind: "boxes"; mode: "count"; /** May be above `size` when written so. */ filled: number; size: number; group?: number }
     | { kind: "boxes"; mode: "ticked"; ticked: boolean[]; /** What each box is worth, when the pack prints it. */ values?: number[] }
-    | { kind: "slots"; slots: Slot[] }
+    | { kind: "slots"; slots: Slot[]; /** The pack's word for a marked slot: "recovering". */ mark?: string }
     | { kind: "tags"; tags: Tag[] }
   );
 
@@ -244,3 +260,18 @@ export interface SheetPenalty {
 
 /** A click on a tracker: one step up or down, or one box of a ticked track (counted from 0, left to right) set or cleared. */
 export type TrackerChange = { step: 1 | -1 } | { tick: number; on: boolean };
+
+/** The numbers of one group on a sheet ("attributes"), when the sheet has that group. */
+export function ratingValues(groups: readonly RatingGroup[] | undefined, id: string): SheetValue[] | undefined {
+  return groups?.find((g) => g.id === id)?.values;
+}
+
+/**
+ * The words that mark a status line next to a number pair ("Lifeblood 13/15"): the pack's own list, or else the
+ * names and the labels (of two letters or more) of its trackers that are written as a pair.
+ */
+export function statusWords(sheet: SheetDef): string[] {
+  if (sheet.statusWords) return sheet.statusWords;
+  const paired = sheet.trackers.filter((t) => t.kind === "pool" || (t.kind === "boxes" && t.mode === "count"));
+  return paired.flatMap((t) => [t.line, ...("short" in t && t.short && t.short.length >= 2 ? [t.short] : [])]);
+}

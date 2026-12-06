@@ -140,8 +140,9 @@ looks in `GMSkill` first and uses `gm-skill` only where `GMSkill` does not exist
 **A pack is one game** (`GMSkill\systems\<name>`, the name in small letters: `bol`). It has two halves:
 
 - `system.json`, for the Table: the game's name, its version, what it calls things (`words`: a campaign is a
-  "saga", a character a "hero") and which of its files the GM is handed at the start (`prose.start`, `rules.md`
-  first). It is read strictly (`shared\system.ts`): an entry the Table does not know refuses the whole pack, so a
+  "saga", a character a "hero"), which of its files the GM is handed at the start (`prose.start`, `rules.md`
+  first) and how its character sheets are read (`sheet`, below). Its `format` is 2 since sheets came from the pack;
+  a pack of format 1 is refused as made for an older Table. It is read strictly (`shared\system.ts`): an entry the Table does not know refuses the whole pack, so a
   pack made for a later Table is never half understood.
 - The `.md` files, for the GM: the rules in the pack author's own words. `table.md` is different: it holds the
   three passages the Table puts into its own notes for the GM (`## Your rolls`, `## The players' rolls`,
@@ -186,6 +187,77 @@ every sentence, bullet, table row and code line of the single skill is in exactl
 of a longer one. `--notes` writes `docs\skill-split.md` from that list, and only when nothing is wrong. The check
 stays in force after the switch, so a later edit cannot quietly drop a rule: a passage that is reworded on purpose is
 added to the exceptions with its reason, and `--notes` is run again.
+
+**Sheets from the pack** (`sheet` in `system.json`; `shared\sheet.ts` has the schema and the types,
+`server\sheet\lines.ts`, `read.ts` and `edit.ts` do the work). `party.md` stays the sheet: plain `Key: value` lines
+under a `## Name (player: X)` heading, which the GM edits. The pack says which of those lines mean what:
+
+```json
+"sheet": {
+  "trackers": [ { "id": "lifeblood", "line": "Lifeblood", "kind": "pool", "short": "LB", "onBox": true, "lowest": "-max", "lowAt": 0.34 } ],
+  "ratings":  [ { "id": "attributes", "line": "Attributes", "show": "signed" }, { "id": "careers", "line": "Careers", "split": "list" } ],
+  "lists":    ["Boons", "Flaws", "Weapons", "Languages"],
+  "statusWords": ["lifeblood", "hero point", "hero points", "LB", "HP"]
+}
+```
+
+- **Trackers** are the live numbers, shown in the pack's order. Five kinds (boxes in two ways), each with one written form:
+
+  | kind | written in party.md | a click |
+  | --- | --- | --- |
+  | `pool` | `Lifeblood: 13/15` (current/maximum, words may follow) | one step; `lowest` (a number, or `"-max"`), `highest` (above the written maximum, as Hero Points 99) |
+  | `counter` | `Fate Points: 3 (refresh 3)` (one whole number, then free text; `bracket: "refresh"` shows the second number beside it) | one step; `lowest` (0 without it), `highest` |
+  | `boxes`, `mode: "count"` | `Physical: 2/11` (filled/size) | fill or clear one box; `group` draws rows, `penalty: { name, every }` works out minus 1 per `every` filled boxes, added up per name |
+  | `boxes`, `mode: "ticked"` | `Stress: [x][ ][ ]` (1 to 24 boxes) | tick or clear one box; `values: "position"` prints 1, 2, 3 on them |
+  | `slots` | `Consequences: Mild (2): Twisted Ankle; Moderate (4): -` (one per `;`, `Name (value, restriction): text`, a trailing `[1]` is a count, `mark: "recovering"` marks a slot that ends with `(recovering)`) | none: the GM keeps them |
+  | `tags` | `Aspects: Disgraced Inspector; Owes the Wrong People [1]` (one per `;`, a line may be repeated) | none |
+
+  `onBox: true` (needs `short`) puts a tracker on the closed player box; `optional: true` is for a line only some
+  characters have (without it a missing line shows a dash); `gmKept: true` shows a number without buttons.
+- **Ratings** are groups of named numbers (`show: "signed"` prints +2; `split: "list"` reads one per comma or
+  semicolon; `decimals: true` reads 1.5). The dice still look for the groups `attributes`, `combat` and `careers`
+  by id (stage 2b makes the rolls the pack's too).
+- **Lists** are lines shown as bullet lists: one thing per semicolon when one stands outside round brackets,
+  otherwise one per comma outside round brackets (`rope (tarred; 30 paces), hook` is two things). Every other line
+  is shown as written.
+- **`statusWords`** keep a status line out of the GM's voice ("Lifeblood 13/15" beside one number pair). Without
+  it: the names and labels of the trackers written as a pair.
+
+How it is read: a key is words of letters (of any alphabet), `/` or `-` with one space between them, the first
+with a capital letter, and it must match the pack's `line` exactly. Two or more spaces, or a tab, before another
+`Key: ` start a new pair on the same line (so a key never has two spaces in a row); inside a slots or tags line only
+a line the pack names does. For a pool, a counter, boxes and ratings the last line with the key decides; slots,
+tags and lists gather every line. **Limits bind clicks only, never reading:** a number written above its limit is
+shown as written, and a click neither pushes it further nor pulls it back. A line that is not in its kind's form
+is shown as written and left to the GM: a counter that goes on as another number (`Nuyen: 12,500¥`, `12'500`,
+`3-4`, `1.5`), or a number of more than twelve digits (it could not be counted exactly). A pool's first number may
+have a minus, also the real minus sign. A byte order mark at the start of the file is no part of its first line.
+A click changes only the characters
+of that number or that one box (`changeTracker`): line ends, a BOM and everything else on the line stay byte for
+byte, and what was written is read back before it counts. The page sends
+`{ type: "tracker", laneId, tracker: <id>, change: { step: 1 | -1 } | { tick: <box from 0>, on } }`; the GM is told
+with the next round under the key `hero:<name>:<id>`, so **a tracker's `id` must never change once a pack is
+played** (saved evenings name it).
+
+The heading: the text before `(player: X)` is the character's title, text after it is a description shown on the
+sheet. The short name is the title up to " of " (for every game, until a pack needs otherwise).
+
+A mistake in a pack's `sheet` refuses the pack with one plain sentence that names the entry (`mistake()` in
+`server\systems\registry.ts`; the wordings are in `shared\sheet.ts` and pinned in `tests\sheetSchema.test.ts`).
+
+Lemuria is held to what the old, fixed reader made of its sheets: `tests\lemuriaGolden.test.ts` reads the record
+in `tests\fixtures\lemuria-sheets.golden.json` (numbers, sheet window and the whole file after every click) and
+lists the few differences that are meant. One more meant difference is not in that record, because none of its
+sheets has the case: a list with commas and a semicolon inside a bracket was shown as one thing and is now shown
+thing by thing (`tests\sheetRead.test.ts`). A made-up game with every kind of tracker is in
+`tests\fixtures\packs\tales` (never put it into `GMSkill\systems`); `tests\talesTable.test.ts` plays it on the whole
+Table. To see it on screen, copy the packs folder and `SKILL.md` to a throwaway skill folder, add the `tales`
+folder to its `systems`, point `LEMURIA_SKILL` there and start a campaign whose `campaign.json` says
+`{ "system": "tales" }`.
+
+**Not built yet (noted for the packs that need them):** a number that overflows into another track, a character's
+own shift of a penalty, a split rule per list, ratings with a note of their own (a skill's specialisation), labels
+on tags, players editing slots, a rigger's drones, and the short-name rule as a pack setting.
 
 **A pack may name its rulebooks** in `books.json` (`shared\books.ts`, read by `server\systems\registry.ts`; a
 mistake in it refuses the whole pack, like any other mistake):

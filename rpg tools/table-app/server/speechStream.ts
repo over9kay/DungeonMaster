@@ -39,7 +39,11 @@ export class SpeechStream {
   private consumed = 0;
   private hints: VoiceHint[] = [];
 
-  constructor(startLang: Lang = "en") {
+  /** `status`: the game's status words (speechFilter.ts, statusPattern), so a status line is not read aloud. */
+  constructor(
+    startLang: Lang = "en",
+    private readonly status: RegExp | null = null,
+  ) {
     this.lang = startLang;
   }
 
@@ -101,14 +105,14 @@ export class SpeechStream {
     }
     // A hint may share its line with the label it belongs to.
     for (const c of line.match(/<!--[\s\S]*?-->/g) ?? []) this.hint(c);
-    const speakable = speakableLine(line);
+    const speakable = speakableLine(line, this.status);
     if (speakable === null) return [];
     // A character's line is never released early, so nothing of it was consumed.
     const dialogue = consumed === 0 ? parseDialogueLine(line.replace(/<!--[\s\S]*?-->/g, "")) : null;
     if (dialogue) {
       // Each piece is split on its own, so no sentence mixes two voices.
       return dialogue.flatMap(({ speaker, text }) => {
-        const clean = speakableLine(text);
+        const clean = speakableLine(text, this.status);
         if (clean === null) return [];
         return splitSentences(clean).map((s) => (speaker ? { text: s, speaker } : { text: s }));
       });
@@ -127,7 +131,7 @@ export class SpeechStream {
     // Code, links, tables, lists, headings, quotes, character labels (**Name:**) and comments
     // can change what the line means: wait for its end.
     if (/[`\[\]<]/.test(this.buffer) || /^\s*([|\-*_#>+~<]|\d+[.)])/.test(this.buffer)) return [];
-    const speakable = speakableLine(this.buffer);
+    const speakable = speakableLine(this.buffer, this.status);
     if (speakable === null) return [];
     const sentences = splitSentences(speakable.slice(this.consumed));
     // The last sentence may still be growing: keep it back.

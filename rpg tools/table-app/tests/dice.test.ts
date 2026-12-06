@@ -1,6 +1,7 @@
 import { expect, test } from "vitest";
 import { gmRoll, makeRollDiceTool, naturalOf, playerRoll, rollDice } from "../server/tools/dice.ts";
 import { parseParty } from "../server/party.ts";
+import { LEMURIA_SHEET } from "./lemuriaSheets.ts";
 
 const fixed = (values: number[]) => () => values.shift()!;
 
@@ -194,6 +195,7 @@ test("roll_dice takes an optional secret flag; the GM still gets the whole resul
 
 const sheetHero = parseParty(
   "## Bear of Valgard\nAttributes: Strength 3 Agility 1 Mind 0 Appeal 0\nCombat: Initiative 0 Melee 3 Ranged 0 Defence 1\nCareers: Barbarian 2, Hunter 1\n",
+  LEMURIA_SHEET,
 ).heroes[0];
 
 test("a Task Roll from the sheet is labelled with the attribute and the ability or career", () => {

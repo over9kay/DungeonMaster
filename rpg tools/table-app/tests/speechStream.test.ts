@@ -1,6 +1,9 @@
 import { expect, test } from "vitest";
 import { detectLanguage } from "../server/language.ts";
+import { statusPattern } from "../server/speechFilter.ts";
 import { SpeechStream, type Utterance } from "../server/speechStream.ts";
+import { statusWords } from "../shared/sheet.ts";
+import { LEMURIA_SHEET } from "./lemuriaSheets.ts";
 
 const texts = (u: Utterance[]) => u.map((x) => x.text);
 
@@ -224,4 +227,18 @@ test("a hint over several lines inside a quote gives the plain name", () => {
   const s = new SpeechStream();
   trickle(s, "> <!-- voice:\n> Tarsk, man -->\n> He waits.\n");
   expect(s.takeHints()).toEqual([{ name: "Tarsk", gender: "man" }]);
+});
+
+test("a stream built with the game's status words drops a status line next to one number pair; one built without them speaks it", () => {
+  const text = "He staggers back.\nLifeblood 13/15\nThe guard laughs.\nBear – Hero Points 3/5\n";
+  const lemuria = statusPattern(statusWords(LEMURIA_SHEET));
+  const withWords = new SpeechStream("en", lemuria);
+  expect(texts([...withWords.push(text), ...withWords.end()])).toEqual(["He staggers back.", "The guard laughs."]);
+  const without = new SpeechStream("en");
+  expect(texts([...without.push(text), ...without.end()])).toEqual(["He staggers back.", "Lifeblood 13/15", "The guard laughs.", "Bear – Hero Points 3/5"]);
+  // Arriving in tiny pieces, the status lines are still never spoken, not even partly.
+  for (const phase of [0, 1, 2]) expect(texts(trickle(new SpeechStream("en", lemuria), text, phase))).toEqual(["He staggers back.", "The guard laughs."]);
+  // A status line that ends the reply without a newline.
+  const last = new SpeechStream("en", lemuria);
+  expect(texts([...last.push("He staggers back.\nLifeblood 13/15"), ...last.end()])).toEqual(["He staggers back."]);
 });

@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { beforeEach, expect, test } from "vitest";
 import type { ClientMsg } from "../shared/protocol.ts";
+import { ratingValues } from "../shared/sheet.ts";
 import { rollDice } from "../server/tools/dice.ts";
 import { dice, gms, last, makeTable, resetTable, root, SAGA, sent, start } from "./tableHelpers.ts";
 
@@ -188,7 +189,7 @@ test("a roll from the hero's sheet is labelled from party.md, and the evening sh
   const table = makeTable();
   await table.handle(start());
   const bear = last("evening")!.party.heroes.find((h) => h.name === "Bear")!;
-  expect(bear.combat).toContainEqual({ name: "Melee", value: 3 });
+  expect(ratingValues(bear.ratings, "combat")).toContainEqual({ name: "Melee", value: 3 });
   dice.push(3, 4);
   await table.handle({ type: "roll", laneId: 1, request: { kind: "task", extra: 0, modifier: 6, sheet: { attribute: "Strength", with: "Melee" } } });
   expect(last("pendingRolls")!.rolls[0]).toMatchObject({ label: "Task Roll: Strength + Melee, +6", total: 13 });

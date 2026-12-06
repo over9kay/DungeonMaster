@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import type { Hero, TableRoll } from "../shared/protocol.ts";
+import type { Hero, RatingGroup, SheetValue, TableRoll } from "../shared/protocol.ts";
 import {
   DEFAULT_DICE,
   careerChoice,
@@ -118,24 +118,30 @@ test("signed shows the sign, with a true minus", () => {
 
 // ---- quick choices from the hero's sheet ----
 function hero(over: Partial<Hero>): Hero {
-  return { name: "Bear", title: "Bear of Valgard", player: null, fields: {}, lifeblood: null, heroPoints: null, raw: "", ...over };
+  return { name: "Bear", title: "Bear of Valgard", player: null, trackers: [], ratings: [], lists: [], rest: [], penalties: [], raw: "", ...over };
 }
+/** Lemuria's three groups of named numbers, as the sheet reader gives them. */
+const attributes = (values: SheetValue[]): RatingGroup => ({ id: "attributes", name: "Attributes", show: "signed", values });
+const combat = (values: SheetValue[]): RatingGroup => ({ id: "combat", name: "Combat", show: "signed", values });
+const careers = (values: SheetValue[]): RatingGroup => ({ id: "careers", name: "Careers", show: "plain", values });
 const BEAR = hero({
-  attributes: [
-    { name: "Strength", value: 3 },
-    { name: "Agility", value: 1 },
-    { name: "Mind", value: 0 },
-    { name: "Appeal", value: 0 },
-  ],
-  combat: [
-    { name: "Initiative", value: 0 },
-    { name: "Melee", value: 3 },
-    { name: "Ranged", value: 0 },
-    { name: "Defence", value: 1 },
-  ],
-  careers: [
-    { name: "Barbarian", value: 2 },
-    { name: "Hunter", value: 1 },
+  ratings: [
+    attributes([
+      { name: "Strength", value: 3 },
+      { name: "Agility", value: 1 },
+      { name: "Mind", value: 0 },
+      { name: "Appeal", value: 0 },
+    ]),
+    combat([
+      { name: "Initiative", value: 0 },
+      { name: "Melee", value: 3 },
+      { name: "Ranged", value: 0 },
+      { name: "Defence", value: 1 },
+    ]),
+    careers([
+      { name: "Barbarian", value: 2 },
+      { name: "Hunter", value: 1 },
+    ]),
   ],
 });
 
@@ -149,7 +155,7 @@ test("combat choices pair each combat ability with its attribute, as the GM skil
 });
 
 test("combat choices skip what the sheet does not have; a sheet without the lines gives none", () => {
-  expect(combatChoices(hero({ attributes: [{ name: "Strength", value: 2 }], combat: [{ name: "Melee", value: 1 }] }))).toEqual([
+  expect(combatChoices(hero({ ratings: [attributes([{ name: "Strength", value: 2 }]), combat([{ name: "Melee", value: 1 }])] }))).toEqual([
     { attribute: "Strength", with: "Melee", value: 3, note: "brawling, grappling or an all-power blow" },
   ]);
   expect(combatChoices(hero({}))).toEqual([]);

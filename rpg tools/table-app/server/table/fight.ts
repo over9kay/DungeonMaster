@@ -1,11 +1,12 @@
 import fs from "node:fs";
 import path from "node:path";
 import { applyClick, applyGmFight, describeBoard, saveBoard, type GmFightCall } from "../fightBoard.ts";
+import { MAX_TICKED } from "../../shared/sheet.ts";
 import { companionNameOf } from "../party.ts";
-import { changeHeroStat, writePartyFile } from "../partyEdit.ts";
+import { changeTracker, writePartyFile, type SheetChange } from "../sheet/edit.ts";
 import type { Evening, TableHost } from "./evening.ts";
 
-// The fight overview and the +/- on the players' boxes. Clicks are taken only between GM
+// The fight overview and the clicks on the characters' live numbers. Clicks are taken only between GM
 // turns, so they never cross an edit the GM is making; the GM hears of them with its next prompt.
 
 export const WAIT_FOR_GM = "Wait until the GM has finished, then change it.";
@@ -18,16 +19,28 @@ export function partyNames(e: Evening): string[] {
   return [...e.party.heroes.map((h) => h.name), ...e.party.companions.map((c) => companionNameOf(c.title))].filter((n) => n.length > 0);
 }
 
-/** A +/- on a player's box: one number in party.md changes, and the GM is told with the next round. */
-export function onHeroStat(host: TableHost, e: Evening, msg: unknown): void {
+/** The change a click asks for, when it is one the page may send: one step up or down, or one box set or cleared. */
+function clickedChange(change: unknown): SheetChange | null {
+  if (!change || typeof change !== "object") return null;
+  const c = change as { step?: unknown; tick?: unknown; on?: unknown };
+  const keys = Object.keys(c);
+  if (keys.length === 1 && (c.step === 1 || c.step === -1)) return { step: c.step };
+  if (keys.length === 2 && typeof c.tick === "number" && Number.isInteger(c.tick) && c.tick >= 0 && c.tick < MAX_TICKED && typeof c.on === "boolean") return { tick: c.tick, on: c.on };
+  return null;
+}
+
+/** A click on one of a character's live numbers: one number or one box in party.md changes, and the GM is told with the next round. */
+export function onTracker(host: TableHost, e: Evening, msg: unknown): void {
   // From the busy check to the write nothing waits, so no GM edit can come in between.
   if (e.gm.busy) return host.refuse(WAIT_FOR_GM);
-  const m = msg as { laneId?: unknown; stat?: unknown; delta?: unknown } | null;
-  if (!m || typeof m !== "object" || (m.stat !== "lifeblood" && m.stat !== "heroPoints") || (m.delta !== 1 && m.delta !== -1)) return;
+  const m = msg as { laneId?: unknown; tracker?: unknown; change?: unknown } | null;
+  if (!m || typeof m !== "object" || typeof m.tracker !== "string") return;
+  const change = clickedChange(m.change);
+  const def = e.sheet.trackers.find((t) => t.id === m.tracker);
+  if (!change || !def) return;
   const lane = e.lanes.find((l) => l.id === m.laneId);
   if (!lane) return;
   if (!lane.heroName) return host.refuse(GM_KEEPS);
-  const stat = m.stat === "lifeblood" ? "Lifeblood" : "Hero Points";
   let text: string;
   try {
     const bytes = fs.readFileSync(path.join(e.dir, "party.md"));
@@ -37,9 +50,9 @@ export function onHeroStat(host: TableHost, e: Evening, msg: unknown): void {
   } catch {
     return host.refuse(GM_KEEPS);
   }
-  const r = changeHeroStat(text, lane.heroName, stat, m.delta);
+  const r = changeTracker(text, lane.heroName, e.sheet, def.id, change);
   if (!r.ok) return host.refuse(GM_KEEPS);
-  if (r.from.current === r.to.current) return;
+  if (r.from === r.to) return;
   try {
     writePartyFile(e.dir, r.text);
   } catch (err) {
@@ -48,9 +61,7 @@ export function onHeroStat(host: TableHost, e: Evening, msg: unknown): void {
   }
   host.partyChanged(e);
   const name = lane.heroName;
-  e.store.addUntold([
-    { key: `hero:${name}:${m.stat}`, label: `${name} ${stat}`, from: `${r.from.current}/${r.from.max}`, to: `${r.to.current}/${r.to.max}`, kind: "change" },
-  ]);
+  e.store.addUntold([{ key: `hero:${name}:${def.id}`, label: `${name} ${r.name}`, from: r.from, to: r.to, kind: "change" }]);
 }
 
 /** A click on the fight overview. */

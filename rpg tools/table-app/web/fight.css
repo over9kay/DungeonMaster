@@ -8,6 +8,14 @@
 .lane-stats .fstat-num { font-family: var(--sans); font-size: 22px; font-weight: 600; line-height: 1; min-width: 2.6em; text-align: center; color: var(--parchment); }
 .lane-stats .fstat.is-low .fstat-num { color: var(--blood-bright); }
 .lane .lane-stats { align-items: center; flex-wrap: wrap; row-gap: 0.3rem; column-gap: 0.7rem; }
+/* A track of ticked boxes: one small button each; a box may show what it is worth. */
+.fticks { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 2px; }
+.ftick { width: 18px; height: 18px; flex: none; display: grid; place-content: center; padding: 0; font-family: var(--sans); font-size: 0.6rem; line-height: 1; border: 1px solid var(--edge); border-radius: 3px; background: var(--stone-0); color: var(--parchment-dim); cursor: pointer; }
+.ftick.is-on { background: var(--blood); border-color: var(--blood-bright); color: #ffd9d0; }
+.ftick:hover:not(:disabled) { border-color: var(--bronze); }
+.ftick:disabled { cursor: default; opacity: 0.6; }
+/* A penalty worked out from filled boxes: "Hurt −2". */
+.fpen { font-family: var(--sans); font-size: 0.7rem; line-height: 1.5; padding: 0 0.5em; border-radius: 999px; border: 1px solid var(--blood); background: #3a1712; color: #ffd9d0; white-space: nowrap; }
 
 .fstep { width: 32px; height: 32px; flex: none; display: grid; place-content: center; padding: 0; font-family: var(--sans); font-size: 1.1rem; line-height: 1; border: 1px solid var(--edge); border-radius: 4px; background: var(--stone-2); color: var(--parchment); cursor: pointer; }
 .fstep:hover:not(:disabled) { border-color: var(--bronze); color: var(--bronze-bright); }

@@ -6,25 +6,29 @@ import type { Pair } from "./lines.ts";
 
 // ---- the written forms ----
 
-/** A number pair at the start of a value: "13/15", "-2 / 15". Group 1 is the first number, group 2 the second. */
-export const PAIR_VALUE = /^(-?\d+)\s*\/\s*(\d+)/;
+/**
+ * A number pair at the start of a value: "13/15", "-2 / 15" (the minus may be the real minus sign). Group 1 is the
+ * first number, group 2 the second. A number of more than twelve digits is none: it could not be counted exactly.
+ */
+export const PAIR_VALUE = /^([-−]?\d{1,12})\s*\/\s*(\d{1,12})(?!\d)/;
 
 /** "13/15" (a pool's current and maximum, or a track's filled boxes and size). */
 export function readPairValue(value: string): { first: number; second: number; firstLength: number } | null {
   const m = value.match(PAIR_VALUE);
-  return m ? { first: Number(m[1]), second: Number(m[2]), firstLength: m[1].length } : null;
+  return m ? { first: Number(m[1].replace("−", "-")), second: Number(m[2]), firstLength: m[1].length } : null;
 }
 
 /**
  * A counter: one whole number at the start of the value, then free text ("4200¥", "6 (total 23)"). A number that
- * goes on as a pair, a decimal or a group of digits ("6/23", "1.5", "4,200", "4 200") is not a counter's: it is
- * left to the Game Master instead of being shown as another number.
+ * goes on as a pair, a decimal or a group of digits ("6/23", "1.5", "4,200", "4 200", "12'500", "3-4") is not a
+ * counter's: it is left to the Game Master instead of being shown as another number.
  */
 export function readCounterValue(value: string): { value: number; length: number } | null {
   const m = value.match(/^-?\d{1,12}(?!\d)/);
   if (!m) return null;
   const after = value.slice(m[0].length);
-  if (/^[.,]\d/.test(after) || /^\s*\//.test(after) || /^\s+\d/.test(after)) return null;
+  // A sign and a digit right after the number, a slash, or a digit after spaces: the number goes on.
+  if (/^[^\s\p{L}\p{N}(\[]\d/u.test(after) || /^\s*[.,]\d/.test(after) || /^\s*\//.test(after) || /^\s+\d/.test(after)) return null;
   return { value: Number(m[0]), length: m[0].length };
 }
 
@@ -49,11 +53,14 @@ export function readTickedValue(value: string): { ticked: boolean[]; at: number[
   return { ticked, at };
 }
 
+/** The parts of a value between its semicolons. A part that is nothing or only a dash is none. */
 const pieces = (value: string): string[] =>
   value
     .split(";")
     .map((p) => p.trim())
-    .filter((p) => p.length > 0);
+    .filter((p) => !EMPTY_SLOT.has(p));
+
+const EMPTY_SLOT = new Set(["", "-", "–", "—"]);
 
 /** A trailing "[2]": the count, and the text before it. */
 function takeCount(text: string): { text: string; count?: number } {
@@ -69,7 +76,6 @@ export function readTags(value: string): Tag[] {
   });
 }
 
-const EMPTY_SLOT = new Set(["", "-", "–", "—"]);
 const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 /**
@@ -113,9 +119,11 @@ export function readSlots(value: string, mark: string | undefined): Slot[] {
 
 /** The line without notes in brackets: "Strength 3 (4 when raging)" is Strength 3. */
 const withoutNotes = (value: string): string => value.replace(/\([^)]*\)/g, " ");
-const NAME = "[\\p{L}][\\p{L}\\p{M}'-]*(?:\\s+[\\p{L}][\\p{L}\\p{M}'-]*)*";
+const NAME = "[\\p{L}][\\p{L}\\p{M}'’-]*(?:\\s+[\\p{L}][\\p{L}\\p{M}'’-]*)*";
 /** One "Name 3" (also "Name -1", "Name −1", "Name +2"); a name may be several words. A number that goes on as a pair ("13/15") is none. */
-const namedNumber = (decimals: boolean) => new RegExp(`(${NAME})\\s+([+\\-−]?\\d+${decimals ? "(?:\\.\\d+)?" : ""})(?![\\d/])`, "gu");
+const namedNumber = (decimals: boolean) => new RegExp(`(${NAME})\\s+([+\\-−]?\\d+${decimals ? "(?:\\.\\d+)?" : ""})(?![\\d/]${decimals ? "|\\.\\d" : ""})`, "gu");
+/** A name with one space between its words, also where a note stood between them. */
+const nameOf = (s: string) => s.trim().replace(/\s+/g, " ");
 const sheetNumber = (s: string) => Number(s.replace("−", "-").replace("+", ""));
 
 /** A rating line's named numbers, in sheet order; none when nothing is filled in (a missing line, or a template's blanks). */
@@ -127,17 +135,25 @@ export function readRatings(value: string, def: Pick<RatingDef, "split" | "decim
     return plain.split(/[,;]/).flatMap((part) => {
       re.lastIndex = 0;
       const m = re.exec(part);
-      return m ? [{ name: m[1].trim(), value: sheetNumber(m[2]) }] : [];
+      return m ? [{ name: nameOf(m[1]), value: sheetNumber(m[2]) }] : [];
     });
   }
-  return [...plain.matchAll(re)].map((m) => ({ name: m[1].trim(), value: sheetNumber(m[2]) }));
+  return [...plain.matchAll(re)].map((m) => ({ name: nameOf(m[1]), value: sheetNumber(m[2]) }));
 }
 
 /** A list line's items: split on ";" when the value has one, otherwise on "," outside brackets. */
 export function readList(value: string): string[] {
-  const separator = value.includes(";") ? ";" : ",";
-  const parts: string[] = [];
+  // A semicolon inside brackets is part of an item ("rope (tarred; 30 paces), hook").
   let depth = 0;
+  let semicolon = false;
+  for (const ch of value) {
+    if (ch === "(") depth++;
+    if (ch === ")") depth = Math.max(0, depth - 1);
+    if (ch === ";" && depth === 0) semicolon = true;
+  }
+  const separator = semicolon ? ";" : ",";
+  const parts: string[] = [];
+  depth = 0;
   let current = "";
   for (const ch of value) {
     if (ch === "(") depth++;
@@ -240,7 +256,7 @@ export function readSheet(pairs: Pair[], sheet: SheetDef): SheetRead {
       const lines = allOf(def.line);
       if (lines.length === 0) {
         if (!def.optional) trackers.push(blankTracker(def));
-      } else if (def.kind === "slots") trackers.push({ ...base(def), kind: "slots", slots: lines.flatMap((p) => readSlots(p.value, def.mark)) });
+      } else if (def.kind === "slots") trackers.push({ ...base(def), kind: "slots", slots: lines.flatMap((p) => readSlots(p.value, def.mark)), ...(def.mark ? { mark: def.mark } : {}) });
       else trackers.push({ ...base(def), kind: "tags", tags: lines.flatMap((p) => readTags(p.value)) });
       continue;
     }

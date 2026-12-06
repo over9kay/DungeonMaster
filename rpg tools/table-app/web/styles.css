@@ -232,10 +232,34 @@ button.lane-key.group-key { width: auto; padding: 0 0.7em; }
 .sheet h3 { font-family: var(--sans); font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.14em; color: #7a5a22; margin-bottom: 0.3rem; }
 .sheet-close { position: absolute; top: 1.2rem; right: 1.2rem; background: #2a1f14; color: var(--parchment); }
 .sheet-player, .sheet-none { font-style: italic; color: #5a4a36; }
-.sheet-vitals { display: flex; gap: 0.8rem; margin: 1rem 0; }
-.vital { flex: 1; border: 1px solid #a8926a; border-radius: 4px; padding: 0.4rem 0.8rem; background: #f6ecd6; }
-.vital span { display: block; font-family: var(--sans); font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.14em; color: #7a5a22; }
+.sheet-vitals { display: flex; flex-wrap: wrap; gap: 0.8rem; margin: 1rem 0; }
+.vital { flex: 1 1 8rem; border: 1px solid #a8926a; border-radius: 4px; padding: 0.4rem 0.8rem; background: #f6ecd6; }
+.vital > span:first-child { display: block; font-family: var(--sans); font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.14em; color: #7a5a22; }
 .vital b { font-size: 1.6rem; font-variant-numeric: tabular-nums; color: #5c1a12; }
+/* The live numbers of any game on the sheet: sentences and slots take a whole row, boxes are buttons. */
+.vital.is-wide { flex-basis: 100%; }
+.vital-row { display: flex; align-items: center; gap: 0.5rem; }
+.vital .fstep { width: 28px; height: 28px; background: #efe2c4; border-color: #a8926a; color: #5c1a12; }
+.vital .fstep:hover:not(:disabled) { border-color: #5c1a12; color: #5c1a12; }
+.vital .fticks { gap: 4px; margin-top: 0.25rem; }
+.vital .ftick { width: 26px; height: 26px; font-size: 0.75rem; background: #fffaf0; border-color: #a8926a; color: #7a5a22; }
+.vital .ftick.is-on { background: #8c2a1c; border-color: #5c1a12; color: #fff; }
+.vital .ftick:hover:not(:disabled) { border-color: #5c1a12; }
+.vital-written { font-style: italic; color: #5a4a36; }
+.vital-aside { display: block; font-family: var(--sans); font-size: 0.7rem; color: #7a5a22; }
+.pips { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 0.3rem; }
+.pip { width: 10px; height: 10px; border: 1px solid #a8926a; border-radius: 2px; background: #fffaf0; }
+.pip.is-on { background: #8c2a1c; border-color: #5c1a12; }
+.pip.is-first { margin-left: 6px; }
+.slots, .tags { margin: 0.2rem 0 0; padding: 0; list-style: none; display: grid; gap: 0.2rem; }
+.slots li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.1rem 0.5rem; }
+.slot-name { min-width: 7rem; font-family: var(--sans); font-size: 0.75rem; color: #7a5a22; }
+.slots li.is-free .slot-text { font-style: italic; color: #9a8a6a; }
+.sheet .chip { margin-left: 0.3em; padding: 0 0.5em; font-family: var(--sans); font-size: 0.7rem; border: 1px solid #a8926a; border-radius: 999px; white-space: nowrap; }
+.sheet .chip.is-mark { border-color: #8c2a1c; color: #8c2a1c; }
+.sheet-penalties { margin: -0.4rem 0 1rem; }
+.sheet-penalties .chip { margin-left: 0; margin-right: 0.3em; border-color: #8c2a1c; color: #8c2a1c; }
+.sheet-desc { margin: 0; color: #5a4a36; }
 .sheet-grid, .sheet-lists { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 1rem 1.5rem; margin-bottom: 1.1rem; }
 .scores { margin: 0; }
 .scores div { display: flex; justify-content: space-between; border-bottom: 1px dotted #a8926a; padding: 0.1rem 0; }
@@ -539,6 +563,13 @@ section.lane .lane-stats .fstep { position: absolute; top: 50%; transform: trans
 section.lane .lane-stats .fstep:first-of-type { right: 100%; }
 section.lane .lane-stats .fstep:last-of-type { left: 100%; }
 section.lane .lane-head .fstat:hover .fstep, section.lane .lane-head .fstat:focus-within .fstep { visibility: visible; }
+/* A box with more than two plain numbers (ticked boxes, a third number, a penalty): the numbers may take a line of
+   their own and wrap, and −/+ stand beside their number instead of floating over a neighbour. */
+section.lane .lane-head:has(.lane-stats.is-many) { flex-wrap: wrap; row-gap: 0.15rem; }
+section.lane .lane-head .lane-stats.is-many { flex: 0 1 auto; min-width: 0; max-width: 100%; flex-wrap: wrap; justify-content: flex-end; row-gap: 0.2rem; }
+section.lane .lane-stats.is-many .fstep { position: static; transform: none; visibility: visible; width: 18px; height: 18px; font-size: 0.8rem; }
+section.lane .lane-stats.is-many .fstat-num { min-width: 0; padding-inline: 0.1rem; }
+section.lane .lane-head .lane-stats.is-many .fstat.is-ticks { flex-wrap: wrap; max-width: 100%; }
 /* Dice, sheet, conditions, "your turn", the talk note and the waiting rolls share one wrapping line. */
 .lane-tools { line-height: 1.2; display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 0.35rem; min-width: 0; font-family: var(--sans); }
 .lane-tools .dice-buttons .btn { min-height: 24px; padding-block: 0; }

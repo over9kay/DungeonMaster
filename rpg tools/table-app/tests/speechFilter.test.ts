@@ -1,5 +1,10 @@
 import { expect, test } from "vitest";
-import { parseDialogueLine, parseVoiceHint, speakableLine, splitSentences } from "../server/speechFilter.ts";
+import { parseDialogueLine, parseVoiceHint, speakableLine, splitSentences, statusPattern } from "../server/speechFilter.ts";
+import { NO_SHEET, statusWords } from "../shared/sheet.ts";
+import { LEMURIA_SHEET } from "./lemuriaSheets.ts";
+
+/** Lemuria's status words, as the Table hands them to the filter. */
+const LEMURIA = statusPattern(statusWords(LEMURIA_SHEET));
 
 test("narration is spoken as written", () => {
   expect(speakableLine("The cellar smells of sour lees.")).toBe("The cellar smells of sour lees.");
@@ -218,4 +223,150 @@ test("a label after a star bullet, or with a curly apostrophe in the name, is no
     { speaker: null, text: "he snarls." },
   ]);
   expect(parseDialogueLine("**Ka’thar:** \"Turn back!\"")).toEqual([{ speaker: "Ka’thar", text: "Turn back!" }]);
+});
+
+// ---- the game's status words ----
+// A status line next to ONE number pair ("Lifeblood 13/15") is only known by the game's own words, which come from
+// its pack. Lemuria's are the five the filter once had built in.
+
+test("a status line next to one number pair is not spoken when the game's status words are given", () => {
+  for (const line of ["Bear – Lifeblood 13/15", "Lifeblood 13/15", "**Bear** · LB 13/15", "Wolf: HP 2/5.", "- Hero Points: 3/5", "> Wolf has one hero point of 1/5 left.", "bear – lifeblood 13 / 15"]) {
+    expect(speakableLine(line, LEMURIA)).toBeNull();
+  }
+});
+
+test("without a pattern a line with one pair is spoken while a line with two pairs is not", () => {
+  expect(speakableLine("Bear – Lifeblood 13/15")).toBe("Bear – Lifeblood 13/15");
+  expect(speakableLine("Bear – Lifeblood 13/15", null)).toBe("Bear – Lifeblood 13/15");
+  expect(speakableLine("**Bear** · LB 13/15")).toBe("Bear · LB 13/15");
+  expect(speakableLine("Bear – Lifeblood 13/15 · Wolf – Lifeblood 11/11")).toBeNull();
+  expect(speakableLine("Bear – Lifeblood 13/15 · Wolf – Lifeblood 11/11", null)).toBeNull();
+  expect(speakableLine("Bear 13/15, Wolf 11/11")).toBeNull();
+  // Two pairs make a status line with the game's words as well, whether one of the words is there or not.
+  expect(speakableLine("Bear 13/15, Wolf 11/11", LEMURIA)).toBeNull();
+});
+
+test("with Lemuria's status words, what was spoken is still spoken and what was not is still not", () => {
+  const spoken: [string, string][] = [
+    ["The cellar smells of sour lees.", "The cellar smells of sour lees."],
+    ["Bear, roll 2d6 `+3 melee` for the attack.", "Bear, roll 2d6 for the attack."],
+    ["Bear: roll 2d6 for the attack.", "Bear: roll 2d6 for the attack."],
+    ["He owes you 300 gold pieces and 2 horses.", "He owes you 300 gold pieces and 2 horses."],
+    ["He waits. <!-- a note --> Then he goes.", "He waits. Then he goes."],
+    // A status word without a number pair is narration.
+    ["**Note:** Bear has 3 Hero Points left.", "Note: Bear has 3 Hero Points left."],
+    ["Your lifeblood runs cold.", "Your lifeblood runs cold."],
+    // A number pair without a status word is narration too.
+    ["He takes 2/3 of the gold.", "He takes 2/3 of the gold."],
+  ];
+  for (const [line, text] of spoken) expect(speakableLine(line, LEMURIA)).toBe(text);
+  const silent = [
+    "`Wolf – Sneak: 2d6 = 9 +2 agility +1 thief = 12 → success.`",
+    "- `Bear – Attack: 10 +1 +3 = 14 → hit.`",
+    "`Bear – Lifeblood 13/15` · `Wolf – Lifeblood 11/11`",
+    "Bear – Lifeblood 13/15, Hero Points 3 · Wolf – Lifeblood 11/11, Hero Points 2",
+    "Wolf – Sneak: 2d6 = 9 +2 agility +1 thief = 12 → success.",
+    "**Round 2** · Bear 13/15 · Wolf 11/11 · Foes: 1 house man",
+    "Damage: d6H (2,5) = 5 +3 = 8",
+    "`Bear – Attack: 2d6 = 10 +3 = 13` → hit, 5 damage.",
+    "`Wolf 11/11` and holding.",
+    "| Bear | 13/15 |",
+    "Bear | 13/15 | 3",
+  ];
+  for (const line of silent) expect(speakableLine(line, LEMURIA)).toBeNull();
+});
+
+test("Lemuria's five words match exactly what the built-in pattern matched", () => {
+  /** The pattern the filter had before the words came from the pack. */
+  const BUILT_IN = /\b(lifeblood|hero points?|LB|HP)\b/i;
+  expect(statusWords(LEMURIA_SHEET)).toEqual(["lifeblood", "hero point", "hero points", "LB", "HP"]);
+  // Twenty lines, each with one number pair: is one of the words on it?
+  const lines: [string, boolean][] = [
+    ["Bear – Lifeblood 13/15", true],
+    ["lifeblood 3/15, and falling", true],
+    ["LIFEBLOOD: 0/12", true],
+    ["Wolf has 2/5 Hero Points left.", true],
+    ["One hero point of 5/5 is gone.", true],
+    ["HERO POINTS 4/5", true],
+    ["Bear · LB 13/15", true],
+    ["lb 9/11 after the blow", true],
+    ["Wolf (HP 2/5)", true],
+    ["hp: 5/5", true],
+    ["Bear's LB: 13/15, HP full", true],
+    ["The Lifeblood-drinker takes 2/3 of the gold.", true],
+    ["Bear 13/15", false],
+    ["HPs are 3/5 now.", false],
+    ["The album is 3/5 full.", false],
+    ["A bulb burns in 1/2 of the lamps.", false],
+    ["The heroes point at 2/3 of the map.", false],
+    ["He drinks 1/2 of the lifebloods of Zalut.", false],
+    ["Superhero points: 3/5", false],
+    ["Chp 2/9 of the saga.", false],
+  ];
+  expect(lines).toHaveLength(20);
+  for (const [line, expected] of lines) {
+    expect([line, BUILT_IN.test(line)]).toEqual([line, expected]);
+    expect([line, LEMURIA!.test(line)]).toEqual([line, expected]);
+    // And so the line is spoken or not as it was.
+    expect([line, speakableLine(line, LEMURIA) === null]).toEqual([line, expected]);
+  }
+});
+
+test("a status word inside another word does not count", () => {
+  for (const line of ["HPs 3/5", "The album: 3/5", "A bulb, 1/2 lit", "Lifebloods 3/5", "Superhero points 3/5", "Hero pointers 3/5", "HP2 3/5", "Gewölb 3/5"]) {
+    expect([line, LEMURIA!.test(line)]).toEqual([line, false]);
+    expect(speakableLine(line, LEMURIA)).not.toBeNull();
+  }
+  // The same words standing alone, whatever is written around them.
+  for (const line of ["HP 3/5", "(HP) 3/5", "HP: 3/5", "the LB, 3/5", "Lifeblood. 3/5", "Hero-Points? No: hero points 3/5", "«HP» 3/5"]) {
+    expect([line, LEMURIA!.test(line)]).toEqual([line, true]);
+  }
+  const vigor = statusPattern(["vigor", "VG"])!;
+  expect(vigor.test("Vigor 3/5")).toBe(true);
+  expect(vigor.test("vg 3/5")).toBe(true);
+  expect(vigor.test("Invigorated 3/5")).toBe(false);
+  expect(vigor.test("VGA 3/5")).toBe(false);
+});
+
+test("a status word is matched whatever its capitals, and two words whatever the space between them", () => {
+  const p = statusPattern(["silver coins"])!;
+  expect(p.test("Silver Coins 3/5")).toBe(true);
+  expect(p.test("SILVER  COINS 3/5")).toBe(true);
+  expect(p.test("silvercoins 3/5")).toBe(false);
+  expect(p.test("silver 3/5 coins")).toBe(false);
+});
+
+test("a status word with a regex character is taken literally", () => {
+  const dot = statusPattern(["a.b"])!;
+  expect(dot.test("a.b 3/5")).toBe(true);
+  expect(dot.test("axb 3/5")).toBe(false);
+  const plus = statusPattern(["HP+"])!;
+  expect(plus.test("HP+ 3/5")).toBe(true);
+  expect(plus.test("HP 3/5")).toBe(false);
+  expect(plus.test("HPP 3/5")).toBe(false);
+  const brackets = statusPattern(["(LB)", "[x]"])!;
+  expect(brackets.test("(LB) 3/5")).toBe(true);
+  expect(brackets.test("[x] 3/5")).toBe(true);
+  expect(brackets.test("LB 3/5")).toBe(false);
+  expect(brackets.test("x 3/5")).toBe(false);
+  const bar = statusPattern(["a|b"])!;
+  expect(bar.test("a|b 3/5")).toBe(true);
+  expect(bar.test("a 3/5")).toBe(false);
+  expect(bar.test("b 3/5")).toBe(false);
+  const backslash = statusPattern(["w\\d"])!;
+  expect(backslash.test("w\\d 3/5")).toBe(true);
+  expect(backslash.test("w5 3/5")).toBe(false);
+  // Characters that would break a pattern on their own do not.
+  const marks = statusPattern(["(", "[", "*", "?", "^", "$", "{", "}", ")", "]", "\\", "+", "."])!;
+  expect(marks.test("* 3/5")).toBe(true);
+  expect(marks.test("Bear 3/5")).toBe(false);
+  expect(speakableLine("Wolf a.b 3/5", dot)).toBeNull();
+  expect(speakableLine("Wolf axb 3/5", dot)).toBe("Wolf axb 3/5");
+});
+
+test("an empty list of status words gives no pattern", () => {
+  expect(statusPattern([])).toBeNull();
+  expect(statusPattern(["", "   "])).toBeNull();
+  expect(statusPattern(statusWords(NO_SHEET))).toBeNull();
+  expect(speakableLine("Bear – Lifeblood 13/15", statusPattern([]))).toBe("Bear – Lifeblood 13/15");
 });

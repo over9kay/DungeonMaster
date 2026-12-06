@@ -1,5 +1,5 @@
 import { isSceneId, type SceneId } from "../shared/ambience.ts";
-import { GROUP_LANE, type CampaignInfo, type ChatItem, type Lane, type Party, type RoundEntry, type PicturesInfo, type ServerMsg, type SpeechInfo, type VoicesInfo, type GmModelInfo, type AccountsInfo, type GalleryItem, type AddonInfo, type WelcomeInfo, type SignInInfo, type BackupInfo, type Board, type TableRoll, type StraySagas, type SystemInfo, type RulebooksInfo } from "../shared/protocol.ts";
+import { GROUP_LANE, type CampaignInfo, type ChatItem, type Lane, type Party, type Tracker, type RoundEntry, type PicturesInfo, type ServerMsg, type SpeechInfo, type VoicesInfo, type GmModelInfo, type AccountsInfo, type GalleryItem, type AddonInfo, type WelcomeInfo, type SignInInfo, type BackupInfo, type Board, type TableRoll, type StraySagas, type SystemInfo, type RulebooksInfo } from "../shared/protocol.ts";
 
 export interface UiState {
   screen: "connecting" | "setup" | "table" | "closed";
@@ -42,6 +42,8 @@ export interface UiState {
   lanes: Lane[];
   chat: ChatItem[];
   party: Party | null;
+  /** The game's live numbers as dashes, for a player's box without a character. */
+  blankTrackers: Tracker[];
   busy: boolean;
   /** laneId -> text typed so far this round */
   round: Record<number, string>;
@@ -93,6 +95,7 @@ export const initialState: UiState = {
   lanes: [],
   chat: [],
   party: null,
+  blankTrackers: [],
   busy: false,
   round: {},
   openSheet: null,
@@ -160,6 +163,7 @@ export function applyServer(state: UiState, msg: ServerMsg): UiState {
         lanes: msg.lanes,
         chat: msg.chat,
         party: msg.party,
+        blankTrackers: msg.blankTrackers ?? [],
         busy: msg.busy,
         speech: msg.speech,
         pictures: msg.pictures,

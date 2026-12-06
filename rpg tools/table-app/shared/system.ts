@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { sheetSchema } from "./sheet.ts";
 
 // One game's pack: a folder in "rpg tools\GMSkill\systems" that holds everything about that game. system.json is its
 // data half, for the Table; the .md files beside it are its prose half, for the Game Master.
@@ -10,7 +11,7 @@ import { z } from "zod";
 export const SYSTEM_ID = /^[a-z][a-z0-9-]{0,30}$/;
 
 /** The format of system.json this Table reads. */
-export const SYSTEM_FORMAT = 1;
+export const SYSTEM_FORMAT = 2;
 
 const word = z.string().regex(/^[\p{L}][\p{L} '-]{0,30}$/u, "must be a plain word");
 /** One line of plain text that can stand in the middle of a sentence of the Game Master's notes. */
@@ -43,6 +44,8 @@ export const systemSchema = z.strictObject({
     /** The files handed to the Game Master when an evening starts, in this order; rules.md is always the first. */
     start: z.array(proseFile).min(1).max(12).refine((files) => new Set(files).size === files.length, "names a file twice"),
   }),
+  /** The game's character sheets: which lines of a sheet in party.md are live numbers, groups of named numbers and lists (sheet.ts). */
+  sheet: sheetSchema,
 });
 
 export type System = z.infer<typeof systemSchema>;

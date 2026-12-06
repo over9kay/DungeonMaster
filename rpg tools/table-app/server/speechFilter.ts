@@ -7,8 +7,22 @@ export function isFenceMarker(line: string): boolean {
   return /^\s*(```|~~~)/.test(line);
 }
 
-/** One complete line of GM markdown -> the text to speak for it, or null when the line is not spoken. */
-export function speakableLine(line: string): string | null {
+/**
+ * The game's status words as one pattern: "lifeblood", "LB". A word counts only when it stands alone, not inside
+ * another word. Null when the game names none.
+ */
+export function statusPattern(words: readonly string[]): RegExp | null {
+  const escaped = [...new Set(words.map((w) => w.trim()).filter((w) => w.length > 0))]
+    .sort((a, b) => b.length - a.length)
+    .map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s+"));
+  return escaped.length ? new RegExp(`(?<![\\p{L}\\p{N}])(?:${escaped.join("|")})(?![\\p{L}\\p{N}])`, "iu") : null;
+}
+
+/**
+ * One complete line of GM markdown -> the text to speak for it, or null when the line is not spoken. `status`: the
+ * game's status words (statusPattern); without it, only two number pairs on a line make a status line.
+ */
+export function speakableLine(line: string, status: RegExp | null = null): string | null {
   let t = line.trim();
   if (!t) return null;
   if (isFenceMarker(t)) return null;
@@ -30,7 +44,7 @@ export function speakableLine(line: string): string | null {
   // A code span that never closes (a reply stopped mid-roll): say nothing rather than half a roll.
   const ticks = t.match(/`/g)?.length ?? 0;
   if (ticks % 2 === 1) return null;
-  if (isMechanics(t)) return null;
+  if (isMechanics(t, status)) return null;
 
   t = t
     .replace(/`[^`]*`/g, " ") // code spans: dice and status values are shown, not read
@@ -50,7 +64,7 @@ export function speakableLine(line: string): string | null {
 }
 
 /** Roll and status lines the GM wrote as plain text instead of code. */
-function isMechanics(text: string): boolean {
+function isMechanics(text: string, status: RegExp | null): boolean {
   const t = text.replace(/[*_`]/g, "");
   // A dice expression with a result: "2d6 = 9", "d6H (2,5) = 5".
   if (/\bd\d+[HL]?\b[^.!?]*=/i.test(t)) return true;
@@ -58,7 +72,7 @@ function isMechanics(text: string): boolean {
   if (/=\s*-?\d+\s*→/.test(t)) return true;
   // Status values: "13/15". Two of them, or one next to a status word, make a status line.
   const ratios = t.match(/\b\d+\s*\/\s*\d+\b/g)?.length ?? 0;
-  return ratios >= 2 || (ratios === 1 && /\b(lifeblood|hero points?|LB|HP)\b/i.test(t));
+  return ratios >= 2 || (ratios === 1 && !!status && status.test(t));
 }
 
 /** Cuts a piece that is too long for one breath at a comma or semicolon, else at a space. */

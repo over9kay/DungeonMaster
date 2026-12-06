@@ -3,9 +3,9 @@
 import { SHEET_KEY_SOURCE, type SheetDef } from "../../shared/sheet.ts";
 
 /** One "Key: value" pair; group 1 is the key, group 2 the value. */
-const FIRST_PAIR = new RegExp(`^(${SHEET_KEY_SOURCE}):\\s*(.*)$`, "u");
-/** Two or more spaces followed by another "Key: " start a new pair on the same line; group 1 is that key. */
-const PAIR_GAP = new RegExp(`\\s{2,}(?=(${SHEET_KEY_SOURCE}):\\s)`, "gu");
+const FIRST_PAIR = new RegExp(`^(${SHEET_KEY_SOURCE}) *:\\s*(.*)$`, "su");
+/** Two or more spaces, or a tab, followed by another "Key: " start a new pair on the same line; group 1 is that key. */
+const PAIR_GAP = new RegExp(`(?:\\s{2,}|\\t)(?=(${SHEET_KEY_SOURCE}) *:(?:\\s|$))`, "gu");
 
 export interface TextLine {
   /** Where the line starts in the whole text. */

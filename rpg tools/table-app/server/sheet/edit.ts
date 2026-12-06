@@ -30,7 +30,8 @@ function blockOf(md: string, hero: string): TextLine[] | string {
   const blocks: TextLine[][] = [];
   let current: TextLine[] | null = null;
   for (const line of linesOf(md)) {
-    const h = line.text.match(HEADING);
+    // (A byte order mark at the start of the file is no part of its first line.)
+    const h = (line.start === 0 ? line.text.replace(/^﻿/, "") : line.text).match(HEADING);
     if (h) {
       const heading = h[1].trim();
       current = headingKind(heading) === "hero" && heroNameOf(heading).toLowerCase() === wanted ? [] : null;

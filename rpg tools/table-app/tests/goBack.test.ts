@@ -270,7 +270,7 @@ test("the GM can neither read nor change the record of what was undone, and is t
 });
 
 test("the window learns the points, and gets the players' words back into empty boxes only", () => {
-  const evening = applyServer(initialState, { type: "evening", folder: "S", saga: "S", lanes: [], chat: [], party: { tableRules: "", heroes: [], companions: [] }, busy: false, speech: { status: "off", reason: "" }, pictures: null, voices: null, model: null, points: [2, 5] });
+  const evening = applyServer(initialState, { type: "evening", folder: "S", saga: "S", lanes: [], chat: [], party: { tableRules: "", heroes: [], companions: [] }, blankTrackers: [], busy: false, speech: { status: "off", reason: "" }, pictures: null, voices: null, model: null, points: [2, 5] });
   expect(evening.points).toEqual([2, 5]);
   expect(applyServer(evening, { type: "points", points: [2] }).points).toEqual([2]);
   const typed = { ...evening, round: { 2: "already typing" } };
