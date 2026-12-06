@@ -2,27 +2,55 @@ import { useEffect, useRef, useState } from "preact/hooks";
 import type { ClientMsg, RulebookInfo, RulebooksInfo } from "../../shared/protocol.ts";
 import { SHOWN_FILES, bookState, offeredFiles } from "../rulebookRules.ts";
 
+/** The number of the last answer this page had on screen, kept while the page is closed: an answer that arrives meanwhile is shown when it opens again. */
+let lastOnScreen: number | undefined;
+
 /**
  * The Rulebooks page: which PDF in the owner's rulebooks folder is which book of a game. The Table reads a chosen
  * book once and keeps its text page by page, so that the Game Master can look things up in it.
  */
-export function RulebooksPanel({ rulebooks, said, send, onClose }: { rulebooks: RulebooksInfo | null; said: { ok: boolean; text: string; seq: number } | null; send: (msg: ClientMsg) => boolean; onClose: () => void }) {
+export function RulebooksPanel({
+  rulebooks,
+  said,
+  online,
+  send,
+  onClose,
+}: {
+  rulebooks: RulebooksInfo | null;
+  said: { ok: boolean; text: string; seq: number } | null;
+  /** False while contact with the Table is lost. */
+  online: boolean;
+  send: (msg: ClientMsg) => boolean;
+  onClose: () => void;
+}) {
   /** The book a PDF is being picked for ("game/book"), or null. */
   const [picking, setPicking] = useState<string | null>(null);
   const [typed, setTyped] = useState("");
-  /** The answer that was there when the page opened is old: only a newer one is shown. */
-  const saidBefore = useRef(said?.seq);
+  /** An answer the page has shown before is old: only a newer one is shown. */
+  const [saidBefore, setSaidBefore] = useState(lastOnScreen);
+  /** Something new was asked for: what was answered before no longer belongs on the page. */
+  const forget = () => setSaidBefore(said?.seq);
   /** What was known before this visit may be out of date: nothing is shown until the Table has answered. */
   const before = useRef(rulebooks);
   const closeButton = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     closeButton.current?.focus();
-    send({ type: "getRulebooks" });
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, []);
+
+  // Asked when the page opens, and again whenever contact with the Table is back: what it answered meanwhile never arrived.
+  useEffect(() => {
+    if (!online || send({ type: "getRulebooks" })) return;
+    const again = setInterval(() => send({ type: "getRulebooks" }) && clearInterval(again), 1000);
+    return () => clearInterval(again);
+  }, [online]);
+
+  useEffect(() => {
+    if (said) lastOnScreen = said.seq;
+  }, [said?.seq]);
 
   const shown = rulebooks === before.current ? null : rulebooks;
   const busy = shown?.books.some((b) => b.working) ?? false;
@@ -37,7 +65,9 @@ export function RulebooksPanel({ rulebooks, said, send, onClose }: { rulebooks: 
           <input type="text" value={typed} onInput={(e) => setTyped((e.target as HTMLInputElement).value)} placeholder="for example: lemuria" />
         </label>
         {offered.length === 0 ? (
-          <p class="account-how">No PDF in the rulebooks folder has that in its name.</p>
+          <p class="account-how">
+            {shown!.files.length === 0 ? "There is no PDF in the rulebooks folder yet. Put the book there and press Look again." : "No PDF in the rulebooks folder has that in its name."}
+          </p>
         ) : (
           <ul class="rulebook-files">
             {offered.slice(0, SHOWN_FILES).map((f) => (
@@ -46,7 +76,11 @@ export function RulebooksPanel({ rulebooks, said, send, onClose }: { rulebooks: 
                   type="button"
                   class="rulebook-file"
                   onClick={() => {
-                    if (send({ type: "chooseBook", system: book.system, book: book.id, file: f.path })) setPicking(null);
+                    if (!send({ type: "chooseBook", system: book.system, book: book.id, file: f.path })) return;
+                    forget();
+                    // The list goes away with the button that was pressed: the keyboard goes on from Close.
+                    closeButton.current?.focus();
+                    setPicking(null);
                   }}
                 >
                   <span>{f.path}</span>
@@ -61,7 +95,7 @@ export function RulebooksPanel({ rulebooks, said, send, onClose }: { rulebooks: 
             {offered.length - SHOWN_FILES} more. Type part of the name to find the one you mean.
           </p>
         )}
-        {shown!.more && <p class="account-how">The folder holds more PDFs than the Table lists. Type part of the name, or move the book nearer the top of the folder.</p>}
+        {shown!.more && <p class="account-how">The folder holds more PDFs than the Table lists. Move the book into a folder nearer the top, or take PDFs you do not need out of the rulebooks folder.</p>}
       </div>
     );
   };
@@ -72,7 +106,14 @@ export function RulebooksPanel({ rulebooks, said, send, onClose }: { rulebooks: 
         <header>
           <h2>Rulebooks</h2>
           <div class="accounts-head-actions">
-            <button type="button" class="btn btn-small" onClick={() => send({ type: "getRulebooks" })}>
+            <button
+              type="button"
+              class="btn btn-small"
+              onClick={() => {
+                if (!send({ type: "getRulebooks" })) return;
+                forget();
+              }}
+            >
               Look again
             </button>
             <button type="button" class="btn btn-small" ref={closeButton} onClick={onClose}>
@@ -85,7 +126,7 @@ export function RulebooksPanel({ rulebooks, said, send, onClose }: { rulebooks: 
           page, in a folder of its own inside your rulebooks folder. Nothing leaves this PC, and your PDF is never changed. Without a book the Game Master
           rules from its own summary of the rules, as before.
         </p>
-        {said && said.seq !== saidBefore.current && (
+        {said && said.seq !== saidBefore && (
           <p class={`accounts-said ${said.ok ? "" : "is-error"}`} role="status">
             {said.text}
           </p>
@@ -132,7 +173,15 @@ export function RulebooksPanel({ rulebooks, said, send, onClose }: { rulebooks: 
                         {picking === key(book) ? "Cancel" : book.file ? "Choose another PDF" : "Choose the PDF"}
                       </button>
                       {book.file && (
-                        <button type="button" class="btn btn-small" disabled={busy} onClick={() => send({ type: "removeBook", system: book.system, book: book.id })}>
+                        <button
+                          type="button"
+                          class="btn btn-small"
+                          disabled={busy}
+                          onClick={() => {
+                            if (!send({ type: "removeBook", system: book.system, book: book.id })) return;
+                            forget();
+                          }}
+                        >
                           Take it away from the Game Master
                         </button>
                       )}

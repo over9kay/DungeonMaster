@@ -16,7 +16,7 @@ import { matchLanes, readParty } from "./party.ts";
 import { buildTableNote, formatRound, openingPrompt, type NoteGame } from "./round.ts";
 import { DEFAULT_SYSTEM, readCampaignFile, type CampaignRead } from "./systems/campaignFile.ts";
 import { laterProse, loadPacks, packFor, startProse, type Pack, type PackState } from "./systems/registry.ts";
-import type { EveningBook } from "./rulebooks.ts";
+import { notAtHandNote, type EveningBook } from "./rulebooks.ts";
 import { describeBoard, describeHeroConditions, loadBoard, saveBoard } from "./fightBoard.ts";
 import type { Rng } from "./tools/dice.ts";
 import { untoldLine } from "./untold.ts";
@@ -39,6 +39,8 @@ export interface TableDeps {
    * may read their pages and never write them. Without it there are none.
    */
   books?: (pack: Pack) => EveningBook[];
+  /** The titles of the books chosen for a game that are not at hand right now (the file is gone or has changed): said at the start of the evening. */
+  booksNotAtHand?: (pack: Pack) => string[];
   /** Where the copies for going back are kept, one folder per campaign (in app data, where the GM never looks). */
   undoDir: string;
   /** Where a deleted campaign's folder is moved (in app data). */
@@ -547,6 +549,7 @@ export class Table {
 
     let evening: Evening;
     let skillNote: string | null = null;
+    let booksNote: string | null = null;
     /** How the GM names the campaign's folder: its path from the working folder. */
     let campaignPath = "";
     try {
@@ -557,6 +560,7 @@ export class Table {
       let books: EveningBook[] = [];
       try {
         books = this.deps.books?.(pack) ?? [];
+        booksNote = notAtHandNote(this.deps.booksNotAtHand?.(pack) ?? []);
       } catch (err) {
         console.error("Could not look for the rulebooks:", err);
       }
@@ -681,6 +685,7 @@ export class Table {
 
     this.deps.broadcast(this.snapshot());
     if (skillNote) this.appendItem(evening, { kind: "notice", id: randomUUID(), level: skillNote.startsWith("Neither") ? "error" : "info", text: skillNote });
+    if (booksNote) this.appendItem(evening, { kind: "notice", id: randomUUID(), level: "info", text: booksNote });
     // Resumed after going back (and before the GM answered again): it is told so with the first words.
     const back = saved?.resumeAt ? `${WENT_BACK}
 ` : "";

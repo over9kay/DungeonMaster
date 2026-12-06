@@ -182,7 +182,11 @@ in a Setup. You can delete `Rules\.text` at any time: choosing the book again ma
 - **A scanned book** (pictures of pages, no text in them) cannot be read, and the Table says so.
 - **Take it away from the Game Master** removes the text and the choice. Without a book the
   GM rules from the pack's summary, as before.
-- **Between evenings only.** While an evening is running the page says to end it first.
+- **Between evenings only.** The Rulebooks button is on the start page; end the evening to
+  change a book.
+- When a chosen book is not at hand as an evening starts (its PDF was moved, renamed or
+  replaced), the evening says so in one line and the GM rules from the pack's summary that
+  evening. Open the Rulebooks page afterwards.
 - When you replace the PDF with another file of the same name, the Table notices at its next
   start, or when you open the Rulebooks page, and reads it again.
 - Which file is which book is kept in this PC's settings, so another PC chooses its own.

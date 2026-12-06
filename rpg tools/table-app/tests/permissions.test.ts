@@ -80,6 +80,9 @@ test("of the rulebooks only the pages of a chosen book are open: not the PDFs, n
   expect(await can("Grep", { pattern: "Task Roll", path: PAGES }, opts)).toMatchObject({ behavior: "allow" });
   expect(await can("Grep", { pattern: "Task Roll", path: RULES }, opts)).toMatchObject({ behavior: "deny" });
   expect(await can("Read", { file_path: PAGES + "\\p0067.txt" }, opts)).toMatchObject({ behavior: "allow" });
+  // A search without a folder is told that a rulebook's folder may be named too; without a book at hand none is spoken of.
+  expect(await can("Grep", { pattern: "Task Roll" }, opts)).toMatchObject({ behavior: "deny", message: expect.stringContaining("(or a rulebook's folder), and keep the pattern inside it.") });
+  expect(await makeCanUseTool({ ...A, readOnlyDirs: [] })("Grep", { pattern: "Task Roll" }, opts)).toMatchObject({ behavior: "deny", message: expect.not.stringContaining("rulebook") });
 });
 
 test("the app's own folder is off limits", () => {

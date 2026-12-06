@@ -103,11 +103,13 @@ stage by stage, each on its own branch and pull request, merged only on the owne
   split check, the type check, 1147 tests and the build passed, and one throwaway evening was played on the real
   skill folder (the opening and one round of a fight with a roll from the Table's dice). Not tried: one of the
   owner's own saved evenings resumed after the switch (a throwaway one was, before the switch), and a new Setup.
-- **Stage 6 of the overhaul (2026-12-06):** type check, 1175 tests and `npm run build` passed on branch
+- **Stage 6 of the overhaul (2026-12-06):** type check, 1189 tests and `npm run build` passed on branch
   `claude/stage-6-rulebooks`. Tried live on a throwaway work folder with copies of the owner's two Lemuria PDFs and
   the real Claude: the Rulebooks page refused the other edition and took the right one, and the GM answered a rules
   question the pack's summary leaves out from the book's pages, naming the pages (on the single skill, and again on
-  the core and pack). Not tried: the Rulebooks page on the owner's real Table (choosing the book is theirs to do),
+  the core and pack). After the review's fixes it was tried again in the browser on a throwaway folder (a refusal,
+  a choice, an answer that arrives while the page is closed, taking the book away), and the GM's searches were
+  checked on a throwaway git repository that ignores `Rules`, like the owner's. Not tried: the Rulebooks page on the owner's real Table (choosing the book is theirs to do),
   a book other than Lemuria's, and a new Setup with the PDF reader in it.
 - **Character voices (2026-11-29):** in a throwaway saga the GM marked its characters' lines and voice hints unasked;
   a German test scene was listened to as a file.

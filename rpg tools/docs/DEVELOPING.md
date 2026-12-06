@@ -205,17 +205,39 @@ says which PDF in `Rules` is which book; the choice is kept in this PC's `settin
 pack or a saga. The Table reads the PDF in the program itself (the `unpdf` package, which carries PDF.js; nothing is
 installed and nothing leaves the PC) and writes `Rules\.text\<game>\<book>\p0067.txt` (printed page 67) or
 `pdf-0001.txt` (a page without a printed number), each starting with a line that names the book and the page, and
-`copy.json`, the Table's stamp (the source file, its size and date, the book as the pack described it). A copy is
-written beside the old one and swapped in when whole. It is made anew when the PDF or the pack's description of the
-book changed (looked at when the Table starts and whenever the page is opened). A folder without the Table's stamp
-that holds anything is never emptied. Refused: a file outside `Rules`, a wrong number of pages, a scan (fewer than a
-third of the pages have text), a PDF that cannot be read. Choosing and taking away are refused while an evening is
-running.
+`copy.json`, the Table's stamp (the source file, its size and date, and the book's page count and page numbering as
+the pack gave them). It is made anew when the PDF, or the book's page count or page numbering in the pack, changed
+(looked at when the Table starts and whenever the page is opened; a change of only the title or edition does not
+make it anew). Refused: a file outside `Rules`, a wrong number of pages, a scan (fewer than a third of the pages
+have text), a PDF that cannot be read.
+
+How a copy is made and kept safe (all in `Rulebooks`, one thing at a time through one queue: reading a book,
+putting its pages in place, taking a book away):
+
+- The new pages are written to `<book>.new` beside the copy in use. The copy in use is then moved to `<book>.old`,
+  the new one moved into its place, and `<book>.old` removed. When the second move fails the old copy is moved back.
+  A folder another program holds for a moment (a virus scanner) is tried again a few times.
+- **Not under a running evening.** The page's messages are refused while an evening is played, and `blocked` in the
+  deps is asked again right before the pages change places (and before a book is taken away): reading takes
+  seconds, and an evening may have begun meanwhile. Its GM keeps the pages it was given.
+- **The choice is kept right before the pages change places**, and only when `save` says the settings file was
+  written. A choice that cannot be kept changes nothing and says so; when the pages then cannot be put in place,
+  the choice goes back to what it was.
+- **Only the Table's own folders are ever emptied:** one that carries the stamp, or holds nothing. The stamp is
+  removed last, so a removal that stops half way leaves a folder still known as the Table's. What a reading that
+  was cut off left behind (`.new`, `.old`) is cleared at the next reading and when the book is taken away.
+- **One look at a time** (`refresh`): a second caller gets the look that is under way. A file that cannot be the
+  book is not read again until it, or the pack's numbers for the book, change; choosing it always reads it. The
+  page is answered at once, with the books being read marked, and again when the reading is done.
+- A stamp that is not whole counts as no stamp: the copy is made again.
 
 **What the GM gets:** at the start of an evening the page folders of the books that are ready for that game, as
 read-only folders (`Table`, `books` in its deps; `Rulebooks.ready`), and one more numbered rule in the Table's
 notes that names each book and its folder and says how pages are named (`booksRule` in `server\round.ts`). With no
-book ready the notes are exactly what they were. **Never copy a page's text into the repository, a doc or chat.**
+book ready the notes are exactly what they were. A book that is chosen but not at hand (its file is gone or has
+changed) is said in one notice when the evening starts (`booksNotAtHand` in the Table's deps, `notAtHandNote`);
+nothing is waited for there. A search without a folder is refused with a sentence that names a rulebook's folder
+too when books are at hand (`searchNeedsFolder` in `server\permissions.ts`). **Never copy a page's text into the repository, a doc or chat.**
 
 **Each pack has a rules quiz** (`GMSkill\quizzes\<name>.md`): questions with answers checked against the rulebook,
 in our own words, with printed page numbers and a pass mark. It is not part of the pack: the GM is never handed it

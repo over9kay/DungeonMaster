@@ -48,6 +48,11 @@ test("a books.json must describe each book fully, and its page numbers must be p
   // Two pages with one printed number would be one text file written twice.
   expect(issue(books((b) => (b.pages = [{ file: 5, printed: 1 }, { file: 20, printed: 3 }])))).toBe("books.0.pages: gives two pages the printed number 3");
   expect(issue({ format: 1, books: [BOOK, BOOK] })).toBe("books.1.id: is the name of two books");
+  // A stretch without printed numbers in the middle (plates) is fine.
+  expect(issue(books((b) => (b.pages = [{ file: 3, printed: 1 }, { file: 13, printed: null }, { file: 17, printed: 11 }])))).toBeNull();
+  // The file names have four digits: a run may not count past page 9999.
+  expect(issue(books((b) => (b.pages = [{ file: 5, printed: 9990 }])))).toBe("books.0.pages: counts past page 9999");
+  expect(issue(books((b) => (b.pages = [{ file: 5, printed: 9964 }])))).toBeNull();
 });
 
 test("a pack whose books.json has a mistake is refused in one plain sentence, like any other mistake in a pack", () => {
@@ -113,10 +118,12 @@ test("the notes tell the GM of a rulebook only when one is at hand, as their las
   expect(rule).toContain("The rulebook is at hand as text, page by page: *Barbarians of Lemuria, Mythic+ Edition* in the folder `Rules\\.text\\bol\\core`.");
   expect(rule).toContain("`p0067.txt` is page 67");
   expect(rule).toContain("never open a PDF itself");
-  expect(rule).toContain("search that folder with Grep (`path` set to it)");
+  expect(rule).toContain("search that folder with Grep (`path` set to it): next to the folders rule 2 names, a search may name this one too.");
+  // The pack speaks of pages "in the PDF file": here the files carry the printed number already.
+  expect(rule).toContain("Use the skill's printed page numbers as they stand: nothing is added to them here.");
   const two = booksRule([book, { title: "Companion", edition: "First Edition", folder: "Rules\\.text\\bol\\companion" }]);
   expect(two).toContain("The rulebooks are at hand as text, page by page: *Barbarians of Lemuria, Mythic+ Edition* in the folder `Rules\\.text\\bol\\core`; *Companion, First Edition* in the folder `Rules\\.text\\bol\\companion`.");
-  expect(two).toContain("search a book's folder with Grep");
+  expect(two).toContain("search a book's folder with Grep (`path` set to it): next to the folders rule 2 names, a search may name these too.");
 });
 
 test("the Rulebooks page offers the likely PDFs first and finds any by a part of its name", () => {

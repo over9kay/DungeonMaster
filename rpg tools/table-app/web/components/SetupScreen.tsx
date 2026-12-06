@@ -10,7 +10,7 @@ import { campaignReason, firstCampaign, MAX_LANES, setupOffer, somethingToPutRig
 
 const NEW = "\u0000new";
 
-export function SetupScreen({ state, send, speech }: { state: UiState; send: (msg: ClientMsg) => boolean; speech: Speech }) {
+export function SetupScreen({ state, send, speech, online = true }: { state: UiState; send: (msg: ClientMsg) => boolean; speech: Speech; /** False while contact with the Table is lost. */ online?: boolean }) {
   const { campaigns } = state;
   const [accountsOpen, setAccountsOpen] = useState(false);
   const [rulebooksOpen, setRulebooksOpen] = useState(false);
@@ -169,7 +169,7 @@ export function SetupScreen({ state, send, speech }: { state: UiState; send: (ms
           )}
         </OptionsBar>
       </header>
-      {rulebooksOpen && <RulebooksPanel rulebooks={state.rulebooks} said={state.rulebooksSaid} send={send} onClose={() => setRulebooksOpen(false)} />}
+      {rulebooksOpen && <RulebooksPanel rulebooks={state.rulebooks} said={state.rulebooksSaid} online={online} send={send} onClose={() => setRulebooksOpen(false)} />}
       {accountsOpen && <AccountsPanel accounts={state.accounts} addons={state.addons} signIn={state.signIn} logNote={state.logNote} backups={state.backups} backupNote={state.backupNote} send={send} onClose={() => setAccountsOpen(false)} />}
     <main class="setup">
       <header class="setup-head">

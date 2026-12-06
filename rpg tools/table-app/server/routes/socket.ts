@@ -8,7 +8,7 @@ import type { ClaudeSignIn } from "../claudeSignIn.ts";
 import { copyLog } from "../logTail.ts";
 import { isLocalHost, isLocalOrigin } from "../origin.ts";
 import type { AppPaths, readConfigStatus } from "../paths.ts";
-import { answerRulebooks, type Rulebooks } from "../rulebooks.ts";
+import { EVENING_FIRST, answerRulebooks, type Rulebooks } from "../rulebooks.ts";
 import type { Table } from "../table.ts";
 import { damagedConfigNotice, type Welcome } from "../welcome.ts";
 
@@ -93,7 +93,7 @@ export function attachSockets(server: http.Server, deps: SocketDeps): void {
       if (msg.type === "getRulebooks" || msg.type === "chooseBook" || msg.type === "removeBook") {
         if (!rulebooks) return;
         // The Game Master of a running evening was told which pages it has: they stay as they are until it ends.
-        const blocked = welcome.active ? "Finish the welcome first." : table.playing ? "End the evening first, then change the rulebooks." : null;
+        const blocked = welcome.active ? "Finish the welcome first." : table.playing ? EVENING_FIRST : null;
         return void answerRulebooks(rulebooks, msg, blocked, (info, said) => {
           if (ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ type: "rulebooks", rulebooks: info, ...(said ? { said } : {}) } satisfies ServerMsg));
         }).catch((e) => console.error("rulebooks error:", e));

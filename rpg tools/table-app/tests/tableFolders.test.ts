@@ -30,12 +30,13 @@ class ForgetfulGm extends FakeGm {
   }
 }
 
-function makeTable(over: { gm?: new (opts: GmOptions) => FakeGm; flat?: boolean; books?: EveningBook[] } = {}) {
+function makeTable(over: { gm?: new (opts: GmOptions) => FakeGm; flat?: boolean; books?: EveningBook[]; notAtHand?: string[] } = {}) {
   const Gm = over.gm ?? FakeGm;
   return new Table({
     root: over.flat ? work : campaigns,
     ...(over.flat ? {} : { workFolder: work }),
     ...(over.books ? { books: (pack) => (pack.id === "bol" ? over.books! : []) } : {}),
+    ...(over.notAtHand ? { booksNotAtHand: (pack) => (pack.id === "bol" ? over.notAtHand! : []) } : {}),
     undoDir: path.join(work, "data", "undo-history"),
     deletedDir: path.join(work, "data", "deleted campaigns"),
     skillsDir: "C:\\skills",
@@ -116,6 +117,38 @@ test("without a chosen rulebook the GM reads nothing of the rulebooks folder, an
   await broken.handle(start());
   error.mockRestore();
   expect(gms[0].opts.readOnlyDirs).toEqual([]);
+});
+
+test("a resumed evening gets the chosen rulebooks like a new one, and none when none is chosen", async () => {
+  const dir = path.join(campaigns, SAGA);
+  savedEvening(dir, { campaignPath: path.join("Campaigns", SAGA) });
+  const pages = path.join(rules, ".text", "bol", "core");
+  await makeTable({ books: [{ title: "Barbarians of Lemuria", edition: "Mythic+ Edition", dir: pages }] }).handle(start({ resume: true, heroes: [] }));
+  expect(gms[0].opts.sessionId).toBe("sess-old");
+  expect(gms[0].opts.readOnlyDirs).toEqual([pages]);
+  expect(gms[0].opts.tableNote).toContain("15. The rulebook is at hand as text, page by page: *Barbarians of Lemuria, Mythic+ Edition*");
+  await makeTable().handle(start({ resume: true, heroes: [] }));
+  expect(gms[1].opts.sessionId).toBe("sess-old");
+  expect(gms[1].opts.readOnlyDirs).toEqual([]);
+  expect(gms[1].opts.tableNote).not.toMatch(/rulebook/i);
+});
+
+test("a chosen rulebook that is not at hand is said once when the evening starts, and the evening starts without it", async () => {
+  const notices = () => sent.flatMap((m) => (m.type === "notice" && m.item.kind === "notice" ? [m.item] : []));
+  await makeTable({ books: [], notAtHand: ["Barbarians of Lemuria"] }).handle(start());
+  expect(gms[0].opts.readOnlyDirs).toEqual([]);
+  expect(gms[0].opts.tableNote).not.toMatch(/rulebook/i);
+  expect(notices()).toEqual([
+    expect.objectContaining({
+      level: "info",
+      text: 'The rulebook "Barbarians of Lemuria" is not at hand this evening (its file has changed or is gone), so the Game Master rules from its own summary. Look at Rulebooks on the start page after the evening.',
+    }),
+  ]);
+  // With every chosen book at hand, and with none chosen, nothing is said.
+  sent = [];
+  await makeTable({ books: [], notAtHand: [] }).handle(start());
+  await makeTable().handle(start());
+  expect(notices()).toEqual([]);
 });
 
 test("without a folder of their own the sagas are where they always were, and the note names the saga's folder alone", async () => {

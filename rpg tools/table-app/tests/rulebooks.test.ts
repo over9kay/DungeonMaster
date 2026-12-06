@@ -3,9 +3,9 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { beforeEach, expect, test, vi } from "vitest";
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import type { OpenPdf } from "../server/pdfText.ts";
-import { Rulebooks, STAMP_FILE, TEXT_FOLDER, answerRulebooks, listPdfs, sourceFile, type Outcome } from "../server/rulebooks.ts";
+import { EVENING_FIRST, Rulebooks, STAMP_FILE, TEXT_FOLDER, answerRulebooks, listPdfs, notAtHandNote, sourceFile, type Outcome } from "../server/rulebooks.ts";
 import { loadPack, type Pack } from "../server/systems/registry.ts";
 import type { ChosenBooks } from "../shared/books.ts";
 import type { RulebooksInfo } from "../shared/protocol.ts";
@@ -23,6 +23,10 @@ let rules: string;
 let systemsDir: string;
 let chosen: ChosenBooks;
 let opened: string[];
+/** False: the settings file cannot be written. */
+let canSave: boolean;
+/** True: an evening is being played. */
+let playing: boolean;
 
 function pack(): Pack {
   const state = loadPack(path.join(systemsDir, "tales"));
@@ -42,7 +46,12 @@ function books(over: { openPdf?: (file: string) => Promise<OpenPdf>; rulesDir?: 
     expected: () => path.join(work, "Rules"),
     systemsDir,
     chosen: () => chosen,
-    save: (next) => (chosen = next),
+    save: (next) => {
+      if (canSave) chosen = next;
+      return canSave;
+    },
+    blocked: () => (playing ? EVENING_FIRST : null),
+    retryMs: 1,
     now: () => new Date("2026-12-06T10:00:00Z"),
     ...(over.openPdf ? { openPdf: over.openPdf } : {}),
   });
@@ -63,6 +72,12 @@ beforeEach(() => {
   fs.writeFileSync(path.join(systemsDir, "tales", "books.json"), JSON.stringify(BOOKS));
   chosen = {};
   opened = [];
+  canSave = true;
+  playing = false;
+});
+
+afterEach(() => {
+  vi.restoreAllMocks();
 });
 
 test("the Lemuria pack names its rulebook, with the page where the printed numbers begin", () => {
@@ -162,12 +177,12 @@ test("without a rulebooks folder nothing can be chosen, and the page says where 
 test("a book taken away is no longer the Game Master's: its pages are removed, the PDF stays", async () => {
   const table = books();
   await table.choose("tales", "core", "Tales\\Loop Road 2e.pdf");
-  expect(table.remove("tales", "core")).toEqual({ ok: true, text: 'The Game Master no longer has "Tales of the Loop Road" at hand. Your PDF was not touched.' });
+  expect(await table.remove("tales", "core")).toEqual({ ok: true, text: 'The Game Master no longer has "Tales of the Loop Road" at hand. Your PDF was not touched.' });
   expect(chosen).toEqual({});
   expect(fs.existsSync(dirOf())).toBe(false);
   expect(fs.existsSync(path.join(rules, "Tales", "Loop Road 2e.pdf"))).toBe(true);
   expect(table.ready(pack())).toEqual([]);
-  expect(table.remove("tales", "nope")).toMatchObject({ ok: false });
+  expect(await table.remove("tales", "nope")).toMatchObject({ ok: false });
 });
 
 test("a changed PDF or a changed description in the pack makes the copy stale: it is not handed over, and is made again", async () => {
@@ -232,7 +247,7 @@ test("a folder the Table did not make is never cleared to make room for a copy",
   expect(chosen).toEqual({});
   // Taking the book away leaves that folder alone as well.
   chosen = { tales: { core: "Tales\\Loop Road 2e.pdf" } };
-  table.remove("tales", "core");
+  expect(await table.remove("tales", "core")).toEqual({ ok: true, text: 'The Game Master no longer has "Tales of the Loop Road" at hand. Your PDF was not touched.' });
   expect(fs.existsSync(path.join(dirOf(), "my own notes.txt"))).toBe(true);
 });
 
@@ -268,7 +283,8 @@ test("the page is told at once that a book is being read, and then how it went; 
 
   // While an evening is played the Game Master's pages stay as they are.
   answers.length = 0;
-  const blocked = "End the evening first, then change the rulebooks.";
+  const blocked = EVENING_FIRST;
+  expect(blocked).toBe("End the evening first, then change the rulebooks.");
   await answerRulebooks(table, { type: "removeBook", system: "tales", book: "core" }, blocked, answer);
   await answerRulebooks(table, { type: "chooseBook", system: "tales", book: "core", file: "Tales\\Loop Road 2e.pdf" }, blocked, answer);
   expect(answers.map((a) => a.said)).toEqual([{ ok: false, text: blocked }, { ok: false, text: blocked }]);
@@ -279,10 +295,267 @@ test("the page is told at once that a book is being read, and then how it went; 
   answers.length = 0;
   await answerRulebooks(table, { type: "getRulebooks" }, blocked, answer);
   expect(answers[0].info.books[0].ready).toBe(false);
+  // Looking with no evening on: the page is answered at once, with the book marked as being read, and again when it is read.
   await answerRulebooks(table, { type: "getRulebooks" }, null, answer);
-  expect(answers[1].info.books[0].ready).toBe(true);
+  expect(answers).toHaveLength(3);
+  expect(answers[1].info.books[0]).toMatchObject({ ready: false, working: true });
+  expect(answers[1].info.books[0].problem).toBeUndefined();
+  expect(answers[2].info.books[0]).toMatchObject({ ready: true });
+  expect(answers[2].info.books[0].working).toBeUndefined();
+  // With nothing to read there is one answer.
+  answers.length = 0;
+  await answerRulebooks(table, { type: "getRulebooks" }, null, answer);
+  expect(answers).toHaveLength(1);
 
   answers.length = 0;
   await answerRulebooks(table, { type: "removeBook", system: "tales", book: "core" }, null, answer);
   expect(answers).toEqual([{ info: expect.objectContaining({ books: [expect.objectContaining({ file: null, ready: false })] }), said: expect.objectContaining({ ok: true }) }]);
+});
+
+/** Four pages of text, each long enough to count, that name where they come from. */
+const four = (from: string) => ["cover", "one", "two", "three"].map((page) => `${from} ${page}, and long enough to count as a page of text`);
+const PDF = "Tales\\Loop Road 2e.pdf";
+const touch = (year: number) => fs.utimesSync(path.join(rules, PDF), new Date(`${year}-01-01T00:00:00Z`), new Date(`${year}-01-01T00:00:00Z`));
+const fails = (code: string) => Object.assign(new Error(`a test's ${code}`), { code });
+
+test("a book taken away while it is still being read does not come back", async () => {
+  const table = books();
+  const reading = table.choose("tales", "core", PDF);
+  const gone = table.remove("tales", "core");
+  expect(await reading).toMatchObject({ ok: true });
+  expect(await gone).toMatchObject({ ok: true });
+  expect(chosen).toEqual({});
+  expect(fs.existsSync(dirOf())).toBe(false);
+  expect(table.info().books[0]).toMatchObject({ file: null, ready: false });
+  expect(table.info().books[0].working).toBeUndefined();
+});
+
+test("looking twice at once reads a changed book once", async () => {
+  const table = books({ openPdf: pagesOf(four("first")) });
+  await table.choose("tales", "core", PDF);
+  opened = [];
+  touch(2027);
+  const [one, two] = [table.refresh(), table.refresh()];
+  expect(two).toBe(one);
+  expect(table.info().books[0]).toMatchObject({ working: true });
+  expect(await one).toBe(true);
+  expect(opened).toEqual(["Loop Road 2e.pdf"]);
+  expect(table.ready(pack())).toHaveLength(1);
+  // Nothing has changed since: nothing is read.
+  expect(await table.refresh()).toBe(false);
+  expect(opened).toHaveLength(1);
+});
+
+test("a file that cannot be the book is not read again until it or the pack's description changes; choosing it always reads it", async () => {
+  await books().choose("tales", "core", PDF);
+  // Another printing under the same name: three pages.
+  const table = books({ openPdf: pagesOf(four("other").slice(1)) });
+  touch(2027);
+  await table.refresh();
+  expect(opened).toHaveLength(1);
+  expect(table.info().books[0]).toMatchObject({ ready: false, problem: expect.stringContaining("has 3 pages") });
+  await table.refresh();
+  await table.refresh();
+  expect(opened).toHaveLength(1);
+  expect(table.info().books[0]).toMatchObject({ ready: false, problem: expect.stringContaining("has 3 pages") });
+  // The file changed again: it is read again.
+  touch(2028);
+  await table.refresh();
+  expect(opened).toHaveLength(2);
+  // The pack describes the book anew (a Table update): read again.
+  fs.writeFileSync(path.join(systemsDir, "tales", "books.json"), JSON.stringify({ ...BOOKS, books: [{ ...BOOKS.books[0], pages: [{ file: 3, printed: 1 }] }] }));
+  await table.refresh();
+  expect(opened).toHaveLength(3);
+  await table.refresh();
+  expect(opened).toHaveLength(3);
+  expect(await table.choose("tales", "core", PDF)).toMatchObject({ ok: false, text: expect.stringContaining("has 3 pages") });
+  expect(opened).toHaveLength(4);
+});
+
+test("an evening that begins while a book is being read keeps the pages its Game Master was given", async () => {
+  await books({ openPdf: pagesOf(four("first")) }).choose("tales", "core", PDF);
+  fs.writeFileSync(path.join(rules, "second.pdf"), "x");
+  /** A reader during whose reading the evening begins. */
+  const slow = async (file: string): Promise<OpenPdf> => {
+    const pdf = await pagesOf(four("second"))(file);
+    return { ...pdf, text: async (n) => ((playing = true), pdf.text(n)) };
+  };
+  const table = books({ openPdf: slow });
+  expect(await table.choose("tales", "core", "second.pdf")).toEqual({ ok: false, text: EVENING_FIRST });
+  expect(chosen).toEqual({ tales: { core: PDF } });
+  expect(text("p0001.txt")).toContain("first one");
+  expect(fs.readdirSync(path.dirname(dirOf()))).toEqual(["core"]);
+  expect(table.ready(pack())).toHaveLength(1);
+  // Taking a book away waits its turn too, and looks again when its turn has come.
+  expect(await table.remove("tales", "core")).toEqual({ ok: false, text: EVENING_FIRST });
+  expect(table.ready(pack())).toHaveLength(1);
+
+  // The same for a changed file that is read again by itself. It is nothing wrong with the file, so it is read again after the evening.
+  playing = false;
+  touch(2027);
+  opened = [];
+  expect(await table.refresh()).toBe(true);
+  expect(text("p0001.txt")).toContain("first one");
+  expect(table.info().books[0]).toMatchObject({ ready: false, problem: "The file has changed since the Table read it. Choose it again." });
+  expect(table.notAtHand(pack())).toEqual(["Tales of the Loop Road"]);
+  // During the evening nothing is read at all.
+  expect(await table.refresh()).toBe(false);
+  expect(opened).toHaveLength(1);
+  playing = false;
+  const after = books({ openPdf: pagesOf(four("second")) });
+  expect(await after.refresh()).toBe(true);
+  expect(text("p0001.txt")).toContain("second one");
+  expect(after.notAtHand(pack())).toEqual([]);
+});
+
+test("a folder another program holds for a moment is tried again, and the pages change places whole", async () => {
+  await books({ openPdf: pagesOf(four("first")) }).choose("tales", "core", PDF);
+  touch(2027);
+  const real = fs.renameSync;
+  let refused = 0;
+  vi.spyOn(fs, "renameSync").mockImplementation((from, to) => {
+    if (refused++ < 2) throw fails("EPERM");
+    return real(from, to);
+  });
+  const table = books({ openPdf: pagesOf(four("second")) });
+  expect(await table.refresh()).toBe(true);
+  expect(refused).toBeGreaterThan(2);
+  expect(text("p0001.txt")).toContain("second one");
+  expect(fs.readdirSync(path.dirname(dirOf()))).toEqual(["core"]);
+  expect(table.ready(pack())).toHaveLength(1);
+});
+
+test("when the new pages cannot be put in place the old ones are put back, and a choice is not kept", async () => {
+  await books({ openPdf: pagesOf(four("first")) }).choose("tales", "core", PDF);
+  fs.writeFileSync(path.join(rules, "second.pdf"), "x");
+  const real = fs.renameSync;
+  // The new folder cannot be moved; everything else can.
+  vi.spyOn(fs, "renameSync").mockImplementation((from, to) => {
+    if (String(from).endsWith(".new")) throw fails("EIO");
+    return real(from, to);
+  });
+  const errors = vi.spyOn(console, "error").mockImplementation(() => {});
+  const table = books({ openPdf: pagesOf(four("second")) });
+  expect(await table.choose("tales", "core", "second.pdf")).toEqual({ ok: false, text: '"second.pdf" could not be turned into text. The Table\'s log says why.' });
+  expect(errors).toHaveBeenCalled();
+  expect(chosen).toEqual({ tales: { core: PDF } });
+  expect(text("p0001.txt")).toContain("first one");
+  expect(fs.readdirSync(path.dirname(dirOf()))).toEqual(["core"]);
+  expect(table.ready(pack())).toHaveLength(1);
+
+  // The same when a changed file is read again by itself: the page says so, and the next look tries again.
+  touch(2027);
+  await table.refresh();
+  expect(table.info().books[0]).toMatchObject({ ready: false, problem: "The Table could not read this file again. Choose it again." });
+  expect(text("p0001.txt")).toContain("first one");
+  vi.restoreAllMocks();
+  expect(await table.refresh()).toBe(true);
+  expect(text("p0001.txt")).toContain("second one");
+  expect(table.info().books[0]).toMatchObject({ ready: true });
+  expect(table.info().books[0].problem).toBeUndefined();
+});
+
+test("what a swap that was cut off left behind is cleared at the next reading", async () => {
+  await books({ openPdf: pagesOf(four("first")) }).choose("tales", "core", PDF);
+  // The Table was closed between the two moves: the copy lies aside, and nothing is in its place.
+  fs.renameSync(dirOf(), `${dirOf()}.old`);
+  const table = books({ openPdf: pagesOf(four("second")) });
+  expect(table.ready(pack())).toEqual([]);
+  expect(await table.refresh()).toBe(true);
+  expect(fs.readdirSync(path.dirname(dirOf()))).toEqual(["core"]);
+  expect(text("p0001.txt")).toContain("second one");
+});
+
+test("a removal that stops half way leaves a folder the Table still knows as its own", async () => {
+  const table = books();
+  await table.choose("tales", "core", PDF);
+  const real = fs.rmSync;
+  vi.spyOn(fs, "rmSync").mockImplementation((target, options) => {
+    if (String(target).endsWith("p0002.txt")) throw fails("EBUSY");
+    return real(target, options);
+  });
+  const errors = vi.spyOn(console, "error").mockImplementation(() => {});
+  // The book is taken away all the same, and the owner is told which folder is left.
+  expect(await table.remove("tales", "core")).toEqual({
+    ok: true,
+    text: `The Game Master no longer has "Tales of the Loop Road" at hand. Your PDF was not touched. The Table could not remove all of its text, though: you can delete the folder ${dirOf()} yourself.`,
+  });
+  expect(errors).toHaveBeenCalled();
+  expect(chosen).toEqual({});
+  expect(table.ready(pack())).toEqual([]);
+  // The stamp goes last, so what is left is still the Table's own and makes way for the next copy.
+  expect(fs.readdirSync(dirOf())).toEqual(expect.arrayContaining([STAMP_FILE, "p0002.txt"]));
+  vi.restoreAllMocks();
+  expect(await table.choose("tales", "core", PDF)).toMatchObject({ ok: true });
+  expect(fs.readdirSync(dirOf()).sort()).toEqual([STAMP_FILE, "p0001.txt", "p0002.txt", "p0003.txt", "pdf-0001.txt"]);
+});
+
+test("taking a book away also removes what a reading left beside it, and a folder in the way is named as it is", async () => {
+  const table = books();
+  await table.choose("tales", "core", PDF);
+  for (const left of [`${dirOf()}.new`, `${dirOf()}.old`]) {
+    fs.mkdirSync(left);
+    fs.writeFileSync(path.join(left, STAMP_FILE), "{}");
+    fs.writeFileSync(path.join(left, "p0009.txt"), "left over");
+  }
+  expect(await table.remove("tales", "core")).toMatchObject({ ok: true });
+  expect(fs.readdirSync(path.dirname(dirOf()))).toEqual([]);
+
+  // A folder the Table did not make where the new pages would be written: it is that folder the sentence names.
+  fs.mkdirSync(`${dirOf()}.new`);
+  fs.writeFileSync(path.join(`${dirOf()}.new`, "my own notes.txt"), "mine");
+  expect(await table.choose("tales", "core", PDF)).toEqual({ ok: false, text: `The folder ${dirOf()}.new is in the way: the Table did not make it. Move it away and choose the book again.` });
+  expect(fs.readFileSync(path.join(`${dirOf()}.new`, "my own notes.txt"), "utf8")).toBe("mine");
+  expect(chosen).toEqual({});
+});
+
+test("a stamp that is not whole makes the copy stale, not the page hang", async () => {
+  const table = books();
+  await table.choose("tales", "core", PDF);
+  for (const stamp of ['{ "format": 1 }', '{ "format": 1, "source": 7, "size": "x" }', "null", "[1]"]) {
+    fs.writeFileSync(path.join(dirOf(), STAMP_FILE), stamp);
+    expect(table.info().books[0], stamp).toMatchObject({ ready: false, file: PDF });
+    expect(table.ready(pack()), stamp).toEqual([]);
+    expect(await table.refresh(), stamp).toBe(true);
+    expect(table.ready(pack()), stamp).toHaveLength(1);
+  }
+});
+
+test("a choice that cannot be kept in the settings changes nothing, and says so", async () => {
+  const table = books();
+  canSave = false;
+  const notKept = "The Table could not keep this choice, because its settings file could not be written. Nothing was changed. The Table's log says why.";
+  expect(await table.choose("tales", "core", PDF)).toEqual({ ok: false, text: notKept });
+  expect(chosen).toEqual({});
+  expect(fs.existsSync(dirOf())).toBe(false);
+  expect(fs.existsSync(`${dirOf()}.new`)).toBe(false);
+  expect(table.info().books[0]).toMatchObject({ file: null, ready: false });
+
+  canSave = true;
+  expect(await table.choose("tales", "core", PDF)).toMatchObject({ ok: true });
+  canSave = false;
+  expect(await table.remove("tales", "core")).toEqual({ ok: false, text: notKept });
+  expect(chosen).toEqual({ tales: { core: PDF } });
+  expect(table.ready(pack())).toHaveLength(1);
+});
+
+test("the evening is told which chosen books are not at hand", async () => {
+  const table = books();
+  expect(table.notAtHand(pack())).toEqual([]);
+  await table.choose("tales", "core", PDF);
+  expect(table.notAtHand(pack())).toEqual([]);
+  touch(2027);
+  expect(table.notAtHand(pack())).toEqual(["Tales of the Loop Road"]);
+  fs.rmSync(path.join(rules, PDF));
+  expect(table.notAtHand(pack())).toEqual(["Tales of the Loop Road"]);
+  // The rulebooks folder itself is gone.
+  expect(books({ rulesDir: () => null }).notAtHand(pack())).toEqual(["Tales of the Loop Road"]);
+
+  expect(notAtHandNote([])).toBeNull();
+  expect(notAtHandNote(["Tales of the Loop Road"])).toBe(
+    'The rulebook "Tales of the Loop Road" is not at hand this evening (its file has changed or is gone), so the Game Master rules from its own summary. Look at Rulebooks on the start page after the evening.',
+  );
+  expect(notAtHandNote(["One", "Two"])).toBe(
+    'The rulebooks "One" and "Two" are not at hand this evening (their files have changed or are gone), so the Game Master rules from its own summary. Look at Rulebooks on the start page after the evening.',
+  );
 });

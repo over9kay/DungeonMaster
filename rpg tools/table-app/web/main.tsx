@@ -58,7 +58,7 @@ function App() {
         </div>
       )}
       {/* A new PC (or a campaigns folder that cannot be found) gets the welcome before the start page. */}
-      {state.screen === "setup" && (state.welcome ? <WelcomeScreen state={state} send={send} /> : <SetupScreen state={state} send={send} speech={speech} />)}
+      {state.screen === "setup" && (state.welcome ? <WelcomeScreen state={state} send={send} /> : <SetupScreen state={state} send={send} speech={speech} online={online} />)}
       {state.screen === "table" && <TableScreen state={state} setState={setState} send={send} speech={speech} ambience={ambience} />}
       {state.screen === "table" && state.openSheet !== null && <SheetModal state={state} setState={setState} />}
     </>

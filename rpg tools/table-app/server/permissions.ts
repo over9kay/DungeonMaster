@@ -21,7 +21,7 @@ const WRITE_TOOLS = new Set(["Write", "Edit"]);
 const DENIED = "Not available at the table.";
 /** The refusal that says how to search. With the Table's own instructions there is no skill, so none is named. */
 const searchNeedsFolder = (access: GmAccess) =>
-  `Not available at the table. Search inside one folder: pass \`path\` set to the campaign folder${access.noSkills ? "" : " (or the skill's folder)"}, and keep the pattern inside it.`;
+  `Not available at the table. Search inside one folder: pass \`path\` set to the campaign folder${access.noSkills ? "" : " (or the skill's folder)"}${access.readOnlyDirs?.length ? " (or a rulebook's folder)" : ""}, and keep the pattern inside it.`;
 
 const win = path.win32;
 
@@ -39,7 +39,7 @@ export interface GmAccess {
   skillsDir: string;
   /** True when the GM's instructions are handed to it by the Table: then no skill may be loaded. */
   noSkills?: boolean;
-  /** More folders the GM may read and never write: the rulebooks. */
+  /** More folders the GM may read and never write: the page folders of the rulebooks at hand, and nothing else (a refused search names them as rulebooks). */
   readOnlyDirs?: string[];
   /** Folders the GM may never touch even when they lie inside the campaign (the Table's program and data, the backups). */
   privateDirs?: string[];

@@ -41,7 +41,7 @@ export interface GmOptions {
   /** The folder of the campaign being played (a full path): the only place the GM may write. Absent: `projectRoot` is closed entirely. */
   campaignDir?: string;
   skillsDir: string;
-  /** Folders the GM may read and never write: the rulebooks. */
+  /** Folders the GM may read and never write: the page folders of the rulebooks at hand, and nothing else. */
   readOnlyDirs?: string[];
   /** Folders the GM may never touch even inside the campaign (the Table's program and data folders). */
   privateDirs?: string[];

@@ -32,17 +32,18 @@ export interface Settings {
   books: ChosenBooks;
 }
 
-/** Changes one or more settings in settings.json and leaves the rest of the file as it is. */
-export function saveSettings(change: Partial<Settings>, file: string): void {
+/** Changes one or more settings in settings.json and leaves the rest of the file as it is. False when nothing was written. */
+export function saveSettings(change: Partial<Settings>, file: string): boolean {
   let saved: boolean;
   try {
     saved = mergeJsonObject(file, change);
   } catch (e) {
     console.error("Could not save settings:", e);
-    return;
+    return false;
   }
   // A file someone edited by hand and left with a typo: never overwrite it and lose their settings.
   if (!saved) console.error(`Settings were not saved: ${file} could not be read. Fix or delete it.`);
+  return saved;
 }
 
 export function loadSettings(file: string): Settings {

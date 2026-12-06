@@ -53,6 +53,8 @@ In short:
   It is no longer given the `Rules` folder itself. With no book chosen the notes are what they were.
 - **Refused, each with a plain sentence:** another printing (wrong number of pages), a scan, an unreadable PDF, a
   file outside `Rules`, and any change while an evening is running.
+- **A chosen book that is not at hand** when an evening starts (its PDF was moved or replaced) is said in one
+  notice, and the GM rules from the pack's summary that evening.
 - **The licences** of `unpdf` and of what it carries are written into `THIRD-PARTY-NOTICES.txt` when a Setup is
   built (`scripts\notices.mjs`), and a Setup without `unpdf` is refused (`scripts\distCheck.mjs`).
 
@@ -71,6 +73,31 @@ Copy the folder again once this stage is merged (the pack then has `books.json` 
   asked, out of character, a rules question that the pack's summary leaves out: the GM searched the book's folder,
   opened two page files and answered in its own words with the printed pages, which match the book. Done twice:
   on the single skill before the switch, and on the core and pack after it.
+
+### What the stage-6 review changed
+
+Four reviewers read the stage, each checked by a skeptic: 32 findings, 27 confirmed, all small. All 27 are fixed,
+each behaviour fix with a test. The ones worth knowing:
+
+- **Nothing changes under a running evening.** A choice begun just before an evening started used to finish during
+  it and swap the pages under the GM. The rulebooks now ask again right before the pages change places.
+- **The swap is safe.** The old copy is moved aside, not deleted first, and moved back when the new one cannot be
+  put in place; a folder held for a moment is tried again; what a cut-off reading left behind is cleared.
+- **Taking a book away waits its turn**, so a book taken away while it is still being read does not come back.
+- **A choice that cannot be saved is not made** (it used to say "is now ..." and be forgotten at the next start).
+- **Looking twice reads once**, and a file that cannot be the book is not read again at every opening of the page.
+- **The GM's notes** say that the skill's printed page numbers are used as they stand (the Lemuria pack says "add 2
+  in the PDF file", which is not true of the page files), and that a book's folder may be named in a search.
+- **The page:** an answer that arrived while the page was closed is shown on reopening; an earlier refusal goes
+  away when something new is asked for; the page asks again when contact with the Table is back; long file names
+  wrap.
+- **Not changed, on purpose:** the pack's own "add 2" sentence (the pack is the owner's to change); keeping Tab
+  inside the dialogs (one change for all three dialogs, not a rulebooks one); the three older "black window"
+  sentences in `table.ts` and `goBack.ts`.
+
+Also checked after the review, because the first live run was on a folder that is no git repository: the GM's
+Grep and Glob find the page files when the working folder is a git repository whose `.gitignore` has `/Rules/`,
+as the owner's has (a throwaway repository, the real Claude, the search results read from the GM's own log).
 
 ## Stage 1: what changed
 
@@ -274,8 +301,6 @@ may read), so it listed no sagas any more, and its backups were empty.
 - **Backups are about 190 MB each now** (was about 95), because the project's history holds the sagas' pictures.
 - **Claude's 30 days** were left alone; the recap is the way out. Lengthening them would mean changing the owner's
   own Claude settings.
-- The rulebooks are readable by the GM as a whole folder for now. Narrowing that to the books of the game being
-  played, and telling the GM about them, comes with stages 1 and 6.
 - Heredocs in the Bash tool halve backslashes. Write Windows paths in tests with the Edit tool.
 
 ## Still open from before the overhaul

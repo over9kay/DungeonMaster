@@ -67,6 +67,8 @@ export const booksSchema = z
       for (let page = 1; page <= book.filePages; page++) {
         const printed = printedPage(book, page);
         if (printed === null) continue;
+        // The file names have four digits, and the Game Master is told so.
+        if (printed > 9999) return at("pages", "counts past page 9999");
         if (seen.has(printed)) return at("pages", `gives two pages the printed number ${printed}`);
         seen.add(printed);
       }

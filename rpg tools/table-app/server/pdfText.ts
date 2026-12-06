@@ -15,7 +15,8 @@ export interface OpenPdf {
 export async function openPdf(file: string): Promise<OpenPdf> {
   // Loaded when first needed: most evenings never open a PDF.
   const { getDocumentProxy } = await import("unpdf");
-  const pdf = await getDocumentProxy(new Uint8Array(fs.readFileSync(file)));
+  // The file as it was read: unpdf looks at these bytes where they are, so the book is in memory once.
+  const pdf = await getDocumentProxy(fs.readFileSync(file));
   return {
     pages: pdf.numPages,
     text: async (n) => {
