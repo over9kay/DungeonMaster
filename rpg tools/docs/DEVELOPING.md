@@ -141,7 +141,7 @@ looks in `GMSkill` first and uses `gm-skill` only where `GMSkill` does not exist
 
 - `system.json`, for the Table: the game's name, its version, what it calls things (`words`: a campaign is a
   "saga", a character a "hero"), which of its files the GM is handed at the start (`prose.start`, `rules.md`
-  first), how its character sheets are read (`sheet`, below) and what its dice are (`dice`, below). Its `format` is 3 since dice came from the pack;
+  first), how its character sheets are read (`sheet`, below), what its dice are (`dice`, below) and what its fights are (`scene`, below). Its `format` is 4 since fights came from the pack;
   a pack of an older format is refused as made for an older Table. It is read strictly (`shared\system.ts`): an entry the Table does not know refuses the whole pack, so a
   pack made for a later Table is never half understood.
 - The `.md` files, for the GM: the rules in the pack author's own words. `table.md` is different: it holds the
@@ -353,8 +353,58 @@ such a roll is undone, the roll waits in its box again.
 **Not built yet for dice:** a follow-up on a roll that has already gone to the GM with a round (Fate's order of
 play: the GM names the opposition, then the players invoke; owed before the Fate pack, stage 4), a follow-up on
 plain dice other than adding a number (a reroll of a `sum`), a follow-up
-the Game Master makes, free invokes counted on a scene's tags (they come with scenes, stage 2c), dice of several
+the Game Master makes, free invokes paid from a tag's count (the counts are there since scenes came from the pack; the paying is not), dice of several
 sizes in one roll, and a pool whose hit number the player sets.
+
+**Scenes from the pack** (`scene` in `system.json`, format 4; `shared\scene.ts` has the schema, the types and the
+small helpers both sides use; `server\fightBoard.ts` keeps the board, `server\tools\fightTools.ts` builds the GM's
+three tools from the pack, `web\fight.ts` and `web\components\FightPanel.tsx` draw it). A fight is a scene of the
+game: who is in it, what is counted on them, who acts when, and what lies on the scene. A pack without `scene`
+has no fight overview and the GM gets no fight tools. The parts:
+
+- `words`: the panel's title (`"Fight"`), and one opponent in one small word and in the plural (`"foe"`,
+  `"foes"`). The plural names the list in the GM's tools (`foes`, `add_foes`, `remove_foes`), the single word names
+  one entry of an update (`foe`).
+- `tracks`: what can be counted on an opponent. Each has an `id`, a `name`, a `kind` (`count` for a group counted
+  by heads, `pool` for a number that goes down, `boxes` for boxes that fill up), a `max`, and `changes`: the words
+  the GM uses to change it (`{ "arg": "damage", "by": -1 }`), each with what the GM reads about it (`says`).
+- `kinds`: the kinds of opponents, each with the tracks it has (none is allowed: a thing that is only there).
+- `order`: `{ "kind": "list" }` (a list of names, the turn goes down it) or
+  `{ "kind": "score", "name": "Tempo", "drop": 10, "max": 40 }`: everyone has a score that can change at any
+  moment, the highest who has not acted goes next, "next pass" takes `drop` off everyone, "new round" sets everyone
+  to zero and waits for new scores, and one name can be marked to go first. Those at zero stay listed.
+- `tags`: kinds of short texts that lie on someone or something. Each kind says how long a text may be (`length`,
+  at most 60), how many one owner may have (`per`), who can own one (`owners`: `fighter`, `zone`, `scene`), the
+  GM's words for putting one on and taking it off (`on`, `off`, `text`, `start`), the ones offered in the player's
+  list (`offered`), whether the players' boxes show it (`onBox`), whether it carries a count (`counts`) and
+  whether the GM may hide one from the players (`hide`). Tags on heroes and companions, on zones and on the scene
+  belong to the scene, not the fight: they stay when a fight ends, until the GM clears them (`gm.clear`).
+- `counters`: numbers of the scene (`{ "id": "alarm", "name": "Alarm", "max": 6 }`). One marked `gmKept` is shown
+  to the players only when the GM reveals it.
+- `zones: true`: each participant can stand in a named zone, shown beside the name. `sides: true`: an opponent
+  entry can be an ally or belong to a player (`side`, `owner`).
+- `gm`: the words the GM reads on the three tools (`start`, `update`, `end`) and on a few of their entries.
+  The tools' names stay `start_fight`, `update_fight` and `end_fight` in every game.
+
+The schema refuses a pack whose tool words would collide ("the tool word X is used twice"), a kind with a track
+that is not listed, a track no kind uses, and zone tags without zones.
+
+What the players see goes through one door, `forPlayers` in `fightBoard.ts`: hidden tags and GM-kept counters that
+are not revealed are taken out there, for the first picture of an evening and for every change after it. A click
+on something hidden changes nothing.
+
+`fight.json` in the saga's folder has `"format": 2`. A file from before (Lemuria's, with `foes` and
+`heroConditions`) is read as it is and written in the new form at the next change. **This goes one way:** a build
+from before stage 2c does not read the new file (it sets it aside as broken and starts without a fight).
+
+Lemuria's scene is held to a record made with the code before this stage
+(`tests\fixtures\lemuria-fight.golden.json`, 70 steps of a fight, the three tools as the GM sees them, the panel
+as drawn; `tests\lemuriaFightGolden.test.ts`). `tests\lemuriaFight.ts` lets the older fight tests speak the old
+shapes. The made-up game (`tests\fixtures\packs\tales`) uses every part (`tests\talesScene.test.ts`).
+
+**Not built yet for scenes:** paying a follow-up roll from a tag's count (Fate's free invokes; owed before the
+Fate pack, stage 4), a track of a hero shown in the panel (heroes' numbers stay on their sheets and boxes), and
+moving between zones by a click (the GM sets zones).
 
 **Not built yet (noted for the packs that need them):** a number that overflows into another track, a character's
 own shift of a penalty, a split rule per list, ratings with a note of their own (a skill's specialisation), labels
