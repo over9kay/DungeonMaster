@@ -84,7 +84,7 @@ Master is never handed this file, and it is not copied into the Setup.
     tests**. (`opposition.md`)
 11. Force 6 - 3 = **3**. **Physical**, because the 5 hits kept are more than her Magic 4.
     **Logic + Willpower**; a shaman **Charisma + Willpower**. **No** wound modifier. (`magic.md`, "Drain")
-12. After **every Attack or Sleaze action, the defender's hits are added**. At **40**: **12 DV Matrix damage, a
+12. After **every Attack or Sleaze action, the defender's hits are added** (and 2D6 every 15 minutes). At **40**: **12 DV Matrix damage, a
     forced reboot (dumpshock in VR), and the physical location reported**. Inside a host: **the host gets 3 marks
     on the hacker and launches IC**; leaving converges at once. (`matrix.md`, "Overwatch Score" and "Convergence")
 13. **At most 3**. Brute Force is **an Attack action (loud)**, Hack on the Fly **a Sleaze action (quiet)**. 2 marks

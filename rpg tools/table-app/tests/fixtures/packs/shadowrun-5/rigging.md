@@ -30,7 +30,7 @@ Four ways, highest first (RotS p. 52): **jumped in**, **remote** (Control Device
 
 ### Remote
 
-The Control Device action from a commlink or RCC (RotS p. 46): marks or ownership, the task's own skill + attribute, limit no higher than Data Processing, no control-rig bonus. A drone weapon fired this way rolls Gunnery + Agility.
+The Control Device action from a commlink or RCC (RotS p. 46): marks or ownership, the task's own skill + attribute, limit no higher than Data Processing, no control-rig bonus. A drone weapon fired this way rolls Gunnery + Logic [Accuracy] (Core p. 183).
 
 **Noise** hits wireless rigging like any Matrix action; a cable removes it (RotS p. 53).
 
@@ -49,7 +49,7 @@ The Control Device action from a commlink or RCC (RotS p. 46): marks or ownershi
 - Threshold: 1 easy, 2 average, 3 hard, 4 or more extreme, plus terrain (Core p. 199-200). Jumped in, minus the control rig rating, to no less than 1.
 - Skills: Pilot Ground Craft, Pilot Watercraft, Pilot Aircraft (all Reaction), Gunnery for mounted weapons (RotS p. 22).
 - **Vehicle numbers** (RotS p. 79): Handling and Speed are limits (a slash means on-road/off-road); Acceleration is range bands per Combat Turn; Body + Armor resist damage; Pilot is the autopilot's brain; Sensor limits its Perception.
-- **Shooting from a vehicle** (our ruling; the booklet gives none for vehicles): Gunnery + Agility [Accuracy], the rig raising Accuracy when jumped in. Handheld weapons fired from a moving vehicle take -2 (Core p. 176). Defenders inside a moving vehicle get +3 on defence.
+- **Shooting from a vehicle** (Core p. 183): a mount worked by hand (a door gun, a pintle) is Gunnery + Agility [Accuracy]; jumped in or by remote it is Gunnery + Logic [Accuracy], the rig raising Accuracy when jumped in. **Ruling**: the Control Device text (RotS p. 46; Core p. 238) says Agility; we play the vehicle rule, Logic. Handheld weapons fired from a moving vehicle take -2 (Core p. 176). Defenders inside a moving vehicle get +3 on defence.
 - **Defending a vehicle** (our ruling, not in the booklet): the driver's Vehicle skill + Reaction [Handling]; autonomous, Pilot x 2 [Handling].
 - **Damage**: Body + Armor; vehicles and drones ignore Stun (electrical damage is Physical); an attack whose modified DV does not exceed the Armor does nothing.
 

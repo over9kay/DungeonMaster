@@ -51,11 +51,11 @@
             "from": ["attributes", "attributes"], "names": ["Two attributes"],
             "pairs": [
               { "first": "Reaction", "second": "Intuition", "note": "defence" },
-              { "first": "Charisma", "second": "Willpower", "note": "Composure" },
+              { "first": "Charisma", "second": "Willpower", "note": "Composure, shamanic drain" },
               { "first": "Intuition", "second": "Charisma", "note": "Judge Intentions" },
-              { "first": "Logic", "second": "Willpower", "note": "Memory" },
+              { "first": "Logic", "second": "Willpower", "note": "Memory, hermetic drain" },
               { "first": "Body", "second": "Strength", "note": "Lift/Carry" },
-              { "first": "Body", "second": "Willpower", "note": "resist" }
+              { "first": "Body", "second": "Willpower", "note": "toxins, Stun rest" }
             ]
           },
           { "from": ["attributes"], "names": ["Attribute"] }
@@ -80,14 +80,14 @@
     "words": { "title": "Combat", "one": "opponent", "many": "opponents" },
     "tracks": [
       { "id": "heads", "name": "Heads", "kind": "count", "max": 30, "says": "A squad of grunts: how many are standing", "changes": [{ "arg": "down", "by": -1, "says": "Of a squad, grunts out of the fight" }, { "arg": "joined", "by": 1, "says": "Grunts who joined a squad" }] },
-      { "id": "monitor", "name": "Condition", "short": "CM", "kind": "boxes", "max": 18, "says": "Grunt, drone or vehicle: one monitor (grunt 8 + half the higher of Body and Willpower; drone 6, vehicle 12, + half Body; rounded up; past 18, give 18, the rest in notes)", "changes": [{ "arg": "damage", "by": 1, "says": "Boxes of damage taken, Physical or Stun alike" }, { "arg": "heal", "by": -1, "says": "Boxes healed or repaired" }] },
-      { "id": "physical", "name": "Physical", "short": "P", "kind": "boxes", "max": 18, "says": "Named NPCs and spirits: Physical boxes (8 + half Body, rounded up); a lieutenant: the size of their one monitor", "changes": [{ "arg": "physical", "by": 1, "says": "Physical boxes filled" }, { "arg": "physical_heal", "by": -1, "says": "Physical boxes healed" }] },
-      { "id": "stun", "name": "Stun", "short": "S", "kind": "boxes", "max": 18, "says": "Named NPCs and spirits: Stun boxes (8 + half Willpower, rounded up); a lieutenant: the size of their one monitor", "changes": [{ "arg": "stun", "by": 1, "says": "Stun boxes filled" }, { "arg": "stun_heal", "by": -1, "says": "Stun boxes healed" }] }
+      { "id": "monitor", "name": "Condition", "short": "CM", "kind": "boxes", "max": 18, "says": "Grunt, lieutenant, drone or vehicle: one monitor (grunt or lieutenant 8 + half the higher of Body and Willpower; drone 6, vehicle 12, + half Body; rounded up; past 18, give 18, the rest in notes)", "changes": [{ "arg": "damage", "by": 1, "says": "Boxes of damage taken, Physical or Stun alike" }, { "arg": "heal", "by": -1, "says": "Boxes healed or repaired" }] },
+      { "id": "physical", "name": "Physical", "short": "P", "kind": "boxes", "max": 18, "says": "Named NPCs and spirits: Physical boxes (8 + half Body, rounded up)", "changes": [{ "arg": "physical", "by": 1, "says": "Physical boxes filled" }, { "arg": "physical_heal", "by": -1, "says": "Physical boxes healed" }] },
+      { "id": "stun", "name": "Stun", "short": "S", "kind": "boxes", "max": 18, "says": "Named NPCs and spirits: Stun boxes (8 + half Willpower, rounded up)", "changes": [{ "arg": "stun", "by": 1, "says": "Stun boxes filled" }, { "arg": "stun_heal", "by": -1, "says": "Stun boxes healed" }] }
     ],
     "kinds": [
       { "id": "squad", "name": "grunts", "tracks": ["heads"] },
       { "id": "grunt", "name": "grunt", "tracks": ["monitor"] },
-      { "id": "lieutenant", "name": "lieutenant", "tracks": ["physical", "stun"] },
+      { "id": "lieutenant", "name": "lieutenant", "tracks": ["monitor"] },
       { "id": "named", "name": "named", "tracks": ["physical", "stun"] },
       { "id": "drone", "name": "drone", "tracks": ["monitor"] },
       { "id": "spirit", "name": "spirit", "tracks": ["physical", "stun"] }
@@ -103,7 +103,7 @@
     "zones": true,
     "sides": true,
     "gm": {
-      "start": "Puts a combat on the players' screen, replacing any earlier one: the opponents and allies the runners can see, their monitors, the zones, everyone's Initiative score and whose turn it is. Kinds: squad (grunts counted by heads, one Initiative score for the squad), grunt (one grunt with its single condition monitor), lieutenant and named (Physical and Stun), drone (one monitor, also for a vehicle), spirit (Physical and Stun). A runner's drone or spirit is side owned, with its owner. The runners' own Physical, Stun and Edge are not set here; they stay in party.md. Give every runner's score too, from their Initiative roll.",
+      "start": "Puts a combat on the players' screen, replacing any earlier one: the opponents and allies the runners can see, their monitors, the zones, everyone's Initiative score and whose turn it is. Kinds: squad (grunts counted by heads, one Initiative score for the squad), grunt (one grunt with its single condition monitor), lieutenant (one condition monitor, like a grunt), named (Physical and Stun), drone (one monitor, also for a vehicle), spirit (Physical and Stun). A runner's drone or spirit is side owned, with its owner. The runners' own Physical, Stun and Edge are not set here; they stay in party.md. Give every runner's score too: the dice of their Initiative roll plus the base on their sheet's Initiative line, minus their wound modifier.",
       "update": "Changes what is on screen. Send only what changed; boxes and heads are changes, never new totals. Use it as damage lands, grunts drop, opponents join or leave, people move between zones, conditions come and go (on runners too, by name), and the turn passes. A defence action that costs Initiative is a score change (Dodge, Parry, Block, Hit the Dirt, Intercept -5; Full Defense -10); wounds lower a score too. When everyone has acted, next_pass takes 10 off every score; when nobody is above 0, new_round with the new scores. The Alarm counter and the hidden Overwatch Score work with or without a combat on screen; reveal the Overwatch Score only when a runner may know it. The answer shows everything as it now stands, including the players' own clicks; trust it.",
       "end": "Takes the combat off the screen when it is over. Owned drones and spirits leave with it, so note their damage. Conditions on the runners stay until you take them off or clear them; the counters stay as they are.",
       "name": "As the players call them, e.g. 'Rustline Gangers (PR 2)', 'Lone Star sergeant'",

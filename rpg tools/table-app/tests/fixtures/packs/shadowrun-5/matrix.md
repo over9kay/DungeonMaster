@@ -66,7 +66,7 @@ Our short list; full action list RotS p. 46-49. **A** = Attack, **S** = Sleaze (
 Notes:
 
 - **Brute Force and Hack on the Fly** place 1 mark; declare 2 marks at -4 dice or 3 at -10 before rolling.
-- **Control Device**: 1 mark for a Free deed, 2 for Simple, 3 for Complex. Same orders to several devices you own are free; otherwise split the pool. A drone weapon fired this way rolls Gunnery + Agility (RotS p. 46).
+- **Control Device**: 1 mark for a Free deed, 2 for Simple, 3 for Complex. Same orders to several devices you own are free; otherwise split the pool. A drone weapon fired this way rolls Gunnery + Logic (Core p. 183; `rigging.md`).
 - **Data Spike** DV = Attack + net hits + 2 per mark held on the target; resisted with DR + Firewall. Hammer +2 DV, Mugger +1 DV per mark.
 - **Edit File** changes one small thing; a running loop (a camera feed) must be repeated each Combat Turn. A copy is yours. A data bomb in the file goes off.
 - **Erase Mark** of 2 or 3 marks at once costs -4 or -10 dice.
@@ -93,6 +93,7 @@ Keep it on the scene counter **Overwatch Score** (gmKept); the players never see
 
 - It starts at 0 after a fresh boot.
 - After **every Attack or Sleaze action**, success or failure, add the hits the defender rolled. (Example from the booklet's own run: one quiet break-in climbed 2, 4, 7, 10, 14.)
+- **The clock**: every 15 minutes after the score starts counting, add 2D6, rolled in secret (Core p. 232). A hacker who lingers drifts towards convergence.
 - **Check Overwatch Score** is itself a Sleaze action; the 6 dice's hits add to the score too. On a success, reveal the counter (`counters: [{counter: "overwatch", reveal: true}]`) showing the score **before** the check, then hide it again (`reveal: false`) and add the 6 dice's hits.
 - The Baby Monitor program shows the score all the time: leave the counter revealed while that runner runs it.
 - Rebooting your own device sets it to 0.
@@ -139,7 +140,7 @@ Out of starter depth: none among the runners; an NPC technomancer works by your 
 
 ## What you track secretly
 
-1. The Overwatch Score (on its counter) and any NPC hacker's score.
+1. The Overwatch Score (on its counter) and any NPC hacker's score, and when each started counting (2D6 more every 15 minutes).
 2. The numbers of opposition devices and hosts: DR, ASDF, Host Rating, which IC is loaded and running.
 3. Which icons run silent and where; whether a spider is watching.
 4. Marks NPC icons hold on the runners. A hacker may see a mark on their own icon, not always how many.

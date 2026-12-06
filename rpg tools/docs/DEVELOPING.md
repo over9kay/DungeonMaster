@@ -282,6 +282,8 @@ attribute + skill + modifier, at least one. The main roll may have `adds`, the n
 be added (for a pool: that make up its size), as rows in the tray: one group of the sheet's `ratings`
 (`{ "from": ["skills"], "names": ["Skill"] }`), any of one group with any of another (two names), or only the pairs
 listed (`pairs`, one row). A group named there must be in the pack's `sheet.ratings` and hold whole numbers.
+A pair's `note` ("Lift/Carry") stands only in the tray's button title, never in the roll's label: the GM reads the
+two names alone ("Test: Body + Willpower"), so the note text is the pack's to word and no code depends on it.
 
 What does not fit together is refused when the pack is read, in one plain sentence: `adds` on another roll than the
 main one, `adds` on a sum or fate roll without a `modifier`, extra dice on a roll that keeps its highest or lowest or
@@ -299,14 +301,20 @@ keep, modifier, and `task` if `gm.task` describes it). A game with Fate dice or 
 What Shadowrun asked for (stage 5, all optional, format 6; `tests\shadowrunDice.test.ts` tries each with the
 made-up game):
 
-- `modifier.penalties`: penalty names of the sheet's count boxes (`penalty.name`). The tray starts the number at
-  their sum, as the sheet stands, until the player steps it or clears it. For a pool the Table names it in the
-  label when it is what the sheet says ("Test: Agility + Pistols, wounds -1"), else "dice +2". A name no count
-  boxes give is refused.
+- `modifier.penalties`: penalty names of the sheet's count boxes (`penalty.name`). The Table reads their sum off
+  the character's sheet itself when the roll is made and adds it (never from the browser); the request's `modifier`
+  is only the player's own number (a pool: the dice they add or take off, a smartlink, cover). The label names both
+  apart: "Test: Agility + Pistols, wounds -1, dice +2, limit Physical 7" (a sum or fate dice: "Nerve Roll: Boat
+  Handling, hurt -2, +3"). The tray shows the sheet's penalty in a row of its own, following the sheet, with a
+  Waive switch for damage resistance: the request then carries `waived: true`, nothing is taken off, and the label
+  says "wounds waived" (only when the sheet has a penalty to waive). The waiver and the player's own dice stay set
+  until the round is sent. A name no count boxes give is refused.
   `"modifier": { "min": -20, "max": 20, "penalties": ["Wounds"] }`
 - `limit.from`: a group of the sheet's ratings of whole numbers. The tray offers its values as buttons ("Physical 7"),
   beside the stepper and None. The request carries the name (`limitUse`), the Table reads the number off the
   sheet, and the label says "limit Physical 7". A stepped limit stays as before (in the text when it takes hits away).
+  A limit chosen from the sheet follows the sheet in the tray: its number is the sheet's as it stands, and a limit
+  no longer on the sheet is let go (no limit), so the tray never sends a name the Table would refuse.
   `"limit": { "name": "Limit", "max": 20, "from": "limits" }`
 - `explode.pays`, `explode.dice`, `explode.noLimit`: a paid explode (Push the Limit before the roll). The cost is
   taken from the sheet when the roll is made, on the same path as a paid follow-up (only between the GM's turns,
@@ -314,7 +322,10 @@ made-up game):
   "trackerMax"` adds that tracker's maximum (a pool's second number, read from the sheet) in dice; with them a pool
   may have shrunk to nothing. `noLimit` ignores a limit set with it. The roll carries `paid` and `since` itself: it
   cannot be taken back, and going back in time to before the payment takes the roll away (`unpaidAgain` gives
-  null). The tray shows the cost and is off when the sheet cannot pay; once rolled the switch is off again.
+  null). The tray shows the cost; while the sheet cannot pay the switch is drawn off and is not sent (the
+  player's choice comes back with the Edge). The switch goes off again only once a roll paid for from that box has
+  come back from the Table; a refused roll (the GM busy) leaves it on. A second press while a paid roll is on its
+  way is held for a few seconds, so nothing is paid twice.
   `"explode": { "name": "Push the Limit", "pays": { "tracker": "edge", "once": true }, "dice": "trackerMax", "noLimit": true }`
 
 Beside a pool, the tray's other rolls are made without a number (a pool's size is no modifier). The GM's tool

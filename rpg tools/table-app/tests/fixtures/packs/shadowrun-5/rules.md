@@ -84,7 +84,7 @@ On the Table, the first four are buttons on the player's roll and take the point
 
 **Regaining Edge** (RotS p. 26): one point after a good meal and 8 hours' sleep. You may also give one back for fine play: good role-play, a sacrifice, bravery, humour, pushing the story, living through a critical glitch without Close Call. Never above the rating.
 
-NPCs: named NPCs have their own Edge; a squad of grunts shares **Group Edge** equal to its Professional Rating, for critical moments only (Core p. 379).
+NPCs: named NPCs have their own Edge; a squad of grunts shares **Group Edge** equal to its Professional Rating, for critical moments only (Core p. 380).
 
 ## The wound modifier
 

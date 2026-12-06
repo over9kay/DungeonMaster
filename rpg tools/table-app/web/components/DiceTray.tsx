@@ -10,9 +10,14 @@ import {
   clearLimit,
   explodeCost,
   hasAdjust,
+  hasPenalties,
   limitChoices,
+  paidRollCame,
+  payable,
+  penaltyText,
   stepAdjust,
-  withPenalties,
+  toggleWaive,
+  withSheet,
   choiceName,
   chooseSheetValue,
   crossChoice,
@@ -164,6 +169,9 @@ export function DiceTrayBody({
 }) {
   const main = mainRoll(dice);
   const adjust = hasAdjust(main) ? main.modifier! : null;
+  const penalty = hasPenalties(main) && (settings.penalty ?? 0) !== 0 ? penaltyText(settings) : null;
+  /** The row of the sheet's penalties: "Wounds". */
+  const penaltyRow = (main.modifier?.penalties ?? []).join(", ");
   const limits = limitChoices(hero, main);
   const cost = explodeCost(main, hero, trackerName);
   const range = numberRange(main);
@@ -218,18 +226,33 @@ export function DiceTrayBody({
           </button>
         </div>
       )}
+      {penalty && (
+        <div class="dice-row">
+          <span class="dice-row-name">{penaltyRow}</span>
+          <span class={`dice-value ${settings.waive ? "" : "is-penalty"}`}>{penalty}</span>
+          <button
+            type="button"
+            class={`dice-pick ${settings.waive ? "is-on" : ""}`}
+            aria-pressed={!!settings.waive}
+            title={settings.waive ? `Count the sheet's ${penaltyRow.toLowerCase()} again` : `Leave the sheet's ${penaltyRow.toLowerCase()} out of this roll (damage resistance)`}
+            onClick={blurred(() => change((s) => toggleWaive(s)))}
+          >
+            Waive
+          </button>
+        </div>
+      )}
       {adjust && (
         <div class="dice-row">
-          <span class="dice-row-name">{pool ? "Dice" : "Penalty"}</span>
-          <button type="button" class="dice-step" title={pool ? "One die fewer" : "Modifier −1"} aria-label={pool ? "Dice modifier minus 1" : "Penalty minus 1"} disabled={(settings.adjust ?? 0) <= adjust.min} onClick={blurred(() => change((s) => stepAdjust(s, -1, main)))}>
+          <span class="dice-row-name">Dice</span>
+          <button type="button" class="dice-step" title="One die fewer" aria-label="Dice modifier minus 1" disabled={(settings.adjust ?? 0) <= adjust.min} onClick={blurred(() => change((s) => stepAdjust(s, -1, main)))}>
             −
           </button>
           <span class={`dice-value ${(settings.adjust ?? 0) < 0 ? "is-penalty" : (settings.adjust ?? 0) > 0 ? "is-bonus" : ""}`}>{adjustText(settings, main) ?? signed(0)}</span>
-          <button type="button" class="dice-step" title={pool ? "One die more" : "Modifier +1"} aria-label={pool ? "Dice modifier plus 1" : "Penalty plus 1"} disabled={(settings.adjust ?? 0) >= adjust.max} onClick={blurred(() => change((s) => stepAdjust(s, 1, main)))}>
+          <button type="button" class="dice-step" title="One die more" aria-label="Dice modifier plus 1" disabled={(settings.adjust ?? 0) >= adjust.max} onClick={blurred(() => change((s) => stepAdjust(s, 1, main)))}>
             +
           </button>
           {(settings.adjust ?? 0) !== 0 && (
-            <button type="button" class="dice-pick" title="Clear: add nothing" onClick={blurred(() => change((s) => clearAdjust(s)))}>
+            <button type="button" class="dice-pick" title="Clear: no dice of your own" onClick={blurred(() => change((s) => clearAdjust(s)))}>
               Clear
             </button>
           )}
@@ -264,8 +287,8 @@ export function DiceTrayBody({
         <div class="dice-row">
           <button
             type="button"
-            class={`dice-pick ${settings.explode ? "is-on" : ""}`}
-            aria-pressed={settings.explode}
+            class={`dice-pick ${settings.explode && cost.can ? "is-on" : ""}`}
+            aria-pressed={settings.explode && cost.can}
             disabled={!cost.can}
             title={`${pool.explode.name}: costs ${cost.amount} ${cost.what}${cost.dice > 0 ? `, ${cost.dice} more ${cost.dice === 1 ? "die" : "dice"}` : ""}, every die showing ${pool.dice.sides} is rolled again${pool.explode.noLimit ? ", no limit" : ""}${cost.can ? "" : ` (not enough ${cost.what})`}`}
             onClick={blurred(() => change((s) => ({ ...s, explode: !s.explode })))}
@@ -324,17 +347,33 @@ export function LaneDice({ lane, hero, state, send, dropped }: { lane: Lane; her
     }
     before.current = waitingIds;
   }, [waitingKey]);
+  // A paid explode (Push the Limit) is off again only once a roll paid for from this lane is there: a roll the Table
+  // refused (the GM busy, nothing to pay with) leaves the switch on. Every roll of the lane counts, sent or not.
+  const laneRolls = rollsFor(state.pendingRolls, lane.id);
+  const allKey = laneRolls.map((r) => r.id).join(",");
+  const seen = useRef(laneRolls.map((r) => r.id));
+  /** When a paid roll was last sent and has not come back yet: a second press does not pay twice. */
+  const paying = useRef(0);
+  useEffect(() => {
+    if (paidRollCame(seen.current, laneRolls, lane.id)) {
+      paying.current = 0;
+      setSettings((s) => (s?.explode ? { ...s, explode: false } : s));
+    }
+    seen.current = laneRolls.map((r) => r.id);
+  }, [allKey]);
 
   if (!dice || !plain) return null;
   const main = mainRoll(dice);
-  // The sheet's penalties fill the number, as long as the player has not set it by hand.
-  const now = withPenalties(settings ?? plain, main, hero);
+  // The sheet's penalties and a limit chosen from the sheet follow the sheet; a paid switch the sheet cannot pay is off.
+  const now = payable(withSheet(settings ?? plain, main, hero), main, hero);
   const trackerName = (id: string) => state.blankTrackers.find((t) => t.id === id)?.name;
   const roll = (request: RollRequest) => {
-    send({ type: "roll", laneId: lane.id, request });
+    const paid = !!request.explode && main.engine === "pool" && !!main.explode?.pays;
+    // A paid roll on its way: another press waits for it (or for a few seconds, if the Table refused it).
+    if (paid && Date.now() - paying.current < 3000) return;
+    if (!send({ type: "roll", laneId: lane.id, request })) return;
+    if (paid) paying.current = Date.now();
     setOpen(false);
-    // A paid explode is paid for once, with the roll it was set for; the next roll is made without it.
-    if (request.explode && main.engine === "pool" && main.explode?.pays) setSettings((s) => (s ? { ...s, explode: false } : s));
   };
   return (
     <>
@@ -347,7 +386,7 @@ export function LaneDice({ lane, hero, state, send, dropped }: { lane: Lane; her
           hero={hero}
           settings={now}
           firsts={firsts}
-          change={(to) => setSettings((s) => to(withPenalties(s ?? plain, main, hero)))}
+          change={(to) => setSettings((s) => to(withSheet(s ?? plain, main, hero)))}
           setFirst={(index, name) =>
             setFirsts((f) => {
               const next = { ...f };

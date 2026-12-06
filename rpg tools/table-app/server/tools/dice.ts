@@ -82,15 +82,16 @@ export function paidExplode(def: RollDef | undefined, req: unknown): def is Pool
 const highFaces = (sides: number) => (sides === 6 ? "sixes" : `${sides}s`);
 
 /**
- * What a pool's dice modifier is called in its label: the sheet's penalties it was set from ("wounds -1"), or
- * "dice +2" when the player set another number. The penalties are read off the sheet, never from the browser.
+ * The sheet's penalties a roll takes (the pack's `modifier.penalties`), read off the character's sheet, never from
+ * the browser: their sum and how the label names them ("wounds -1"). Waived by the player (damage resistance), they
+ * add nothing and the label says so ("wounds waived"). Nothing when the sheet has no such penalty now.
  */
-function poolModifierWords(def: PoolRollDef, modifier: number, hero: Hero | null): string[] {
-  if (modifier === 0) return [];
+function sheetPenalty(def: RollDef, hero: Hero | null, waived: boolean): { value: number; words: string[] } {
   const named = def.modifier?.penalties ?? [];
   const pens = (hero?.penalties ?? []).filter((p) => named.includes(p.name) && p.value !== 0);
-  if (pens.length > 0 && pens.reduce((a, p) => a + p.value, 0) === modifier) return pens.map((p) => `${p.name.toLowerCase()} ${p.value}`);
-  return [`dice ${modifier < 0 ? "-" : "+"}${Math.abs(modifier)}`];
+  if (pens.length === 0) return { value: 0, words: [] };
+  if (waived) return { value: 0, words: [`${pens.map((p) => p.name.toLowerCase()).join(" and ")} waived`] };
+  return { value: pens.reduce((a, p) => a + p.value, 0), words: pens.map((p) => `${p.name.toLowerCase()} ${p.value < 0 ? "-" : "+"}${Math.abs(p.value)}`) };
 }
 
 /**
@@ -111,10 +112,15 @@ export function playerRoll(dice: DiceDef, req: unknown, who: string, laneId: num
   if (def.engine !== "pool" && (r.dice !== undefined || r.limit !== undefined || r.limitUse !== undefined || r.explode !== undefined)) throw new RangeError("this roll is no pool");
   // Only a roll the pack makes the player pay for comes with a payment, and such a roll never comes without one.
   if (paidExplode(def, r) !== (paid !== undefined)) throw new RangeError(paid ? "this roll is not paid for" : "this roll must be paid for first");
+  // The sheet's penalties are added here, from the sheet; the request only says whether the player waives them.
+  if (r.waived !== undefined && typeof r.waived !== "boolean") throw new RangeError("waived must be true or false");
+  if (r.waived === true && !def.modifier?.penalties) throw new RangeError("this roll takes no penalties");
+  const penalty = sheetPenalty(def, hero, r.waived === true);
 
   if (def.engine === "pool") {
     const count = setting(r.dice, { min: 1, max: def.dice.max }, "dice");
     if (!def.modifier && r.modifier !== undefined && r.modifier !== 0) throw new RangeError("a pool has no modifier: send the dice");
+    // The player's own dice (a smartlink, cover); the sheet's penalties come on top of them.
     const modifier = def.modifier && r.modifier !== undefined ? setting(r.modifier, def.modifier, "modifier") : 0;
     if (r.limit !== undefined && r.limitUse !== undefined) throw new RangeError("one limit: set by hand or read from the sheet");
     let limit = r.limit === undefined ? undefined : setting(r.limit, def.limit ? { min: 0, max: def.limit.max } : undefined, "limit");
@@ -134,7 +140,7 @@ export function playerRoll(dice: DiceDef, req: unknown, who: string, laneId: num
     const noLimit = explode && !!ex?.noLimit;
     // Paid for (Push the Limit): the paying tracker's maximum in more dice, and the pool may have shrunk to nothing.
     const more = paid && ex?.dice === "trackerMax" ? Math.max(0, paid.max ?? 0) : 0;
-    const own = Math.min(count + modifier, def.dice.max);
+    const own = Math.min(count + penalty.value + modifier, def.dice.max);
     const size = Math.min(MAX_DICE, Math.max(own, paid ? 0 : 1) + more);
     if (size < 1) throw new RangeError("no dice to roll");
     const capped = noLimit ? undefined : limit;
@@ -144,12 +150,15 @@ export function playerRoll(dice: DiceDef, req: unknown, who: string, laneId: num
       : paid
         ? [`${ex!.name} (${[...(more > 0 ? [`+${more} ${more === 1 ? "die" : "dice"}`] : []), `${highFaces(def.dice.sides)} explode`, ...(noLimit ? ["no limit"] : [])].join(", ")})`]
         : [noLimit ? `${ex!.name} (no limit)` : ex!.name];
-    const label = [pair ? `${def.name}: ${pair}` : def.name, ...poolModifierWords(def, modifier, hero), ...(limitName && capped !== undefined ? [`limit ${limitName}`] : []), ...exWords].join(", ");
+    const label = [pair ? `${def.name}: ${pair}` : def.name, ...penalty.words, ...(modifier !== 0 ? [`dice ${modifier < 0 ? "-" : "+"}${Math.abs(modifier)}`] : []), ...(limitName && capped !== undefined ? [`limit ${limitName}`] : []), ...exWords].join(", ");
     return { ...base, label, dice: res.dice, kept: res.kept, modifier: 0, total: res.total, engine: "pool", ...(res.limit !== undefined ? { limit: res.limit } : {}), ...(res.glitch ? { glitch: res.glitch } : {}), text: res.text, ...(paid ? { paid: paid.text, since: paid.since } : {}) };
   }
 
-  const modifier = setting(r.modifier, def.modifier, "modifier");
-  const named = (label: string) => (pair ? `${label}: ${pair}, ${modifier < 0 ? "-" : "+"}${Math.abs(modifier)}` : label);
+  // The player's own number; the sheet's penalties are added to it, inside the pack's range.
+  const own = setting(r.modifier, def.modifier, "modifier");
+  const modifier = penalty.value !== 0 && def.modifier ? Math.min(def.modifier.max, Math.max(def.modifier.min, own + penalty.value)) : own;
+  const withPenalty = (label: string) => [label, ...penalty.words].join(", ");
+  const named = (label: string) => (pair ? `${withPenalty(`${label}: ${pair}`)}, ${own < 0 ? "-" : "+"}${Math.abs(own)}` : withPenalty(label));
 
   if (def.engine === "fate") {
     const res = rollFate({ count: def.dice.count, modifier }, rng);

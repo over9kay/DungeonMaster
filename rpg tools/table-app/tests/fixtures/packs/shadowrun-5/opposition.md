@@ -96,7 +96,7 @@ Read each line as: Initiative, monitor, Armor, then dice pools with the limit in
 
 **Security rigger (named)**, Edge 2. Sits jumped in, in a van one block away.
 - Hot-sim, jumped in: Init 10 + 4D6. Physical 10, Stun 10.
-- Gunnery + Agility 9 dice through a drone, its Accuracy raised by her control rig 2.
+- Gunnery 5 + Logic 4: 9 dice through the drone she is jumped into, its Accuracy raised by her control rig 2.
 - She drives the drone she is in. The others follow orders on their own.
 - When a drone she is in is hit, she resists half the boxes taken (round up) as biofeedback: Willpower + Firewall (`matrix.md`).
 - Two **patrol drones** (Pilot 3):
@@ -108,9 +108,11 @@ Read each line as: Initiative, monitor, Armor, then dice pools with the limit in
   - Autonomous drone attacks are not defined in the booklet. Pilot x 2 [Accuracy] is this pack's ruling.
 
 **Spirit of fire, Force 4** (summoned by a hermetic; also the kind a runner's mage brings).
-- Every attribute is about its Force, a little up or down by type. Fire spirits are agile and sharp. Initiative is about 2 x Force + 2D6 (RotS p. 62; Core p. 303).
-- Its skills equal its Force: attacks about 8 dice, Defense about 8.
-- Physical and Stun as for a character, from its Body and Willpower.
+- At Force 4: Body 5, Agility 6, Reaction 7, Strength 2, Willpower 4, Logic 4, Intuition 5, Charisma 4 (RotS p. 62; Core p. 303).
+- Init 11 + 2D6; in astral space 8 + 3D6.
+- Its skills are at Force 4: Unarmed Combat attack 10 dice [Physical 6]. Defense 12 dice.
+- Materialized, ordinary weapons barely touch it: Hardened Armor 8 (twice its Essence). An attack whose modified DV is 8 or less does nothing; a bigger one is soaked with Body + 8 dice, and 4 hits come free (RotS p. 82). Spells, foci and critter powers ignore this.
+- Physical 11, Stun 10.
 - It does what its services allow. "Kill the intruders" is one service. Vague orders get twisted (RotS p. 62).
 - Banishing it: Banishing + Magic [Astral] against its Force. Each net hit cancels one service (RotS p. 61).
 
@@ -135,12 +137,12 @@ On the players' screen (`start_fight`, `update_fight`) each opponent has one of 
 |---|---|---|
 | `squad` | a group of grunts mown down, or any group you count by heads | `heads` (up to 30): lower by one as each falls |
 | `grunt` | one grunt with a monitor, or one IC | `monitor`, its Condition boxes (up to 18) |
-| `lieutenant` | a team's lieutenant | `physical` and `stun` |
+| `lieutenant` | a team's lieutenant | `monitor`, the one Condition monitor, like a grunt |
 | `named` | a named NPC | `physical` and `stun` |
 | `drone` | a drone or a vehicle | `monitor`: its Physical boxes (6 + Body / 2 for a drone, 12 + Body / 2 for a vehicle; the screen holds 18, so a bigger vehicle goes in at 18 and you keep the rest in your notes) |
 | `spirit` | a spirit | `physical` and `stun` |
 
-- **Lieutenants**: by the book a lieutenant has one combined monitor (Core p. 378-381). The screen gives a lieutenant Physical and Stun, like a named NPC. Ruling: give the lieutenant both, each the size of their one monitor, and tick each hit on the track it fits. The lieutenant is out when either track is full.
+- **Lieutenants**: a lieutenant is a grunt (Core p. 380), so it goes on screen with one Condition monitor. Tick Physical and Stun on it alike; full means out.
 - **Professional Rating** has no field. Put it in the name: "Rustline Gangers (PR 2)". Names have at most 40 characters.
 - **Group Edge** and NPC Edge have no counter on screen. Keep them in your notes.
 - **Wound modifiers** on opponents are not worked out by the Table. Apply them yourself.

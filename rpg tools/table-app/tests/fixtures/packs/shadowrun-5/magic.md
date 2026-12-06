@@ -117,7 +117,7 @@ A bound spirit does not leave at sunrise and can be called or sent off with a Si
 ### What a spirit is like (RotS p. 62; Core p. 303)
 
 - Every attribute is about its Force, tilted by type: earth tough and strong, air quick, fire and man nimble and sharp, water even. Essence and Magic equal Force; Edge about half Force. Its skills are at Force.
-- Initiative about twice Force plus 2D6; in astral space twice Force plus 3D6.
+- Initiative is Force x 2 plus a step by type, + 2D6: air +4, fire +3, man and water +2, earth -1 (RotS p. 62). In astral space every type has Force x 2 + 3D6.
 - All have Astral Form, Materialization and Sapience; each type adds a few of Accident, Concealment, Confusion, Movement, Search, Guard, Binding, Influence, Enhanced Senses. The powers are defined in the core critter chapter.
 - Air and fire spirits fly; earth and man spirits walk; water spirits swim. Its look fits the summoner's tradition.
 - Build a spirit from Force and its type's tilt at play time; the stat blocks are on RotS p. 62.
@@ -126,7 +126,7 @@ A bound spirit does not leave at sunrise and can be called or sent off with a Si
 
 - The astral plane lies over the physical one. Living and magical things blaze there; dead matter is grey shadow. Every living being has an aura.
 - **Astral perception**: shifting perception is a Simple Action. Doing physical things while perceiving costs -2 dice to both. Seeing an aura is not line of sight for a spell.
-- **Assensing**: **Assensing + Intuition [Mental]**. Without a roll the viewer knows what kind of aura it is (spell, spirit, person); the first hits give health and mood, more reveal Awakened or mundane, implants, comparisons of Essence, Magic and Force; four or five give exact values and diagnoses.
+- **Assensing**: **Assensing + Intuition [Astral]** (Core p. 312; the booklet prints Mental). Without a roll the viewer knows what kind of aura it is (spell, spirit, person); the first hits give health and mood, more reveal Awakened or mundane, implants, comparisons of Essence, Magic and Force; four or five give exact values and diagnoses.
 - **Astral projection** (leaving the body, back within Magic x 2 hours or die) and astral combat are core only (Core p. 313-315); beyond starter depth.
 
 ## Adepts and foci
@@ -138,8 +138,8 @@ A bound spirit does not leave at sunrise and can be called or sent off with a Si
 
 - **Casting**: the player rolls Test with Magic + Spellcasting and sets the limit stepper to the spell's Force; the label then reads `limit 5`. For each spell they are sustaining they step the dice modifier down by 2; the Table does not do that by itself.
 - **Summoning and banishing**: Magic + Summoning with the stepper at the spirit's Force; Magic + Banishing with the Mental or Social button, whichever is higher. You roll the spirit's Force in dice yourself.
-- **Drain**: the player rolls Test with the two-attribute pair of the tradition (Logic + Willpower, or Charisma + Willpower) and clears the Wounds the tray filled in. Then fill the boxes in party.md.
-- **Assensing**: Assensing + Intuition with the Mental button.
+- **Drain**: the player rolls Test with the two-attribute pair of the tradition (Logic + Willpower, or Charisma + Willpower) and waives the wound modifier in the tray (the label then shows `wounds waived`). Then fill the boxes in party.md.
+- **Assensing**: Assensing + Intuition with the Mental or Social button, whichever is higher (the Astral limit).
 - **Counterspelling**: the protected runner steps their defence roll's dice modifier up by the dice spent. Keep the pool in your head; it refills each Combat Turn.
 - **A spirit in a fight**: add it with `start_fight` or `update_fight` as kind `spirit`, side `owned`, owner the summoner, with `physical` and `stun` tracks; it then shows as the summoner's and takes a place in the Initiative order. It gets no dice from the tray: you roll its pools. It exists only while the fight is on screen; when the fight ends, keep its damage in your notes and add it again next time. Disrupted (a track full) means it is gone back to astral space.
 - **In party.md**, in the summoner's block:

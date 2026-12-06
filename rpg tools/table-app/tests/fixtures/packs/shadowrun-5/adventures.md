@@ -31,7 +31,7 @@ The go-between who hires, briefs and pays: always deniable, often from a corp, s
 
 Read these from the core book when it is at hand (Core p.371-372); this is the shape of it in our words.
 
-**Nuyen**: the base is about 3000 per runner, plus 100 per net hit on the pay negotiation. Multiply by how tough the opposition is: the strongest opponent's main skill + attribute pool, divided by 4. Raise that multiplier by 1 for each extra danger: outnumbered, critters, spirits, fast or quiet work, public exposure, a notorious foe. Dirty work pays 10-20% more, a good deed 10-20% less. Half up front is the custom.
+**Nuyen**: the base is about 3000 per runner, plus 100 per net hit on the pay negotiation. Multiply by how tough the opposition is: the strongest opponent's main skill + attribute pool, divided by 4, rounded down (Core p.371). Raise that multiplier by 1 for each extra danger: outnumbered, critters, spirits, fast or quiet work, public exposure, a notorious foe. Dirty work pays 10-20% more, a good deed 10-20% less. Half up front is the custom.
 
 **Karma** for each runner: 2 for surviving; 2 if the team met all its goals, 1 if some; the strongest opponent's pool divided by 6, rounded down; then dirty work -2, a good deed +2. Add 1 or 2 for a player who played well, was brave or clever, or made the table laugh. A run usually gives 4 to 8 Karma.
 

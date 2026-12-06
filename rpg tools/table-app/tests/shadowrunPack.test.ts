@@ -14,7 +14,7 @@ import { Table } from "../server/table.ts";
 import { mainRoll } from "../shared/dice.ts";
 import type { ClientMsg, Hero, TableRoll } from "../shared/protocol.ts";
 import { systemSchema } from "../shared/system.ts";
-import { afterChoices, chooseLimit, chooseSheetValue, crossChoice, defaultDice, explodeCost, limitChoices, mainRequest, rollSummary, withPenalties } from "../web/dice.ts";
+import { afterChoices, chooseLimit, chooseSheetValue, crossChoice, defaultDice, explodeCost, limitChoices, mainRequest, rollSummary, stepAdjust, toggleWaive, withPenalties } from "../web/dice.ts";
 import { dice as tableDice, FakeGm, gms, resetTable, root, SAGA, sent, start, SYSTEMS_DIR } from "./tableHelpers.ts";
 
 const PACKS = path.join(import.meta.dirname, "fixtures", "packs");
@@ -115,16 +115,31 @@ test("a Test: Agility + Pistols, the wound modifier from the ticked boxes, limit
   expect(limitChoices(h, TEST)).toEqual([{ name: "Physical", value: 7 }, { name: "Mental", value: 4 }, { name: "Social", value: 4 }]);
   const picked = chooseSheetValue(defaultDice(TEST), crossChoice(h, TEST.adds![0], "Agility", "Pistols")!, TEST);
   const s = chooseLimit(withPenalties(picked, TEST, h), { name: "Physical", value: 7 });
-  expect(s).toMatchObject({ adjust: -1, adjustSheet: true });
+  expect(s).toMatchObject({ penalty: -1, penaltyWhy: "wounds −1" });
   expect(rollSummary(s, TEST)).toBe("Agility + Pistols, wounds −1, 9 dice, limit Physical 7");
+  // The wound modifier is not sent: the Table reads it off the sheet.
   const request = mainRequest(s, TEST);
-  expect(request).toEqual({ roll: "test", dice: 10, modifier: -1, limitUse: "Physical", use: ["Agility", "Pistols"] });
+  expect(request).toEqual({ roll: "test", dice: 10, limitUse: "Physical", use: ["Agility", "Pistols"] });
   // The Table rolls it, and the label is the one the GM's notes show.
   tableDice.push(6, 5, 5, 3, 2, 2, 1, 1, 1);
   await table.handle(ask(request));
   expect(lastError()).toBeUndefined();
   const r = waiting(table)[0];
   expect(`${r.label}: ${r.text}`).toBe("Test: Agility + Pistols, wounds -1, limit Physical 7: 9d6 (6,5,5,3,2,2,1,1,1) = 3 hits");
+  // A smartlink's +2 on top: the wounds and the player's own dice are named apart, each with its number.
+  const smartlink = stepAdjust(stepAdjust(s, 1, TEST), 1, TEST);
+  expect(rollSummary(smartlink, TEST)).toBe("Agility + Pistols, wounds −1, dice +2, 11 dice, limit Physical 7");
+  tableDice.push(6, 5, 5, 3, 2, 2, 1, 1, 1, 4, 4);
+  await table.handle(ask(mainRequest(smartlink, TEST)));
+  const linked = waiting(table)[1];
+  expect(`${linked.label}: ${linked.text}`).toBe("Test: Agility + Pistols, wounds -1, dice +2, limit Physical 7: 11d6 (6,5,5,3,2,2,1,1,1,4,4) = 3 hits");
+  // Damage resistance: Body alone, the Armor on the dice, the wounds waived, no limit.
+  const resist = toggleWaive(stepAdjust(chooseSheetValue(withPenalties(defaultDice(TEST), TEST, h), { names: ["Body"], value: 6 }, TEST), 1, TEST));
+  expect(rollSummary(resist, TEST)).toBe("Body, wounds waived, dice +1, 7 dice");
+  tableDice.push(6, 5, 2, 2, 2, 2, 2);
+  await table.handle(ask(mainRequest(resist, TEST)));
+  const soak = waiting(table)[2];
+  expect(`${soak.label}: ${soak.text}`).toBe("Test: Body, wounds waived, dice +1: 7d6 (6,5,2,2,2,2,2) = 2 hits");
   // No glitch (3 ones of 9 dice): Close Call is not offered, and the Table refuses it.
   expect(afterChoices(r, DICE).map((a) => a.id)).toEqual(["push", "second"]);
   sent.length = 0;
@@ -184,7 +199,7 @@ test("a combat as the pack's prose runs it: squad, lieutenant, an owned drone, c
     args: {
       opponents: [
         { name: "Rustline Gangers (PR 2)", kind: "squad", heads: 4 },
-        { name: "Rustline boss", kind: "lieutenant", physical: 11, stun: 11 },
+        { name: "Rustline boss", kind: "lieutenant", monitor: 11 },
         { name: "Rotor drone", kind: "drone", side: "owned", owner: "Juno Vex", monitor: 8 },
       ],
       scores: [{ who: "Juno Vex", score: 15 }, { who: "Rustline Gangers (PR 2)", score: 9 }, { who: "Rustline boss", score: 12 }, { who: "Rotor drone", score: 13 }],
@@ -200,7 +215,7 @@ test("a combat as the pack's prose runs it: squad, lieutenant, an owned drone, c
   const withCond = await step({ conditions_on: [{ who: "Juno Vex", condition: "Full Defense" }], score_changes: [{ who: "Juno Vex", by: -10 }] });
   expect(withCond).toContain("Runners: Juno Vex");
   expect(withCond).toContain("Full Defense");
-  await step({ score_changes: [{ who: "Rustline boss", by: -5 }], damage: [{ opponent: "Rotor drone", amount: 2 }], physical: [{ opponent: "Rustline boss", amount: 3 }], down: [{ opponent: "Rustline Gangers (PR 2)", count: 1 }] });
+  await step({ score_changes: [{ who: "Rustline boss", by: -5 }], damage: [{ opponent: "Rotor drone", amount: 2 }, { opponent: "Rustline boss", amount: 3 }], down: [{ opponent: "Rustline Gangers (PR 2)", count: 1 }] });
   await step({ next_pass: true });
   await step({ new_round: true, scores: [{ who: "Juno Vex", score: 14 }, { who: "Rustline Gangers (PR 2)", score: 8 }, { who: "Rustline boss", score: 11 }, { who: "Rotor drone", score: 10 }], first: "Juno Vex" });
   await step({ counters: [{ counter: "overwatch", by: 4 }, { counter: "alarm", by: 1 }] });
@@ -226,7 +241,8 @@ test("the pack's own runners in characters.md read as sheets", () => {
     expect(box("stun").size, h.name).toBe(8 + Math.ceil(attrs.Willpower / 2));
   }
   expect(heroes[2].trackers.find((t) => t.id === "matrix")).toMatchObject({ filled: 0, size: 10 });
-  expect(heroes[1].lists.find((l) => l.name === "Spells")!.items).toContain("Stunbolt");
+  expect(heroes[1].lists.find((l) => l.name === "Spells")!.items).toContain("Stunbolt (mana, LOS, instant, Stun, drain F-3)");
+  expect(heroes[4].lists.find((l) => l.name === "Gear")!.items.some((g) => g.startsWith("rotor drone (") && g.includes("Condition 0/8, Matrix 0/10"))).toBe(true);
 });
 
 test("the GM's own rolls in the pack's examples can be rolled: a pool with a limit, a pushed pool, an Initiative sum", () => {

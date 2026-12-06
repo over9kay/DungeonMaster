@@ -39,7 +39,12 @@ import {
   setText,
   stepAdjust,
   stepLimit,
+  paidRollCame,
+  payable,
+  toggleWaive,
   withPenalties,
+  withSheet,
+  withSheetLimit,
 } from "../web/dice.ts";
 import { markup } from "./render.ts";
 import { dice as tableDice, FakeGm, gms, resetTable, root, SAGA, sent, start, SYSTEMS_DIR } from "./tableHelpers.ts";
@@ -61,7 +66,9 @@ const PARTY = TALES_PARTY.replace("Grit: 7/9  Wounds: 4/9", "Limits: Body 4 Mind
 const kids = parseParty(PARTY, TALES_SHEET).heroes;
 const mirela = kids.find((h) => h.name === "Mirela")!;
 const tobin = kids.find((h) => h.name === "Tobin")!;
-const roll = (request: unknown, faces: number[], hero: Hero | null = mirela, paid?: { text: string; since: string | null; max?: number }) =>
+/** Mirela with her wounds left out, for what is not about the sheet's penalties. */
+const calm: Hero = { ...mirela, penalties: [] };
+const roll = (request: unknown, faces: number[], hero: Hero | null = calm, paid?: { text: string; since: string | null; max?: number }) =>
   playerRoll(TALES, request, hero?.name ?? "Sam", 1, fixed(faces), at, hero, paid);
 const GRIT = { text: "1 Grit", since: null, max: 2 };
 
@@ -99,22 +106,57 @@ describe("the pack's new fields are checked when it is read", () => {
 
 // ---- a player's roll on the server ----
 describe("the pool's dice modifier and the sheet's penalties", () => {
-  test("the penalties the sheet gives are named; another number is 'dice'; the dice are attribute + skill + modifier", () => {
-    // Mirela: Wounds 4 and Strain 3, so Hurt -2.
-    const hurt = roll({ roll: "trouble", dice: 5, modifier: -2, use: ["Brawn", "Boat Handling"] }, [6, 5, 3]);
+  test("the Table reads the penalties off the sheet itself and names them; the player's own dice are 'dice', apart from them", () => {
+    // Mirela: Wounds 4 and Strain 3, so Hurt -2. The request carries only the pool; the Table takes the 2 dice off.
+    const hurt = roll({ roll: "trouble", dice: 5, use: ["Brawn", "Boat Handling"] }, [6, 5, 3], mirela);
     expect(hurt).toMatchObject({ label: "Trouble Roll: Brawn + Boat Handling, hurt -2", modifier: 0, dice: [6, 5, 3], text: "3d6 (6,5,3) = 2 hits" });
     expect(rollLine(hurt)).toBe("Trouble Roll: Brawn + Boat Handling, hurt -2: 3d6 (6,5,3) = 2 hits");
+    // The player's own dice on top: both are named, each with its own number, and both count.
+    const both = roll({ roll: "trouble", dice: 5, modifier: 3, use: ["Brawn", "Boat Handling"], limitUse: "Body" }, [2], mirela);
+    expect(both).toMatchObject({ label: "Trouble Roll: Brawn + Boat Handling, hurt -2, dice +3, limit Body 4" });
+    expect(both.dice).toHaveLength(6);
+    // Own dice that cancel the wounds out still name both (no longer a bare "Trouble Roll").
+    expect(roll({ roll: "trouble", dice: 5, modifier: 2 }, [2], mirela)).toMatchObject({ label: "Trouble Roll, hurt -2, dice +2" });
+    expect(roll({ roll: "trouble", dice: 5, modifier: 2 }, [2], mirela).dice).toHaveLength(5);
+    // Tobin is at Hurt -4, whatever the window may think: the Table reads his sheet.
+    expect(roll({ roll: "trouble", dice: 5, modifier: -1 }, [2], tobin).label).toBe("Trouble Roll, hurt -4, dice -1");
+    // A sheet without wounds, or no character: the player's own dice alone.
     expect(roll({ roll: "trouble", dice: 5, modifier: 2 }, [2]).label).toBe("Trouble Roll, dice +2");
     expect(roll({ roll: "trouble", dice: 5, modifier: 2 }, [2]).dice).toHaveLength(7);
-    // Tobin is at Hurt -4: -2 is not what his sheet says.
-    expect(roll({ roll: "trouble", dice: 5, modifier: -2 }, [2], tobin).label).toBe("Trouble Roll, dice -2");
-    expect(roll({ roll: "trouble", dice: 5, modifier: -4 }, [2], tobin).label).toBe("Trouble Roll, hurt -4");
-    // Without a character the number is plain dice.
     expect(roll({ roll: "trouble", dice: 5, modifier: -2 }, [2], null).label).toBe("Trouble Roll, dice -2");
     // At least one die, unless Push the Limit is paid for.
     expect(roll({ roll: "trouble", dice: 2, modifier: -5 }, [5]).dice).toEqual([5]);
+    expect(roll({ roll: "trouble", dice: 2, modifier: -1 }, [5], tobin).dice).toEqual([5]);
     expect(roll({ roll: "trouble", dice: 5, modifier: 0 }, [2]).label).toBe("Trouble Roll");
     for (const modifier of [11, -11, 1.5, "1"]) expect(() => roll({ roll: "trouble", dice: 5, modifier }, [2]), String(modifier)).toThrow(RangeError);
+  });
+
+  test("waived (damage resistance): the sheet's penalties are left out, and the label says so", () => {
+    const r = roll({ roll: "trouble", dice: 5, waived: true, use: ["Brawn", "Boat Handling"] }, [6, 5, 3, 2, 2], mirela);
+    expect(r).toMatchObject({ label: "Trouble Roll: Brawn + Boat Handling, hurt waived", dice: [6, 5, 3, 2, 2], total: 2 });
+    expect(roll({ roll: "trouble", dice: 5, modifier: 2, waived: true }, [2], mirela)).toMatchObject({ label: "Trouble Roll, hurt waived, dice +2" });
+    expect(roll({ roll: "trouble", dice: 5, modifier: 2, waived: true }, [2], mirela).dice).toHaveLength(7);
+    // Nothing to waive: nothing said.
+    expect(roll({ roll: "trouble", dice: 5, waived: true }, [2]).label).toBe("Trouble Roll");
+    expect(roll({ roll: "trouble", dice: 5, waived: false }, [2], mirela).label).toBe("Trouble Roll, hurt -2");
+    // Only true or false, and only on a roll that takes penalties.
+    expect(() => roll({ roll: "trouble", dice: 5, waived: "yes" }, [2], mirela)).toThrow(RangeError);
+    expect(() => roll({ roll: "d6", modifier: 0, waived: true }, [2], mirela)).toThrow("this roll takes no penalties");
+  });
+
+  test("the pair's note (\"resist\", \"defence\") is the tray's, never the label's", () => {
+    // The pack's notes stand only in the tray's button titles; the GM reads the two names alone.
+    const SR = loadPack(path.join(import.meta.dirname, "fixtures", "packs", "shadowrun-5"));
+    if (!SR.ok) throw new Error(SR.problem);
+    const test = mainRoll(SR.pack.system.dice);
+    const notes = test.adds!.flatMap((a) => a.pairs ?? []).map((p) => p.note).filter(Boolean) as string[];
+    expect(notes.length).toBeGreaterThan(0);
+    const runner = parseParty(fs.readFileSync(path.join(import.meta.dirname, "fixtures", "shadowrun-party.md"), "utf8"), SR.pack.system.sheet).heroes[0];
+    for (const use of [["Body", "Willpower"], ["Reaction", "Intuition"]]) {
+      const r = playerRoll(SR.pack.system.dice, { roll: "test", dice: 9, use }, "Juno", 1, fixed([2]), at, runner);
+      expect(r.label).toBe(`Test: ${use.join(" + ")}`);
+      for (const note of notes) expect(r.label).not.toContain(note);
+    }
   });
 });
 
@@ -125,7 +167,7 @@ describe("a limit read off the sheet", () => {
     const capped = roll({ roll: "trouble", dice: 5, limitUse: "Mind" }, [6, 6, 5, 5, 6]);
     expect(capped).toMatchObject({ label: "Trouble Roll, limit Mind 3", limit: 3, total: 3, text: "5d6 (6,6,5,5,6) = 5 hits, limit 3 = 3 hits" });
     // Tobin's own sheet: the same name, his number.
-    expect(roll({ roll: "trouble", dice: 5, limitUse: "Mind" }, [6], tobin)).toMatchObject({ label: "Trouble Roll, limit Mind 5", limit: 5 });
+    expect(roll({ roll: "trouble", dice: 5, limitUse: "Mind" }, [6], tobin)).toMatchObject({ label: "Trouble Roll, hurt -4, limit Mind 5", limit: 5 });
     // A limit stepped by hand stays as it was: in the text when it takes hits away, not in the label.
     expect(roll({ roll: "trouble", dice: 3, limit: 1 }, [6, 6, 2])).toMatchObject({ label: "Trouble Roll", text: "3d6 (6,6,2) = 2 hits, limit 1 = 1 hit" });
     // A value not on the sheet, no sheet at all, or both kinds of limit: refused.
@@ -144,7 +186,7 @@ describe("a limit read off the sheet", () => {
 
 describe("Push the Limit before the roll, paid for", () => {
   test("the paying tracker's maximum in more dice, sixes explode, the limit is ignored, and the roll says so", () => {
-    const r = roll({ roll: "trouble", dice: 3, explode: true, limitUse: "Mind", use: ["Wits", "Night-Walking"] }, [6, 5, 2, 1, 6, 6, 3, 5], mirela, GRIT);
+    const r = roll({ roll: "trouble", dice: 3, explode: true, limitUse: "Mind", use: ["Wits", "Night-Walking"] }, [6, 5, 2, 1, 6, 6, 3, 5], calm, GRIT);
     expect(r).toMatchObject({
       label: "Trouble Roll: Wits + Night-Walking, Lucky Sixes (+2 dice, sixes explode, no limit)",
       dice: [6, 5, 2, 1, 6, 6, 3, 5],
@@ -155,14 +197,14 @@ describe("Push the Limit before the roll, paid for", () => {
     });
     expect(r).not.toHaveProperty("limit");
     // The dice modifier still counts; a pool of nothing rolls the pushed dice alone.
-    expect(roll({ roll: "trouble", dice: 1, modifier: -3, explode: true }, [2, 3], mirela, GRIT).dice).toEqual([2, 3]);
+    expect(roll({ roll: "trouble", dice: 1, modifier: -3, explode: true }, [2, 3], calm, GRIT).dice).toEqual([2, 3]);
     // The pushed dice are part of the dice first rolled: they count toward a glitch.
-    expect(roll({ roll: "trouble", dice: 1, explode: true }, [1, 1, 5], mirela, GRIT)).toMatchObject({ glitch: "glitch", text: "3d6 (1,1,5) = 1 hit, glitch" });
+    expect(roll({ roll: "trouble", dice: 1, explode: true }, [1, 1, 5], calm, GRIT)).toMatchObject({ glitch: "glitch", text: "3d6 (1,1,5) = 1 hit, glitch" });
     // Never without the payment, and no payment for a roll that is not paid for.
     expect(() => roll({ roll: "trouble", dice: 3, explode: true }, [2])).toThrow("this roll must be paid for first");
-    expect(() => roll({ roll: "trouble", dice: 3 }, [2], mirela, GRIT)).toThrow("this roll is not paid for");
+    expect(() => roll({ roll: "trouble", dice: 3 }, [2], calm, GRIT)).toThrow("this roll is not paid for");
     // With nothing to add and no dice of its own there is nothing to roll.
-    expect(() => roll({ roll: "trouble", dice: 1, modifier: -3, explode: true }, [2], mirela, { ...GRIT, max: 0 })).toThrow(RangeError);
+    expect(() => roll({ roll: "trouble", dice: 1, modifier: -3, explode: true }, [2], calm, { ...GRIT, max: 0 })).toThrow(RangeError);
   });
 });
 
@@ -195,7 +237,7 @@ describe("pushAfter and closeCall", () => {
 describe("one payment per roll from a tracker (once)", () => {
   const paidG = { text: "1 Grit", since: null, max: 2 };
   test("after Push the Limit before the roll, nothing more from Grit; a payment from another tracker still is", () => {
-    const pushed = roll({ roll: "trouble", dice: 2, explode: true }, [1, 1, 2, 2], mirela, GRIT);
+    const pushed = roll({ roll: "trouble", dice: 2, explode: true }, [1, 1, 2, 2], calm, GRIT);
     expect(paidTrackers(TALES, pushed)).toEqual([{ tracker: "grit", once: true }]);
     expect(() => followUp(TALES, pushed, "shove", fixed([5]), paidG)).toThrow("this roll was paid for from that already");
     expect(() => followUp(TALES, pushed, "close", fixed([5]), paidG)).toThrow("this roll was paid for from that already");
@@ -219,49 +261,59 @@ describe("one payment per roll from a tracker (once)", () => {
 
 // ---- the window ----
 describe("the dice tray and the waiting rolls", () => {
-  test("the sheet's penalties fill the dice modifier until the player sets it; it can be stepped and cleared", () => {
+  test("the tray shows the sheet's penalties apart from the player's own dice, and sends only the player's own", () => {
     const picked = chooseSheetValue(defaultDice(MAIN), crossChoice(mirela, MAIN.adds![0], "Brawn", "Boat Handling")!, MAIN);
     const s = withPenalties(picked, MAIN, mirela);
-    expect(s).toMatchObject({ modifier: 5, adjust: -2, adjustSheet: true, adjustWhy: "hurt −2" });
+    expect(s).toMatchObject({ modifier: 5, penalty: -2, penaltyWhy: "hurt −2" });
+    expect(s).not.toHaveProperty("adjust");
     expect(rollSummary(s, MAIN)).toBe("Brawn + Boat Handling, hurt −2, 3 dice");
     expect(setText(s, MAIN)).toBe(" Brawn + Boat Handling 3d");
     expect(isSet(s, MAIN)).toBe(true);
-    expect(mainRequest(s, MAIN)).toEqual({ roll: "trouble", dice: 5, modifier: -2, use: ["Brawn", "Boat Handling"] });
-    // It follows the sheet: Tobin's -4 when he is the one rolling.
-    expect(withPenalties(picked, MAIN, tobin)).toMatchObject({ adjust: -4, adjustWhy: "hurt −4" });
-    // Stepped, it is the player's: the sheet no longer fills it.
-    const stepped = stepAdjust(s, 1, MAIN);
-    expect(stepped).toMatchObject({ adjust: -1 });
-    expect(stepped.adjustSheet).toBeUndefined();
-    expect(withPenalties(stepped, MAIN, tobin)).toBe(stepped);
-    expect(rollSummary(stepped, MAIN)).toBe("Brawn + Boat Handling, dice −1, 4 dice");
-    const cleared = clearAdjust(s);
-    expect(withPenalties(cleared, MAIN, mirela).adjust).toBe(0);
+    // The penalty is never sent: the Table reads it off the sheet.
+    expect(mainRequest(s, MAIN)).toEqual({ roll: "trouble", dice: 5, use: ["Brawn", "Boat Handling"] });
+    // It follows the sheet: Tobin's -4 when he is the one rolling, nothing on a sheet without wounds.
+    expect(withPenalties(picked, MAIN, tobin)).toMatchObject({ penalty: -4, penaltyWhy: "hurt −4" });
+    expect(withPenalties(s, MAIN, calm)).not.toHaveProperty("penalty");
+    // The player's own dice are stepped apart from it, and both stay named.
+    const smartlink = stepAdjust(stepAdjust(s, 1, MAIN), 1, MAIN);
+    expect(smartlink).toMatchObject({ adjust: 2, penalty: -2 });
+    expect(rollSummary(smartlink, MAIN)).toBe("Brawn + Boat Handling, hurt −2, dice +2, 5 dice");
+    expect(mainRequest(smartlink, MAIN)).toEqual({ roll: "trouble", dice: 5, modifier: 2, use: ["Brawn", "Boat Handling"] });
+    // A wound taken after stepping is still counted: the sheet's part follows the sheet, the player's part stays.
+    expect(withPenalties(smartlink, MAIN, tobin)).toMatchObject({ adjust: 2, penalty: -4 });
+    // Clear takes the player's own dice away, not the wounds.
+    const cleared = clearAdjust(smartlink);
+    expect(rollSummary(withPenalties(cleared, MAIN, mirela), MAIN)).toBe("Brawn + Boat Handling, hurt −2, 3 dice");
     expect(mainRequest(cleared, MAIN)).toEqual({ roll: "trouble", dice: 5, use: ["Brawn", "Boat Handling"] });
-    // Without wounds there is nothing to fill.
-    const oksaFree = { ...mirela, penalties: [{ name: "Hurt", value: 0 }] };
-    expect(withPenalties(picked, MAIN, oksaFree)).toMatchObject({ adjust: 0 });
-    expect(withPenalties(picked, MAIN, oksaFree)).not.toHaveProperty("adjustWhy");
+    // Waived (damage resistance): the wounds are left out, the tray says so, and the request says only that.
+    const waived = toggleWaive(smartlink);
+    expect(rollSummary(waived, MAIN)).toBe("Brawn + Boat Handling, hurt waived, dice +2, 7 dice");
+    expect(mainRequest(waived, MAIN)).toEqual({ roll: "trouble", dice: 5, modifier: 2, waived: true, use: ["Brawn", "Boat Handling"] });
+    expect(toggleWaive(waived)).not.toHaveProperty("waive");
+    // The window's request and the Table's label agree.
+    expect(roll(mainRequest(smartlink, MAIN), [2], mirela).label).toBe("Trouble Roll: Brawn + Boat Handling, hurt -2, dice +2");
+    expect(roll(mainRequest(waived, MAIN), [2], mirela).label).toBe("Trouble Roll: Brawn + Boat Handling, hurt waived, dice +2");
   });
 
-  test("penalties on fate dice (any engine): the sheet's penalty is added to the modifier, and the tray shows it", () => {
+  test("penalties on fate dice (any engine): the Table adds the sheet's penalty to the player's number, and the tray shows it", () => {
     const nerve = TALES.rolls.find((r) => r.id === "nerve")!;
     const def = { ...nerve, modifier: { min: -4, max: 8, penalties: ["Hurt"] }, adds: [{ from: ["skills"], names: ["Skill"] }] } as typeof nerve;
     const FATE: DiceDef = { rolls: [def], ladder: TALES.ladder, gm: TALES.gm };
     const s = withPenalties(chooseSheetValue(defaultDice(def), { names: ["Boat Handling"], value: 3 }, def), def, mirela);
-    expect(s).toMatchObject({ modifier: 3, adjust: -2, adjustWhy: "hurt −2" });
+    expect(s).toMatchObject({ modifier: 3, penalty: -2, penaltyWhy: "hurt −2" });
     expect(rollSummary(s, def)).toBe("Boat Handling, hurt −2, +1");
-    expect(mainRequest(s, def)).toEqual({ roll: "nerve", modifier: 1, use: ["Boat Handling"] });
-    // Kept inside the pack's range.
-    expect(mainRequest(withPenalties(defaultDice(def), def, tobin), def)).toEqual({ roll: "nerve", modifier: -4 });
+    // The player's own number only.
+    expect(mainRequest(s, def)).toEqual({ roll: "nerve", modifier: 3, use: ["Boat Handling"] });
+    expect(mainRequest(toggleWaive(s), def)).toEqual({ roll: "nerve", modifier: 3, waived: true, use: ["Boat Handling"] });
     const lane = { id: 1, label: "Mirela", heroName: "Mirela", playerName: null };
     const html = markup(DiceTrayBody({ dice: FATE, lane, hero: mirela, settings: s, firsts: {}, change: () => {}, setFirst: () => {}, roll: () => {} }));
-    expect(html).toContain('<span class="dice-row-name">Penalty</span>');
-    expect(html).toContain('<span class="dice-value is-penalty">hurt −2</span>');
+    expect(html).toContain('<span class="dice-row-name">Hurt</span><span class="dice-value is-penalty">hurt −2</span>');
     // The modifier row keeps the player's own number; the penalty stands in its own row, and the summary adds them up.
     expect(html).toContain('<span class="dice-value">Boat Handling, +3</span>');
-    // The Table rolls the number sent; the label is the plain one of fate dice.
-    expect(playerRoll(FATE, mainRequest(s, def), "Mirela", 1, fixed([2, 2, 2, 2]), at, mirela)).toMatchObject({ label: "Nerve Roll: Boat Handling, +1", total: 1 });
+    // The Table adds the sheet's penalty itself, kept inside the pack's range, and names it.
+    expect(playerRoll(FATE, mainRequest(s, def), "Mirela", 1, fixed([2, 2, 2, 2]), at, mirela)).toMatchObject({ label: "Nerve Roll: Boat Handling, hurt -2, +3", modifier: 1, total: 1 });
+    expect(playerRoll(FATE, { roll: "nerve", modifier: -3 }, "Tobin", 1, fixed([2, 2, 2, 2]), at, tobin)).toMatchObject({ label: "Nerve Roll, hurt -4", modifier: -4 });
+    expect(playerRoll(FATE, mainRequest(toggleWaive(s), def), "Mirela", 1, fixed([2, 2, 2, 2]), at, mirela)).toMatchObject({ label: "Nerve Roll: Boat Handling, hurt waived, +3", modifier: 3 });
   });
 
   test("limit buttons from the sheet, the stepper and None", () => {
@@ -280,6 +332,23 @@ describe("the dice tray and the waiting rolls", () => {
     expect(clearLimit(body)).toMatchObject({ limit: null, limitUse: null });
   });
 
+  test("a limit chosen from the sheet follows the sheet: a new number is taken, a limit gone from it is let go", () => {
+    const body = chooseLimit(defaultDice(MAIN), { name: "Body", value: 4 });
+    expect(withSheetLimit(body, MAIN, mirela)).toBe(body);
+    // The sheet now says Body 6: the tray shows and sends what the Table will use.
+    const stronger = { ...mirela, ratings: mirela.ratings.map((g) => (g.id === "limits" ? { ...g, values: [{ name: "Body", value: 6 }, { name: "Mind", value: 3 }] } : g)) };
+    expect(withSheetLimit(body, MAIN, stronger)).toMatchObject({ limit: 6, limitUse: "Body" });
+    expect(rollSummary(withSheet(body, MAIN, stronger), MAIN)).toBe("hurt −2, 1 die, limit Body 6");
+    // The GM wrote the Limits line without Body: no limit, and the request names none (the Table would refuse it).
+    const without = { ...mirela, ratings: mirela.ratings.map((g) => (g.id === "limits" ? { ...g, values: [{ name: "Mind", value: 3 }] } : g)) };
+    const gone = withSheet(body, MAIN, without);
+    expect(gone).toMatchObject({ limit: null, limitUse: null });
+    expect(mainRequest(gone, MAIN)).toEqual({ roll: "trouble", dice: 1 });
+    // A limit stepped by hand is the player's and stays.
+    const hand = stepLimit(body, 1, MAIN);
+    expect(withSheet(hand, MAIN, without)).toMatchObject({ limit: 5, limitUse: null });
+  });
+
   test("Push the Limit shows its cost and is off when the sheet cannot pay; the tray draws it all", () => {
     expect(explodeCost(MAIN, mirela)).toEqual({ amount: 1, what: "Grit", dice: 9, can: true });
     const spent = { ...mirela, trackers: mirela.trackers.map((t) => (t.kind === "pool" && t.id === "grit" ? { ...t, current: 0 } : t)) };
@@ -289,13 +358,39 @@ describe("the dice tray and the waiting rolls", () => {
     const nothing = () => {};
     const settings = chooseLimit(withPenalties(defaultDice(MAIN), MAIN, mirela), { name: "Mind", value: 3 });
     const html = markup(DiceTrayBody({ dice: TALES, lane, hero: mirela, settings, firsts: {}, change: nothing, setFirst: nothing, roll: nothing }));
-    expect(html).toContain('<span class="dice-row-name">Dice</span><button type="button" class="dice-step" title="One die fewer" aria-label="Dice modifier minus 1">−</button><span class="dice-value is-penalty">hurt −2</span>');
-    expect(html).toContain('<button type="button" class="dice-pick" title="Clear: add nothing">Clear</button>');
+    // The wounds in a row of their own, with Waive; the player's own dice in theirs.
+    expect(html).toContain('<span class="dice-row-name">Hurt</span><span class="dice-value is-penalty">hurt −2</span><button type="button" class="dice-pick " aria-pressed="false" title="Leave the sheet\'s hurt out of this roll (damage resistance)">Waive</button>');
+    expect(html).toContain('<span class="dice-row-name">Dice</span><button type="button" class="dice-step" title="One die fewer" aria-label="Dice modifier minus 1">−</button><span class="dice-value ">+0</span>');
+    expect(html).not.toContain(">Clear</button>");
+    const own = markup(DiceTrayBody({ dice: TALES, lane, hero: mirela, settings: toggleWaive(stepAdjust(settings, 1, MAIN)), firsts: {}, change: nothing, setFirst: nothing, roll: nothing }));
+    expect(own).toContain('<span class="dice-value ">hurt waived</span><button type="button" class="dice-pick is-on" aria-pressed="true"');
+    expect(own).toContain('<span class="dice-value is-bonus">dice +1</span>');
+    expect(own).toContain('<button type="button" class="dice-pick" title="Clear: no dice of your own">Clear</button>');
     expect(html).toContain('<span class="dice-row-name">Limit</span><button type="button" class="dice-pick " aria-pressed="false" title="Limit: Body 4">Body <b>4</b></button><button type="button" class="dice-pick is-on" aria-pressed="true" title="Limit: Mind 3">Mind <b>3</b></button><button type="button" class="dice-pick " aria-pressed="false" title="No limit">None</button>');
     expect(html).toContain('<span class="dice-value">Mind 3</span>');
     expect(html).toContain('<button type="button" class="dice-pick " aria-pressed="false" title="Lucky Sixes: costs 1 Grit, 9 more dice, every die showing 6 is rolled again, no limit">Lucky Sixes <b>1 Grit</b></button>');
     const broke = markup(DiceTrayBody({ dice: TALES, lane, hero: spent, settings, firsts: {}, change: nothing, setFirst: nothing, roll: nothing }));
     expect(broke).toContain('disabled="" title="Lucky Sixes: costs 1 Grit, 9 more dice, every die showing 6 is rolled again, no limit (not enough Grit)"');
+    // Switched on, then the sheet cannot pay: it is drawn off and never sent as on; the choice comes back with the Grit.
+    const on = { ...settings, explode: true };
+    expect(markup(DiceTrayBody({ dice: TALES, lane, hero: spent, settings: on, firsts: {}, change: nothing, setFirst: nothing, roll: nothing }))).toContain('<button type="button" class="dice-pick " aria-pressed="false" disabled=""');
+    expect(mainRequest(payable(on, MAIN, spent), MAIN)).not.toHaveProperty("explode");
+    expect(mainRequest(payable(on, MAIN, mirela), MAIN)).toMatchObject({ explode: true });
+    expect(payable(on, MAIN, mirela)).toBe(on);
+  });
+
+  test("Push the Limit is off again only when a paid roll of this lane has come, not when the Table refused it", () => {
+    const paid = roll({ roll: "trouble", dice: 2, explode: true }, [5, 2, 2], calm, GRIT);
+    const plain = roll({ roll: "trouble", dice: 2 }, [5, 2]);
+    // Refused: nothing new came. A plain roll came: not paid. Another lane's paid roll: not this lane's.
+    expect(paidRollCame([], [], 1)).toBe(false);
+    expect(paidRollCame([], [plain], 1)).toBe(false);
+    expect(paidRollCame([], [{ ...paid, laneId: 2 }], 1)).toBe(false);
+    // The paid roll came (sent with a round at once or still waiting): off.
+    expect(paidRollCame([plain.id], [plain, paid], 1)).toBe(true);
+    expect(paidRollCame([plain.id], [plain, { ...paid, sent: 1 }], 1)).toBe(true);
+    // One seen before does not count again.
+    expect(paidRollCame([paid.id], [paid], 1)).toBe(false);
   });
 
   test("a waiting roll offers only what the once rule and its glitch allow, and a roll paid for when made cannot be taken back", () => {
@@ -304,7 +399,7 @@ describe("the dice tray and the waiting rolls", () => {
     const glitch = roll({ roll: "trouble", dice: 3 }, [1, 1, 5]);
     expect(ids(glitch)).toEqual(["wind", "shove", "close"]);
     expect(ids(followUp(TALES, glitch, "shove", fixed([2, 2]), { text: "1 Grit", since: null, max: 2 }))).toEqual(["wind"]);
-    const pushed = roll({ roll: "trouble", dice: 1, explode: true }, [1, 1, 5], mirela, GRIT);
+    const pushed = roll({ roll: "trouble", dice: 1, explode: true }, [1, 1, 5], calm, GRIT);
     expect(ids(pushed)).toEqual(["wind"]);
     expect(canTakeBack(pushed, TALES)).toBe(false);
     expect(canTakeBack(glitch, TALES)).toBe(true);
@@ -352,13 +447,14 @@ test("Push the Limit is paid from the sheet when the roll is made, its dice are 
   const table = talesTable();
   await begin(table);
   tableDice.push(6, 5, 2, 1, 1, 1, 1, 1, 1, 1, 3);
-  await table.handle(ask(1, { roll: "trouble", dice: 2, explode: true, limitUse: "Body" }));
+  // Mirela is at Hurt -2: the Table takes those 2 dice off by itself.
+  await table.handle(ask(1, { roll: "trouble", dice: 4, explode: true, limitUse: "Body" }));
   expect(lastError()).toBeUndefined();
   // One point of Grit, and nothing else, changed in party.md.
   expect(party()).toBe(PARTY.replace("Grit: 7/9  Wounds: 4/9", "Grit: 6/9  Wounds: 4/9"));
   const r = waiting(table)[0];
   // 2 dice and Grit's maximum of 9; the six is rolled again.
-  expect(r).toMatchObject({ label: "Trouble Roll, Lucky Sixes (+9 dice, sixes explode, no limit)", paid: "1 Grit", since: null, total: 2, text: "11d6 (6,5,2,1,1,1,1,1,1,1,3) + 1 more (2) = 2 hits, glitch" });
+  expect(r).toMatchObject({ label: "Trouble Roll, hurt -2, Lucky Sixes (+9 dice, sixes explode, no limit)", paid: "1 Grit", since: null, total: 2, text: "11d6 (6,5,2,1,1,1,1,1,1,1,3) + 1 more (2) = 2 hits, glitch" });
   // It cannot be taken back, and Grit pays nothing more for it.
   await table.handle({ type: "dropRoll", laneId: 1, rollId: r.id });
   expect(waiting(table)).toHaveLength(1);
@@ -372,7 +468,7 @@ test("Push the Limit is paid from the sheet when the roll is made, its dice are 
   await table.handle({ type: "sendRound", entries: [{ laneId: 1, label: "Mirela", text: "I shove off." }] });
   const told = gms[0].sent.at(-1) ?? "";
   expect(told).toContain("Mirela Grit 7/9 → 6/9");
-  expect(told).toContain("[Table dice: Trouble Roll, Lucky Sixes (+9 dice, sixes explode, no limit): 11d6");
+  expect(told).toContain("[Table dice: Trouble Roll, hurt -2, Lucky Sixes (+9 dice, sixes explode, no limit): 11d6");
 });
 
 test("what cannot be paid rolls nothing: the GM busy, no character, no Grit left", async () => {
@@ -393,15 +489,16 @@ test("what cannot be paid rolls nothing: the GM busy, no character, no Grit left
   expect(party()).toContain("Grit: 0/9");
   // A free roll is still made while the GM answers.
   gms[0].busy = true;
-  await table.handle(ask(1, { roll: "trouble", dice: 2, limitUse: "Mind", modifier: -2 }));
-  expect(waiting(table)[0]).toMatchObject({ label: "Trouble Roll, hurt -2, limit Mind 3", dice: [2] });
+  await table.handle(ask(1, { roll: "trouble", dice: 4, limitUse: "Mind", modifier: -1 }));
+  expect(waiting(table)[0]).toMatchObject({ label: "Trouble Roll, hurt -2, dice -1, limit Mind 3", dice: [2] });
 });
 
 test("pushAfter on the Table: paid from Grit, Grit's maximum in dice; then nothing more from Grit", async () => {
   const table = talesTable();
   await begin(table);
   tableDice.push(1, 1, 5);
-  await table.handle(ask(1, { roll: "trouble", dice: 3, limit: 1 }));
+  // Mirela's Hurt -2 is taken off by the Table: 5 dice sent, 3 rolled.
+  await table.handle(ask(1, { roll: "trouble", dice: 5, limit: 1 }));
   const r = waiting(table)[0];
   tableDice.push(6, 5, 2, 2, 2, 2, 2, 2, 2, 3);
   await table.handle(then(1, r.id, "shove"));
@@ -413,7 +510,7 @@ test("pushAfter on the Table: paid from Grit, Grit's maximum in dice; then nothi
   expect(party()).toContain("Grit: 6/9");
   // Close Shave on another roll that glitched.
   tableDice.push(1, 1, 5);
-  await table.handle(ask(1, { roll: "trouble", dice: 3 }));
+  await table.handle(ask(1, { roll: "trouble", dice: 5 }));
   await table.handle(then(1, waiting(table)[1].id, "close"));
   expect(party()).toContain("Grit: 5/9");
   expect(waiting(table)[1].text).toBe("3d6 (1,1,5) = 1 hit, glitch, Close Shave: glitch removed");

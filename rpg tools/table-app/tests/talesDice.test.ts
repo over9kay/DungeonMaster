@@ -31,7 +31,8 @@ const fixed = (faces: number[]) => {
   return () => faces[i++ % faces.length];
 };
 const kids = parseParty(TALES_PARTY, TALES_SHEET).heroes;
-const tobin = kids.find((h) => h.name === "Tobin")!;
+// Tobin's wounds left out: these tests are about the dice; the sheet's penalties a roll takes are tried in shadowrunDice.test.ts.
+const tobin = { ...kids.find((h) => h.name === "Tobin")!, penalties: [] };
 /** A game whose main roll is of fate dice, with a number of the sheet to add (in the made-up game the pool is the main roll). */
 const FATE_GAME: DiceDef = { rolls: [{ ...TALES.rolls.find((r) => r.id === "nerve")!, adds: [{ from: ["skills"], names: ["Skill"] }] }], ladder: TALES.ladder, gm: TALES.gm };
 const roll = (request: unknown, faces: number[], hero = tobin) => playerRoll(TALES, request, hero.name, 2, fixed(faces), at, hero);
@@ -210,14 +211,15 @@ test("an evening of the made-up game: the windows get its dice, every kind is ro
   // The Game Master was given this game's dice for its tool.
   expect((gms[0].opts as any).dice).toEqual(TALES);
   tableDice.push(6, 5, 1, 1, 2, 3, 1, 2, 3, 4);
-  await table.handle(ask(1, { roll: "trouble", dice: 5, limit: 1, use: ["Brawn", "Boat Handling"] }));
+  // Mirela is at Hurt -2 on her sheet: the Table takes the two dice off itself.
+  await table.handle(ask(1, { roll: "trouble", dice: 7, limit: 1, use: ["Brawn", "Boat Handling"] }));
   await table.handle(ask(2, { roll: "nerve", modifier: 2 }));
   await table.handle(ask(3, { roll: "d6", modifier: 0 }));
   // Lemuria's roll is no roll of this game, and a pool larger than the pack allows is none either.
   await table.handle(ask(3, { roll: "task", extra: 0, modifier: 0 }));
   await table.handle(ask(3, { roll: "trouble", dice: 31 }));
   expect(waiting(table).map((r) => `${r.who}: ${rollLine(r)}`)).toEqual([
-    "Mirela: Trouble Roll: Brawn + Boat Handling: 5d6 (6,5,1,1,2) = 2 hits, limit 1 = 1 hit",
+    "Mirela: Trouble Roll: Brawn + Boat Handling, hurt -2: 5d6 (6,5,1,1,2) = 2 hits, limit 1 = 1 hit",
     "Tobin: Nerve Roll: 4dF (+,-,0,+) = +1 +2 = +3 (Great)",
     "Sam: Harm d6: 1d6 (4) = 4",
   ]);
@@ -225,7 +227,7 @@ test("an evening of the made-up game: the windows get its dice, every kind is ro
   gms[0].turn("The ferry rocks.", "aaaaaaaa-1111-2222-3333-444444444444");
   await table.handle({ type: "sendRound", entries: [{ laneId: 1, label: "Mirela", text: "I pole us off the bank." }, { laneId: 2, label: "Tobin", text: "" }, { laneId: 3, label: "Sam", text: "" }] });
   const told = gms[0].sent.at(-1) ?? "";
-  expect(told).toContain("Mirela: I pole us off the bank. [Table dice: Trouble Roll: Brawn + Boat Handling: 5d6 (6,5,1,1,2) = 2 hits, limit 1 = 1 hit]");
+  expect(told).toContain("Mirela: I pole us off the bank. [Table dice: Trouble Roll: Brawn + Boat Handling, hurt -2: 5d6 (6,5,1,1,2) = 2 hits, limit 1 = 1 hit]");
   expect(told).toContain("Tobin: [Table dice: Nerve Roll: 4dF (+,-,0,+) = +1 +2 = +3 (Great)]");
   expect(told).toContain("Sam: [Table dice: Harm d6: 1d6 (4) = 4]");
   expect(waiting(table)).toEqual([]);

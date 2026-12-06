@@ -10,7 +10,7 @@ One block per runner. Keep the keys exactly as written here; the Table reads the
 ## Juno Vex (player: Anna), a street samurai
 Metatype: Ork
 Attributes: Body 6 Agility 5 Reaction 5 Strength 5 Willpower 3 Logic 2 Intuition 4 Charisma 2 Edge 2 Magic 0
-Essence: 4.2
+Essence: 3.7
 Initiative: Reaction + Intuition 9 + 2d6 (wired reflexes)
 Limits: Physical 7 Mental 4 Social 4
 Skills: Pistols 5, Automatics 5, Blades 4, Blades with Swords 6, Sneaking 3, Perception 3, Running 2, Intimidation 2
@@ -19,10 +19,10 @@ Physical: 0/11
 Stun: 0/10
 Nuyen: 3200
 Karma: 0
-Qualities: High Pain Tolerance (positive); Code of Honor (negative, never kills a child)
+Qualities: High Pain Tolerance 1 (positive); Code of Honor (negative, never kills a child)
 Weapons: Ares Predator V (Acc 5 (7), DV 8P, AP -1, SA, 15 rounds), Katana (Acc 7, Reach 1, DV 8P, AP -3)
 Armor: Armor jacket (12)
-Augmentations: Wired reflexes 1; Smartlink; Cybereyes 2 (low-light, flare compensation)
+Augmentations: Wired reflexes 1; Cybereyes 2 (low-light, flare compensation, smartlink)
 Gear: Commlink (Device Rating 3); fake SIN (rating 4)
 Contacts: Fixer "Mama Kessel" (Connection 4, Loyalty 3); Street doc (Connection 2, Loyalty 2)
 ```
@@ -71,7 +71,7 @@ Karma: 0
 Qualities: Guts (positive); Distinctive Style (negative, silver ink tattoos on the face)
 Weapons: Light pistol (Acc 6, DV 6P, AP -, SA, 12 rounds)
 Armor: Lined coat (8)
-Spells: Stunbolt; Manabolt; Flamethrower; Armor; Heal; Levitate
+Spells: Stunbolt (mana, LOS, instant, Stun, drain F-3); Manabolt (mana, LOS, instant, Physical, drain F-3); Flamethrower (physical, indirect, LOS, instant, fire, Physical, drain F-3); Armor (physical, LOS, sustained, drain F-2); Heal (mana, touch, permanent, drain F-4); Levitate (physical, LOS, sustained, drain F-2)
 Gear: Commlink (Device Rating 2); fake SIN (rating 3); Low lifestyle (1 month paid)
 Contacts: Talismonger (Connection 3, Loyalty 2); Bartender (Connection 2, Loyalty 4)
 ```
@@ -137,9 +137,22 @@ Qualities: Gearhead (positive); Bad Luck (negative)
 Weapons: Submachine gun (Acc 5, DV 7P, AP -, SA/BF, 30 rounds)
 Armor: Armored vest (9)
 Augmentations: Control rig 1
-Gear: Rigger command console (Device Rating 4, Data Processing 4, Firewall 5); van (Handling 3, Speed 3, Body 14, Armor 8, Pilot 2, Sensor 2, rigger interface); rotor drone (Body 4, Armor 4, Pilot 4, Sensor 3, one weapon mount); commlink (Device Rating 4); Low lifestyle (1 month paid)
+Gear: Rigger command console (Device Rating 4, Data Processing 4, Firewall 5); van (Handling 3, Speed 3, Body 14, Armor 8, Pilot 2, Sensor 2, rigger interface, Condition 0/19); rotor drone (Handling 4, Speed 4, Body 4, Armor 4, Pilot 4, Sensor 3, Condition 0/8, Matrix 0/10, mounted SMG Acc 5 DV 7P AP - SA/BF 30 rounds); commlink (Device Rating 4); Low lifestyle (1 month paid)
 Contacts: Mechanic (Connection 2, Loyalty 4); Smuggler (Connection 3, Loyalty 2)
 ```
+
+**What the sample qualities do** (Core p. 72-85; in short):
+
+- *High Pain Tolerance n*: ignore n boxes when counting the wound modifier (rating 1: the -1 comes with the 4th box, not the 3rd). The Table counts every box, so the player steps the dice back up by 1 when the ignored box is what made the penalty, and you accept it.
+- *Code of Honor*: when anyone tries to kill one of the protected group, the runner rolls Charisma + Willpower (4); on a failure they must step in and stop it. They never kill one themselves.
+- *Guts*: +2 dice against fear and intimidation, magical fear included.
+- *Distinctive Style*: anyone tracing or identifying the runner gets +2 dice, and witnesses remember them.
+- *Codeslinger*: +2 dice on the one Matrix action named (Tink: Hack on the Fly).
+- *Social Stress*: on Leadership and Etiquette a glitch needs one 1 fewer than usual (check the dice yourself; the Table does not); call for Social tests when the trigger (crowds) is near.
+- *Bilingual*: a second language spoken as a native one; it needs no rating on the Skills line.
+- *SINner*: a real SIN on file, biometrics included, so a botched run can be traced to the runner, and the corp knows them; on runs they use a fake SIN.
+- *Gearhead*: at the controls, in a chase or vehicle fight, +20% Speed or +1 Handling and +2 dice on hard manoeuvres, for 1D6 minutes.
+- *Bad Luck*: each time the runner spends Edge, roll 1D6 in secret, until it has struck once this session; on a 1 the point is spent and does the opposite (dice lost instead of gained, a glitch made critical). The button cannot know: count the roll again by hand and say so.
 
 Gear numbers on these runners are ours. When the owner's book is at hand and an item comes into play, check its line there and correct the sheet (`gear.md`).
 

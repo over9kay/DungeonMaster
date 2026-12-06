@@ -127,8 +127,13 @@ export interface RollRequest {
   roll: string;
   /** A sum with extra dice: +n bonus dice, -n penalty dice. */
   extra?: number;
-  /** A sum or fate dice with a modifier: the number added. A pool with one: the dice added to its size or taken off it. */
+  /**
+   * A sum or fate dice with a modifier: the number added. A pool with one: the dice the player adds to its size or
+   * takes off it. Never the sheet's penalties (the pack's `modifier.penalties`): the Table adds those itself.
+   */
   modifier?: number;
+  /** A roll that takes the sheet's penalties: true when the player leaves them out (damage resistance). */
+  waived?: boolean;
   /** A pool: how many dice (before its modifier). */
   dice?: number;
   /** A pool with a limit: at most this many hits count. */

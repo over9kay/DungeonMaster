@@ -79,7 +79,7 @@ Every attack is an Opposed Test. **The defender wins ties.**
   - Players name the gear that eases a condition (low-light, thermographic, flare compensation, smartlink against wind, image magnification). You state the conditions.
   - In melee, only light and visibility count.
 - **Attacker**: shooting while in melee -3, off-hand -2, blind fire -6. Take Aim, a Simple Action before the shot, gives +1 die or +1 Accuracy (Core p. 176).
-- **Defender**: good cover +4, partial cover +2, prone -2, shot at while in melee -3, area effect -2, plus the firing mode and Reach (below).
+- **Defender**: good cover +4 (a prone target 20 m or more from the shooter counts as in good cover), partial cover +2, prone -2 only in melee or against a shooter within 5 m (Core p. 189-190), shot at while in melee -3, area effect -2, plus the firing mode and Reach (below).
 - **Wounds**: -1 for every full 3 boxes on each monitor, the two added. They count on attack and Defense Tests, never on resisting damage.
 
 ### Firing modes and recoil (RotS p. 34-35; Core p. 175)
@@ -172,6 +172,7 @@ Scores go on screen with `scores`. `next_pass` takes 10 off everyone, `new_round
 
 - **Initiative costs** are `score_changes`: Dodge, Parry, Block, Hit the Dirt and Intercept `by:-5`, Full Defense `by:-10`. An electrical hit is also `by:-5`. Scores stop at 0 on screen, so refuse an interrupt the score cannot pay for in full.
 - **Defense Test**: the player's "Two attributes" row, Reaction + Intuition, no limit. Dodge, Parry, Block or Full Defense go on the dice modifier, as +skill or +Willpower. Dodge, Parry and Block also take limit Physical.
-- **Resisting damage**: the single Body row, with the modified Armor (AP taken off) on the dice modifier in place of the wound figure. The tray pre-fills the wounds there: **replace them**, because wounds never count on resisting damage.
+- **Initiative**: the Initiative buttons roll the dice only. Add the base from the runner's Initiative line (Reaction + Intuition) and take off the wound modifier before you set the score: 9 + 2d6 rolling 8, with wounds -1, is 16.
+- **Resisting damage** is Body + Armor: the single Body row, the modified Armor (AP taken off) stepped onto the dice modifier, no limit. The tray adds the wound modifier by itself: the player **waives it**, because wounds never count on resisting damage; the label then shows `wounds waived`.
 - **Damage** goes on the runner's `Physical:` and `Stun:` lines in `party.md`. Add `Overflow: 0/<Body>` only once the runner is dying. Take it off again once the runner is healed.
 - The one-line status at the end of each pass: the scores, each runner's Edge, Physical and Stun, and the opponents still standing.
