@@ -109,7 +109,7 @@ test("a conflict: aspects before it starts, opponents by kind, an invoke after t
   await table.handle(then(1, id, "free", { target: { scene: true }, text: "Fog Thick as Wool" }));
   await table.handle(then(1, id, "boost", { target: { hero: "Zara Venn" }, text: "Off Balance" }));
   expect(lastError()).toBeUndefined();
-  expect(waiting(table)[0]).toMatchObject({ total: 10, sent: 0, text: "4dF (+,0,-,0) = +0 +4 = +4 (Great), Invoke +2 = +6 (Fantastic), Free invoke +2 = +8 (Legendary), Boost +2 = +10" });
+  expect(waiting(table)[0]).toMatchObject({ total: 10, sent: 0, text: '4dF (+,0,-,0) = +0 +4 = +4 (Great), Invoke +2 = +6 (Fantastic), Free invoke "Fog Thick as Wool" +2 = +8 (Legendary), Boost "Off Balance" +2 = +10' });
   expect(party()).toContain("Fate Points: 2 (refresh 3)\nPhysical Stress: [ ][ ][ ]");
   // The aspect stays without its free invoke; the boost is gone.
   expect(board().tags.map((t: any) => [t.kind, t.text, t.count ?? 0])).toEqual([["aspect", "Fog Thick as Wool", 0], ["aspect", "Slippery Planks", 0], ["aspect", "Something Under the Pier", 0], ["aspect", "Smiling Knife", 0]]);
@@ -134,7 +134,7 @@ test("a conflict: aspects before it starts, opponents by kind, an invoke after t
   await table.handle({ type: "sendRound", entries: [{ laneId: 1, label: "Zara Venn", text: "" }] });
   expect(told()).toContain("Zara Venn Fate Points 3 → 2; Fog Thick as Wool (scene) free invokes 1 → 0; Off Balance (Zara Venn) uses 1 → 0;");
   expect(told()).toContain("Brannoch Physical Stress [x][ ][ ][ ] → [x][x][ ][ ]; Silas Crane Consequences 2[ ] 4[ ] 6[ ] → 2[ ] 4[x] 6[ ]");
-  expect(told()).toContain("Zara Venn: [Table dice: changed since you read it: Skill Roll: Investigate, +4: 4dF (+,0,-,0) = +0 +4 = +4 (Great), Invoke +2 = +6 (Fantastic), Free invoke +2 = +8 (Legendary), Boost +2 = +10]");
+  expect(told()).toContain('Zara Venn: [Table dice: changed since you read it: Skill Roll: Investigate, +4: 4dF (+,0,-,0) = +0 +4 = +4 (Great), Invoke +2 = +6 (Fantastic), Free invoke "Fog Thick as Wool" +2 = +8 (Legendary), Boost "Off Balance" +2 = +10]');
   expect(waiting(table)).toEqual([]);
 
   // The GM's side: a box by its number from 1, a mob member down, the contest counters, a fate point spent.

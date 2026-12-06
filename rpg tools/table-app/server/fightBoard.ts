@@ -448,7 +448,7 @@ function makeFighters(s: SceneDef, board: Board, args: unknown, names: string[])
     }
     out.push(fighter);
     taken.push(fighter);
-    for (const st of starts) for (const text of st.texts) tags.push({ kind: st.kind.id, text, on: { fighter: id } });
+    for (const st of starts) for (const text of st.texts) tags.push({ kind: st.kind.id, text, on: { fighter: id }, ...(st.kind.counts?.start !== undefined ? { count: st.kind.counts.start } : {}) });
   }
   if (taken.length > MAX_FIGHTERS) return { error: `At most ${MAX_FIGHTERS} ${w.many} fit on the screen.` };
   return { who: out, tags };
@@ -795,7 +795,11 @@ export function applyGmFight(s: SceneDef, board: Board, call: GmFightCall, names
           else v.current = withTick(v, amount - 1, change.by === 1);
         } else {
           const v = f.tracks[track.id];
-          v.current = Math.max(0, Math.min(v.max, v.current + change.by * amount));
+          // More can join a group counted by heads than it started with; a pool stays within its most.
+          if (track.kind === "count" && change.by > 0) {
+            v.current = Math.min(track.max, v.current + change.by * amount);
+            v.max = Math.max(v.max, v.current);
+          } else v.current = Math.max(0, Math.min(v.max, v.current + change.by * amount));
         }
       }
     }
@@ -902,6 +906,7 @@ export function applyClick(s: SceneDef, board: Board, click: FightClick, names: 
     const where = on === null ? "scene" : "zone" in on ? `zone ${on.zone}` : null;
     if (c.op === "tagCount") {
       if ((c.delta !== 1 && c.delta !== -1) || !kind.counts) return bad;
+      if (c.delta === 1 && kind.gmGives) return { ok: false, error: `Only the Game Master gives ${aKind(kind)}.` };
       const text = str(c.text, kind.length);
       // A tag the players cannot see cannot be clicked.
       const tag = text ? b.tags.find((x) => x.kind === kind.id && !x.hidden && sameOn(x.on, on!) && same(x.text, text)) : undefined;

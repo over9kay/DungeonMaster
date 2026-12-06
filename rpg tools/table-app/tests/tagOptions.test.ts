@@ -74,3 +74,15 @@ test("no row is offered for a character who has none", () => {
   if (!fight.ok) throw new Error(fight.error);
   expect(tagsWithoutLane(fight.board, opening, ["Mirela", "Tobin"], names).map((r) => r.name)).toEqual(["Mirela"]);
 });
+
+test("the review's cases: a player cannot add a use; a new opponent's own get the starting count; gone needs a start", () => {
+  const b = gm(emptyBoard(S), { openings_on: [{ scene: true, opening: "Smoke" }] });
+  const more = click(b, { op: "tagCount", kind: "opening", target: { scene: true }, text: "Smoke", delta: 1 });
+  expect(more.ok ? "" : more.error).toBe("Only the Game Master gives an opening.");
+  const withStart = sceneSchema.parse(scene((s) => (s.tags.at(-1).start = "openings")));
+  const r = applyGmFight(withStart, emptyBoard(withStart), { op: "start", args: { others: [{ name: "Rats", kind: withStart.kinds[0].id, heads: 3, openings: ["Cornered"] }], scores: [{ who: "Mirela", score: 5 }, { who: "Tobin", score: 4 }, { who: "Rats", score: 2 }] } } as GmFightCall, names);
+  if (!r.ok) throw new Error(r.error);
+  expect(r.board.tags.filter((t) => t.kind === "opening").map((t) => [t.text, t.count])).toEqual([["Cornered", 1]]);
+  const noStart = sceneSchema.safeParse(scene((s) => delete s.tags.at(-1).counts.start));
+  expect(noStart.success ? "" : noStart.error.issues.map((i) => i.message).join("; ")).toContain("needs a count to start with");
+});

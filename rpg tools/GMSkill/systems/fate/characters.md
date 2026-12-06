@@ -80,5 +80,5 @@ Notes: phase trio stories, goals, people who matter
 
 - **Stress**: one `[ ]` per box, as many as the character has (2, 3 or 4); a ticked box is `[x]`. Box 3 is the third one.
 - **Consequences**: a free slot is `-`. A taken one is its name; once the recovery roll has succeeded, add `(recovering)`: `Mild (2): Bandaged Arm (recovering)`. A second mild slot from Superb Physique or Will is written `Mild (2, physical): -` or `Mild (2, mental): -`. An extreme consequence replaces one of the aspects on the Aspects line; note `(extreme consequence)` after it.
-- **Fate points**: the first number is what they have now; players click it themselves when they invoke.
+- **Fate points**: the first number is what they have now. The Invoke buttons on a roll take one off by themselves; for anything else (a compel refused, a declaration) the player clicks it.
 - A consequence is also an aspect in the scene: when a character takes one, put it on them with `update_fight` as an aspect with one free invoke for whoever caused it, and take it off the screen when it is gone for good.

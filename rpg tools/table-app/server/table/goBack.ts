@@ -120,7 +120,11 @@ export async function goBack(host: GoBackHost, e: Evening | null, itemId: unknow
       // Any round that is undone may have carried a roll paid for before this point: that payment still stands on
       // the sheet, so the roll waits in its box again as it did then.
       const known = new Set([...pending, ...back].map((r) => r.id));
-      const paid = undone.flatMap((c) => (c.kind === "players" ? c.entries.flatMap((en) => (laneHere(en.laneId) ? again(en.rolls ?? []) : [])) : [])).filter((r) => wasPaid(r) && !known.has(r.id));
+      // A roll may have gone with two undone rounds (sent, then changed late): it comes back once, as first sent.
+      const paid = undone
+        .flatMap((c) => (c.kind === "players" ? c.entries.flatMap((en) => (laneHere(en.laneId) ? again(en.rolls ?? []) : [])) : []))
+        .filter((r) => wasPaid(r) && !known.has(r.id) && (known.add(r.id), true))
+        .map((r) => (r.sent === undefined ? r : (({ sent: _s, ...rest }) => rest)(r)));
       if (back.length || paid.length) e.store.setPendingRolls([...pending, ...paid, ...back]);
     }
     host.deps.broadcast(host.snapshot());

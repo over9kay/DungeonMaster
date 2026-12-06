@@ -257,7 +257,7 @@ export function FightPanel({ state, send }: { state: UiState; send: Send }): JSX
   const next = nextStep(scene, fight, busy);
   const title = scene.words.title;
   return (
-    <section class="fight-panel" aria-label={`The ${title.toLowerCase()}`}>
+    <section class={scene.sceneFirst ? "fight-panel is-tall" : "fight-panel"} aria-label={`The ${title.toLowerCase()}`}>
       <h2>
         {title} · Round {fight.round}
         {scene.order.kind === "score" && ` · Pass ${fight.pass ?? 1}`}

@@ -95,6 +95,7 @@ const tagKind = z.strictObject({
       gone: yes.optional(),
     })
     .refine((c) => c.start === undefined || c.start <= c.max, "starts above its highest count")
+    .refine((c) => !c.gone || c.start !== undefined, "is taken off when used up, so a new one needs a count to start with (start)")
     .optional(),
   /** The Game Master may keep one from the players. */
   hide: yes.optional(),

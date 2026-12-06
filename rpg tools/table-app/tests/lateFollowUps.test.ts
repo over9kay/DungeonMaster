@@ -213,7 +213,7 @@ test("a follow-up paid from a tag on the scene uses one up, whoever put it there
   const fog = { target: { scene: true }, text: "Fog off the river" };
   await table.handle(then(1, first.id, "scene", fog));
   expect(lastError()).toBeUndefined();
-  expect(waiting(table)[0]).toMatchObject({ total: 3, text: "4dF (+,0,-,0) = +0 +1 = +1 (Fair), Use the Scene +2 = +3 (Great)", after: { id: "scene", paid: '"Fog off the river"' } });
+  expect(waiting(table)[0]).toMatchObject({ total: 3, text: '4dF (+,0,-,0) = +0 +1 = +1 (Fair), Use the Scene "Fog off the river" +2 = +3 (Great)', after: { id: "scene", paid: '"Fog off the river"' } });
   const board = () => JSON.parse(fs.readFileSync(path.join(root, SAGA, "fight.json"), "utf8"));
   expect(board().tags.find((t: any) => t.text === "Fog off the river").count).toBe(1);
   // Nothing was taken from her sheet, and a roll paid this way stands.
@@ -237,7 +237,7 @@ test("a follow-up paid from a tag on the scene uses one up, whoever put it there
   expect(lastError()).toBe(CANNOT_PAY_TAG);
   await table.handle({ type: "sendRound", entries: [{ laneId: 1, label: "Mirela", text: "Into the fog." }] });
   expect(told()).toContain("free uses 2 → 0");
-  expect(told()).toContain("Use the Scene +2 = +3 (Great), Use the Scene +2 = +5");
+  expect(told()).toContain('Use the Scene "Fog off the river" +2 = +3 (Great), Use the Scene "Fog off the river" +2 = +5');
 });
 
 test("going back gives a tag its count back, and the roll is as it stood before", async () => {
@@ -293,4 +293,21 @@ test("the window: a read roll offers only what may come late, cannot be taken ba
   ui = applyServer(initialState, table.snapshot());
   expect(isNews(ui.pendingRolls[0])).toBe(true);
   expect(roundEntries(ui).map((e) => e.laneId)).toEqual([1]);
+});
+
+test("a round sent at once for one player leaves the others' read rolls open until a round of their own", async () => {
+  const table = talesTable();
+  await begin(table);
+  gms[0].turn("The lock gates groan.", "aaaaaaaa-0001");
+  tableDice.push(3, 2, 1, 2);
+  await table.handle(ask(1, { roll: "nerve", modifier: 1 }));
+  await table.handle({ type: "sendRound", entries: [{ laneId: 1, label: "Mirela", text: "I hold." }], only: true } as ClientMsg);
+  gms[0].turn("Does anyone push?", "aaaaaaaa-0002");
+  // Tobin speaks first, sent at once: Mirela can still push.
+  await table.handle({ type: "sendRound", entries: [{ laneId: 2, label: "Tobin", text: "I wait." }], only: true } as ClientMsg);
+  gms[0].turn("Tobin waits.", "aaaaaaaa-0003");
+  expect(waiting(table)).toHaveLength(1);
+  // Her own round closes it.
+  await table.handle({ type: "sendRound", entries: [{ laneId: 1, label: "Mirela", text: "On." }], only: true } as ClientMsg);
+  expect(waiting(table)).toEqual([]);
 });

@@ -93,7 +93,9 @@ test("each track changes with its own words: heads fall, a pool goes down, boxes
   expect(b.fight!.who[0].tracks.heads).toEqual({ current: 4, max: 6 });
   expect(b.fight!.who[1].tracks).toEqual({ grit: { current: 7, max: 12 }, strain: { current: 2, max: 3 } });
   b = gm(b, "update", { rally: [{ other: "Gate Crowd", count: 9 }], mend: [{ other: "Warden", amount: 1 }], ease: [{ other: "Warden", amount: 1 }] });
-  expect(b.fight!.who[0].tracks.heads.current).toBe(6);
+  // More can join a group than it started with (up to the track's most, 20).
+  expect(b.fight!.who[0].tracks.heads).toEqual({ current: 13, max: 13 });
+  expect(gm(b, "update", { rally: [{ other: "Gate Crowd", count: 20 }] }).fight!.who[0].tracks.heads).toEqual({ current: 20, max: 20 });
   expect(b.fight!.who[1].tracks).toEqual({ grit: { current: 8, max: 12 }, strain: { current: 1, max: 3 } });
   // Full boxes take a fighter out, as an empty pool does.
   b = gm(b, "update", { strain: [{ other: "Warden", amount: 5 }] });

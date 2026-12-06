@@ -287,7 +287,8 @@ export type ClientMsg =
       newPlayers: string[];
       resume: boolean;
     }
-  | { type: "sendRound"; entries: RoundEntry[] }
+  /** `only`: sent for one player at once (send-immediately); the other players' read rolls stay open for them. */
+  | { type: "sendRound"; entries: RoundEntry[]; only?: boolean }
   | { type: "stopGm" }
   /** A campaign chooses a look of its own; null gives it back its game's look. */
   | { type: "setCampaignLook"; folder: string; look: LookId | null }

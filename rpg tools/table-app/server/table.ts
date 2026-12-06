@@ -308,7 +308,7 @@ export class Table {
       case "startEvening":
         return this.startEvening(msg);
       case "sendRound":
-        return this.sendRound(msg.entries);
+        return this.sendRound(msg.entries, msg.only === true);
       case "stopGm":
         this.evening?.gm.stop();
         return;
@@ -902,7 +902,7 @@ export class Table {
     }
   }
 
-  private async sendRound(entries: Extract<ClientMsg, { type: "sendRound" }>["entries"]): Promise<void> {
+  private async sendRound(entries: Extract<ClientMsg, { type: "sendRound" }>["entries"], only = false): Promise<void> {
     const e = this.evening;
     if (!e) return;
     // Labels come from the server's own lanes, never from the browser; so do the dice (each lane's waiting rolls, once).
@@ -932,9 +932,13 @@ export class Table {
     this.appendItem(e, { kind: "players", id: randomUUID(), entries: clean });
     // What stays in the boxes: rolls of players who sent nothing, and, where the game lets something be done to a roll
     // late (an invoke once the GM has named the opposition), the rolls just sent, marked as read. A roll that was read
-    // before is gone with this round, changed (it went again) or not.
+    // before is gone with this round, changed (it went again) or not. A round sent for one player alone (send at
+    // once) leaves the others' read rolls open: their window ends with a round of their own or of the whole table.
     const left = pending.flatMap((r) => {
-      if (r.laneId === null || !withRolls.has(r.laneId)) return r.sent !== undefined && !isNews(r) ? [] : [r];
+      if (r.laneId === null || !withRolls.has(r.laneId)) {
+        const mine = r.laneId !== null && clean.some((en) => en.laneId === r.laneId);
+        return r.sent !== undefined && !isNews(r) && (!only || mine) ? [] : [r];
+      }
       if (r.sent !== undefined) return [];
       return afterFor(e.dice, r.roll).some((a) => a.late) ? [{ ...r, sent: stepsOf(r).length }] : [];
     });

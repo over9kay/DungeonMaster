@@ -406,7 +406,7 @@ export function LaneRolls({ lane, state, send, dropped }: { lane: Lane; state: U
       if (tags.length === 0) return [];
       const key = `${r.id}:${a.id}`;
       return [
-        <button type="button" class={`roll-after-btn ${paying === key ? "is-on" : ""}`} key={a.id} aria-expanded={tags.length > 1 ? paying === key : undefined} title={tags.length === 1 ? `${afterTitle(a, trackerName)}: ${tags[0].text}` : afterTitle(a, trackerName)} onClick={blurred(() => (tags.length === 1 ? go(a, tags[0]) : setPaying(paying === key ? null : key)))}>
+        <button type="button" class={`roll-after-btn ${paying === key && tags.length > 1 ? "is-on" : ""}`} key={a.id} aria-expanded={tags.length > 1 ? paying === key : undefined} title={tags.length === 1 ? `${afterTitle(a, trackerName)}: ${tags[0].text}` : afterTitle(a, trackerName)} onClick={blurred(() => (tags.length === 1 ? go(a, tags[0]) : setPaying(paying === key ? null : key)))}>
           {a.name}
         </button>,
         ...(paying === key && tags.length > 1

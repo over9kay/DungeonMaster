@@ -91,9 +91,9 @@ export function TagEditor({ kind, tags, busy, onChange, onCount, label, compact 
                 −
               </button>
               <span class="fcond-n">{t.count ?? 0}</span>
-              <button type="button" class="fstep" disabled={busy || (t.count ?? 0) >= counts.max} title={busy ? BUSY_TITLE : `${counts.name} +1`} aria-label={`${t.text}: ${counts.name} +1`} onClick={pressed(() => onCount(t.text, 1))}>
+              {!kind.gmGives && <button type="button" class="fstep" disabled={busy || (t.count ?? 0) >= counts.max} title={busy ? BUSY_TITLE : `${counts.name} +1`} aria-label={`${t.text}: ${counts.name} +1`} onClick={pressed(() => onCount(t.text, 1))}>
                 +
-              </button>
+              </button>}
             </span>
           )}
         </Fragment>
