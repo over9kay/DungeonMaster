@@ -367,3 +367,19 @@ test("crafted files that would freeze the Table or flood the disk are refused, a
   importSaga({ root, deletedDir: path.join(root, "bin"), data: base([]), mode: "keepBoth", playing: null });
   expect(fs.existsSync(path.join(root, ".lemuria-import-deadbeef"))).toBe(false);
 });
+
+test("a saga carried to another PC still says which game it is played with", () => {
+  // A saga of another game must arrive as that game: without its campaign.json it would be taken for Lemuria.
+  fs.writeFileSync(path.join(home, SAGA, "campaign.json"), '{ "system": "fate", "language": "German" }');
+  const file = exportSaga(home, SAGA, NOW);
+  const back = importSaga({ root: away, deletedDir: bin, data: file.data, mode: "ask", playing: null });
+  expect(back.status).toBe("done");
+  expect(fs.readFileSync(path.join(away, SAGA, "campaign.json"), "utf8")).toBe('{ "system": "fate", "language": "German" }');
+  expect(listCampaigns(away)[0]).toMatchObject({ folder: SAGA, system: "fate" });
+  // And one from before the packs arrives without the file, as it left.
+  fs.rmSync(path.join(home, SAGA, "campaign.json"));
+  const old = importSaga({ root: away, deletedDir: bin, data: exportSaga(home, SAGA, NOW).data, mode: "replace", playing: null });
+  expect(old.status).toBe("done");
+  expect(fs.existsSync(path.join(away, SAGA, "campaign.json"))).toBe(false);
+  expect(listCampaigns(away)[0]).toMatchObject({ folder: SAGA, system: "bol" });
+});

@@ -135,6 +135,23 @@ The backup is only read, never changed. When the skill is improved, copy the new
 `SKILL.md` into `rpg tools\GMSkill` yourself to keep the backup current. The next Setup that
 is built takes it along.
 
+## The games' packs, and which game a saga is played with
+
+Everything the Table and the GM know about one game is that game's **pack**: a folder in
+`rpg tools\GMSkill\systems`. There is one so far, `bol`, for Barbarians of Lemuria. More games
+come as more packs.
+
+- A saga says which game it is in a small file in its own folder, `campaign.json`. A new saga
+  gets it when it is made. Your sagas from before the packs have no such file and are played
+  as Barbarians of Lemuria, exactly as before; nothing is written into their folders.
+- The file travels with the saga when you export it or when a backup is made.
+- When a saga cannot be played, the start page says why in one line under its name, and the
+  Start button stays off: its `campaign.json` is damaged, or it belongs to a game whose pack
+  is not on this PC. You can still export or delete it. Nothing is guessed: a saga whose file
+  cannot be read is never quietly played as another game.
+- When a pack itself has a mistake, the start page says so in one line that names the pack.
+  The other games go on working. A corrected pack is read again at once, without a restart.
+
 ## Accounts & keys
 
 **Accounts & keys**, at the top right of the start page, shows every sign-in and key the

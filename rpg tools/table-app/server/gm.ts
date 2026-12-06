@@ -222,6 +222,10 @@ export class GmSession extends EventEmitter<GmEvents> {
           abort.abort();
           break;
         }
+        // For checking what the GM is really offered (LEMURIA_TRACE=1): its tools, skills, commands and plugins, once per reply.
+        if (m?.type === "system" && m.subtype === "init" && process.env.LEMURIA_TRACE === "1") {
+          console.log(`The GM is offered: ${JSON.stringify({ tools: m.tools, skills: m.skills, slash_commands: m.slash_commands, plugins: m.plugins, agents: m.agents })}`);
+        }
         // Shown in the launcher window, so it can be seen which model is really answering.
         if (m?.type === "system" && m.subtype === "init" && typeof m.model === "string" && m.model !== this.answering) {
           this.answering = m.model;

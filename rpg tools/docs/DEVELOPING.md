@@ -12,9 +12,9 @@ Old plans and records: `archive\` (history only).
 | The sagas (the campaigns place) | `C:\AIProjects\BarbariansOfLemuria\Campaigns\<saga>`. On a PC without a `Campaigns` folder (every installed copy so far) the sagas are subfolders of the working folder itself. |
 | The owner's rulebooks | `C:\AIProjects\BarbariansOfLemuria\Rules\<game>` (PDFs, copyrighted, not in git). The GM may read them, never write. |
 | The program (dev tree) | `rpg tools\table-app` (TypeScript: `server\`, `web\`, `shared\`, `electron\`, `tests\`, `scripts\`) |
-| The GM skill, source copy | `rpg tools\GMSkill\SKILL.md` |
-| The GM skill, build copy | `rpg tools\table-app\gm-skill\SKILL.md` (git-ignored, made by `npm run dist`) |
-| The installed skill Claude normally uses | `%USERPROFILE%\.claude\skills\barbarians-of-lemuria-dungeon-master\SKILL.md` |
+| The GM skill folder, source | `rpg tools\GMSkill`: `SKILL.md` (the skill), `SKILL.new.md` (the core for every game, waiting for the owner's go-ahead) and `systems\<game>` (one pack per game; `systems\bol` is Lemuria) |
+| The GM skill folder, build copy | `rpg tools\table-app\gm-skill` (`SKILL.md` and `systems\`; git-ignored, made by `npm run dist`) |
+| The installed skill Claude normally uses | `%USERPROFILE%\.claude\skills\barbarians-of-lemuria-dungeon-master\SKILL.md` (after the switch: `tabletop-game-master`, for ordinary chats only) |
 | Data folder (config, settings, keys, Azure usage, logs, window state, undo copies, deleted campaigns) | `%APPDATA%\Lemuria Table` |
 | Which folder is the working folder | `%APPDATA%\Lemuria Table\config.json`, field `campaignsFolder` (on a new PC: `Documents\Lemuria Table`). The name is historic: it is the working folder, and the sagas are in its `Campaigns` folder when it has one. |
 | The window's log | `%APPDATA%\Lemuria Table\logs\table.log` |
@@ -46,7 +46,8 @@ in the program folder. This PC has no add-ons, so it runs speech from `table-app
   memory of the evenings stay in reach.
 
 **What the GM may touch** (`server\permissions.ts`, `GmAccess`): it reads and writes only inside the one saga being
-played, and reads its skill and the rulebooks. Everything else is closed: other sagas, the working folder itself,
+played, and reads its skill (or, on the Table's own instructions, the pack of the game being played) and the
+rulebooks. Everything else is closed: other sagas, the working folder itself,
 `rpg tools`, `.git`, `.claude`, the data folder, the backups. The GM is told the saga's folder as a path from the
 working folder (`Campaigns\<saga>`). Claude's automatic notes and its view of git are switched off for the GM
 (`server\gm.ts`); without that it would be shown the branch and the names of changed files, which are saga files.
@@ -112,8 +113,9 @@ Run these in `rpg tools\table-app`:
 1. Bump `"version"` in `package.json`.
 2. `npm run dist`. It runs `npm run build`, then `scripts\prepare-dist.mjs`, then electron-builder, then
    `scripts\check-dist.mjs`.
-   - prepare-dist fetches `tools\uv.exe` (checksum-checked) if it is missing. It copies `..\GMSkill\SKILL.md` byte for
-     byte into `gm-skill\` and writes `THIRD-PARTY-NOTICES.txt`.
+   - prepare-dist fetches `tools\uv.exe` (checksum-checked) if it is missing. It empties `gm-skill\` and copies
+     `..\GMSkill\SKILL.md` and the packs in `..\GMSkill\systems` into it byte for byte (`scripts\skillCopy.mjs`), and
+     writes `THIRD-PARTY-NOTICES.txt`.
    - check-dist refuses the build if anything private got in (keys, settings, sagas), or if a needed part is missing.
    - **Each build downloads Electron's packaged program again (about 110 MB).** Ask the owner before building.
 3. electron-builder writes `dist-installer\The Lemuria Table Setup <version>.exe`. The last step,
@@ -124,14 +126,56 @@ Run these in `rpg tools\table-app`:
 The installed copy leaves out the ChatGPT painter (Codex, `node_modules\@openai`); see `electron-builder.yml`.
 Uninstalling keeps sagas, settings and keys, and asks whether to remove speech and pictures.
 
-## The GM skill rule
+## The GM skill and the games' packs
 
-- `rpg tools\GMSkill\SKILL.md` is the source of the backup. `table-app\gm-skill\SKILL.md` is only the build copy for
-  Setup.exe.
-- The Table uses the installed skill when Claude has it, otherwise the backup. The backup is looked up in
-  `GMSkill` first; `gm-skill` is used only where `GMSkill` does not exist (the installed program).
-- **Never edit the skill without the owner's go-ahead.** When the owner has approved a new version, put it into
-  `GMSkill` (and into `~/.claude/skills`, if the owner wants that); the next `npm run dist` copies it into the Setup.
+**One skill folder, `rpg tools\GMSkill`.** `table-app\gm-skill` is only its build copy for Setup.exe; the Table
+looks in `GMSkill` first and uses `gm-skill` only where `GMSkill` does not exist (the installed program).
+
+**A pack is one game** (`GMSkill\systems\<name>`, the name in small letters: `bol`). It has two halves:
+
+- `system.json`, for the Table: the game's name, its version, what it calls things (`words`: a campaign is a
+  "saga", a character a "hero") and which of its files the GM is handed at the start (`prose.start`, `rules.md`
+  first). It is read strictly (`shared\system.ts`): an entry the Table does not know refuses the whole pack, so a
+  pack made for a later Table is never half understood.
+- The `.md` files, for the GM: the rules in the pack author's own words. `table.md` is different: it holds the
+  three passages the Table puts into its own notes for the GM (`## Your rolls`, `## The players' rolls`,
+  `## Fights`), because how a roll or a fight shows on screen differs from game to game.
+
+The packs are read fresh whenever they are asked for (`server\systems\registry.ts`), so a corrected pack needs no
+restart. A pack with a mistake is refused whole, in one plain sentence that the start page shows; its campaigns
+cannot be started and every other game goes on working.
+
+**A campaign says which game it is** in `campaign.json` in its folder (`server\systems\campaignFile.ts`):
+`{ "system": "bol" }`, optionally `"language": "German"`. It is written once, when a campaign is made. A folder
+without the file is from before the packs and is Barbarians of Lemuria; nothing is ever written into such a folder.
+A file that is there and cannot be read never counts as any game: the campaign is listed with the reason and
+cannot be started. The GM may read the file and never write it, going back leaves it alone, and it travels with
+the saga in exports and backups.
+
+**Where the GM's instructions come from** (`server\skill.ts`, `findGmSkill`) depends on what `GMSkill\SKILL.md` is:
+
+- **The single Lemuria skill** (its first lines name it `barbarians-of-lemuria-dungeon-master`): as it always was.
+  The GM loads the skill installed for Claude; when that is not installed, the Table hands it the text of its own
+  copy. The Table's notes for the GM are word for word what they were before the packs
+  (`tests\tableNoteGolden.test.ts` holds them), only that their Lemuria words now come from the pack.
+- **The core for every game** (named `tabletop-game-master`): the Table hands the GM the core and the pack's start
+  files as text, at the end of its notes. Claude's installed skills are switched off for the GM (`skills: []`, no
+  Skill tool), so the GM and the screen always go by the same pack, and the read-only folder the GM gets besides
+  the saga is that one pack.
+
+**The switch from the first to the second needs the owner's go-ahead**, after they have read the new core
+(`GMSkill\SKILL.new.md`), the Lemuria pack and `docs\skill-split.md` (every passage that was reworded, before and
+after). The switch is then: `SKILL.new.md` replaces `SKILL.md`; the folder is installed for ordinary chats as
+`%USERPROFILE%\.claude\skills\tabletop-game-master`; the old installed skill (and its synced or plugin copy) is
+removed. Run `node scripts\check-skill-split.mjs` once more right after it: it then reads the old skill from git.
+
+**The split is checked by a program** (`scripts\check-skill-split.mjs`, also a test while `SKILL.new.md` exists):
+every sentence, bullet, table row and code line of the single skill is in exactly one new file, word for word
+(in the core "Hero" reads "character"), except the passages listed with their reason in
+`scripts\skill-split-exceptions.json`. `--notes` writes `docs\skill-split.md` from that list.
+
+**Never edit the skill or a pack without the owner's go-ahead.** To try a changed skill, copy the folder somewhere
+else and point `LEMURIA_SKILL` at the copy (below).
 
 ## Environment variables
 
@@ -141,6 +185,8 @@ Uninstalling keeps sagas, settings and keys, and asks whether to remove speech a
 | `LEMURIA_CAMPAIGNS` | Use another working folder, with the sagas in it or in its `Campaigns` folder (the welcome screen is then skipped) |
 | `LEMURIA_ADDONS` | Use another add-ons folder instead of `%LOCALAPPDATA%\Lemuria Table\addons` |
 | `LEMURIA_WELCOME=1` | Show the welcome screen on this PC, for testing (only when `LEMURIA_CAMPAIGNS` is not set) |
+| `LEMURIA_SKILL` | Use another GM skill folder (a `SKILL.md` and `systems\`) instead of `rpg tools\GMSkill`, to try a changed skill or pack on throwaway folders |
+| `LEMURIA_TRACE=1` | Print into the black window, with every reply, which tools, skills and commands the GM is really offered |
 
 See `server\paths.ts` and `server\welcome.ts`.
 

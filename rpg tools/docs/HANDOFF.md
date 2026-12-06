@@ -1,4 +1,4 @@
-# Handoff: the overhaul to several games, stage 0 (2026-12-06)
+# Handoff: the overhaul to several games, stages 0 and 1 (2026-12-06)
 
 For the next Claude session. Read `rpg tools\CLAUDE.md` first (rules, and the git rules are new), then this, then
 `STATUS.md` (what is built, what is open) and `DEVELOPING.md` (where things are, how to build and test). The owner is
@@ -17,8 +17,8 @@ before it, and **merged only when the owner says so**:
 | Stage | What | State |
 |---|---|---|
 | 0 | The Table finds the sagas again, backups hold them, lost memory is recovered | built and pushed; open its pull request if there is none yet |
-| 1 | Rule systems as packs; Lemuria is the first pack; the skill is split into a core and a Lemuria pack | next |
-| 6 | Rulebooks screen, a text copy of the books, lookups | |
+| 1 | Rule systems as packs; Lemuria is the first pack; the skill is split into a core and a Lemuria pack | built and pushed; open its pull request (onto the stage-0 branch) if there is none yet. **The switch to the new skill waits for the owner's go-ahead** (see below) |
+| 6 | Rulebooks screen, a text copy of the books, lookups | next |
 | 2 | General sheets, dice and scenes (three pull requests) | |
 | 3 | The screen follows the game: colours, looks, the system step, a neutral name | |
 | 4 | Fate Core pack | |
@@ -28,6 +28,42 @@ before it, and **merged only when the owner says so**:
 What still needs the owner's word before it happens: merging any pull request; the new core skill and the Lemuria
 pack replacing the current skill (show them first, stage 1); downloading new background sounds (stage 5); the 110 MB
 Electron download for a new Setup (stage 7).
+
+## Stage 1: what changed
+
+Branch `claude/stage-1-rule-packs`, started from the stage-0 branch. How packs, `campaign.json` and the GM's
+instructions work is written up in `DEVELOPING.md`, "The GM skill and the games' packs". In short:
+
+- **The skill is split, and the old one still runs.** `GMSkill\SKILL.md` is untouched. Beside it wait the core for
+  every game (`GMSkill\SKILL.new.md`) and the Lemuria pack (`GMSkill\systems\bol`). Text was moved, not rewritten:
+  a program proves that each of the 490 passages of the old skill is in exactly one new file, word for word, except
+  31 listed ones (`docs\skill-split.md`, made by `table-app\scripts\check-skill-split.mjs --notes`).
+- **The Table reads the pack.** Its notes for the GM take the game's words and three passages (the GM's rolls, the
+  players' rolls, fights) from the pack. For Lemuria the notes are byte for byte what they were
+  (`tests\tableNoteGolden.test.ts`, made from the program before the change).
+- **A campaign says which game it is** in `campaign.json`. No file means Lemuria; an unreadable file never means
+  any game. New campaigns get the file; nothing is written into the owner's existing sagas.
+- **Two ways the GM gets its instructions**, decided by what `GMSkill\SKILL.md` is (`server\skill.ts`). The old
+  single skill: exactly as before. The core: core and pack handed over as text, Claude's skills off for the GM.
+- **Backups and the Setup** take the whole skill folder (`server\backup.ts`, `scripts\skillCopy.mjs`).
+- **The start page** shows a campaign that cannot be played with the reason, and a pack with a mistake.
+
+### The switch, when the owner says go
+
+The owner has been shown the new core, the pack and the 31 passages (a Claude Doc:
+https://claude.ai/artifact/BjAgAc6NrwiHfUSCXHUZpa). **Until they say yes, change nothing in `GMSkill\SKILL.md`, the
+installed skill or `table-app\gm-skill`.** On their yes:
+
+1. `GMSkill\SKILL.new.md` replaces `GMSkill\SKILL.md` (the old text stays in git, commit `b4a397b`).
+2. Copy the folder (`SKILL.md` and `systems\`) to `%USERPROFILE%\.claude\skills\tabletop-game-master`, for
+   ordinary chats. Remove `%USERPROFILE%\.claude\skills\barbarians-of-lemuria-dungeon-master`, and ask the owner to
+   remove the plugin of the same name in the Claude app (a second copy of the old skill).
+3. Run `node scripts\check-skill-split.mjs` and the tests, `npm run build`, and play one throwaway evening.
+4. Update `CLAUDE.md`, `DEVELOPING.md`, `README.md` and `STATUS.md`, which still describe the wait.
+
+Saved evenings of the owner's sagas were begun with the old skill. Resumed after the switch, the GM still remembers
+the old skill's text from that conversation and gets the new one as well. Tried live: it carried on without trouble
+(see below). The two texts say the same things, since one was cut from the other.
 
 ## Stage 0: what changed
 
@@ -56,7 +92,25 @@ may read), so it listed no sagas any more, and its backups were empty.
 - **Git:** the saga move is its own commit (148 files renamed, none changed). `.claude\launch.json` is no longer in
   git (it stays on this PC; a copy is beside Claude's memory files).
 
-## How it was checked
+## How stage 1 was checked
+
+- Type check clean, all tests pass (see `STATUS.md` for the count), `npm run build` passes.
+- **Three live evenings on throwaway folders, with the real Claude**, all on the same small test saga
+  (two heroes, a fight against six rabble and a villain):
+  - *Before:* the stage-0 program with today's installed skill. The reference.
+  - *New evening on the core and pack* (a copy of the skill folder in which the core is `SKILL.md`, reached with
+    `LEMURIA_SKILL`): recap, sound, a map, the fight on screen with the rabble as a group and the villain's
+    Lifeblood, every roll on its own code-style line with its sum, the GM's rolls shown with what they were for,
+    a hero's Lifeblood changed on the sheet, going back with the numbers restored, voice hints for the people of
+    the story. Asked out of character, the GM said it has no Skill tool, is shown no skills, and has its
+    instructions as text; it answered four Lemuria rules questions correctly from the pack.
+  - *The "before" evening resumed on the core and pack*: see `STATUS.md`.
+- With `LEMURIA_TRACE=1` the black window shows what the GM is offered. In the new way `Skill` is not among its
+  tools. (The list of skills in that line still names every skill on the PC, whatever is passed: it is the
+  list of what was found, not of what the GM is shown.)
+- An independent review by five reviewers, each finding checked by a skeptic: see `STATUS.md` for what it found.
+
+## How stage 0 was checked
 
 - Type check clean, all tests pass (see `STATUS.md` for the count), `npm run build` passes.
 - Live, on throwaway folders, with the real Claude: a new evening in a `Campaigns` layout; an evening whose memory
@@ -98,8 +152,8 @@ may read), so it listed no sagas any more, and its backups were empty.
 ## Things to know before going on
 
 - **`Start the Table.cmd` builds and runs the checked-out code; the shortcut runs the last build** (`build\`,
-  `dist\`). The stage branch is checked out and was built on 2026-12-06, so both run stage 0, and that is what the
-  owner plays on. After changing code, run `npm run build`, or the shortcut still runs the older build. Do not
+  `dist\`). The stage-1 branch is checked out and was built on 2026-12-06, so both run stage 1, and that is what the
+  owner plays on. For Lemuria that is the same play as before: the old skill, the same notes. After changing code, run `npm run build`, or the shortcut still runs the older build. Do not
   check out `main` until the stage-0 pull request is merged: `main` still has the sagas beside `rpg tools`, and
   a checkout would move them back out of `Campaigns\`.
 - **Never judge the Table's real settings from inside a Claude session in the desktop app.** The session sees a

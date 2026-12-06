@@ -20,7 +20,8 @@ const campaignSchema = z.looseObject({
   language: z
     .string()
     .trim()
-    .regex(/^[\p{L}][\p{L} -]{1,29}$/u)
+    // One or two words, each with a capital first: a language's name and nothing that reads as a sentence.
+    .regex(/^\p{Lu}\p{Ll}{2,19}(?:[ -]\p{Lu}\p{Ll}{2,19})?$/u)
     .optional(),
 });
 

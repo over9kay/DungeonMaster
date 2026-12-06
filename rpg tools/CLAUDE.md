@@ -12,8 +12,9 @@ the root is the GM's working folder, and a CLAUDE.md there would become the GM's
 - **Test only on throwaway folders** (set `LEMURIA_DATA`, `LEMURIA_CAMPAIGNS` and `LEMURIA_ADDONS`), never in a real
   saga, and keep **GM voice** off so nothing plays on the owner's speakers.
 - **Ask before large downloads** (Electron during `npm run dist`, uv, speech or picture add-ons, models).
-- **Never edit the GM skill** (`rpg tools\GMSkill\SKILL.md`, the installed skill, or `table-app\gm-skill`) without
-  the owner's go-ahead.
+- **Never edit the GM skill** (anything in `rpg tools\GMSkill`: `SKILL.md`, the core waiting as `SKILL.new.md`, the
+  games' packs in `systems\`; the installed skill; `table-app\gm-skill`) without the owner's go-ahead. The new core
+  replaces `SKILL.md` only on the owner's word (`docs\HANDOFF.md`, "The switch").
 - **Node:** if `node`, `npm` or `npx` are not found, add `C:\Program Files\nodejs` to PATH.
 - **Git:** the whole project folder (`C:\AIProjects\BarbariansOfLemuria`) is one repository, with the sagas in it
   (`Campaigns\`, including each saga's saved evening). Its remote is the owner's private GitHub repository. So:

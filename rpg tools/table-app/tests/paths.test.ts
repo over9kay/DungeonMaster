@@ -72,6 +72,9 @@ test("the GM skill backup: rpg tools\\GMSkill (the source) when it has SKILL.md,
   const installed = (p: string) => p === `${INSTALLED}\\gm-skill\\SKILL.md`;
   expect(resolvePaths({ program: INSTALLED, env: { LEMURIA_DATA: tmp }, home: HOME, exists: installed }).skillBackup).toBe(`${INSTALLED}\\gm-skill`);
   expect(resolvePaths({ program: INSTALLED, env: { LEMURIA_DATA: tmp }, home: HOME, exists: none }).skillBackup).toBe(`${INSTALLED}\\gm-skill`);
+  // LEMURIA_SKILL names another skill folder, for trying a changed skill on throwaway folders: it wins over both.
+  expect(resolvePaths({ program: PROGRAM, env: { LEMURIA_DATA: tmp, LEMURIA_SKILL: "D:\\try\\skill" }, home: HOME, exists: both }).skillBackup).toBe("D:\\try\\skill");
+  expect(resolvePaths({ program: PROGRAM, env: { LEMURIA_DATA: tmp, LEMURIA_SKILL: "" }, home: HOME, exists: both }).skillBackup).toBe(GMSKILL);
 });
 
 test("validateCampaignsFolder refuses places the GM must never roam", () => {
