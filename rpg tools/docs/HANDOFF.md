@@ -1,4 +1,4 @@
-# Handoff: the overhaul to several games, stages 0, 1, 6 and 2 (2026-12-06)
+# Handoff: the overhaul to several games, stages 0, 1, 6, 2 and 3 (2026-12-06)
 
 For the next Claude session. Read `rpg tools\CLAUDE.md` first (rules, and the git rules are new), then this, then
 `STATUS.md` (what is built, what is open) and `DEVELOPING.md` (where things are, how to build and test). The owner is
@@ -21,7 +21,7 @@ before it, and **merged only when the owner says so**:
 | 6 | Rulebooks screen, a text copy of the books, lookups | built, reviewed and merged into `main` on 2026-12-06 on the owner's word ("merge"; pull request https://github.com/over9kay/DungeonMaster/pull/4). The installed chat skill got the pack's `books.json` afterwards. The owner chose the Lemuria book on the Rulebooks page of their real Table the same day (its text copy, 234 pages and the stamp, is in `Rules\.text\bol\core`) |
 | 2 | General sheets, dice and scenes (three pull requests) | **2a (sheets and live numbers) merged** on 2026-12-06 on the owner's word (pull request 6, https://github.com/over9kay/DungeonMaster/pull/6), `bol/system.json` copied to the installed chat skill; **2b (dice) built** on branch `claude/stage-2b-dice`, pull request against `main` open, waiting for the owner's word; **follow-up rolls (a reroll, an invoke) built** on branch `claude/stage-2b-followups`, which starts from the 2b branch (its pull request is against `claude/stage-2b-dice` until 2b is merged); then 2c (fights as scenes) |
 | 2c | Fights as scenes of the pack | **built** on branch `claude/stage-2c-scenes`, pull request against `claude/stage-2b-followups` open, waiting for the owner's word (merge 2b, then the follow-up rolls, then this) |
-| 3 | The screen follows the game: colours, looks, the system step, a neutral name | |
+| 3 | The screen follows the game: colours, looks, the system step, a neutral name | **built** on branch `claude/stage-3-screen`, pull request against `claude/stage-2c-scenes` open, waiting for the owner's word (merge 2b, the follow-up rolls and 2c first) |
 | 4 | Fate Core pack | |
 | 5 | Shadowrun 5 pack at starter depth | |
 | 7 | Setup and second PC | |
@@ -34,6 +34,54 @@ download for a new Setup (stage 7).
 Pull requests are opened in the app's browser pane, where the owner is signed in to GitHub (there is no `gh` on this
 PC): `https://github.com/over9kay/DungeonMaster/compare/<base>...<branch>?expand=1`. The app cannot bind them to the
 session without `gh`, so their state is read in the browser.
+
+## Stage 3: what changed
+
+Branch `claude/stage-3-screen`, on top of stage 2c. How it works is in `DEVELOPING.md` ("Looks" and the four
+paragraphs after it). In one sentence: the page no longer looks and talks like Lemuria by itself; a game's pack
+says which look and which words it has, a campaign may choose another look, the start page shows the campaigns as
+cards, and the window calls itself "The Table".
+
+- **The Lemuria pack was changed, data only:** `bol\system.json` is format 5, version 1.5.0, and has a `look`
+  part: the torchlit look, the badge "Lemuria", one sentence about the game ("Sword and sorcery in a savage age.
+  Heroes are made of four attributes, four combat abilities and four careers."), its dice in a few words ("2d6 +
+  attribute + career or combat ability, 9 or more") and the picture style line the code held before, word for
+  word. No prose was touched. The two new sentences are shown on the new-campaign step and in Help; **they are new
+  wording the owner has not seen before the pull request** (listed there). It was changed in the branch's last
+  step, together with the build. After the merge, copy it to the installed chat skill.
+- **Lemuria's table is unchanged below the top bar**, checked element by element against the build before
+  (colours, typefaces, places, widths). The top bar is lower (59 instead of 97 pixels): voices, voice speed, sound
+  volume, picture source and the model moved behind **Settings**, Keys and How to play behind **Help**. Five
+  players fit at 1400×850 without scrolling, with a box 105 pixels high.
+- **Meant differences for Lemuria:** the name on screen ("The Table" with the badge "Lemuria"); the start page;
+  the dice tray opens beside the box instead of inside it (inside it in a narrow window); sentences outside a game
+  say "campaign" and "character" (import, export, backups, the welcome, refusals at the start); the notice after
+  going back says "the numbers on the sheets" instead of "Lifeblood, Hero Points"; a portrait without a usable
+  handle is "hero number 2" as before, from the pack's word.
+- **Names on disk did not change:** the data folder `Lemuria Table`, `.lemuria` campaign files, the `sagas`
+  folder in a backup, the shortcut, the Setup's name (stage 7 may rename the Setup).
+- **A crowded box** (the made-up game: four numbers, ticks, a penalty) is 106 to 133 pixels high; five fit at
+  1400×850. With rolls waiting it grows and the list scrolls. Its −/+ sit under the number and appear when the
+  mouse rests on it or the keyboard reaches it.
+- **The review** (four readers, each finding checked by a second) held ten things, none in Lemuria's play: two
+  trays or two panels open at once; Settings or Help left open switched the talk keys off with nothing saying so
+  (a press elsewhere closes them now); in a narrow window the panels opened over their own buttons; a crowded box
+  in a tall window spread its lines apart; the −/+ of a crowded box caught a click meant for the line below; a
+  delete question that stayed open behind another page; characters brought along from a game that was no longer
+  the chosen one; the guide named a button a new campaign does not have; the going-back notice named Lemuria's
+  numbers in every game. All fixed. **Left as it is:** "Played today" on a card comes from the files' dates, so a
+  campaign imported today says "Played today" until it is played.
+- **Not built, on purpose** (said in the pull request): choosing the look while creating a campaign (it is on the
+  card's menu and in Settings afterwards); corners by look; typefaces of their own for lantern and neon (all three
+  looks use fonts Windows has, so there is nothing to download or license); paper sets and map figures by look;
+  per-game options on the new-campaign step; "last backup" in the footer; the program's and the packs' versions on
+  the start page (stage 7). The GM's tool descriptions in `server\tools` still say "hero" in any game.
+- **Tests that had to change:** `systems`, `books`, `diceSchema`, `rulebooks` (packs are format 5); `table`
+  (`played` in the list of campaigns); `tableSystems` (what the Table says of its games; refusals say
+  "campaign"); `store` and `lemuriaFightGolden` (the evening message carries the game); `setupRules` (cards, the
+  game step, the game's words); `sagaTransfer`, `sagaTransferClient`, `sagaZip`, `welcome`, `backup` (sentences
+  that said "saga" say "campaign"); `tableGoBack` (the notice); `guide` follows the new button names through the
+  source. New: `looks`, `tableLooks`, two in `pictures`.
 
 ## Stage 2c: what changed
 

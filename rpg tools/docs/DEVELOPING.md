@@ -418,6 +418,55 @@ moving between zones by a click (the GM sets zones).
 own shift of a penalty, a split rule per list, ratings with a note of their own (a skill's specialisation), labels
 on tags, players editing slots, a rigger's drones, and the short-name rule as a pack setting.
 
+**Looks** (`shared\looks.ts` lists them; `web\themes\<look>.css` fills them in; `web\look.ts` puts one on the
+page). Nothing in `web\styles.css` has a colour or a typeface of its own: every one is a role (`--ground-1`,
+`--accent`, `--paper-ink`, `--font-story`, about sixty of them), and a look is one file that gives each role a
+value. `tests\looks.test.ts` holds that: every look fills in the same roles, the page uses no role a look lacks and
+no colour outside a look. There are three: `torchlit` (the look the Table always had, value for value, and the look
+of a page that names none), `lantern` and `neon`. To add one: a line in `shared\looks.ts` and a file in
+`web\themes`, imported in `web\main.tsx` beside the others.
+
+**Which look a page has.** A pack's `system.json` (format 5) may have a `look` part: `theme` (one of the looks),
+`badge` (a short name for the campaign's card and the top bar: "Lemuria"), `about` and `dice` (a sentence about the
+game and its dice in a few words, for the step where a game is chosen and for Help) and `pictures` (the style line
+put in front of every picture; a campaign's own `looks.json` may still name another). A pack without it has
+torchlit, its name as its badge and the old sword-and-sorcery picture line. A campaign may choose another look:
+`"look"` in its `campaign.json` (`campaignLook`, `setCampaignLook` in `server\systems\campaignFile.ts`; the page
+sends `setCampaignLook`, `Table.chooseLook` checks the folder against the list of campaigns and writes it). A look
+this Table does not know counts as none. During an evening the server sends `look`; between evenings it is in the
+list of campaigns. Going back in time does not touch it (it is not part of an evening's state).
+
+**The game's own words on the page.** The evening message carries `game` (name, badge, the words for a character,
+several characters and a campaign); `web\words.ts` (`gameWords`) hands them to the components. Sentences the Table
+says outside a game (the start page, import and export, backups, the welcome) say "campaign" and "character" and
+name no game. Names on disk did not change: the data folder is still `Lemuria Table`, a campaign file still ends
+in `.lemuria`, a backup still has a `sagas` folder. The word for a character without a usable handle in a picture
+("hero number 2") is the pack's `words.character`.
+
+**The start page** (`web\components\SetupScreen.tsx`, the rules of what may be started in `web\setupRules.ts`):
+a card for each campaign (badge and look of its game, its characters, when it was last played: `played` in the
+list of campaigns is the newer of `chronicle.md` and the saved evening), with Resume, New evening and Export on
+the card and Look and Delete behind its menu. New evening opens "Who is playing tonight?". New campaign has three
+steps: its name, its rule system (`startEvening` carries `system`; a pack that is unknown or broken is refused and
+nothing is created), who is playing (characters may be brought along only from a campaign of the same game).
+
+**The top bar and the tray.** Mic, GM voice and Sound with its scene stay in the bar; voices, voice speed, sound
+volume, picture source, the model and the campaign's look are behind Settings; Keys and How to play behind Help
+(`web\components\OptionsBar.tsx`). The guide (`web\guide.ts`) names no game in its body; a short part at its top
+is made from the packs' `about`, `dice` and words. The dice tray opens beside the player's box (`TrayBeside` in
+`web\components\DiceTray.tsx`: fixed beside the box in a wide window, inside the box under 60rem; Esc or a press
+elsewhere closes it).
+
+**A crowded box** (a game that puts many numbers on it; `isCrowded` in `web\sheet.ts`, the class `is-many`): the
+name shares its line with the dice button and the tags, the numbers get one line below, rolls that wait a line of
+their own, and the −/+ of a number sit under it and show under the mouse or the keyboard's focus. Lemuria's box is
+not crowded and is laid out as before.
+
+**Not built yet for looks:** choosing the look while creating a campaign (it is on the card's menu and in Settings
+afterwards), corners that differ by look, typefaces of their own for lantern and neon (all three use fonts every
+Windows has, so nothing is downloaded or licensed), paper sets for drawn pictures and map figures by look, per-game
+options on the new-campaign step, and "last backup" in the start page's footer.
+
 **A pack may name its rulebooks** in `books.json` (`shared\books.ts`, read by `server\systems\registry.ts`; a
 mistake in it refuses the whole pack, like any other mistake):
 
