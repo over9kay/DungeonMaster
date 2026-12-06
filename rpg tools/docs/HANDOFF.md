@@ -1,4 +1,4 @@
-# Handoff: the overhaul to several games, stages 0, 1 and 6 (2026-12-06)
+# Handoff: the overhaul to several games, stages 0, 1, 6 and 2a (2026-12-06)
 
 For the next Claude session. Read `rpg tools\CLAUDE.md` first (rules, and the git rules are new), then this, then
 `STATUS.md` (what is built, what is open) and `DEVELOPING.md` (where things are, how to build and test). The owner is
@@ -18,8 +18,8 @@ before it, and **merged only when the owner says so**:
 |---|---|---|
 | 0 | The Table finds the sagas again, backups hold them, lost memory is recovered | merged into `main` on 2026-12-06 on the owner's word (pull request https://github.com/over9kay/DungeonMaster/pull/2) |
 | 1 | Rule systems as packs; Lemuria is the first pack; the skill is split into a core and a Lemuria pack | built, **the switch to the new skill made** (see below), and merged into `main` on 2026-12-06 on the owner's word (pull request https://github.com/over9kay/DungeonMaster/pull/3) |
-| 6 | Rulebooks screen, a text copy of the books, lookups | built and reviewed on branch `claude/stage-6-rulebooks` (started from stage 1, with `main` merged in); pull request https://github.com/over9kay/DungeonMaster/pull/4 is open and waits for the owner's word |
-| 2 | General sheets, dice and scenes (three pull requests) | next |
+| 6 | Rulebooks screen, a text copy of the books, lookups | built, reviewed and merged into `main` on 2026-12-06 on the owner's word ("merge"; pull request https://github.com/over9kay/DungeonMaster/pull/4). The installed chat skill got the pack's `books.json` afterwards. The owner chose the Lemuria book on the Rulebooks page of their real Table the same day (its text copy, 234 pages and the stamp, is in `Rules\.text\bol\core`) |
+| 2 | General sheets, dice and scenes (three pull requests) | **2a (sheets and live numbers) built** on branch `claude/stage-2a-sheets`, pull request 6 open (https://github.com/over9kay/DungeonMaster/pull/6), merged only on the owner's word (started from stage 6, which is merged, so its pull request is against `main`); 2b (dice) and 2c (fights as scenes) are next |
 | 3 | The screen follows the game: colours, looks, the system step, a neutral name | |
 | 4 | Fate Core pack | |
 | 5 | Shadowrun 5 pack at starter depth | |
@@ -33,6 +33,84 @@ download for a new Setup (stage 7).
 Pull requests are opened in the app's browser pane, where the owner is signed in to GitHub (there is no `gh` on this
 PC): `https://github.com/over9kay/DungeonMaster/compare/<base>...<branch>?expand=1`. The app cannot bind them to the
 session without `gh`, so their state is read in the browser.
+
+## Stage 2a: what changed
+
+Branch `claude/stage-2a-sheets`, started from `claude/stage-6-rulebooks`. How it works is in `DEVELOPING.md`
+("Sheets from the pack"). In one sentence: the Table no longer knows what "Lifeblood" is; the game's pack says
+which lines of a character's block in `party.md` are live numbers, groups of named numbers and lists.
+
+- **`shared\sheet.ts`**: the schema of a pack's `sheet` (five kinds of tracker: pool, counter, boxes counted or
+  ticked, slots, tags; rating groups; lists; status words) and the types a sheet is read into.
+- **`server\sheet\lines.ts`, `read.ts`, `edit.ts`**: the "Key: value" pairs of a block with where each value
+  stands, one small reader per written form, and `changeTracker`, which changes one number or one box and nothing
+  else. They replace the readers in `server\party.ts`, all of `server\partyEdit.ts` and the page's own reading in
+  `web\sheet.ts` (the page reads nothing any more; the server sends what it read).
+- **`system.json` is format 2** and must have `sheet`. A format-1 pack is refused as made for an older Table.
+  **The Lemuria pack was changed for this** (`GMSkill\systems\bol\system.json`: `format` 2, `version` 1.2.0, the
+  `sheet` part; no prose). That is data the Table reads, not a wording the GM is given; it was treated as covered
+  by "build the whole plan", like the pack's `books.json` in stage 6. The installed chat skill
+  (`%USERPROFILE%\.claude\skills\tabletop-game-master`) was not re-copied; chats do not read `system.json`.
+- **Protocol**: `Hero` carries `trackers`, `ratings`, `lists`, `rest`, `penalties`, `plain` and `description`
+  instead of `lifeblood`, `heroPoints`, `attributes`, `combat`, `careers` and `fields`. The page's click is
+  `{ type: "tracker", laneId, tracker, change }` (was `heroStat`). The evening message has `blankTrackers`, the
+  game's numbers as dashes for a player without a character. What the GM is told about a click is unchanged
+  (the ids `lifeblood` and `heroPoints` keep saved evenings' untold changes valid).
+- **Page**: `web\components\Trackers.tsx` draws a tracker on the closed box (`BoxTracker`) and on the open sheet
+  (`SheetTracker`); `LaneStats` and `SheetModal` use them. A box with more than two plain numbers gets the class
+  `is-many` (its row may wrap, its buttons stand beside the numbers). Lemuria's two pools keep their markup.
+- **The speech filter** takes its status words from the pack (`statusPattern` in `server\speechFilter.ts`).
+- **The heading rule**: text after `(player: X)` is a description shown on the sheet, no longer part of the title.
+
+**Lemuria is unchanged, and this is how it is held:** before the old readers were removed, what they made of
+thirteen made-up sheets was written down (`tests\fixtures\lemuria-sheets.golden.json`: numbers, sheet window, the
+whole file after seven clicks per character). `tests\lemuriaGolden.test.ts` holds the general reader to that
+record and lists the six differences that are meant: the sheet window now shows numbers with a sign and a rank
+before a semicolon (the dice already used them), a line of numbers without any number is shown among the other
+lines, numbers of three or more digits are read, and a byte order mark at the start of the file no longer makes
+its `# Party` title a table rule. On the owner's three real `party.md` files (ten characters) a read-only
+comparison of old and new code (355 comparisons: names, numbers, sheet window, every click's file byte for byte;
+only counts were printed) found one difference, on three characters, and it is meant: **a list written with
+commas that has a semicolon inside a bracket was shown as one long bullet and is now shown thing by thing**
+(same letters, more bullets). Everything else is the same on those files.
+
+**More meant differences, on sheets written in other ways** (found by the review; the record has no sheet for
+them, so `lemuriaGolden.test.ts` pins each in its last test): a list line written twice is gathered (before: only
+the last line); another line written twice is shown twice (before: once, with the last value); careers written
+without commas are all known to the dice and the sheet (before: the dice knew only the first); a tab between two
+pairs, or a `Key:` with nothing after it at a line's end, starts a pair of its own; a line whose name has letters
+outside a to z is shown; Lifeblood written with the real minus sign is read; a Lifeblood or Hero Points line that
+is no number pair shows what is written on the open sheet (before: a dash; the closed box still shows a dash); a maximum that goes on as a decimal or a group of digits
+(`13/15,5`) makes the line one the GM keeps (before: read as 13/15); a
+byte order mark right before the first character's heading no longer hides that character; words after the player
+note are a description, no longer part of the name. For that last one, an evening saved before 2a finds its
+character again by the player's name when it is taken up again (`matchLanes` with `lostToo`: a lane whose
+character is not in `party.md` under its saved name takes the character of its player that no lane has;
+`tests\tableFolders.test.ts`). Known and left: conditions saved under the old name do not move with it. Also
+known: a careers line that mixes both ways (`Barbarian 2 Hunter 1, Thief 1`) shows only the first career of each
+comma part on the open sheet, as the dice always read it (before: the sheet showed all three).
+
+**Decided in 2a, to know for later:**
+
+- Limits bind clicks only, never reading. A number written beyond its limit is shown as written.
+- A tracker's `id` is its lasting name (in clicks and in what the GM is told): never change one in a played pack.
+- On the open sheet, boxes can always be changed; a pool or counter that stands on the closed box is only shown
+  there (Lemuria's sheet stays as it was); one that is not on the box gets its buttons on the sheet.
+- Deferred, with a note in `DEVELOPING.md`: overflow between tracks, a character's own penalty shift, a split rule
+  per list, ratings with a note (Shadowrun's specialisations), tag labels, players editing slots, drones, the
+  short-name rule (" of ") as a pack setting.
+- Two questions for the owner, not asked yet (neither blocks anything): whether Lemuria's Lifeblood and Hero Points
+  should also get buttons on the open sheet, and whether Tab should reach the numbers on the boxes (today they are
+  for mouse and touch; the keyboard's way is the open sheet).
+
+**Tests that had to change** (also listed in the pull request): `party.test.ts`, `sheet.test.ts`,
+`tableFight.test.ts`, `tableGoBack.test.ts`, `table.test.ts`, `tableDice.test.ts`, `dice.test.ts`,
+`diceUi.test.ts`, `fightUi.test.ts`, `gallery.test.ts`, `goBack.test.ts`, `store.test.ts`, `storeScene.test.ts`
+and the speech filter's tests (new shapes and the new message, no change in what is expected of Lemuria);
+`systems.test.ts`, `books.test.ts`, `rulebooks.test.ts` (their made-up packs are format 2 with a `sheet`);
+`partyEdit.test.ts` is gone, its cases are in `sheetEdit.test.ts`; `lemuriaGolden.test.ts` now reads the record
+instead of writing it. New: `sheetSchema`, `sheetRead`, `sheetEdit`, `sheetUi`, `talesTable` and the made-up pack
+`tests\fixtures\packs\tales`.
 
 ## Stage 6: what changed
 
@@ -311,8 +389,8 @@ may read), so it listed no sagas any more, and its backups were empty.
 ## Things to know before going on
 
 - **`Start the Table.cmd` builds and runs the checked-out code; the shortcut runs the last build** (`build\`,
-  `dist\`). The stage-6 branch is checked out and was built on 2026-12-06, so both run stage 6 (stage 1 plus the
-  Rulebooks page), and that is what the owner plays on until another branch is checked out and built. Since the switch that means the core and the Lemuria pack: the same rules as before, cut into two
+  `dist\`). The stage-2b branch (stage 2a plus work in progress) is checked out; the last build was made on the stage-2a branch on 2026-12-06, so the shortcut runs stage 2a (stage 6 plus sheets read
+  from the pack; Lemuria looks and plays as before), and that is what the owner plays on until another branch is checked out and built. Since the switch that means the core and the Lemuria pack: the same rules as before, cut into two
   texts, and the Table's notes word for word what they were. After changing code, run `npm run build`, or the shortcut still runs the older build. `main`
   has the sagas in `Campaigns\` since stage 0 was merged (2026-12-06); never check out a commit from before that
   (`b4a397b` or older), which would move them back out of `Campaigns\`.

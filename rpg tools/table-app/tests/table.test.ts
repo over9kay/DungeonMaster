@@ -387,7 +387,7 @@ test("a changed party.md updates lanes and sheets", async () => {
   );
   table.onPartyFileChanged();
   const msg = last("party")!;
-  expect(msg.party.heroes[0].lifeblood).toEqual({ current: 9, max: 15 });
+  expect(msg.party.heroes[0].trackers[0]).toEqual({ id: "lifeblood", name: "Lifeblood", short: "LB", onBox: true, kind: "pool", current: 9, max: 15 });
   expect(msg.lanes[1]).toEqual({ id: 2, label: "Krongar", heroName: "Krongar", playerName: "Anna" });
   const snap = table.snapshot();
   expect(snap.type === "evening" && snap.lanes[1].label).toBe("Krongar");

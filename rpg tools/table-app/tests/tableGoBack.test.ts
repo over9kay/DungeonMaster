@@ -224,12 +224,12 @@ test("a +/- after the point is undone with party.md, and nothing is left to tell
   const before = fs.readFileSync(partyFile(), "utf8");
   await table.handle(round("I kick the gate in."));
   gms[0].turn("It holds.", "aaaaaaaa-0002");
-  await table.handle({ type: "heroStat", laneId: 1, stat: "lifeblood", delta: -1 });
+  await table.handle({ type: "tracker", laneId: 1, tracker: "lifeblood", change: { step: -1 } });
   expect(readState().untold).toHaveLength(1);
   await table.handle({ type: "goBack", itemId: g1 });
   expect(fs.readFileSync(partyFile(), "utf8")).toBe(before);
   expect(readState().untold).toEqual([]);
-  expect(last("evening")!.party.heroes[0].lifeblood).toEqual({ current: 13, max: 15 });
+  expect(last("evening")!.party.heroes[0].trackers[0]).toEqual({ id: "lifeblood", name: "Lifeblood", short: "LB", onBox: true, kind: "pool", current: 13, max: 15 });
 });
 
 test("going back to a players' message puts their dice back, but not into a box with new rolls", async () => {

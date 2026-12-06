@@ -45,6 +45,7 @@ export type PackState =
   | { ok: false; id: string; problem: string };
 
 const NEWER = "it was made for a newer version of the Table";
+const OLDER = "it was made for an older version of the Table";
 
 function readText(file: string): string {
   return fs.readFileSync(file, "utf8").replace(/^﻿/, "").replace(/\r\n/g, "\n");
@@ -72,7 +73,9 @@ export function tablePassages(text: string): Map<string, string> {
 
 /** What is wrong with a system.json's content, in words the owner can act on. */
 function mistake(raw: unknown): string | null {
-  if (raw && typeof raw === "object" && typeof (raw as { format?: unknown }).format === "number" && (raw as { format: number }).format > SYSTEM_FORMAT) return NEWER;
+  const format = raw && typeof raw === "object" ? (raw as { format?: unknown }).format : undefined;
+  if (typeof format === "number" && format > SYSTEM_FORMAT) return NEWER;
+  if (typeof format === "number" && Number.isInteger(format) && format >= 1 && format < SYSTEM_FORMAT) return OLDER;
   const parsed = systemSchema.safeParse(raw);
   if (parsed.success) return null;
   const issue = parsed.error.issues[0];

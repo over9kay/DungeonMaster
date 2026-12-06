@@ -1,56 +1,29 @@
 import type { JSX } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
-import type { ClientMsg, FightClick, Hero, Lane, Stat } from "../../shared/protocol.ts";
-import { CONDITIONS, conditionsOf, isTurnOf, statButtons } from "../fight.ts";
+import type { ClientMsg, FightClick, Hero, Lane } from "../../shared/protocol.ts";
+import { CONDITIONS, conditionsOf, isTurnOf } from "../fight.ts";
+import { BUSY_TITLE, boxTrackers, isCrowded } from "../sheet.ts";
 import type { UiState } from "../store.ts";
+import { BoxTracker, PenaltyChips, pressed } from "./Trackers.tsx";
 import "../fight.css";
 
 type Send = (m: ClientMsg) => boolean;
 
-export const BUSY_TITLE = "Wait until the GM has finished";
+export { BUSY_TITLE, pressed };
 
 /**
- * A click handler that first gives the keyboard back to the table: a button that kept the focus
- * would be clicked again by Space or Enter, which are the talk and send keys.
+ * A character's live numbers on the closed player box, as the game's pack names them (Lemuria: Lifeblood and Hero
+ * Points with [−]/[+]). A player without a character yet sees the game's numbers as dashes.
  */
-export function pressed(fn: () => void) {
-  return (e: Event) => {
-    (e.currentTarget as HTMLElement | null)?.blur();
-    fn();
-  };
-}
-
-function StatControl({ label, name, stat, busy, low, onStep }: { label: string; name: string; stat: Stat | null; busy: boolean; low?: boolean; onStep: (delta: 1 | -1) => void }) {
-  const b = statButtons(stat, busy);
-  const value = stat ? `${stat.current}/${stat.max}` : "–";
-  return (
-    <span class={`fstat ${low ? "is-low" : ""}`} title={b.show ? name : `${name}: ${b.title}`}>
-      <b>{label}</b>
-      {b.show && (
-        <button type="button" class="fstep" disabled={b.disabled} title={b.disabled ? b.title : `${name} −1`} aria-label={`${name} −1`} onClick={pressed(() => onStep(-1))}>
-          −
-        </button>
-      )}
-      <span class="fstat-num">{value}</span>
-      {b.show && (
-        <button type="button" class="fstep" disabled={b.disabled} title={b.disabled ? b.title : `${name} +1`} aria-label={`${name} +1`} onClick={pressed(() => onStep(1))}>
-          +
-        </button>
-      )}
-    </span>
-  );
-}
-
-/** A hero's Lifeblood and Hero Points with [−]/[+]. */
 export function LaneStats({ lane, hero, state, send }: { lane: Lane; hero: Hero | null; state: UiState; send: Send }): JSX.Element | null {
-  const lb = hero?.lifeblood ?? null;
-  const low = !!lb && lb.current / Math.max(1, lb.max) <= 0.34;
-  const step = (stat: "lifeblood" | "heroPoints") => (delta: 1 | -1) => send({ type: "heroStat", laneId: lane.id, stat, delta });
+  const trackers = boxTrackers(hero, state.blankTrackers);
   return (
-    <>
-      <StatControl label="LB" name="Lifeblood" stat={lb} busy={state.busy} low={low} onStep={step("lifeblood")} />
-      <StatControl label="HP" name="Hero Points" stat={hero?.heroPoints ?? null} busy={state.busy} onStep={step("heroPoints")} />
-    </>
+    <span class={`lane-stats ${isCrowded(trackers, hero?.penalties) ? "is-many" : ""}`}>
+      {trackers.map((t) => (
+        <BoxTracker key={t.id} t={t} busy={state.busy} onChange={(change) => send({ type: "tracker", laneId: lane.id, tracker: t.id, change })} />
+      ))}
+      <PenaltyChips penalties={hero?.penalties} />
+    </span>
   );
 }
 

@@ -618,3 +618,18 @@ test("the transcript to recap from is kept through closing and reopening under t
   expect(recap).toContain(playedSitting);
   expect(recap).not.toContain(emptySitting);
 });
+
+// Before sheets became general, words after the player note were part of a character's name ("Krongar , slayer").
+// An evening saved then names its lane so; resumed now, the lane finds its character again by its player.
+test("an evening saved under a character's old name resumes with that lane on its character, and its numbers can be clicked", async () => {
+  const dir = path.join(campaigns, SAGA);
+  fs.writeFileSync(path.join(dir, "party.md"), "## Krongar (player: Tom), slayer of kings\nLifeblood: 5/9   Hero Points: 5/5\n");
+  savedEvening(dir, { lanes: [{ id: 1, label: "Krongar , slayer", heroName: "Krongar , slayer", playerName: "Tom" }] });
+  const table = makeTable();
+  await table.handle(start({ resume: true, heroes: [] }));
+  const evening = sent.findLast((m) => m.type === "evening");
+  expect(evening?.type === "evening" && evening.lanes).toEqual([{ id: 1, label: "Krongar", heroName: "Krongar", playerName: "Tom" }]);
+  await table.handle({ type: "tracker", laneId: 1, tracker: "lifeblood", change: { step: -1 } });
+  expect(fs.readFileSync(path.join(dir, "party.md"), "utf8")).toBe("## Krongar (player: Tom), slayer of kings\nLifeblood: 4/9   Hero Points: 5/5\n");
+  expect(state(dir).lanes).toEqual([{ id: 1, label: "Krongar", heroName: "Krongar", playerName: "Tom" }]);
+});

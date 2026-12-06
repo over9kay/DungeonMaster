@@ -1,6 +1,7 @@
 // The players' dice buttons: settings, requests and how a roll is shown. Pure logic.
 // The dice themselves are rolled by the Table (server), never in the window.
 import { COMBAT_ROLLS, type DamageDie, type Hero, type RollRequest, type SheetValue, type TableRoll } from "../shared/protocol.ts";
+import { ratingValues } from "../shared/sheet.ts";
 
 /** What a lane's dice tray is set to: extra dice (+bonus / -penalty), a modifier and the sheet value it came from. */
 export interface DiceSettings {
@@ -50,8 +51,8 @@ const valueOf = (list: SheetValue[] | undefined, name: string) => list?.find((v)
 export function combatChoices(hero: Hero | null): SheetChoice[] {
   const out: SheetChoice[] = [];
   for (const pair of COMBAT_ROLLS) {
-    const a = valueOf(hero?.attributes, pair.attribute);
-    const c = valueOf(hero?.combat, pair.ability);
+    const a = valueOf(ratingValues(hero?.ratings, "attributes"), pair.attribute);
+    const c = valueOf(ratingValues(hero?.ratings, "combat"), pair.ability);
     if (a === undefined || c === undefined) continue;
     out.push({ attribute: pair.attribute, with: pair.ability, value: a + c, ...(pair.note ? { note: pair.note } : {}) });
   }
@@ -60,8 +61,8 @@ export function combatChoices(hero: Hero | null): SheetChoice[] {
 
 /** Any attribute with any career, for a roll outside a fight ("Mind + Hunter"); null when the sheet lacks either. */
 export function careerChoice(hero: Hero | null, attribute: string, career: string): SheetChoice | null {
-  const a = valueOf(hero?.attributes, attribute);
-  const c = valueOf(hero?.careers, career);
+  const a = valueOf(ratingValues(hero?.ratings, "attributes"), attribute);
+  const c = valueOf(ratingValues(hero?.ratings, "careers"), career);
   if (a === undefined || c === undefined) return null;
   return { attribute, with: career, value: a + c };
 }

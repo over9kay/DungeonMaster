@@ -1,0 +1,36 @@
+{
+  "format": 2,
+  "id": "tales",
+  "name": "Tales of the Loop Road",
+  "edition": "Test printing",
+  "version": "0.1.0",
+  "words": {
+    "campaign": "mystery",
+    "character": "kid",
+    "characters": "kids",
+    "liveNumbers": "Grit, Luck, Wounds and Dread"
+  },
+  "prose": {
+    "start": ["rules.md"]
+  },
+  "sheet": {
+    "trackers": [
+      { "id": "grit", "line": "Grit", "kind": "pool", "short": "GR", "onBox": true },
+      { "id": "luck", "line": "Luck", "kind": "counter", "short": "LK", "onBox": true, "bracket": "refresh" },
+      { "id": "coin", "line": "Coin", "kind": "counter" },
+      { "id": "wounds", "line": "Wounds", "kind": "boxes", "mode": "count", "short": "W", "onBox": true, "group": 3, "penalty": { "name": "Hurt", "every": 3 } },
+      { "id": "strain", "line": "Strain", "kind": "boxes", "mode": "count", "penalty": { "name": "Hurt", "every": 3 } },
+      { "id": "dread", "line": "Dread", "kind": "boxes", "mode": "ticked", "short": "D", "onBox": true, "values": "position" },
+      { "id": "deckDamage", "line": "Deck Damage", "kind": "boxes", "mode": "ticked", "optional": true },
+      { "id": "heat", "line": "Heat", "kind": "counter", "gmKept": true },
+      { "id": "scars", "line": "Scars", "kind": "slots", "mark": "recovering" },
+      { "id": "truths", "line": "Truths", "kind": "tags" }
+    ],
+    "ratings": [
+      { "id": "traits", "line": "Traits", "show": "plain", "split": "words" },
+      { "id": "skills", "line": "Skills", "split": "list" },
+      { "id": "edges", "line": "Edges", "split": "list", "decimals": true }
+    ],
+    "lists": ["Gear", "Contacts"]
+  }
+}

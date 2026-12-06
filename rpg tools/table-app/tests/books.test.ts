@@ -59,7 +59,7 @@ test("a pack whose books.json has a mistake is refused in one plain sentence, li
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "books-"));
   const pack = path.join(dir, "tales");
   fs.mkdirSync(pack);
-  fs.writeFileSync(path.join(pack, "system.json"), JSON.stringify({ format: 1, id: "tales", name: "Tales", version: "0.1.0", words: { campaign: "mystery", character: "kid", characters: "kids", liveNumbers: "Luck" }, prose: { start: ["rules.md"] } }));
+  fs.writeFileSync(path.join(pack, "system.json"), JSON.stringify({ format: 2, id: "tales", name: "Tales", version: "0.1.0", words: { campaign: "mystery", character: "kid", characters: "kids", liveNumbers: "Luck" }, prose: { start: ["rules.md"] }, sheet: { trackers: [], ratings: [], lists: [] } }));
   fs.writeFileSync(path.join(pack, "rules.md"), "# Tales\n");
   fs.writeFileSync(path.join(pack, "table.md"), "## Your rolls\n\nA.\n\n## The players' rolls\n\nB.\n\n## Fights\n\nC.\n");
   const problem = (content: string) => {

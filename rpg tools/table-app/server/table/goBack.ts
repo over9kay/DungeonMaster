@@ -95,7 +95,7 @@ export async function goBack(host: GoBackHost, e: Evening | null, itemId: unknow
     }
     e.partial.clear();
     e.streams.clear();
-    e.party = readParty(e.dir);
+    e.party = readParty(e.dir, e.sheet);
     const lanes = matchLanes(e.lanes, e.party);
     if (JSON.stringify(lanes) !== JSON.stringify(e.lanes)) {
       e.lanes = lanes;

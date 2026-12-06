@@ -57,9 +57,7 @@ export function LaneBox({ lane, index, state, setState, speech, send }: { lane: 
             {lane.label}
           </button>
         </h3>
-        <span class="lane-stats">
-          <LaneStats lane={lane} hero={hero} state={state} send={send} />
-        </span>
+        <LaneStats lane={lane} hero={hero} state={state} send={send} />
       </header>
       <div class="lane-tools">
         <LaneDice lane={lane} hero={hero} state={state} send={send} dropped={dropped} />

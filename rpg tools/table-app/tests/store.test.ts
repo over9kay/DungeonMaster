@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { GROUP_LANE, type ServerMsg } from "../shared/protocol.ts";
+import { GROUP_LANE, type ServerMsg, type Tracker } from "../shared/protocol.ts";
 import {
   appendSpoken,
   applyServer,
@@ -23,7 +23,7 @@ const lanes = [
   { id: 3, label: "Anna", heroName: null, playerName: "Anna" },
 ];
 const party = { tableRules: "", heroes: [], companions: [] };
-const evening: ServerMsg = { type: "evening", folder: "Saga", saga: "Saga", lanes, chat: [], party, busy: false, speech: { status: "ready", reason: "" }, pictures: { source: "auto", cloudflare: true, local: true }, voices: null, model: null };
+const evening: ServerMsg = { type: "evening", folder: "Saga", saga: "Saga", lanes, chat: [], party, blankTrackers: [], busy: false, speech: { status: "ready", reason: "" }, pictures: { source: "auto", cloudflare: true, local: true }, voices: null, model: null };
 const tableState: UiState = applyServer(initialState, evening);
 
 test("starts on the connecting screen", () => {
@@ -55,6 +55,22 @@ test("evening message shows the table", () => {
   expect(tableState.screen).toBe("table");
   expect(tableState.saga).toBe("Saga");
   expect(tableState.lanes).toEqual(lanes);
+});
+
+test("the evening message's blankTrackers land in the state", () => {
+  // The game's live numbers as dashes: what a player without a character sees on the box.
+  const blankTrackers: Tracker[] = [
+    { id: "lifeblood", name: "Lifeblood", short: "LB", onBox: true, kind: "none", of: "pool" },
+    { id: "heroPoints", name: "Hero Points", short: "HP", onBox: true, kind: "none", of: "pool" },
+  ];
+  expect(initialState.blankTrackers).toEqual([]);
+  expect(tableState.blankTrackers).toEqual([]);
+  const s = applyServer(initialState, { ...evening, blankTrackers } as ServerMsg);
+  expect(s.blankTrackers).toEqual(blankTrackers);
+  // The next evening's snapshot replaces them: another game has other numbers.
+  const other: Tracker[] = [{ id: "luck", name: "Luck", short: "LK", onBox: true, kind: "none", of: "counter" }];
+  expect(applyServer(s, { ...evening, blankTrackers: other } as ServerMsg).blankTrackers).toEqual(other);
+  expect(applyServer(s, evening).blankTrackers).toEqual([]);
 });
 
 test("deltas build one GM message and gmDone finishes it", () => {

@@ -1,0 +1,2912 @@
+{
+ "session 1": {
+  "tableRules": "Table rules: players roll their own dice openly and report the sum (after dropping a die for boons or flaws); the GM adds modifiers, rolls all damage taken, and rolls for NPCs. Static armour protection. Tone: mystery, exploration, sometimes brutal combat against abominations.",
+  "companions": [
+   {
+    "title": "Companion: Izzara of Malakut",
+    "raw": "Thief. Memory restored. Bone lockpick, no weapon. Does not fight in front. Came to the House of Nine Bones to rob Jesharek's counting room and knows where it is."
+   }
+  ],
+  "heroes": [
+   {
+    "name": "Bear",
+    "title": "Bear of Valgard",
+    "player": null,
+    "lifeblood": {
+     "current": 13,
+     "max": 15
+    },
+    "heroPoints": {
+     "current": 3,
+     "max": 5
+    },
+    "attributes": [
+     {
+      "name": "Strength",
+      "value": 3
+     },
+     {
+      "name": "Agility",
+      "value": 1
+     },
+     {
+      "name": "Mind",
+      "value": 0
+     },
+     {
+      "name": "Appeal",
+      "value": 0
+     }
+    ],
+    "combat": [
+     {
+      "name": "Initiative",
+      "value": 0
+     },
+     {
+      "name": "Melee",
+      "value": 3
+     },
+     {
+      "name": "Ranged",
+      "value": 0
+     },
+     {
+      "name": "Defence",
+      "value": 1
+     }
+    ],
+    "careers": [
+     {
+      "name": "Barbarian",
+      "value": 2
+     },
+     {
+      "name": "Hunter",
+      "value": 1
+     },
+     {
+      "name": "Mercenary",
+      "value": 1
+     },
+     {
+      "name": "Gladiator",
+      "value": 0
+     }
+    ],
+    "raw": "## Bear of Valgard\nAttributes: Strength 3 Agility 1 Mind 0 Appeal 0\nCombat: Initiative 0 Melee 3 Ranged 0 Defence 1\nCareers: Barbarian 2, Hunter 1, Mercenary 1, Gladiator 0\nBoons: Strength Feat, Hard-to-Kill, War Cry (unused today)\nFlaws: Hot-Headed, Country Bumpkin\nLifeblood: 13/15   Hero Points: 3/5\nProtection: strap harness, scorched (light, 1)\nWeapons: great axe d6H+3; chain-bound maul d6H+3 (spare)\nLanguages: Lemurian, Valgardish\nAdvancement Points: unspent 0\nNotes: carries his own memory bottle, unopened. Drank Wolf's bottle: remembers the lost days in Urceb through Wolf's eyes.",
+    "sheet": {
+     "attributes": [
+      [
+       "Strength",
+       3
+      ],
+      [
+       "Agility",
+       1
+      ],
+      [
+       "Mind",
+       0
+      ],
+      [
+       "Appeal",
+       0
+      ]
+     ],
+     "combat": [
+      [
+       "Initiative",
+       0
+      ],
+      [
+       "Melee",
+       3
+      ],
+      [
+       "Ranged",
+       0
+      ],
+      [
+       "Defence",
+       1
+      ]
+     ],
+     "careers": [
+      [
+       "Barbarian",
+       2
+      ],
+      [
+       "Hunter",
+       1
+      ],
+      [
+       "Mercenary",
+       1
+      ],
+      [
+       "Gladiator",
+       0
+      ]
+     ],
+     "lists": [
+      [
+       "Boons",
+       [
+        "Strength Feat",
+        "Hard-to-Kill",
+        "War Cry (unused today)"
+       ]
+      ],
+      [
+       "Flaws",
+       [
+        "Hot-Headed",
+        "Country Bumpkin"
+       ]
+      ],
+      [
+       "Weapons",
+       [
+        "great axe d6H+3",
+        "chain-bound maul d6H+3 (spare)"
+       ]
+      ],
+      [
+       "Languages",
+       [
+        "Lemurian",
+        "Valgardish"
+       ]
+      ]
+     ],
+     "other": [
+      [
+       "Protection",
+       "strap harness, scorched (light, 1)"
+      ],
+      [
+       "Advancement Points",
+       "unspent 0"
+      ],
+      [
+       "Notes",
+       "carries his own memory bottle, unopened. Drank Wolf's bottle: remembers the lost days in Urceb through Wolf's eyes."
+      ]
+     ],
+     "rawFallback": null
+    },
+    "clicks": [
+     {
+      "stat": "Lifeblood",
+      "delta": -1,
+      "from": {
+       "current": 13,
+       "max": 15
+      },
+      "to": {
+       "current": 12,
+       "max": 15
+      },
+      "text": "# Party\n\nTable rules: players roll their own dice openly and report the sum (after dropping a die for boons or flaws); the GM adds modifiers, rolls all damage taken, and rolls for NPCs. Static armour protection. Tone: mystery, exploration, sometimes brutal combat against abominations.\n\n## Bear of Valgard\nAttributes: Strength 3 Agility 1 Mind 0 Appeal 0\nCombat: Initiative 0 Melee 3 Ranged 0 Defence 1\nCareers: Barbarian 2, Hunter 1, Mercenary 1, Gladiator 0\nBoons: Strength Feat, Hard-to-Kill, War Cry (unused today)\nFlaws: Hot-Headed, Country Bumpkin\nLifeblood: 12/15   Hero Points: 3/5\nProtection: strap harness, scorched (light, 1)\nWeapons: great axe d6H+3; chain-bound maul d6H+3 (spare)\nLanguages: Lemurian, Valgardish\nAdvancement Points: unspent 0\nNotes: carries his own memory bottle, unopened. Drank Wolf's bottle: remembers the lost days in Urceb through Wolf's eyes.\n\n## Wolf of Valgard\nAttributes: Strength 1 Agility 2 Mind 1 Appeal 0\nCombat: Initiative 1 Melee 2 Ranged 0 Defence 1\nCareers: Barbarian 2, Hunter 1, Thief 1, Sailor 0\nBoons: Nose for Magic, Night Sight, Sneaky\nFlaws: Distrust of Sorcery, Unsettling\nLifeblood: 11/11   Hero Points: 2/5\nProtection: wolf pelt over boiled leather (light, 1)\nWeapons: Valgardian blade d6+1 (two-handed d6H+1); knife d6L+1; 11 arrows, bow lost\nLanguages: Lemurian, Valgardish, one more not yet chosen\nAdvancement Points: unspent 0\nNotes: rope with iron hook; ring of thirty keys from the Kennels; three strangers' memory bottles. His own lost days are gone for good (Bear drank them).\n\n## Companion: Izzara of Malakut\nThief. Memory restored. Bone lockpick, no weapon. Does not fight in front. Came to the House of Nine Bones to rob Jesharek's counting room and knows where it is.\n"
+     },
+     {
+      "stat": "Lifeblood",
+      "delta": 1,
+      "from": {
+       "current": 13,
+       "max": 15
+      },
+      "to": {
+       "current": 14,
+       "max": 15
+      },
+      "text": "# Party\n\nTable rules: players roll their own dice openly and report the sum (after dropping a die for boons or flaws); the GM adds modifiers, rolls all damage taken, and rolls for NPCs. Static armour protection. Tone: mystery, exploration, sometimes brutal combat against abominations.\n\n## Bear of Valgard\nAttributes: Strength 3 Agility 1 Mind 0 Appeal 0\nCombat: Initiative 0 Melee 3 Ranged 0 Defence 1\nCareers: Barbarian 2, Hunter 1, Mercenary 1, Gladiator 0\nBoons: Strength Feat, Hard-to-Kill, War Cry (unused today)\nFlaws: Hot-Headed, Country Bumpkin\nLifeblood: 14/15   Hero Points: 3/5\nProtection: strap harness, scorched (light, 1)\nWeapons: great axe d6H+3; chain-bound maul d6H+3 (spare)\nLanguages: Lemurian, Valgardish\nAdvancement Points: unspent 0\nNotes: carries his own memory bottle, unopened. Drank Wolf's bottle: remembers the lost days in Urceb through Wolf's eyes.\n\n## Wolf of Valgard\nAttributes: Strength 1 Agility 2 Mind 1 Appeal 0\nCombat: Initiative 1 Melee 2 Ranged 0 Defence 1\nCareers: Barbarian 2, Hunter 1, Thief 1, Sailor 0\nBoons: Nose for Magic, Night Sight, Sneaky\nFlaws: Distrust of Sorcery, Unsettling\nLifeblood: 11/11   Hero Points: 2/5\nProtection: wolf pelt over boiled leather (light, 1)\nWeapons: Valgardian blade d6+1 (two-handed d6H+1); knife d6L+1; 11 arrows, bow lost\nLanguages: Lemurian, Valgardish, one more not yet chosen\nAdvancement Points: unspent 0\nNotes: rope with iron hook; ring of thirty keys from the Kennels; three strangers' memory bottles. His own lost days are gone for good (Bear drank them).\n\n## Companion: Izzara of Malakut\nThief. Memory restored. Bone lockpick, no weapon. Does not fight in front. Came to the House of Nine Bones to rob Jesharek's counting room and knows where it is.\n"
+     },
+     {
+      "stat": "Lifeblood",
+      "delta": -3,
+      "from": {
+       "current": 13,
+       "max": 15
+      },
+      "to": {
+       "current": 10,
+       "max": 15
+      },
+      "text": "# Party\n\nTable rules: players roll their own dice openly and report the sum (after dropping a die for boons or flaws); the GM adds modifiers, rolls all damage taken, and rolls for NPCs. Static armour protection. Tone: mystery, exploration, sometimes brutal combat against abominations.\n\n## Bear of Valgard\nAttributes: Strength 3 Agility 1 Mind 0 Appeal 0\nCombat: Initiative 0 Melee 3 Ranged 0 Defence 1\nCareers: Barbarian 2, Hunter 1, Mercenary 1, Gladiator 0\nBoons: Strength Feat, Hard-to-Kill, War Cry (unused today)\nFlaws: Hot-Headed, Country Bumpkin\nLifeblood: 10/15   Hero Points: 3/5\nProtection: strap harness, scorched (light, 1)\nWeapons: great axe d6H+3; chain-bound maul d6H+3 (spare)\nLanguages: Lemurian, Valgardish\nAdvancement Points: unspent 0\nNotes: carries his own memory bottle, unopened. Drank Wolf's bottle: remembers the lost days in Urceb through Wolf's eyes.\n\n## Wolf of Valgard\nAttributes: Strength 1 Agility 2 Mind 1 Appeal 0\nCombat: Initiative 1 Melee 2 Ranged 0 Defence 1\nCareers: Barbarian 2, Hunter 1, Thief 1, Sailor 0\nBoons: Nose for Magic, Night Sight, Sneaky\nFlaws: Distrust of Sorcery, Unsettling\nLifeblood: 11/11   Hero Points: 2/5\nProtection: wolf pelt over boiled leather (light, 1)\nWeapons: Valgardian blade d6+1 (two-handed d6H+1); knife d6L+1; 11 arrows, bow lost\nLanguages: Lemurian, Valgardish, one more not yet chosen\nAdvancement Points: unspent 0\nNotes: rope with iron hook; ring of thirty keys from the Kennels; three strangers' memory bottles. His own lost days are gone for good (Bear drank them).\n\n## Companion: Izzara of Malakut\nThief. Memory restored. Bone lockpick, no weapon. Does not fight in front. Came to the House of Nine Bones to rob Jesharek's counting room and knows where it is.\n"
+     },
+     {
+      "stat": "Lifeblood",
+      "delta": 5,
+      "from": {
+       "current": 13,
+       "max": 15
+      },
+      "to": {
+       "current": 15,
+       "max": 15
+      },
+      "text": "# Party\n\nTable rules: players roll their own dice openly and report the sum (after dropping a die for boons or flaws); the GM adds modifiers, rolls all damage taken, and rolls for NPCs. Static armour protection. Tone: mystery, exploration, sometimes brutal combat against abominations.\n\n## Bear of Valgard\nAttributes: Strength 3 Agility 1 Mind 0 Appeal 0\nCombat: Initiative 0 Melee 3 Ranged 0 Defence 1\nCareers: Barbarian 2, Hunter 1, Mercenary 1, Gladiator 0\nBoons: Strength Feat, Hard-to-Kill, War Cry (unused today)\nFlaws: Hot-Headed, Country Bumpkin\nLifeblood: 15/15   Hero Points: 3/5\nProtection: strap harness, scorched (light, 1)\nWeapons: great axe d6H+3; chain-bound maul d6H+3 (spare)\nLanguages: Lemurian, Valgardish\nAdvancement Points: unspent 0\nNotes: carries his own memory bottle, unopened. Drank Wolf's bottle: remembers the lost days in Urceb through Wolf's eyes.\n\n## Wolf of Valgard\nAttributes: Strength 1 Agility 2 Mind 1 Appeal 0\nCombat: Initiative 1 Melee 2 Ranged 0 Defence 1\nCareers: Barbarian 2, Hunter 1, Thief 1, Sailor 0\nBoons: Nose for Magic, Night Sight, Sneaky\nFlaws: Distrust of Sorcery, Unsettling\nLifeblood: 11/11   Hero Points: 2/5\nProtection: wolf pelt over boiled leather (light, 1)\nWeapons: Valgardian blade d6+1 (two-handed d6H+1); knife d6L+1; 11 arrows, bow lost\nLanguages: Lemurian, Valgardish, one more not yet chosen\nAdvancement Points: unspent 0\nNotes: rope with iron hook; ring of thirty keys from the Kennels; three strangers' memory bottles. His own lost days are gone for good (Bear drank them).\n\n## Companion: Izzara of Malakut\nThief. Memory restored. Bone lockpick, no weapon. Does not fight in front. Came to the House of Nine Bones to rob Jesharek's counting room and knows where it is.\n"
+     },
+     {
+      "stat": "Hero Points",
+      "delta": -1,
+      "from": {
+       "current": 3,
+       "max": 5
+      },
+      "to": {
+       "current": 2,
+       "max": 5
+      },
+      "text": "# Party\n\nTable rules: players roll their own dice openly and report the sum (after dropping a die for boons or flaws); the GM adds modifiers, rolls all damage taken, and rolls for NPCs. Static armour protection. Tone: mystery, exploration, sometimes brutal combat against abominations.\n\n## Bear of Valgard\nAttributes: Strength 3 Agility 1 Mind 0 Appeal 0\nCombat: Initiative 0 Melee 3 Ranged 0 Defence 1\nCareers: Barbarian 2, Hunter 1, Mercenary 1, Gladiator 0\nBoons: Strength Feat, Hard-to-Kill, War Cry (unused today)\nFlaws: Hot-Headed, Country Bumpkin\nLifeblood: 13/15   Hero Points: 2/5\nProtection: strap harness, scorched (light, 1)\nWeapons: great axe d6H+3; chain-bound maul d6H+3 (spare)\nLanguages: Lemurian, Valgardish\nAdvancement Points: unspent 0\nNotes: carries his own memory bottle, unopened. Drank Wolf's bottle: remembers the lost days in Urceb through Wolf's eyes.\n\n## Wolf of Valgard\nAttributes: Strength 1 Agility 2 Mind 1 Appeal 0\nCombat: Initiative 1 Melee 2 Ranged 0 Defence 1\nCareers: Barbarian 2, Hunter 1, Thief 1, Sailor 0\nBoons: Nose for Magic, Night Sight, Sneaky\nFlaws: Distrust of Sorcery, Unsettling\nLifeblood: 11/11   Hero Points: 2/5\nProtection: wolf pelt over boiled leather (light, 1)\nWeapons: Valgardian blade d6+1 (two-handed d6H+1); knife d6L+1; 11 arrows, bow lost\nLanguages: Lemurian, Valgardish, one more not yet chosen\nAdvancement Points: unspent 0\nNotes: rope with iron hook; ring of thirty keys from the Kennels; three strangers' memory bottles. His own lost days are gone for good (Bear drank them).\n\n## Companion: Izzara of Malakut\nThief. Memory restored. Bone lockpick, no weapon. Does not fight in front. Came to the House of Nine Bones to rob Jesharek's counting room and knows where it is.\n"
+     },
+     {
+      "stat": "Hero Points",
+      "delta": 1,
+      "from": {
+       "current": 3,
+       "max": 5
+      },
+      "to": {
+       "current": 4,
+       "max": 5
+      },
+      "text": "# Party\n\nTable rules: players roll their own dice openly and report the sum (after dropping a die for boons or flaws); the GM adds modifiers, rolls all damage taken, and rolls for NPCs. Static armour protection. Tone: mystery, exploration, sometimes brutal combat against abominations.\n\n## Bear of Valgard\nAttributes: Strength 3 Agility 1 Mind 0 Appeal 0\nCombat: Initiative 0 Melee 3 Ranged 0 Defence 1\nCareers: Barbarian 2, Hunter 1, Mercenary 1, Gladiator 0\nBoons: Strength Feat, Hard-to-Kill, War Cry (unused today)\nFlaws: Hot-Headed, Country Bumpkin\nLifeblood: 13/15   Hero Points: 4/5\nProtection: strap harness, scorched (light, 1)\nWeapons: great axe d6H+3; chain-bound maul d6H+3 (spare)\nLanguages: Lemurian, Valgardish\nAdvancement Points: unspent 0\nNotes: carries his own memory bottle, unopened. Drank Wolf's bottle: remembers the lost days in Urceb through Wolf's eyes.\n\n## Wolf of Valgard\nAttributes: Strength 1 Agility 2 Mind 1 Appeal 0\nCombat: Initiative 1 Melee 2 Ranged 0 Defence 1\nCareers: Barbarian 2, Hunter 1, Thief 1, Sailor 0\nBoons: Nose for Magic, Night Sight, Sneaky\nFlaws: Distrust of Sorcery, Unsettling\nLifeblood: 11/11   Hero Points: 2/5\nProtection: wolf pelt over boiled leather (light, 1)\nWeapons: Valgardian blade d6+1 (two-handed d6H+1); knife d6L+1; 11 arrows, bow lost\nLanguages: Lemurian, Valgardish, one more not yet chosen\nAdvancement Points: unspent 0\nNotes: rope with iron hook; ring of thirty keys from the Kennels; three strangers' memory bottles. His own lost days are gone for good (Bear drank them).\n\n## Companion: Izzara of Malakut\nThief. Memory restored. Bone lockpick, no weapon. Does not fight in front. Came to the House of Nine Bones to rob Jesharek's counting room and knows where it is.\n"
+     },
+     {
+      "stat": "Hero Points",
+      "delta": 2,
+      "from": {
+       "current": 3,
+       "max": 5
+      },
+      "to": {
+       "current": 5,
+       "max": 5
+      },
+      "text": "# Party\n\nTable rules: players roll their own dice openly and report the sum (after dropping a die for boons or flaws); the GM adds modifiers, rolls all damage taken, and rolls for NPCs. Static armour protection. Tone: mystery, exploration, sometimes brutal combat against abominations.\n\n## Bear of Valgard\nAttributes: Strength 3 Agility 1 Mind 0 Appeal 0\nCombat: Initiative 0 Melee 3 Ranged 0 Defence 1\nCareers: Barbarian 2, Hunter 1, Mercenary 1, Gladiator 0\nBoons: Strength Feat, Hard-to-Kill, War Cry (unused today)\nFlaws: Hot-Headed, Country Bumpkin\nLifeblood: 13/15   Hero Points: 5/5\nProtection: strap harness, scorched (light, 1)\nWeapons: great axe d6H+3; chain-bound maul d6H+3 (spare)\nLanguages: Lemurian, Valgardish\nAdvancement Points: unspent 0\nNotes: carries his own memory bottle, unopened. Drank Wolf's bottle: remembers the lost days in Urceb through Wolf's eyes.\n\n## Wolf of Valgard\nAttributes: Strength 1 Agility 2 Mind 1 Appeal 0\nCombat: Initiative 1 Melee 2 Ranged 0 Defence 1\nCareers: Barbarian 2, Hunter 1, Thief 1, Sailor 0\nBoons: Nose for Magic, Night Sight, Sneaky\nFlaws: Distrust of Sorcery, Unsettling\nLifeblood: 11/11   Hero Points: 2/5\nProtection: wolf pelt over boiled leather (light, 1)\nWeapons: Valgardian blade d6+1 (two-handed d6H+1); knife d6L+1; 11 arrows, bow lost\nLanguages: Lemurian, Valgardish, one more not yet chosen\nAdvancement Points: unspent 0\nNotes: rope with iron hook; ring of thirty keys from the Kennels; three strangers' memory bottles. His own lost days are gone for good (Bear drank them).\n\n## Companion: Izzara of Malakut\nThief. Memory restored. Bone lockpick, no weapon. Does not fight in front. Came to the House of Nine Bones to rob Jesharek's counting room and knows where it is.\n"
+     }
+    ]
+   },
+   {
+    "name": "Wolf",
+    "title": "Wolf of Valgard",
+    "player": null,
+    "lifeblood": {
+     "current": 11,
+     "max": 11
+    },
+    "heroPoints": {
+     "current": 2,
+     "max": 5
+    },
+    "attributes": [
+     {
+      "name": "Strength",
+      "value": 1
+     },
+     {
+      "name": "Agility",
+      "value": 2
+     },
+     {
+      "name": "Mind",
+      "value": 1
+     },
+     {
+      "name": "Appeal",
+      "value": 0
+     }
+    ],
+    "combat": [
+     {
+      "name": "Initiative",
+      "value": 1
+     },
+     {
+      "name": "Melee",
+      "value": 2
+     },
+     {
+      "name": "Ranged",
+      "value": 0
+     },
+     {
+      "name": "Defence",
+      "value": 1
+     }
+    ],
+    "careers": [
+     {
+      "name": "Barbarian",
+      "value": 2
+     },
+     {
+      "name": "Hunter",
+      "value": 1
+     },
+     {
+      "name": "Thief",
+      "value": 1
+     },
+     {
+      "name": "Sailor",
+      "value": 0
+     }
+    ],
+    "raw": "## Wolf of Valgard\nAttributes: Strength 1 Agility 2 Mind 1 Appeal 0\nCombat: Initiative 1 Melee 2 Ranged 0 Defence 1\nCareers: Barbarian 2, Hunter 1, Thief 1, Sailor 0\nBoons: Nose for Magic, Night Sight, Sneaky\nFlaws: Distrust of Sorcery, Unsettling\nLifeblood: 11/11   Hero Points: 2/5\nProtection: wolf pelt over boiled leather (light, 1)\nWeapons: Valgardian blade d6+1 (two-handed d6H+1); knife d6L+1; 11 arrows, bow lost\nLanguages: Lemurian, Valgardish, one more not yet chosen\nAdvancement Points: unspent 0\nNotes: rope with iron hook; ring of thirty keys from the Kennels; three strangers' memory bottles. His own lost days are gone for good (Bear drank them).",
+    "sheet": {
+     "attributes": [
+      [
+       "Strength",
+       1
+      ],
+      [
+       "Agility",
+       2
+      ],
+      [
+       "Mind",
+       1
+      ],
+      [
+       "Appeal",
+       0
+      ]
+     ],
+     "combat": [
+      [
+       "Initiative",
+       1
+      ],
+      [
+       "Melee",
+       2
+      ],
+      [
+       "Ranged",
+       0
+      ],
+      [
+       "Defence",
+       1
+      ]
+     ],
+     "careers": [
+      [
+       "Barbarian",
+       2
+      ],
+      [
+       "Hunter",
+       1
+      ],
+      [
+       "Thief",
+       1
+      ],
+      [
+       "Sailor",
+       0
+      ]
+     ],
+     "lists": [
+      [
+       "Boons",
+       [
+        "Nose for Magic",
+        "Night Sight",
+        "Sneaky"
+       ]
+      ],
+      [
+       "Flaws",
+       [
+        "Distrust of Sorcery",
+        "Unsettling"
+       ]
+      ],
+      [
+       "Weapons",
+       [
+        "Valgardian blade d6+1 (two-handed d6H+1)",
+        "knife d6L+1",
+        "11 arrows, bow lost"
+       ]
+      ],
+      [
+       "Languages",
+       [
+        "Lemurian",
+        "Valgardish",
+        "one more not yet chosen"
+       ]
+      ]
+     ],
+     "other": [
+      [
+       "Protection",
+       "wolf pelt over boiled leather (light, 1)"
+      ],
+      [
+       "Advancement Points",
+       "unspent 0"
+      ],
+      [
+       "Notes",
+       "rope with iron hook; ring of thirty keys from the Kennels; three strangers' memory bottles. His own lost days are gone for good (Bear drank them)."
+      ]
+     ],
+     "rawFallback": null
+    },
+    "clicks": [
+     {
+      "stat": "Lifeblood",
+      "delta": -1,
+      "from": {
+       "current": 11,
+       "max": 11
+      },
+      "to": {
+       "current": 10,
+       "max": 11
+      },
+      "text": "# Party\n\nTable rules: players roll their own dice openly and report the sum (after dropping a die for boons or flaws); the GM adds modifiers, rolls all damage taken, and rolls for NPCs. Static armour protection. Tone: mystery, exploration, sometimes brutal combat against abominations.\n\n## Bear of Valgard\nAttributes: Strength 3 Agility 1 Mind 0 Appeal 0\nCombat: Initiative 0 Melee 3 Ranged 0 Defence 1\nCareers: Barbarian 2, Hunter 1, Mercenary 1, Gladiator 0\nBoons: Strength Feat, Hard-to-Kill, War Cry (unused today)\nFlaws: Hot-Headed, Country Bumpkin\nLifeblood: 13/15   Hero Points: 3/5\nProtection: strap harness, scorched (light, 1)\nWeapons: great axe d6H+3; chain-bound maul d6H+3 (spare)\nLanguages: Lemurian, Valgardish\nAdvancement Points: unspent 0\nNotes: carries his own memory bottle, unopened. Drank Wolf's bottle: remembers the lost days in Urceb through Wolf's eyes.\n\n## Wolf of Valgard\nAttributes: Strength 1 Agility 2 Mind 1 Appeal 0\nCombat: Initiative 1 Melee 2 Ranged 0 Defence 1\nCareers: Barbarian 2, Hunter 1, Thief 1, Sailor 0\nBoons: Nose for Magic, Night Sight, Sneaky\nFlaws: Distrust of Sorcery, Unsettling\nLifeblood: 10/11   Hero Points: 2/5\nProtection: wolf pelt over boiled leather (light, 1)\nWeapons: Valgardian blade d6+1 (two-handed d6H+1); knife d6L+1; 11 arrows, bow lost\nLanguages: Lemurian, Valgardish, one more not yet chosen\nAdvancement Points: unspent 0\nNotes: rope with iron hook; ring of thirty keys from the Kennels; three strangers' memory bottles. His own lost days are gone for good (Bear drank them).\n\n## Companion: Izzara of Malakut\nThief. Memory restored. Bone lockpick, no weapon. Does not fight in front. Came to the House of Nine Bones to rob Jesharek's counting room and knows where it is.\n"
+     },
+     {
+      "stat": "Lifeblood",
+      "delta": 1,
+      "from": {
+       "current": 11,
+       "max": 11
+      },
+      "to": {
+       "current": 11,
+       "max": 11
+      },
+      "text": "(unchanged)"
+     },
+     {
+      "stat": "Lifeblood",
+      "delta": -3,
+      "from": {
+       "current": 11,
+       "max": 11
+      },
+      "to": {
+       "current": 8,
+       "max": 11
+      },
+      "text": "# Party\n\nTable rules: players roll their own dice openly and report the sum (after dropping a die for boons or flaws); the GM adds modifiers, rolls all damage taken, and rolls for NPCs. Static armour protection. Tone: mystery, exploration, sometimes brutal combat against abominations.\n\n## Bear of Valgard\nAttributes: Strength 3 Agility 1 Mind 0 Appeal 0\nCombat: Initiative 0 Melee 3 Ranged 0 Defence 1\nCareers: Barbarian 2, Hunter 1, Mercenary 1, Gladiator 0\nBoons: Strength Feat, Hard-to-Kill, War Cry (unused today)\nFlaws: Hot-Headed, Country Bumpkin\nLifeblood: 13/15   Hero Points: 3/5\nProtection: strap harness, scorched (light, 1)\nWeapons: great axe d6H+3; chain-bound maul d6H+3 (spare)\nLanguages: Lemurian, Valgardish\nAdvancement Points: unspent 0\nNotes: carries his own memory bottle, unopened. Drank Wolf's bottle: remembers the lost days in Urceb through Wolf's eyes.\n\n## Wolf of Valgard\nAttributes: Strength 1 Agility 2 Mind 1 Appeal 0\nCombat: Initiative 1 Melee 2 Ranged 0 Defence 1\nCareers: Barbarian 2, Hunter 1, Thief 1, Sailor 0\nBoons: Nose for Magic, Night Sight, Sneaky\nFlaws: Distrust of Sorcery, Unsettling\nLifeblood: 8/11   Hero Points: 2/5\nProtection: wolf pelt over boiled leather (light, 1)\nWeapons: Valgardian blade d6+1 (two-handed d6H+1); knife d6L+1; 11 arrows, bow lost\nLanguages: Lemurian, Valgardish, one more not yet chosen\nAdvancement Points: unspent 0\nNotes: rope with iron hook; ring of thirty keys from the Kennels; three strangers' memory bottles. His own lost days are gone for good (Bear drank them).\n\n## Companion: Izzara of Malakut\nThief. Memory restored. Bone lockpick, no weapon. Does not fight in front. Came to the House of Nine Bones to rob Jesharek's counting room and knows where it is.\n"
+     },
+     {
+      "stat": "Lifeblood",
+      "delta": 5,
+      "from": {
+       "current": 11,
+       "max": 11
+      },
+      "to": {
+       "current": 11,
+       "max": 11
+      },
+      "text": "(unchanged)"
+     },
+     {
+      "stat": "Hero Points",
+      "delta": -1,
+      "from": {
+       "current": 2,
+       "max": 5
+      },
+      "to": {
+       "current": 1,
+       "max": 5
+      },
+      "text": "# Party\n\nTable rules: players roll their own dice openly and report the sum (after dropping a die for boons or flaws); the GM adds modifiers, rolls all damage taken, and rolls for NPCs. Static armour protection. Tone: mystery, exploration, sometimes brutal combat against abominations.\n\n## Bear of Valgard\nAttributes: Strength 3 Agility 1 Mind 0 Appeal 0\nCombat: Initiative 0 Melee 3 Ranged 0 Defence 1\nCareers: Barbarian 2, Hunter 1, Mercenary 1, Gladiator 0\nBoons: Strength Feat, Hard-to-Kill, War Cry (unused today)\nFlaws: Hot-Headed, Country Bumpkin\nLifeblood: 13/15   Hero Points: 3/5\nProtection: strap harness, scorched (light, 1)\nWeapons: great axe d6H+3; chain-bound maul d6H+3 (spare)\nLanguages: Lemurian, Valgardish\nAdvancement Points: unspent 0\nNotes: carries his own memory bottle, unopened. Drank Wolf's bottle: remembers the lost days in Urceb through Wolf's eyes.\n\n## Wolf of Valgard\nAttributes: Strength 1 Agility 2 Mind 1 Appeal 0\nCombat: Initiative 1 Melee 2 Ranged 0 Defence 1\nCareers: Barbarian 2, Hunter 1, Thief 1, Sailor 0\nBoons: Nose for Magic, Night Sight, Sneaky\nFlaws: Distrust of Sorcery, Unsettling\nLifeblood: 11/11   Hero Points: 1/5\nProtection: wolf pelt over boiled leather (light, 1)\nWeapons: Valgardian blade d6+1 (two-handed d6H+1); knife d6L+1; 11 arrows, bow lost\nLanguages: Lemurian, Valgardish, one more not yet chosen\nAdvancement Points: unspent 0\nNotes: rope with iron hook; ring of thirty keys from the Kennels; three strangers' memory bottles. His own lost days are gone for good (Bear drank them).\n\n## Companion: Izzara of Malakut\nThief. Memory restored. Bone lockpick, no weapon. Does not fight in front. Came to the House of Nine Bones to rob Jesharek's counting room and knows where it is.\n"
+     },
+     {
+      "stat": "Hero Points",
+      "delta": 1,
+      "from": {
+       "current": 2,
+       "max": 5
+      },
+      "to": {
+       "current": 3,
+       "max": 5
+      },
+      "text": "# Party\n\nTable rules: players roll their own dice openly and report the sum (after dropping a die for boons or flaws); the GM adds modifiers, rolls all damage taken, and rolls for NPCs. Static armour protection. Tone: mystery, exploration, sometimes brutal combat against abominations.\n\n## Bear of Valgard\nAttributes: Strength 3 Agility 1 Mind 0 Appeal 0\nCombat: Initiative 0 Melee 3 Ranged 0 Defence 1\nCareers: Barbarian 2, Hunter 1, Mercenary 1, Gladiator 0\nBoons: Strength Feat, Hard-to-Kill, War Cry (unused today)\nFlaws: Hot-Headed, Country Bumpkin\nLifeblood: 13/15   Hero Points: 3/5\nProtection: strap harness, scorched (light, 1)\nWeapons: great axe d6H+3; chain-bound maul d6H+3 (spare)\nLanguages: Lemurian, Valgardish\nAdvancement Points: unspent 0\nNotes: carries his own memory bottle, unopened. Drank Wolf's bottle: remembers the lost days in Urceb through Wolf's eyes.\n\n## Wolf of Valgard\nAttributes: Strength 1 Agility 2 Mind 1 Appeal 0\nCombat: Initiative 1 Melee 2 Ranged 0 Defence 1\nCareers: Barbarian 2, Hunter 1, Thief 1, Sailor 0\nBoons: Nose for Magic, Night Sight, Sneaky\nFlaws: Distrust of Sorcery, Unsettling\nLifeblood: 11/11   Hero Points: 3/5\nProtection: wolf pelt over boiled leather (light, 1)\nWeapons: Valgardian blade d6+1 (two-handed d6H+1); knife d6L+1; 11 arrows, bow lost\nLanguages: Lemurian, Valgardish, one more not yet chosen\nAdvancement Points: unspent 0\nNotes: rope with iron hook; ring of thirty keys from the Kennels; three strangers' memory bottles. His own lost days are gone for good (Bear drank them).\n\n## Companion: Izzara of Malakut\nThief. Memory restored. Bone lockpick, no weapon. Does not fight in front. Came to the House of Nine Bones to rob Jesharek's counting room and knows where it is.\n"
+     },
+     {
+      "stat": "Hero Points",
+      "delta": 2,
+      "from": {
+       "current": 2,
+       "max": 5
+      },
+      "to": {
+       "current": 4,
+       "max": 5
+      },
+      "text": "# Party\n\nTable rules: players roll their own dice openly and report the sum (after dropping a die for boons or flaws); the GM adds modifiers, rolls all damage taken, and rolls for NPCs. Static armour protection. Tone: mystery, exploration, sometimes brutal combat against abominations.\n\n## Bear of Valgard\nAttributes: Strength 3 Agility 1 Mind 0 Appeal 0\nCombat: Initiative 0 Melee 3 Ranged 0 Defence 1\nCareers: Barbarian 2, Hunter 1, Mercenary 1, Gladiator 0\nBoons: Strength Feat, Hard-to-Kill, War Cry (unused today)\nFlaws: Hot-Headed, Country Bumpkin\nLifeblood: 13/15   Hero Points: 3/5\nProtection: strap harness, scorched (light, 1)\nWeapons: great axe d6H+3; chain-bound maul d6H+3 (spare)\nLanguages: Lemurian, Valgardish\nAdvancement Points: unspent 0\nNotes: carries his own memory bottle, unopened. Drank Wolf's bottle: remembers the lost days in Urceb through Wolf's eyes.\n\n## Wolf of Valgard\nAttributes: Strength 1 Agility 2 Mind 1 Appeal 0\nCombat: Initiative 1 Melee 2 Ranged 0 Defence 1\nCareers: Barbarian 2, Hunter 1, Thief 1, Sailor 0\nBoons: Nose for Magic, Night Sight, Sneaky\nFlaws: Distrust of Sorcery, Unsettling\nLifeblood: 11/11   Hero Points: 4/5\nProtection: wolf pelt over boiled leather (light, 1)\nWeapons: Valgardian blade d6+1 (two-handed d6H+1); knife d6L+1; 11 arrows, bow lost\nLanguages: Lemurian, Valgardish, one more not yet chosen\nAdvancement Points: unspent 0\nNotes: rope with iron hook; ring of thirty keys from the Kennels; three strangers' memory bottles. His own lost days are gone for good (Bear drank them).\n\n## Companion: Izzara of Malakut\nThief. Memory restored. Bone lockpick, no weapon. Does not fight in front. Came to the House of Nine Bones to rob Jesharek's counting room and knows where it is.\n"
+     }
+    ]
+   }
+  ]
+ },
+ "session 1, Windows line ends and a BOM": {
+  "tableRules": "# Party\n\nTable rules: players roll their own dice openly and report the sum (after dropping a die for boons or flaws); the GM adds modifiers, rolls all damage taken, and rolls for NPCs. Static armour protection. Tone: mystery, exploration, sometimes brutal combat against abominations.",
+  "companions": [
+   {
+    "title": "Companion: Izzara of Malakut",
+    "raw": "Thief. Memory restored. Bone lockpick, no weapon. Does not fight in front. Came to the House of Nine Bones to rob Jesharek's counting room and knows where it is."
+   }
+  ],
+  "heroes": [
+   {
+    "name": "Bear",
+    "title": "Bear of Valgard",
+    "player": null,
+    "lifeblood": {
+     "current": 13,
+     "max": 15
+    },
+    "heroPoints": {
+     "current": 3,
+     "max": 5
+    },
+    "attributes": [
+     {
+      "name": "Strength",
+      "value": 3
+     },
+     {
+      "name": "Agility",
+      "value": 1
+     },
+     {
+      "name": "Mind",
+      "value": 0
+     },
+     {
+      "name": "Appeal",
+      "value": 0
+     }
+    ],
+    "combat": [
+     {
+      "name": "Initiative",
+      "value": 0
+     },
+     {
+      "name": "Melee",
+      "value": 3
+     },
+     {
+      "name": "Ranged",
+      "value": 0
+     },
+     {
+      "name": "Defence",
+      "value": 1
+     }
+    ],
+    "careers": [
+     {
+      "name": "Barbarian",
+      "value": 2
+     },
+     {
+      "name": "Hunter",
+      "value": 1
+     },
+     {
+      "name": "Mercenary",
+      "value": 1
+     },
+     {
+      "name": "Gladiator",
+      "value": 0
+     }
+    ],
+    "raw": "## Bear of Valgard\nAttributes: Strength 3 Agility 1 Mind 0 Appeal 0\nCombat: Initiative 0 Melee 3 Ranged 0 Defence 1\nCareers: Barbarian 2, Hunter 1, Mercenary 1, Gladiator 0\nBoons: Strength Feat, Hard-to-Kill, War Cry (unused today)\nFlaws: Hot-Headed, Country Bumpkin\nLifeblood: 13/15   Hero Points: 3/5\nProtection: strap harness, scorched (light, 1)\nWeapons: great axe d6H+3; chain-bound maul d6H+3 (spare)\nLanguages: Lemurian, Valgardish\nAdvancement Points: unspent 0\nNotes: carries his own memory bottle, unopened. Drank Wolf's bottle: remembers the lost days in Urceb through Wolf's eyes.",
+    "sheet": {
+     "attributes": [
+      [
+       "Strength",
+       3
+      ],
+      [
+       "Agility",
+       1
+      ],
+      [
+       "Mind",
+       0
+      ],
+      [
+       "Appeal",
+       0
+      ]
+     ],
+     "combat": [
+      [
+       "Initiative",
+       0
+      ],
+      [
+       "Melee",
+       3
+      ],
+      [
+       "Ranged",
+       0
+      ],
+      [
+       "Defence",
+       1
+      ]
+     ],
+     "careers": [
+      [
+       "Barbarian",
+       2
+      ],
+      [
+       "Hunter",
+       1
+      ],
+      [
+       "Mercenary",
+       1
+      ],
+      [
+       "Gladiator",
+       0
+      ]
+     ],
+     "lists": [
+      [
+       "Boons",
+       [
+        "Strength Feat",
+        "Hard-to-Kill",
+        "War Cry (unused today)"
+       ]
+      ],
+      [
+       "Flaws",
+       [
+        "Hot-Headed",
+        "Country Bumpkin"
+       ]
+      ],
+      [
+       "Weapons",
+       [
+        "great axe d6H+3",
+        "chain-bound maul d6H+3 (spare)"
+       ]
+      ],
+      [
+       "Languages",
+       [
+        "Lemurian",
+        "Valgardish"
+       ]
+      ]
+     ],
+     "other": [
+      [
+       "Protection",
+       "strap harness, scorched (light, 1)"
+      ],
+      [
+       "Advancement Points",
+       "unspent 0"
+      ],
+      [
+       "Notes",
+       "carries his own memory bottle, unopened. Drank Wolf's bottle: remembers the lost days in Urceb through Wolf's eyes."
+      ]
+     ],
+     "rawFallback": null
+    },
+    "clicks": [
+     {
+      "stat": "Lifeblood",
+      "delta": -1,
+      "from": {
+       "current": 13,
+       "max": 15
+      },
+      "to": {
+       "current": 12,
+       "max": 15
+      },
+      "text": "﻿# Party\r\n\r\nTable rules: players roll their own dice openly and report the sum (after dropping a die for boons or flaws); the GM adds modifiers, rolls all damage taken, and rolls for NPCs. Static armour protection. Tone: mystery, exploration, sometimes brutal combat against abominations.\r\n\r\n## Bear of Valgard\r\nAttributes: Strength 3 Agility 1 Mind 0 Appeal 0\r\nCombat: Initiative 0 Melee 3 Ranged 0 Defence 1\r\nCareers: Barbarian 2, Hunter 1, Mercenary 1, Gladiator 0\r\nBoons: Strength Feat, Hard-to-Kill, War Cry (unused today)\r\nFlaws: Hot-Headed, Country Bumpkin\r\nLifeblood: 12/15   Hero Points: 3/5\r\nProtection: strap harness, scorched (light, 1)\r\nWeapons: great axe d6H+3; chain-bound maul d6H+3 (spare)\r\nLanguages: Lemurian, Valgardish\r\nAdvancement Points: unspent 0\r\nNotes: carries his own memory bottle, unopened. Drank Wolf's bottle: remembers the lost days in Urceb through Wolf's eyes.\r\n\r\n## Wolf of Valgard\r\nAttributes: Strength 1 Agility 2 Mind 1 Appeal 0\r\nCombat: Initiative 1 Melee 2 Ranged 0 Defence 1\r\nCareers: Barbarian 2, Hunter 1, Thief 1, Sailor 0\r\nBoons: Nose for Magic, Night Sight, Sneaky\r\nFlaws: Distrust of Sorcery, Unsettling\r\nLifeblood: 11/11   Hero Points: 2/5\r\nProtection: wolf pelt over boiled leather (light, 1)\r\nWeapons: Valgardian blade d6+1 (two-handed d6H+1); knife d6L+1; 11 arrows, bow lost\r\nLanguages: Lemurian, Valgardish, one more not yet chosen\r\nAdvancement Points: unspent 0\r\nNotes: rope with iron hook; ring of thirty keys from the Kennels; three strangers' memory bottles. His own lost days are gone for good (Bear drank them).\r\n\r\n## Companion: Izzara of Malakut\r\nThief. Memory restored. Bone lockpick, no weapon. Does not fight in front. Came to the House of Nine Bones to rob Jesharek's counting room and knows where it is.\r\n"
+     },
+     {
+      "stat": "Lifeblood",
+      "delta": 1,
+      "from": {
+       "current": 13,
+       "max": 15
+      },
+      "to": {
+       "current": 14,
+       "max": 15
+      },
+      "text": "﻿# Party\r\n\r\nTable rules: players roll their own dice openly and report the sum (after dropping a die for boons or flaws); the GM adds modifiers, rolls all damage taken, and rolls for NPCs. Static armour protection. Tone: mystery, exploration, sometimes brutal combat against abominations.\r\n\r\n## Bear of Valgard\r\nAttributes: Strength 3 Agility 1 Mind 0 Appeal 0\r\nCombat: Initiative 0 Melee 3 Ranged 0 Defence 1\r\nCareers: Barbarian 2, Hunter 1, Mercenary 1, Gladiator 0\r\nBoons: Strength Feat, Hard-to-Kill, War Cry (unused today)\r\nFlaws: Hot-Headed, Country Bumpkin\r\nLifeblood: 14/15   Hero Points: 3/5\r\nProtection: strap harness, scorched (light, 1)\r\nWeapons: great axe d6H+3; chain-bound maul d6H+3 (spare)\r\nLanguages: Lemurian, Valgardish\r\nAdvancement Points: unspent 0\r\nNotes: carries his own memory bottle, unopened. Drank Wolf's bottle: remembers the lost days in Urceb through Wolf's eyes.\r\n\r\n## Wolf of Valgard\r\nAttributes: Strength 1 Agility 2 Mind 1 Appeal 0\r\nCombat: Initiative 1 Melee 2 Ranged 0 Defence 1\r\nCareers: Barbarian 2, Hunter 1, Thief 1, Sailor 0\r\nBoons: Nose for Magic, Night Sight, Sneaky\r\nFlaws: Distrust of Sorcery, Unsettling\r\nLifeblood: 11/11   Hero Points: 2/5\r\nProtection: wolf pelt over boiled leather (light, 1)\r\nWeapons: Valgardian blade d6+1 (two-handed d6H+1); knife d6L+1; 11 arrows, bow lost\r\nLanguages: Lemurian, Valgardish, one more not yet chosen\r\nAdvancement Points: unspent 0\r\nNotes: rope with iron hook; ring of thirty keys from the Kennels; three strangers' memory bottles. His own lost days are gone for good (Bear drank them).\r\n\r\n## Companion: Izzara of Malakut\r\nThief. Memory restored. Bone lockpick, no weapon. Does not fight in front. Came to the House of Nine Bones to rob Jesharek's counting room and knows where it is.\r\n"
+     },
+     {
+      "stat": "Lifeblood",
+      "delta": -3,
+      "from": {
+       "current": 13,
+       "max": 15
+      },
+      "to": {
+       "current": 10,
+       "max": 15
+      },
+      "text": "﻿# Party\r\n\r\nTable rules: players roll their own dice openly and report the sum (after dropping a die for boons or flaws); the GM adds modifiers, rolls all damage taken, and rolls for NPCs. Static armour protection. Tone: mystery, exploration, sometimes brutal combat against abominations.\r\n\r\n## Bear of Valgard\r\nAttributes: Strength 3 Agility 1 Mind 0 Appeal 0\r\nCombat: Initiative 0 Melee 3 Ranged 0 Defence 1\r\nCareers: Barbarian 2, Hunter 1, Mercenary 1, Gladiator 0\r\nBoons: Strength Feat, Hard-to-Kill, War Cry (unused today)\r\nFlaws: Hot-Headed, Country Bumpkin\r\nLifeblood: 10/15   Hero Points: 3/5\r\nProtection: strap harness, scorched (light, 1)\r\nWeapons: great axe d6H+3; chain-bound maul d6H+3 (spare)\r\nLanguages: Lemurian, Valgardish\r\nAdvancement Points: unspent 0\r\nNotes: carries his own memory bottle, unopened. Drank Wolf's bottle: remembers the lost days in Urceb through Wolf's eyes.\r\n\r\n## Wolf of Valgard\r\nAttributes: Strength 1 Agility 2 Mind 1 Appeal 0\r\nCombat: Initiative 1 Melee 2 Ranged 0 Defence 1\r\nCareers: Barbarian 2, Hunter 1, Thief 1, Sailor 0\r\nBoons: Nose for Magic, Night Sight, Sneaky\r\nFlaws: Distrust of Sorcery, Unsettling\r\nLifeblood: 11/11   Hero Points: 2/5\r\nProtection: wolf pelt over boiled leather (light, 1)\r\nWeapons: Valgardian blade d6+1 (two-handed d6H+1); knife d6L+1; 11 arrows, bow lost\r\nLanguages: Lemurian, Valgardish, one more not yet chosen\r\nAdvancement Points: unspent 0\r\nNotes: rope with iron hook; ring of thirty keys from the Kennels; three strangers' memory bottles. His own lost days are gone for good (Bear drank them).\r\n\r\n## Companion: Izzara of Malakut\r\nThief. Memory restored. Bone lockpick, no weapon. Does not fight in front. Came to the House of Nine Bones to rob Jesharek's counting room and knows where it is.\r\n"
+     },
+     {
+      "stat": "Lifeblood",
+      "delta": 5,
+      "from": {
+       "current": 13,
+       "max": 15
+      },
+      "to": {
+       "current": 15,
+       "max": 15
+      },
+      "text": "﻿# Party\r\n\r\nTable rules: players roll their own dice openly and report the sum (after dropping a die for boons or flaws); the GM adds modifiers, rolls all damage taken, and rolls for NPCs. Static armour protection. Tone: mystery, exploration, sometimes brutal combat against abominations.\r\n\r\n## Bear of Valgard\r\nAttributes: Strength 3 Agility 1 Mind 0 Appeal 0\r\nCombat: Initiative 0 Melee 3 Ranged 0 Defence 1\r\nCareers: Barbarian 2, Hunter 1, Mercenary 1, Gladiator 0\r\nBoons: Strength Feat, Hard-to-Kill, War Cry (unused today)\r\nFlaws: Hot-Headed, Country Bumpkin\r\nLifeblood: 15/15   Hero Points: 3/5\r\nProtection: strap harness, scorched (light, 1)\r\nWeapons: great axe d6H+3; chain-bound maul d6H+3 (spare)\r\nLanguages: Lemurian, Valgardish\r\nAdvancement Points: unspent 0\r\nNotes: carries his own memory bottle, unopened. Drank Wolf's bottle: remembers the lost days in Urceb through Wolf's eyes.\r\n\r\n## Wolf of Valgard\r\nAttributes: Strength 1 Agility 2 Mind 1 Appeal 0\r\nCombat: Initiative 1 Melee 2 Ranged 0 Defence 1\r\nCareers: Barbarian 2, Hunter 1, Thief 1, Sailor 0\r\nBoons: Nose for Magic, Night Sight, Sneaky\r\nFlaws: Distrust of Sorcery, Unsettling\r\nLifeblood: 11/11   Hero Points: 2/5\r\nProtection: wolf pelt over boiled leather (light, 1)\r\nWeapons: Valgardian blade d6+1 (two-handed d6H+1); knife d6L+1; 11 arrows, bow lost\r\nLanguages: Lemurian, Valgardish, one more not yet chosen\r\nAdvancement Points: unspent 0\r\nNotes: rope with iron hook; ring of thirty keys from the Kennels; three strangers' memory bottles. His own lost days are gone for good (Bear drank them).\r\n\r\n## Companion: Izzara of Malakut\r\nThief. Memory restored. Bone lockpick, no weapon. Does not fight in front. Came to the House of Nine Bones to rob Jesharek's counting room and knows where it is.\r\n"
+     },
+     {
+      "stat": "Hero Points",
+      "delta": -1,
+      "from": {
+       "current": 3,
+       "max": 5
+      },
+      "to": {
+       "current": 2,
+       "max": 5
+      },
+      "text": "﻿# Party\r\n\r\nTable rules: players roll their own dice openly and report the sum (after dropping a die for boons or flaws); the GM adds modifiers, rolls all damage taken, and rolls for NPCs. Static armour protection. Tone: mystery, exploration, sometimes brutal combat against abominations.\r\n\r\n## Bear of Valgard\r\nAttributes: Strength 3 Agility 1 Mind 0 Appeal 0\r\nCombat: Initiative 0 Melee 3 Ranged 0 Defence 1\r\nCareers: Barbarian 2, Hunter 1, Mercenary 1, Gladiator 0\r\nBoons: Strength Feat, Hard-to-Kill, War Cry (unused today)\r\nFlaws: Hot-Headed, Country Bumpkin\r\nLifeblood: 13/15   Hero Points: 2/5\r\nProtection: strap harness, scorched (light, 1)\r\nWeapons: great axe d6H+3; chain-bound maul d6H+3 (spare)\r\nLanguages: Lemurian, Valgardish\r\nAdvancement Points: unspent 0\r\nNotes: carries his own memory bottle, unopened. Drank Wolf's bottle: remembers the lost days in Urceb through Wolf's eyes.\r\n\r\n## Wolf of Valgard\r\nAttributes: Strength 1 Agility 2 Mind 1 Appeal 0\r\nCombat: Initiative 1 Melee 2 Ranged 0 Defence 1\r\nCareers: Barbarian 2, Hunter 1, Thief 1, Sailor 0\r\nBoons: Nose for Magic, Night Sight, Sneaky\r\nFlaws: Distrust of Sorcery, Unsettling\r\nLifeblood: 11/11   Hero Points: 2/5\r\nProtection: wolf pelt over boiled leather (light, 1)\r\nWeapons: Valgardian blade d6+1 (two-handed d6H+1); knife d6L+1; 11 arrows, bow lost\r\nLanguages: Lemurian, Valgardish, one more not yet chosen\r\nAdvancement Points: unspent 0\r\nNotes: rope with iron hook; ring of thirty keys from the Kennels; three strangers' memory bottles. His own lost days are gone for good (Bear drank them).\r\n\r\n## Companion: Izzara of Malakut\r\nThief. Memory restored. Bone lockpick, no weapon. Does not fight in front. Came to the House of Nine Bones to rob Jesharek's counting room and knows where it is.\r\n"
+     },
+     {
+      "stat": "Hero Points",
+      "delta": 1,
+      "from": {
+       "current": 3,
+       "max": 5
+      },
+      "to": {
+       "current": 4,
+       "max": 5
+      },
+      "text": "﻿# Party\r\n\r\nTable rules: players roll their own dice openly and report the sum (after dropping a die for boons or flaws); the GM adds modifiers, rolls all damage taken, and rolls for NPCs. Static armour protection. Tone: mystery, exploration, sometimes brutal combat against abominations.\r\n\r\n## Bear of Valgard\r\nAttributes: Strength 3 Agility 1 Mind 0 Appeal 0\r\nCombat: Initiative 0 Melee 3 Ranged 0 Defence 1\r\nCareers: Barbarian 2, Hunter 1, Mercenary 1, Gladiator 0\r\nBoons: Strength Feat, Hard-to-Kill, War Cry (unused today)\r\nFlaws: Hot-Headed, Country Bumpkin\r\nLifeblood: 13/15   Hero Points: 4/5\r\nProtection: strap harness, scorched (light, 1)\r\nWeapons: great axe d6H+3; chain-bound maul d6H+3 (spare)\r\nLanguages: Lemurian, Valgardish\r\nAdvancement Points: unspent 0\r\nNotes: carries his own memory bottle, unopened. Drank Wolf's bottle: remembers the lost days in Urceb through Wolf's eyes.\r\n\r\n## Wolf of Valgard\r\nAttributes: Strength 1 Agility 2 Mind 1 Appeal 0\r\nCombat: Initiative 1 Melee 2 Ranged 0 Defence 1\r\nCareers: Barbarian 2, Hunter 1, Thief 1, Sailor 0\r\nBoons: Nose for Magic, Night Sight, Sneaky\r\nFlaws: Distrust of Sorcery, Unsettling\r\nLifeblood: 11/11   Hero Points: 2/5\r\nProtection: wolf pelt over boiled leather (light, 1)\r\nWeapons: Valgardian blade d6+1 (two-handed d6H+1); knife d6L+1; 11 arrows, bow lost\r\nLanguages: Lemurian, Valgardish, one more not yet chosen\r\nAdvancement Points: unspent 0\r\nNotes: rope with iron hook; ring of thirty keys from the Kennels; three strangers' memory bottles. His own lost days are gone for good (Bear drank them).\r\n\r\n## Companion: Izzara of Malakut\r\nThief. Memory restored. Bone lockpick, no weapon. Does not fight in front. Came to the House of Nine Bones to rob Jesharek's counting room and knows where it is.\r\n"
+     },
+     {
+      "stat": "Hero Points",
+      "delta": 2,
+      "from": {
+       "current": 3,
+       "max": 5
+      },
+      "to": {
+       "current": 5,
+       "max": 5
+      },
+      "text": "﻿# Party\r\n\r\nTable rules: players roll their own dice openly and report the sum (after dropping a die for boons or flaws); the GM adds modifiers, rolls all damage taken, and rolls for NPCs. Static armour protection. Tone: mystery, exploration, sometimes brutal combat against abominations.\r\n\r\n## Bear of Valgard\r\nAttributes: Strength 3 Agility 1 Mind 0 Appeal 0\r\nCombat: Initiative 0 Melee 3 Ranged 0 Defence 1\r\nCareers: Barbarian 2, Hunter 1, Mercenary 1, Gladiator 0\r\nBoons: Strength Feat, Hard-to-Kill, War Cry (unused today)\r\nFlaws: Hot-Headed, Country Bumpkin\r\nLifeblood: 13/15   Hero Points: 5/5\r\nProtection: strap harness, scorched (light, 1)\r\nWeapons: great axe d6H+3; chain-bound maul d6H+3 (spare)\r\nLanguages: Lemurian, Valgardish\r\nAdvancement Points: unspent 0\r\nNotes: carries his own memory bottle, unopened. Drank Wolf's bottle: remembers the lost days in Urceb through Wolf's eyes.\r\n\r\n## Wolf of Valgard\r\nAttributes: Strength 1 Agility 2 Mind 1 Appeal 0\r\nCombat: Initiative 1 Melee 2 Ranged 0 Defence 1\r\nCareers: Barbarian 2, Hunter 1, Thief 1, Sailor 0\r\nBoons: Nose for Magic, Night Sight, Sneaky\r\nFlaws: Distrust of Sorcery, Unsettling\r\nLifeblood: 11/11   Hero Points: 2/5\r\nProtection: wolf pelt over boiled leather (light, 1)\r\nWeapons: Valgardian blade d6+1 (two-handed d6H+1); knife d6L+1; 11 arrows, bow lost\r\nLanguages: Lemurian, Valgardish, one more not yet chosen\r\nAdvancement Points: unspent 0\r\nNotes: rope with iron hook; ring of thirty keys from the Kennels; three strangers' memory bottles. His own lost days are gone for good (Bear drank them).\r\n\r\n## Companion: Izzara of Malakut\r\nThief. Memory restored. Bone lockpick, no weapon. Does not fight in front. Came to the House of Nine Bones to rob Jesharek's counting room and knows where it is.\r\n"
+     }
+    ]
+   },
+   {
+    "name": "Wolf",
+    "title": "Wolf of Valgard",
+    "player": null,
+    "lifeblood": {
+     "current": 11,
+     "max": 11
+    },
+    "heroPoints": {
+     "current": 2,
+     "max": 5
+    },
+    "attributes": [
+     {
+      "name": "Strength",
+      "value": 1
+     },
+     {
+      "name": "Agility",
+      "value": 2
+     },
+     {
+      "name": "Mind",
+      "value": 1
+     },
+     {
+      "name": "Appeal",
+      "value": 0
+     }
+    ],
+    "combat": [
+     {
+      "name": "Initiative",
+      "value": 1
+     },
+     {
+      "name": "Melee",
+      "value": 2
+     },
+     {
+      "name": "Ranged",
+      "value": 0
+     },
+     {
+      "name": "Defence",
+      "value": 1
+     }
+    ],
+    "careers": [
+     {
+      "name": "Barbarian",
+      "value": 2
+     },
+     {
+      "name": "Hunter",
+      "value": 1
+     },
+     {
+      "name": "Thief",
+      "value": 1
+     },
+     {
+      "name": "Sailor",
+      "value": 0
+     }
+    ],
+    "raw": "## Wolf of Valgard\nAttributes: Strength 1 Agility 2 Mind 1 Appeal 0\nCombat: Initiative 1 Melee 2 Ranged 0 Defence 1\nCareers: Barbarian 2, Hunter 1, Thief 1, Sailor 0\nBoons: Nose for Magic, Night Sight, Sneaky\nFlaws: Distrust of Sorcery, Unsettling\nLifeblood: 11/11   Hero Points: 2/5\nProtection: wolf pelt over boiled leather (light, 1)\nWeapons: Valgardian blade d6+1 (two-handed d6H+1); knife d6L+1; 11 arrows, bow lost\nLanguages: Lemurian, Valgardish, one more not yet chosen\nAdvancement Points: unspent 0\nNotes: rope with iron hook; ring of thirty keys from the Kennels; three strangers' memory bottles. His own lost days are gone for good (Bear drank them).",
+    "sheet": {
+     "attributes": [
+      [
+       "Strength",
+       1
+      ],
+      [
+       "Agility",
+       2
+      ],
+      [
+       "Mind",
+       1
+      ],
+      [
+       "Appeal",
+       0
+      ]
+     ],
+     "combat": [
+      [
+       "Initiative",
+       1
+      ],
+      [
+       "Melee",
+       2
+      ],
+      [
+       "Ranged",
+       0
+      ],
+      [
+       "Defence",
+       1
+      ]
+     ],
+     "careers": [
+      [
+       "Barbarian",
+       2
+      ],
+      [
+       "Hunter",
+       1
+      ],
+      [
+       "Thief",
+       1
+      ],
+      [
+       "Sailor",
+       0
+      ]
+     ],
+     "lists": [
+      [
+       "Boons",
+       [
+        "Nose for Magic",
+        "Night Sight",
+        "Sneaky"
+       ]
+      ],
+      [
+       "Flaws",
+       [
+        "Distrust of Sorcery",
+        "Unsettling"
+       ]
+      ],
+      [
+       "Weapons",
+       [
+        "Valgardian blade d6+1 (two-handed d6H+1)",
+        "knife d6L+1",
+        "11 arrows, bow lost"
+       ]
+      ],
+      [
+       "Languages",
+       [
+        "Lemurian",
+        "Valgardish",
+        "one more not yet chosen"
+       ]
+      ]
+     ],
+     "other": [
+      [
+       "Protection",
+       "wolf pelt over boiled leather (light, 1)"
+      ],
+      [
+       "Advancement Points",
+       "unspent 0"
+      ],
+      [
+       "Notes",
+       "rope with iron hook; ring of thirty keys from the Kennels; three strangers' memory bottles. His own lost days are gone for good (Bear drank them)."
+      ]
+     ],
+     "rawFallback": null
+    },
+    "clicks": [
+     {
+      "stat": "Lifeblood",
+      "delta": -1,
+      "from": {
+       "current": 11,
+       "max": 11
+      },
+      "to": {
+       "current": 10,
+       "max": 11
+      },
+      "text": "﻿# Party\r\n\r\nTable rules: players roll their own dice openly and report the sum (after dropping a die for boons or flaws); the GM adds modifiers, rolls all damage taken, and rolls for NPCs. Static armour protection. Tone: mystery, exploration, sometimes brutal combat against abominations.\r\n\r\n## Bear of Valgard\r\nAttributes: Strength 3 Agility 1 Mind 0 Appeal 0\r\nCombat: Initiative 0 Melee 3 Ranged 0 Defence 1\r\nCareers: Barbarian 2, Hunter 1, Mercenary 1, Gladiator 0\r\nBoons: Strength Feat, Hard-to-Kill, War Cry (unused today)\r\nFlaws: Hot-Headed, Country Bumpkin\r\nLifeblood: 13/15   Hero Points: 3/5\r\nProtection: strap harness, scorched (light, 1)\r\nWeapons: great axe d6H+3; chain-bound maul d6H+3 (spare)\r\nLanguages: Lemurian, Valgardish\r\nAdvancement Points: unspent 0\r\nNotes: carries his own memory bottle, unopened. Drank Wolf's bottle: remembers the lost days in Urceb through Wolf's eyes.\r\n\r\n## Wolf of Valgard\r\nAttributes: Strength 1 Agility 2 Mind 1 Appeal 0\r\nCombat: Initiative 1 Melee 2 Ranged 0 Defence 1\r\nCareers: Barbarian 2, Hunter 1, Thief 1, Sailor 0\r\nBoons: Nose for Magic, Night Sight, Sneaky\r\nFlaws: Distrust of Sorcery, Unsettling\r\nLifeblood: 10/11   Hero Points: 2/5\r\nProtection: wolf pelt over boiled leather (light, 1)\r\nWeapons: Valgardian blade d6+1 (two-handed d6H+1); knife d6L+1; 11 arrows, bow lost\r\nLanguages: Lemurian, Valgardish, one more not yet chosen\r\nAdvancement Points: unspent 0\r\nNotes: rope with iron hook; ring of thirty keys from the Kennels; three strangers' memory bottles. His own lost days are gone for good (Bear drank them).\r\n\r\n## Companion: Izzara of Malakut\r\nThief. Memory restored. Bone lockpick, no weapon. Does not fight in front. Came to the House of Nine Bones to rob Jesharek's counting room and knows where it is.\r\n"
+     },
+     {
+      "stat": "Lifeblood",
+      "delta": 1,
+      "from": {
+       "current": 11,
+       "max": 11
+      },
+      "to": {
+       "current": 11,
+       "max": 11
+      },
+      "text": "(unchanged)"
+     },
+     {
+      "stat": "Lifeblood",
+      "delta": -3,
+      "from": {
+       "current": 11,
+       "max": 11
+      },
+      "to": {
+       "current": 8,
+       "max": 11
+      },
+      "text": "﻿# Party\r\n\r\nTable rules: players roll their own dice openly and report the sum (after dropping a die for boons or flaws); the GM adds modifiers, rolls all damage taken, and rolls for NPCs. Static armour protection. Tone: mystery, exploration, sometimes brutal combat against abominations.\r\n\r\n## Bear of Valgard\r\nAttributes: Strength 3 Agility 1 Mind 0 Appeal 0\r\nCombat: Initiative 0 Melee 3 Ranged 0 Defence 1\r\nCareers: Barbarian 2, Hunter 1, Mercenary 1, Gladiator 0\r\nBoons: Strength Feat, Hard-to-Kill, War Cry (unused today)\r\nFlaws: Hot-Headed, Country Bumpkin\r\nLifeblood: 13/15   Hero Points: 3/5\r\nProtection: strap harness, scorched (light, 1)\r\nWeapons: great axe d6H+3; chain-bound maul d6H+3 (spare)\r\nLanguages: Lemurian, Valgardish\r\nAdvancement Points: unspent 0\r\nNotes: carries his own memory bottle, unopened. Drank Wolf's bottle: remembers the lost days in Urceb through Wolf's eyes.\r\n\r\n## Wolf of Valgard\r\nAttributes: Strength 1 Agility 2 Mind 1 Appeal 0\r\nCombat: Initiative 1 Melee 2 Ranged 0 Defence 1\r\nCareers: Barbarian 2, Hunter 1, Thief 1, Sailor 0\r\nBoons: Nose for Magic, Night Sight, Sneaky\r\nFlaws: Distrust of Sorcery, Unsettling\r\nLifeblood: 8/11   Hero Points: 2/5\r\nProtection: wolf pelt over boiled leather (light, 1)\r\nWeapons: Valgardian blade d6+1 (two-handed d6H+1); knife d6L+1; 11 arrows, bow lost\r\nLanguages: Lemurian, Valgardish, one more not yet chosen\r\nAdvancement Points: unspent 0\r\nNotes: rope with iron hook; ring of thirty keys from the Kennels; three strangers' memory bottles. His own lost days are gone for good (Bear drank them).\r\n\r\n## Companion: Izzara of Malakut\r\nThief. Memory restored. Bone lockpick, no weapon. Does not fight in front. Came to the House of Nine Bones to rob Jesharek's counting room and knows where it is.\r\n"
+     },
+     {
+      "stat": "Lifeblood",
+      "delta": 5,
+      "from": {
+       "current": 11,
+       "max": 11
+      },
+      "to": {
+       "current": 11,
+       "max": 11
+      },
+      "text": "(unchanged)"
+     },
+     {
+      "stat": "Hero Points",
+      "delta": -1,
+      "from": {
+       "current": 2,
+       "max": 5
+      },
+      "to": {
+       "current": 1,
+       "max": 5
+      },
+      "text": "﻿# Party\r\n\r\nTable rules: players roll their own dice openly and report the sum (after dropping a die for boons or flaws); the GM adds modifiers, rolls all damage taken, and rolls for NPCs. Static armour protection. Tone: mystery, exploration, sometimes brutal combat against abominations.\r\n\r\n## Bear of Valgard\r\nAttributes: Strength 3 Agility 1 Mind 0 Appeal 0\r\nCombat: Initiative 0 Melee 3 Ranged 0 Defence 1\r\nCareers: Barbarian 2, Hunter 1, Mercenary 1, Gladiator 0\r\nBoons: Strength Feat, Hard-to-Kill, War Cry (unused today)\r\nFlaws: Hot-Headed, Country Bumpkin\r\nLifeblood: 13/15   Hero Points: 3/5\r\nProtection: strap harness, scorched (light, 1)\r\nWeapons: great axe d6H+3; chain-bound maul d6H+3 (spare)\r\nLanguages: Lemurian, Valgardish\r\nAdvancement Points: unspent 0\r\nNotes: carries his own memory bottle, unopened. Drank Wolf's bottle: remembers the lost days in Urceb through Wolf's eyes.\r\n\r\n## Wolf of Valgard\r\nAttributes: Strength 1 Agility 2 Mind 1 Appeal 0\r\nCombat: Initiative 1 Melee 2 Ranged 0 Defence 1\r\nCareers: Barbarian 2, Hunter 1, Thief 1, Sailor 0\r\nBoons: Nose for Magic, Night Sight, Sneaky\r\nFlaws: Distrust of Sorcery, Unsettling\r\nLifeblood: 11/11   Hero Points: 1/5\r\nProtection: wolf pelt over boiled leather (light, 1)\r\nWeapons: Valgardian blade d6+1 (two-handed d6H+1); knife d6L+1; 11 arrows, bow lost\r\nLanguages: Lemurian, Valgardish, one more not yet chosen\r\nAdvancement Points: unspent 0\r\nNotes: rope with iron hook; ring of thirty keys from the Kennels; three strangers' memory bottles. His own lost days are gone for good (Bear drank them).\r\n\r\n## Companion: Izzara of Malakut\r\nThief. Memory restored. Bone lockpick, no weapon. Does not fight in front. Came to the House of Nine Bones to rob Jesharek's counting room and knows where it is.\r\n"
+     },
+     {
+      "stat": "Hero Points",
+      "delta": 1,
+      "from": {
+       "current": 2,
+       "max": 5
+      },
+      "to": {
+       "current": 3,
+       "max": 5
+      },
+      "text": "﻿# Party\r\n\r\nTable rules: players roll their own dice openly and report the sum (after dropping a die for boons or flaws); the GM adds modifiers, rolls all damage taken, and rolls for NPCs. Static armour protection. Tone: mystery, exploration, sometimes brutal combat against abominations.\r\n\r\n## Bear of Valgard\r\nAttributes: Strength 3 Agility 1 Mind 0 Appeal 0\r\nCombat: Initiative 0 Melee 3 Ranged 0 Defence 1\r\nCareers: Barbarian 2, Hunter 1, Mercenary 1, Gladiator 0\r\nBoons: Strength Feat, Hard-to-Kill, War Cry (unused today)\r\nFlaws: Hot-Headed, Country Bumpkin\r\nLifeblood: 13/15   Hero Points: 3/5\r\nProtection: strap harness, scorched (light, 1)\r\nWeapons: great axe d6H+3; chain-bound maul d6H+3 (spare)\r\nLanguages: Lemurian, Valgardish\r\nAdvancement Points: unspent 0\r\nNotes: carries his own memory bottle, unopened. Drank Wolf's bottle: remembers the lost days in Urceb through Wolf's eyes.\r\n\r\n## Wolf of Valgard\r\nAttributes: Strength 1 Agility 2 Mind 1 Appeal 0\r\nCombat: Initiative 1 Melee 2 Ranged 0 Defence 1\r\nCareers: Barbarian 2, Hunter 1, Thief 1, Sailor 0\r\nBoons: Nose for Magic, Night Sight, Sneaky\r\nFlaws: Distrust of Sorcery, Unsettling\r\nLifeblood: 11/11   Hero Points: 3/5\r\nProtection: wolf pelt over boiled leather (light, 1)\r\nWeapons: Valgardian blade d6+1 (two-handed d6H+1); knife d6L+1; 11 arrows, bow lost\r\nLanguages: Lemurian, Valgardish, one more not yet chosen\r\nAdvancement Points: unspent 0\r\nNotes: rope with iron hook; ring of thirty keys from the Kennels; three strangers' memory bottles. His own lost days are gone for good (Bear drank them).\r\n\r\n## Companion: Izzara of Malakut\r\nThief. Memory restored. Bone lockpick, no weapon. Does not fight in front. Came to the House of Nine Bones to rob Jesharek's counting room and knows where it is.\r\n"
+     },
+     {
+      "stat": "Hero Points",
+      "delta": 2,
+      "from": {
+       "current": 2,
+       "max": 5
+      },
+      "to": {
+       "current": 4,
+       "max": 5
+      },
+      "text": "﻿# Party\r\n\r\nTable rules: players roll their own dice openly and report the sum (after dropping a die for boons or flaws); the GM adds modifiers, rolls all damage taken, and rolls for NPCs. Static armour protection. Tone: mystery, exploration, sometimes brutal combat against abominations.\r\n\r\n## Bear of Valgard\r\nAttributes: Strength 3 Agility 1 Mind 0 Appeal 0\r\nCombat: Initiative 0 Melee 3 Ranged 0 Defence 1\r\nCareers: Barbarian 2, Hunter 1, Mercenary 1, Gladiator 0\r\nBoons: Strength Feat, Hard-to-Kill, War Cry (unused today)\r\nFlaws: Hot-Headed, Country Bumpkin\r\nLifeblood: 13/15   Hero Points: 3/5\r\nProtection: strap harness, scorched (light, 1)\r\nWeapons: great axe d6H+3; chain-bound maul d6H+3 (spare)\r\nLanguages: Lemurian, Valgardish\r\nAdvancement Points: unspent 0\r\nNotes: carries his own memory bottle, unopened. Drank Wolf's bottle: remembers the lost days in Urceb through Wolf's eyes.\r\n\r\n## Wolf of Valgard\r\nAttributes: Strength 1 Agility 2 Mind 1 Appeal 0\r\nCombat: Initiative 1 Melee 2 Ranged 0 Defence 1\r\nCareers: Barbarian 2, Hunter 1, Thief 1, Sailor 0\r\nBoons: Nose for Magic, Night Sight, Sneaky\r\nFlaws: Distrust of Sorcery, Unsettling\r\nLifeblood: 11/11   Hero Points: 4/5\r\nProtection: wolf pelt over boiled leather (light, 1)\r\nWeapons: Valgardian blade d6+1 (two-handed d6H+1); knife d6L+1; 11 arrows, bow lost\r\nLanguages: Lemurian, Valgardish, one more not yet chosen\r\nAdvancement Points: unspent 0\r\nNotes: rope with iron hook; ring of thirty keys from the Kennels; three strangers' memory bottles. His own lost days are gone for good (Bear drank them).\r\n\r\n## Companion: Izzara of Malakut\r\nThief. Memory restored. Bone lockpick, no weapon. Does not fight in front. Came to the House of Nine Bones to rob Jesharek's counting room and knows where it is.\r\n"
+     }
+    ]
+   }
+  ]
+ },
+ "the plan's sample": {
+  "tableRules": "",
+  "companions": [],
+  "heroes": [
+   {
+    "name": "Krongar",
+    "title": "Krongar of Valgard",
+    "player": "Anna",
+    "lifeblood": {
+     "current": 13,
+     "max": 13
+    },
+    "heroPoints": {
+     "current": 5,
+     "max": 5
+    },
+    "attributes": [
+     {
+      "name": "Strength",
+      "value": 3
+     },
+     {
+      "name": "Agility",
+      "value": 1
+     },
+     {
+      "name": "Mind",
+      "value": 0
+     },
+     {
+      "name": "Appeal",
+      "value": 0
+     }
+    ],
+    "combat": [
+     {
+      "name": "Initiative",
+      "value": 1
+     },
+     {
+      "name": "Melee",
+      "value": 2
+     },
+     {
+      "name": "Ranged",
+      "value": 0
+     },
+     {
+      "name": "Defence",
+      "value": 1
+     }
+    ],
+    "careers": [
+     {
+      "name": "Barbarian",
+      "value": 2
+     },
+     {
+      "name": "Hunter",
+      "value": 1
+     },
+     {
+      "name": "Mercenary",
+      "value": 1
+     },
+     {
+      "name": "Sailor",
+      "value": 0
+     }
+    ],
+    "raw": "## Krongar of Valgard  (player: Anna)\nAttributes: Strength 3 Agility 1 Mind 0 Appeal 0\nCombat: Initiative 1 Melee 2 Ranged 0 Defence 1\nCareers: Barbarian 2, Hunter 1, Mercenary 1, Sailor 0\nLifeblood: 13/13   Hero Points: 5/5",
+    "sheet": {
+     "attributes": [
+      [
+       "Strength",
+       3
+      ],
+      [
+       "Agility",
+       1
+      ],
+      [
+       "Mind",
+       0
+      ],
+      [
+       "Appeal",
+       0
+      ]
+     ],
+     "combat": [
+      [
+       "Initiative",
+       1
+      ],
+      [
+       "Melee",
+       2
+      ],
+      [
+       "Ranged",
+       0
+      ],
+      [
+       "Defence",
+       1
+      ]
+     ],
+     "careers": [
+      [
+       "Barbarian",
+       2
+      ],
+      [
+       "Hunter",
+       1
+      ],
+      [
+       "Mercenary",
+       1
+      ],
+      [
+       "Sailor",
+       0
+      ]
+     ],
+     "lists": [],
+     "other": [],
+     "rawFallback": null
+    },
+    "clicks": [
+     {
+      "stat": "Lifeblood",
+      "delta": -1,
+      "from": {
+       "current": 13,
+       "max": 13
+      },
+      "to": {
+       "current": 12,
+       "max": 13
+      },
+      "text": "## Krongar of Valgard  (player: Anna)\nAttributes: Strength 3 Agility 1 Mind 0 Appeal 0\nCombat: Initiative 1 Melee 2 Ranged 0 Defence 1\nCareers: Barbarian 2, Hunter 1, Mercenary 1, Sailor 0\nLifeblood: 12/13   Hero Points: 5/5\n"
+     },
+     {
+      "stat": "Lifeblood",
+      "delta": 1,
+      "from": {
+       "current": 13,
+       "max": 13
+      },
+      "to": {
+       "current": 13,
+       "max": 13
+      },
+      "text": "(unchanged)"
+     },
+     {
+      "stat": "Lifeblood",
+      "delta": -3,
+      "from": {
+       "current": 13,
+       "max": 13
+      },
+      "to": {
+       "current": 10,
+       "max": 13
+      },
+      "text": "## Krongar of Valgard  (player: Anna)\nAttributes: Strength 3 Agility 1 Mind 0 Appeal 0\nCombat: Initiative 1 Melee 2 Ranged 0 Defence 1\nCareers: Barbarian 2, Hunter 1, Mercenary 1, Sailor 0\nLifeblood: 10/13   Hero Points: 5/5\n"
+     },
+     {
+      "stat": "Lifeblood",
+      "delta": 5,
+      "from": {
+       "current": 13,
+       "max": 13
+      },
+      "to": {
+       "current": 13,
+       "max": 13
+      },
+      "text": "(unchanged)"
+     },
+     {
+      "stat": "Hero Points",
+      "delta": -1,
+      "from": {
+       "current": 5,
+       "max": 5
+      },
+      "to": {
+       "current": 4,
+       "max": 5
+      },
+      "text": "## Krongar of Valgard  (player: Anna)\nAttributes: Strength 3 Agility 1 Mind 0 Appeal 0\nCombat: Initiative 1 Melee 2 Ranged 0 Defence 1\nCareers: Barbarian 2, Hunter 1, Mercenary 1, Sailor 0\nLifeblood: 13/13   Hero Points: 4/5\n"
+     },
+     {
+      "stat": "Hero Points",
+      "delta": 1,
+      "from": {
+       "current": 5,
+       "max": 5
+      },
+      "to": {
+       "current": 6,
+       "max": 5
+      },
+      "text": "## Krongar of Valgard  (player: Anna)\nAttributes: Strength 3 Agility 1 Mind 0 Appeal 0\nCombat: Initiative 1 Melee 2 Ranged 0 Defence 1\nCareers: Barbarian 2, Hunter 1, Mercenary 1, Sailor 0\nLifeblood: 13/13   Hero Points: 6/5\n"
+     },
+     {
+      "stat": "Hero Points",
+      "delta": 2,
+      "from": {
+       "current": 5,
+       "max": 5
+      },
+      "to": {
+       "current": 7,
+       "max": 5
+      },
+      "text": "## Krongar of Valgard  (player: Anna)\nAttributes: Strength 3 Agility 1 Mind 0 Appeal 0\nCombat: Initiative 1 Melee 2 Ranged 0 Defence 1\nCareers: Barbarian 2, Hunter 1, Mercenary 1, Sailor 0\nLifeblood: 13/13   Hero Points: 7/5\n"
+     }
+    ]
+   }
+  ]
+ },
+ "signs, two-word and hyphenated names, notes after a rank": {
+  "tableRules": "",
+  "companions": [],
+  "heroes": [
+   {
+    "name": "Xar",
+    "title": "Xar of Yth",
+    "player": null,
+    "lifeblood": {
+     "current": 9,
+     "max": 15
+    },
+    "heroPoints": {
+     "current": 6,
+     "max": 5
+    },
+    "attributes": [
+     {
+      "name": "Strength",
+      "value": 2
+     },
+     {
+      "name": "Agility",
+      "value": -1
+     },
+     {
+      "name": "Mind",
+      "value": -1
+     },
+     {
+      "name": "Appeal",
+      "value": 1
+     }
+    ],
+    "combat": [
+     {
+      "name": "Initiative",
+      "value": 1
+     },
+     {
+      "name": "Melee",
+      "value": 2
+     },
+     {
+      "name": "Ranged",
+      "value": -1
+     },
+     {
+      "name": "Defence",
+      "value": 2
+     }
+    ],
+    "careers": [
+     {
+      "name": "Sky-Pirate",
+      "value": 2
+     },
+     {
+      "name": "Beast Tamer",
+      "value": 1
+     },
+     {
+      "name": "Thief",
+      "value": 0
+     },
+     {
+      "name": "Scholar",
+      "value": 1
+     }
+    ],
+    "raw": "## Xar of Yth\nAttributes: Strength +2 Agility −1 Mind -1 Appeal 1\nCombat: Initiative 1  Melee 2  Ranged -1  Defence 2\nCareers: Sky-Pirate 2, Beast Tamer 1 (lapsed), Thief 0; Scholar 1\nLifeblood: 9/15 (wounded)   Hero Points: 6/5",
+    "sheet": {
+     "attributes": [
+      [
+       "Mind",
+       -1
+      ],
+      [
+       "Appeal",
+       1
+      ]
+     ],
+     "combat": [
+      [
+       "Initiative",
+       1
+      ],
+      [
+       "Melee",
+       2
+      ],
+      [
+       "Ranged",
+       -1
+      ],
+      [
+       "Defence",
+       2
+      ]
+     ],
+     "careers": [
+      [
+       "Sky-Pirate",
+       2
+      ],
+      [
+       "Beast Tamer",
+       1
+      ],
+      [
+       "Scholar",
+       1
+      ]
+     ],
+     "lists": [],
+     "other": [],
+     "rawFallback": null
+    },
+    "clicks": [
+     {
+      "stat": "Lifeblood",
+      "delta": -1,
+      "from": {
+       "current": 9,
+       "max": 15
+      },
+      "to": {
+       "current": 8,
+       "max": 15
+      },
+      "text": "## Xar of Yth\nAttributes: Strength +2 Agility −1 Mind -1 Appeal 1\nCombat: Initiative 1  Melee 2  Ranged -1  Defence 2\nCareers: Sky-Pirate 2, Beast Tamer 1 (lapsed), Thief 0; Scholar 1\nLifeblood: 8/15 (wounded)   Hero Points: 6/5\n"
+     },
+     {
+      "stat": "Lifeblood",
+      "delta": 1,
+      "from": {
+       "current": 9,
+       "max": 15
+      },
+      "to": {
+       "current": 10,
+       "max": 15
+      },
+      "text": "## Xar of Yth\nAttributes: Strength +2 Agility −1 Mind -1 Appeal 1\nCombat: Initiative 1  Melee 2  Ranged -1  Defence 2\nCareers: Sky-Pirate 2, Beast Tamer 1 (lapsed), Thief 0; Scholar 1\nLifeblood: 10/15 (wounded)   Hero Points: 6/5\n"
+     },
+     {
+      "stat": "Lifeblood",
+      "delta": -3,
+      "from": {
+       "current": 9,
+       "max": 15
+      },
+      "to": {
+       "current": 6,
+       "max": 15
+      },
+      "text": "## Xar of Yth\nAttributes: Strength +2 Agility −1 Mind -1 Appeal 1\nCombat: Initiative 1  Melee 2  Ranged -1  Defence 2\nCareers: Sky-Pirate 2, Beast Tamer 1 (lapsed), Thief 0; Scholar 1\nLifeblood: 6/15 (wounded)   Hero Points: 6/5\n"
+     },
+     {
+      "stat": "Lifeblood",
+      "delta": 5,
+      "from": {
+       "current": 9,
+       "max": 15
+      },
+      "to": {
+       "current": 14,
+       "max": 15
+      },
+      "text": "## Xar of Yth\nAttributes: Strength +2 Agility −1 Mind -1 Appeal 1\nCombat: Initiative 1  Melee 2  Ranged -1  Defence 2\nCareers: Sky-Pirate 2, Beast Tamer 1 (lapsed), Thief 0; Scholar 1\nLifeblood: 14/15 (wounded)   Hero Points: 6/5\n"
+     },
+     {
+      "stat": "Hero Points",
+      "delta": -1,
+      "from": {
+       "current": 6,
+       "max": 5
+      },
+      "to": {
+       "current": 5,
+       "max": 5
+      },
+      "text": "## Xar of Yth\nAttributes: Strength +2 Agility −1 Mind -1 Appeal 1\nCombat: Initiative 1  Melee 2  Ranged -1  Defence 2\nCareers: Sky-Pirate 2, Beast Tamer 1 (lapsed), Thief 0; Scholar 1\nLifeblood: 9/15 (wounded)   Hero Points: 5/5\n"
+     },
+     {
+      "stat": "Hero Points",
+      "delta": 1,
+      "from": {
+       "current": 6,
+       "max": 5
+      },
+      "to": {
+       "current": 7,
+       "max": 5
+      },
+      "text": "## Xar of Yth\nAttributes: Strength +2 Agility −1 Mind -1 Appeal 1\nCombat: Initiative 1  Melee 2  Ranged -1  Defence 2\nCareers: Sky-Pirate 2, Beast Tamer 1 (lapsed), Thief 0; Scholar 1\nLifeblood: 9/15 (wounded)   Hero Points: 7/5\n"
+     },
+     {
+      "stat": "Hero Points",
+      "delta": 2,
+      "from": {
+       "current": 6,
+       "max": 5
+      },
+      "to": {
+       "current": 8,
+       "max": 5
+      },
+      "text": "## Xar of Yth\nAttributes: Strength +2 Agility −1 Mind -1 Appeal 1\nCombat: Initiative 1  Melee 2  Ranged -1  Defence 2\nCareers: Sky-Pirate 2, Beast Tamer 1 (lapsed), Thief 0; Scholar 1\nLifeblood: 9/15 (wounded)   Hero Points: 8/5\n"
+     }
+    ]
+   }
+  ]
+ },
+ "notes in brackets": {
+  "tableRules": "",
+  "companions": [],
+  "heroes": [
+   {
+    "name": "Rage",
+    "title": "Rage of Tyrus",
+    "player": "Ben",
+    "lifeblood": {
+     "current": -3,
+     "max": 12
+    },
+    "heroPoints": {
+     "current": 0,
+     "max": 5
+    },
+    "attributes": [
+     {
+      "name": "Strength",
+      "value": 3
+     },
+     {
+      "name": "Agility",
+      "value": 1
+     },
+     {
+      "name": "Mind",
+      "value": 0
+     },
+     {
+      "name": "Appeal",
+      "value": 0
+     }
+    ],
+    "combat": null,
+    "careers": [
+     {
+      "name": "Barbarian",
+      "value": 2
+     },
+     {
+      "name": "Hunter",
+      "value": 1
+     }
+    ],
+    "raw": "## Rage of Tyrus (player: Ben)\nAttributes: Strength 3 (4 when raging) Agility 1 Mind 0 Appeal 0\nCareers: Barbarian 2 (Valgard 1), Hunter 1\nLifeblood: -3/12\nHero Points: 0/5",
+    "sheet": {
+     "attributes": [
+      [
+       "Strength",
+       3
+      ],
+      [
+       "Agility",
+       1
+      ],
+      [
+       "Mind",
+       0
+      ],
+      [
+       "Appeal",
+       0
+      ]
+     ],
+     "combat": [],
+     "careers": [
+      [
+       "Barbarian",
+       2
+      ],
+      [
+       "Hunter",
+       1
+      ]
+     ],
+     "lists": [],
+     "other": [],
+     "rawFallback": null
+    },
+    "clicks": [
+     {
+      "stat": "Lifeblood",
+      "delta": -1,
+      "from": {
+       "current": -3,
+       "max": 12
+      },
+      "to": {
+       "current": -4,
+       "max": 12
+      },
+      "text": "## Rage of Tyrus (player: Ben)\nAttributes: Strength 3 (4 when raging) Agility 1 Mind 0 Appeal 0\nCareers: Barbarian 2 (Valgard 1), Hunter 1\nLifeblood: -4/12\nHero Points: 0/5\n"
+     },
+     {
+      "stat": "Lifeblood",
+      "delta": 1,
+      "from": {
+       "current": -3,
+       "max": 12
+      },
+      "to": {
+       "current": -2,
+       "max": 12
+      },
+      "text": "## Rage of Tyrus (player: Ben)\nAttributes: Strength 3 (4 when raging) Agility 1 Mind 0 Appeal 0\nCareers: Barbarian 2 (Valgard 1), Hunter 1\nLifeblood: -2/12\nHero Points: 0/5\n"
+     },
+     {
+      "stat": "Lifeblood",
+      "delta": -3,
+      "from": {
+       "current": -3,
+       "max": 12
+      },
+      "to": {
+       "current": -6,
+       "max": 12
+      },
+      "text": "## Rage of Tyrus (player: Ben)\nAttributes: Strength 3 (4 when raging) Agility 1 Mind 0 Appeal 0\nCareers: Barbarian 2 (Valgard 1), Hunter 1\nLifeblood: -6/12\nHero Points: 0/5\n"
+     },
+     {
+      "stat": "Lifeblood",
+      "delta": 5,
+      "from": {
+       "current": -3,
+       "max": 12
+      },
+      "to": {
+       "current": 2,
+       "max": 12
+      },
+      "text": "## Rage of Tyrus (player: Ben)\nAttributes: Strength 3 (4 when raging) Agility 1 Mind 0 Appeal 0\nCareers: Barbarian 2 (Valgard 1), Hunter 1\nLifeblood: 2/12\nHero Points: 0/5\n"
+     },
+     {
+      "stat": "Hero Points",
+      "delta": -1,
+      "from": {
+       "current": 0,
+       "max": 5
+      },
+      "to": {
+       "current": 0,
+       "max": 5
+      },
+      "text": "(unchanged)"
+     },
+     {
+      "stat": "Hero Points",
+      "delta": 1,
+      "from": {
+       "current": 0,
+       "max": 5
+      },
+      "to": {
+       "current": 1,
+       "max": 5
+      },
+      "text": "## Rage of Tyrus (player: Ben)\nAttributes: Strength 3 (4 when raging) Agility 1 Mind 0 Appeal 0\nCareers: Barbarian 2 (Valgard 1), Hunter 1\nLifeblood: -3/12\nHero Points: 1/5\n"
+     },
+     {
+      "stat": "Hero Points",
+      "delta": 2,
+      "from": {
+       "current": 0,
+       "max": 5
+      },
+      "to": {
+       "current": 2,
+       "max": 5
+      },
+      "text": "## Rage of Tyrus (player: Ben)\nAttributes: Strength 3 (4 when raging) Agility 1 Mind 0 Appeal 0\nCareers: Barbarian 2 (Valgard 1), Hunter 1\nLifeblood: -3/12\nHero Points: 2/5\n"
+     }
+    ]
+   }
+  ]
+ },
+ "the template's blanks": {
+  "tableRules": "",
+  "companions": [],
+  "heroes": [
+   {
+    "name": "New",
+    "title": "New of Here",
+    "player": "Cem",
+    "lifeblood": null,
+    "heroPoints": {
+     "current": 5,
+     "max": 5
+    },
+    "attributes": null,
+    "combat": null,
+    "careers": null,
+    "raw": "## New of Here (player: Cem)\nAttributes: Strength _ Agility _ Mind _ Appeal _\nCombat: Initiative _ Melee _ Ranged _ Defence _\nCareers: <career rank>, <career rank>\nLifeblood: _/_   Hero Points: 5/5",
+    "sheet": {
+     "attributes": [],
+     "combat": [],
+     "careers": [],
+     "lists": [],
+     "other": [],
+     "rawFallback": "Attributes: Strength _ Agility _ Mind _ Appeal _\nCombat: Initiative _ Melee _ Ranged _ Defence _\nCareers: <career rank>, <career rank>\nLifeblood: _/_   Hero Points: 5/5"
+    },
+    "clicks": [
+     {
+      "stat": "Lifeblood",
+      "delta": -1,
+      "refused": true
+     },
+     {
+      "stat": "Lifeblood",
+      "delta": 1,
+      "refused": true
+     },
+     {
+      "stat": "Lifeblood",
+      "delta": -3,
+      "refused": true
+     },
+     {
+      "stat": "Lifeblood",
+      "delta": 5,
+      "refused": true
+     },
+     {
+      "stat": "Hero Points",
+      "delta": -1,
+      "from": {
+       "current": 5,
+       "max": 5
+      },
+      "to": {
+       "current": 4,
+       "max": 5
+      },
+      "text": "## New of Here (player: Cem)\nAttributes: Strength _ Agility _ Mind _ Appeal _\nCombat: Initiative _ Melee _ Ranged _ Defence _\nCareers: <career rank>, <career rank>\nLifeblood: _/_   Hero Points: 4/5\n"
+     },
+     {
+      "stat": "Hero Points",
+      "delta": 1,
+      "from": {
+       "current": 5,
+       "max": 5
+      },
+      "to": {
+       "current": 6,
+       "max": 5
+      },
+      "text": "## New of Here (player: Cem)\nAttributes: Strength _ Agility _ Mind _ Appeal _\nCombat: Initiative _ Melee _ Ranged _ Defence _\nCareers: <career rank>, <career rank>\nLifeblood: _/_   Hero Points: 6/5\n"
+     },
+     {
+      "stat": "Hero Points",
+      "delta": 2,
+      "from": {
+       "current": 5,
+       "max": 5
+      },
+      "to": {
+       "current": 7,
+       "max": 5
+      },
+      "text": "## New of Here (player: Cem)\nAttributes: Strength _ Agility _ Mind _ Appeal _\nCombat: Initiative _ Melee _ Ranged _ Defence _\nCareers: <career rank>, <career rank>\nLifeblood: _/_   Hero Points: 7/5\n"
+     }
+    ]
+   }
+  ]
+ },
+ "three pairs on one line, a key with slashes": {
+  "tableRules": "",
+  "companions": [],
+  "heroes": [
+   {
+    "name": "Metahex",
+    "title": "Metahex of Zalut",
+    "player": "Kay",
+    "lifeblood": {
+     "current": 10,
+     "max": 12
+    },
+    "heroPoints": {
+     "current": 4,
+     "max": 5
+    },
+    "attributes": null,
+    "combat": null,
+    "careers": null,
+    "raw": "## Metahex of Zalut  (player: Kay)\nLifeblood: 10/12   Hero Points: 4/5   Arcane Power / Fate / Craft: 11\nBoons: Night Sight            Flaws: Greed",
+    "sheet": {
+     "attributes": [],
+     "combat": [],
+     "careers": [],
+     "lists": [
+      [
+       "Boons",
+       [
+        "Night Sight"
+       ]
+      ],
+      [
+       "Flaws",
+       [
+        "Greed"
+       ]
+      ]
+     ],
+     "other": [
+      [
+       "Arcane Power / Fate / Craft",
+       "11"
+      ]
+     ],
+     "rawFallback": "Lifeblood: 10/12   Hero Points: 4/5   Arcane Power / Fate / Craft: 11\nBoons: Night Sight            Flaws: Greed"
+    },
+    "clicks": [
+     {
+      "stat": "Lifeblood",
+      "delta": -1,
+      "from": {
+       "current": 10,
+       "max": 12
+      },
+      "to": {
+       "current": 9,
+       "max": 12
+      },
+      "text": "## Metahex of Zalut  (player: Kay)\nLifeblood: 9/12   Hero Points: 4/5   Arcane Power / Fate / Craft: 11\nBoons: Night Sight            Flaws: Greed\n"
+     },
+     {
+      "stat": "Lifeblood",
+      "delta": 1,
+      "from": {
+       "current": 10,
+       "max": 12
+      },
+      "to": {
+       "current": 11,
+       "max": 12
+      },
+      "text": "## Metahex of Zalut  (player: Kay)\nLifeblood: 11/12   Hero Points: 4/5   Arcane Power / Fate / Craft: 11\nBoons: Night Sight            Flaws: Greed\n"
+     },
+     {
+      "stat": "Lifeblood",
+      "delta": -3,
+      "from": {
+       "current": 10,
+       "max": 12
+      },
+      "to": {
+       "current": 7,
+       "max": 12
+      },
+      "text": "## Metahex of Zalut  (player: Kay)\nLifeblood: 7/12   Hero Points: 4/5   Arcane Power / Fate / Craft: 11\nBoons: Night Sight            Flaws: Greed\n"
+     },
+     {
+      "stat": "Lifeblood",
+      "delta": 5,
+      "from": {
+       "current": 10,
+       "max": 12
+      },
+      "to": {
+       "current": 12,
+       "max": 12
+      },
+      "text": "## Metahex of Zalut  (player: Kay)\nLifeblood: 12/12   Hero Points: 4/5   Arcane Power / Fate / Craft: 11\nBoons: Night Sight            Flaws: Greed\n"
+     },
+     {
+      "stat": "Hero Points",
+      "delta": -1,
+      "from": {
+       "current": 4,
+       "max": 5
+      },
+      "to": {
+       "current": 3,
+       "max": 5
+      },
+      "text": "## Metahex of Zalut  (player: Kay)\nLifeblood: 10/12   Hero Points: 3/5   Arcane Power / Fate / Craft: 11\nBoons: Night Sight            Flaws: Greed\n"
+     },
+     {
+      "stat": "Hero Points",
+      "delta": 1,
+      "from": {
+       "current": 4,
+       "max": 5
+      },
+      "to": {
+       "current": 5,
+       "max": 5
+      },
+      "text": "## Metahex of Zalut  (player: Kay)\nLifeblood: 10/12   Hero Points: 5/5   Arcane Power / Fate / Craft: 11\nBoons: Night Sight            Flaws: Greed\n"
+     },
+     {
+      "stat": "Hero Points",
+      "delta": 2,
+      "from": {
+       "current": 4,
+       "max": 5
+      },
+      "to": {
+       "current": 6,
+       "max": 5
+      },
+      "text": "## Metahex of Zalut  (player: Kay)\nLifeblood: 10/12   Hero Points: 6/5   Arcane Power / Fate / Craft: 11\nBoons: Night Sight            Flaws: Greed\n"
+     }
+    ]
+   }
+  ]
+ },
+ "nothing readable": {
+  "tableRules": "",
+  "companions": [],
+  "heroes": [
+   {
+    "name": "Odd One",
+    "title": "Odd One",
+    "player": null,
+    "lifeblood": null,
+    "heroPoints": null,
+    "attributes": null,
+    "combat": null,
+    "careers": null,
+    "raw": "## Odd One\nLifeblood: lots\nsome free text",
+    "sheet": {
+     "attributes": [],
+     "combat": [],
+     "careers": [],
+     "lists": [],
+     "other": [],
+     "rawFallback": "Lifeblood: lots\nsome free text"
+    },
+    "clicks": [
+     {
+      "stat": "Lifeblood",
+      "delta": -1,
+      "refused": true
+     },
+     {
+      "stat": "Lifeblood",
+      "delta": 1,
+      "refused": true
+     },
+     {
+      "stat": "Lifeblood",
+      "delta": -3,
+      "refused": true
+     },
+     {
+      "stat": "Lifeblood",
+      "delta": 5,
+      "refused": true
+     },
+     {
+      "stat": "Hero Points",
+      "delta": -1,
+      "refused": true
+     },
+     {
+      "stat": "Hero Points",
+      "delta": 1,
+      "refused": true
+     },
+     {
+      "stat": "Hero Points",
+      "delta": 2,
+      "refused": true
+     }
+    ]
+   }
+  ]
+ },
+ "prose only": {
+  "tableRules": "",
+  "companions": [],
+  "heroes": [
+   {
+    "name": "Odd Two",
+    "title": "Odd Two",
+    "player": null,
+    "lifeblood": null,
+    "heroPoints": null,
+    "attributes": null,
+    "combat": null,
+    "careers": null,
+    "raw": "## Odd Two\njust some prose",
+    "sheet": {
+     "attributes": [],
+     "combat": [],
+     "careers": [],
+     "lists": [],
+     "other": [],
+     "rawFallback": "just some prose"
+    },
+    "clicks": [
+     {
+      "stat": "Lifeblood",
+      "delta": -1,
+      "refused": true
+     },
+     {
+      "stat": "Lifeblood",
+      "delta": 1,
+      "refused": true
+     },
+     {
+      "stat": "Lifeblood",
+      "delta": -3,
+      "refused": true
+     },
+     {
+      "stat": "Lifeblood",
+      "delta": 5,
+      "refused": true
+     },
+     {
+      "stat": "Hero Points",
+      "delta": -1,
+      "refused": true
+     },
+     {
+      "stat": "Hero Points",
+      "delta": 1,
+      "refused": true
+     },
+     {
+      "stat": "Hero Points",
+      "delta": 2,
+      "refused": true
+     }
+    ]
+   }
+  ]
+ },
+ "a line twice, a lookalike key, an indented pair": {
+  "tableRules": "",
+  "companions": [],
+  "heroes": [
+   {
+    "name": "Bear",
+    "title": "Bear",
+    "player": null,
+    "lifeblood": {
+     "current": 4,
+     "max": 9
+    },
+    "heroPoints": {
+     "current": 1,
+     "max": 5
+    },
+    "attributes": null,
+    "combat": null,
+    "careers": null,
+    "raw": "## Bear\nLifeblood: 10/15\nNotes: hurt\nLifeblood: 7/15\nMax Lifeblood: 20/20\nHero Points: 1/5  Lifeblood: 4/9",
+    "sheet": {
+     "attributes": [],
+     "combat": [],
+     "careers": [],
+     "lists": [],
+     "other": [
+      [
+       "Notes",
+       "hurt"
+      ],
+      [
+       "Max Lifeblood",
+       "20/20"
+      ]
+     ],
+     "rawFallback": "Lifeblood: 10/15\nNotes: hurt\nLifeblood: 7/15\nMax Lifeblood: 20/20\nHero Points: 1/5  Lifeblood: 4/9"
+    },
+    "clicks": [
+     {
+      "stat": "Lifeblood",
+      "delta": -1,
+      "from": {
+       "current": 4,
+       "max": 9
+      },
+      "to": {
+       "current": 3,
+       "max": 9
+      },
+      "text": "## Bear\nLifeblood: 10/15\nNotes: hurt\nLifeblood: 7/15\nMax Lifeblood: 20/20\nHero Points: 1/5  Lifeblood: 3/9\n\n## Wolf\n  Lifeblood:  0 / 15\nHero Points: 99/5\n"
+     },
+     {
+      "stat": "Lifeblood",
+      "delta": 1,
+      "from": {
+       "current": 4,
+       "max": 9
+      },
+      "to": {
+       "current": 5,
+       "max": 9
+      },
+      "text": "## Bear\nLifeblood: 10/15\nNotes: hurt\nLifeblood: 7/15\nMax Lifeblood: 20/20\nHero Points: 1/5  Lifeblood: 5/9\n\n## Wolf\n  Lifeblood:  0 / 15\nHero Points: 99/5\n"
+     },
+     {
+      "stat": "Lifeblood",
+      "delta": -3,
+      "from": {
+       "current": 4,
+       "max": 9
+      },
+      "to": {
+       "current": 1,
+       "max": 9
+      },
+      "text": "## Bear\nLifeblood: 10/15\nNotes: hurt\nLifeblood: 7/15\nMax Lifeblood: 20/20\nHero Points: 1/5  Lifeblood: 1/9\n\n## Wolf\n  Lifeblood:  0 / 15\nHero Points: 99/5\n"
+     },
+     {
+      "stat": "Lifeblood",
+      "delta": 5,
+      "from": {
+       "current": 4,
+       "max": 9
+      },
+      "to": {
+       "current": 9,
+       "max": 9
+      },
+      "text": "## Bear\nLifeblood: 10/15\nNotes: hurt\nLifeblood: 7/15\nMax Lifeblood: 20/20\nHero Points: 1/5  Lifeblood: 9/9\n\n## Wolf\n  Lifeblood:  0 / 15\nHero Points: 99/5\n"
+     },
+     {
+      "stat": "Hero Points",
+      "delta": -1,
+      "from": {
+       "current": 1,
+       "max": 5
+      },
+      "to": {
+       "current": 0,
+       "max": 5
+      },
+      "text": "## Bear\nLifeblood: 10/15\nNotes: hurt\nLifeblood: 7/15\nMax Lifeblood: 20/20\nHero Points: 0/5  Lifeblood: 4/9\n\n## Wolf\n  Lifeblood:  0 / 15\nHero Points: 99/5\n"
+     },
+     {
+      "stat": "Hero Points",
+      "delta": 1,
+      "from": {
+       "current": 1,
+       "max": 5
+      },
+      "to": {
+       "current": 2,
+       "max": 5
+      },
+      "text": "## Bear\nLifeblood: 10/15\nNotes: hurt\nLifeblood: 7/15\nMax Lifeblood: 20/20\nHero Points: 2/5  Lifeblood: 4/9\n\n## Wolf\n  Lifeblood:  0 / 15\nHero Points: 99/5\n"
+     },
+     {
+      "stat": "Hero Points",
+      "delta": 2,
+      "from": {
+       "current": 1,
+       "max": 5
+      },
+      "to": {
+       "current": 3,
+       "max": 5
+      },
+      "text": "## Bear\nLifeblood: 10/15\nNotes: hurt\nLifeblood: 7/15\nMax Lifeblood: 20/20\nHero Points: 3/5  Lifeblood: 4/9\n\n## Wolf\n  Lifeblood:  0 / 15\nHero Points: 99/5\n"
+     }
+    ]
+   },
+   {
+    "name": "Wolf",
+    "title": "Wolf",
+    "player": null,
+    "lifeblood": {
+     "current": 0,
+     "max": 15
+    },
+    "heroPoints": {
+     "current": 99,
+     "max": 5
+    },
+    "attributes": null,
+    "combat": null,
+    "careers": null,
+    "raw": "## Wolf\n  Lifeblood:  0 / 15\nHero Points: 99/5",
+    "sheet": {
+     "attributes": [],
+     "combat": [],
+     "careers": [],
+     "lists": [],
+     "other": [],
+     "rawFallback": "Lifeblood:  0 / 15\nHero Points: 99/5"
+    },
+    "clicks": [
+     {
+      "stat": "Lifeblood",
+      "delta": -1,
+      "from": {
+       "current": 0,
+       "max": 15
+      },
+      "to": {
+       "current": -1,
+       "max": 15
+      },
+      "text": "## Bear\nLifeblood: 10/15\nNotes: hurt\nLifeblood: 7/15\nMax Lifeblood: 20/20\nHero Points: 1/5  Lifeblood: 4/9\n\n## Wolf\n  Lifeblood:  -1 / 15\nHero Points: 99/5\n"
+     },
+     {
+      "stat": "Lifeblood",
+      "delta": 1,
+      "from": {
+       "current": 0,
+       "max": 15
+      },
+      "to": {
+       "current": 1,
+       "max": 15
+      },
+      "text": "## Bear\nLifeblood: 10/15\nNotes: hurt\nLifeblood: 7/15\nMax Lifeblood: 20/20\nHero Points: 1/5  Lifeblood: 4/9\n\n## Wolf\n  Lifeblood:  1 / 15\nHero Points: 99/5\n"
+     },
+     {
+      "stat": "Lifeblood",
+      "delta": -3,
+      "from": {
+       "current": 0,
+       "max": 15
+      },
+      "to": {
+       "current": -3,
+       "max": 15
+      },
+      "text": "## Bear\nLifeblood: 10/15\nNotes: hurt\nLifeblood: 7/15\nMax Lifeblood: 20/20\nHero Points: 1/5  Lifeblood: 4/9\n\n## Wolf\n  Lifeblood:  -3 / 15\nHero Points: 99/5\n"
+     },
+     {
+      "stat": "Lifeblood",
+      "delta": 5,
+      "from": {
+       "current": 0,
+       "max": 15
+      },
+      "to": {
+       "current": 5,
+       "max": 15
+      },
+      "text": "## Bear\nLifeblood: 10/15\nNotes: hurt\nLifeblood: 7/15\nMax Lifeblood: 20/20\nHero Points: 1/5  Lifeblood: 4/9\n\n## Wolf\n  Lifeblood:  5 / 15\nHero Points: 99/5\n"
+     },
+     {
+      "stat": "Hero Points",
+      "delta": -1,
+      "from": {
+       "current": 99,
+       "max": 5
+      },
+      "to": {
+       "current": 98,
+       "max": 5
+      },
+      "text": "## Bear\nLifeblood: 10/15\nNotes: hurt\nLifeblood: 7/15\nMax Lifeblood: 20/20\nHero Points: 1/5  Lifeblood: 4/9\n\n## Wolf\n  Lifeblood:  0 / 15\nHero Points: 98/5\n"
+     },
+     {
+      "stat": "Hero Points",
+      "delta": 1,
+      "from": {
+       "current": 99,
+       "max": 5
+      },
+      "to": {
+       "current": 99,
+       "max": 5
+      },
+      "text": "(unchanged)"
+     },
+     {
+      "stat": "Hero Points",
+      "delta": 2,
+      "from": {
+       "current": 99,
+       "max": 5
+      },
+      "to": {
+       "current": 99,
+       "max": 5
+      },
+      "text": "(unchanged)"
+     }
+    ]
+   }
+  ]
+ },
+ "rules sections, a companion, two heroes of one first name": {
+  "tableRules": "Dice: the players roll their own.\n\n\n- Dice: the GM rolls everything openly.\nLifeblood: 3/5\n\n\nNo demons on Sundays.",
+  "companions": [
+   {
+    "title": "Companion: Izzara of Malakut",
+    "raw": "Lifeblood: 3/5\nThief. Bone lockpick."
+   }
+  ],
+  "heroes": [
+   {
+    "name": "Bear",
+    "title": "Bear of Valgard",
+    "player": null,
+    "lifeblood": {
+     "current": 3,
+     "max": 5
+    },
+    "heroPoints": null,
+    "attributes": null,
+    "combat": null,
+    "careers": null,
+    "raw": "## Bear of Valgard\nLifeblood: 3/5",
+    "sheet": {
+     "attributes": [],
+     "combat": [],
+     "careers": [],
+     "lists": [],
+     "other": [],
+     "rawFallback": "Lifeblood: 3/5"
+    },
+    "clicks": [
+     {
+      "stat": "Lifeblood",
+      "delta": -1,
+      "refused": true
+     },
+     {
+      "stat": "Lifeblood",
+      "delta": 1,
+      "refused": true
+     },
+     {
+      "stat": "Lifeblood",
+      "delta": -3,
+      "refused": true
+     },
+     {
+      "stat": "Lifeblood",
+      "delta": 5,
+      "refused": true
+     },
+     {
+      "stat": "Hero Points",
+      "delta": -1,
+      "refused": true
+     },
+     {
+      "stat": "Hero Points",
+      "delta": 1,
+      "refused": true
+     },
+     {
+      "stat": "Hero Points",
+      "delta": 2,
+      "refused": true
+     }
+    ]
+   },
+   {
+    "name": "Bear",
+    "title": "Bear of Urceb",
+    "player": null,
+    "lifeblood": {
+     "current": 4,
+     "max": 5
+    },
+    "heroPoints": {
+     "current": 2,
+     "max": 5
+    },
+    "attributes": null,
+    "combat": null,
+    "careers": null,
+    "raw": "## Bear of Urceb\nLifeblood: 4/5   Hero Points: 2/5",
+    "sheet": {
+     "attributes": [],
+     "combat": [],
+     "careers": [],
+     "lists": [],
+     "other": [],
+     "rawFallback": "Lifeblood: 4/5   Hero Points: 2/5"
+    },
+    "clicks": [
+     {
+      "stat": "Lifeblood",
+      "delta": -1,
+      "refused": true
+     },
+     {
+      "stat": "Lifeblood",
+      "delta": 1,
+      "refused": true
+     },
+     {
+      "stat": "Lifeblood",
+      "delta": -3,
+      "refused": true
+     },
+     {
+      "stat": "Lifeblood",
+      "delta": 5,
+      "refused": true
+     },
+     {
+      "stat": "Hero Points",
+      "delta": -1,
+      "refused": true
+     },
+     {
+      "stat": "Hero Points",
+      "delta": 1,
+      "refused": true
+     },
+     {
+      "stat": "Hero Points",
+      "delta": 2,
+      "refused": true
+     }
+    ]
+   }
+  ]
+ },
+ "lists, other lines and prose that looks like a pair": {
+  "tableRules": "",
+  "companions": [],
+  "heroes": [
+   {
+    "name": "Shala",
+    "title": "Shala of Satarla",
+    "player": "Dee",
+    "lifeblood": {
+     "current": 10,
+     "max": 10
+    },
+    "heroPoints": {
+     "current": 5,
+     "max": 5
+    },
+    "attributes": [
+     {
+      "name": "Strength",
+      "value": 0
+     },
+     {
+      "name": "Agility",
+      "value": 2
+     },
+     {
+      "name": "Mind",
+      "value": 1
+     },
+     {
+      "name": "Appeal",
+      "value": 2
+     }
+    ],
+    "combat": [
+     {
+      "name": "Initiative",
+      "value": 1
+     },
+     {
+      "name": "Melee",
+      "value": 1
+     },
+     {
+      "name": "Ranged",
+      "value": 2
+     },
+     {
+      "name": "Defence",
+      "value": 0
+     }
+    ],
+    "careers": [
+     {
+      "name": "Sky Pilot",
+      "value": 2
+     },
+     {
+      "name": "Temptress",
+      "value": 1
+     },
+     {
+      "name": "Beast Master",
+      "value": 0
+     },
+     {
+      "name": "Noble",
+      "value": 1
+     }
+    ],
+    "raw": "## Shala of Satarla (player: Dee)\nAttributes: Strength 0 Agility 2 Mind 1 Appeal 2\nCombat: Initiative 1 Melee 1 Ranged 2 Defence 0\nCareers: Sky Pilot 2, Temptress 1, Beast Master 0, Noble 1\nBoons: Attractive, Born Athlete (climbing, leaping), Marked by the Gods\nFlaws: Greed\nWeapons: sword d6; three daggers d6L (thrown, 10 ft); bow d6\nLanguages: Lemurian\nLifeblood: 10/10   Hero Points: 5/5\nProtection: none\nAdvancement Points: unspent 3\nNotes: owes the Sky Guild 20 gold. Remember: the key is under the third stone.\nShe said: I will not go back.\nArcane Power: 11/12\nLifeblood at dawn was 12",
+    "sheet": {
+     "attributes": [
+      [
+       "Strength",
+       0
+      ],
+      [
+       "Agility",
+       2
+      ],
+      [
+       "Mind",
+       1
+      ],
+      [
+       "Appeal",
+       2
+      ]
+     ],
+     "combat": [
+      [
+       "Initiative",
+       1
+      ],
+      [
+       "Melee",
+       1
+      ],
+      [
+       "Ranged",
+       2
+      ],
+      [
+       "Defence",
+       0
+      ]
+     ],
+     "careers": [
+      [
+       "Sky Pilot",
+       2
+      ],
+      [
+       "Temptress",
+       1
+      ],
+      [
+       "Beast Master",
+       0
+      ],
+      [
+       "Noble",
+       1
+      ]
+     ],
+     "lists": [
+      [
+       "Boons",
+       [
+        "Attractive",
+        "Born Athlete (climbing, leaping)",
+        "Marked by the Gods"
+       ]
+      ],
+      [
+       "Flaws",
+       [
+        "Greed"
+       ]
+      ],
+      [
+       "Weapons",
+       [
+        "sword d6",
+        "three daggers d6L (thrown, 10 ft)",
+        "bow d6"
+       ]
+      ],
+      [
+       "Languages",
+       [
+        "Lemurian"
+       ]
+      ]
+     ],
+     "other": [
+      [
+       "Protection",
+       "none"
+      ],
+      [
+       "Advancement Points",
+       "unspent 3"
+      ],
+      [
+       "Notes",
+       "owes the Sky Guild 20 gold. Remember: the key is under the third stone."
+      ],
+      [
+       "She said",
+       "I will not go back."
+      ],
+      [
+       "Arcane Power",
+       "11/12"
+      ]
+     ],
+     "rawFallback": null
+    },
+    "clicks": [
+     {
+      "stat": "Lifeblood",
+      "delta": -1,
+      "from": {
+       "current": 10,
+       "max": 10
+      },
+      "to": {
+       "current": 9,
+       "max": 10
+      },
+      "text": "## Shala of Satarla (player: Dee)\nAttributes: Strength 0 Agility 2 Mind 1 Appeal 2\nCombat: Initiative 1 Melee 1 Ranged 2 Defence 0\nCareers: Sky Pilot 2, Temptress 1, Beast Master 0, Noble 1\nBoons: Attractive, Born Athlete (climbing, leaping), Marked by the Gods\nFlaws: Greed\nWeapons: sword d6; three daggers d6L (thrown, 10 ft); bow d6\nLanguages: Lemurian\nLifeblood: 9/10   Hero Points: 5/5\nProtection: none\nAdvancement Points: unspent 3\nNotes: owes the Sky Guild 20 gold. Remember: the key is under the third stone.\nShe said: I will not go back.\nArcane Power: 11/12\nLifeblood at dawn was 12\n"
+     },
+     {
+      "stat": "Lifeblood",
+      "delta": 1,
+      "from": {
+       "current": 10,
+       "max": 10
+      },
+      "to": {
+       "current": 10,
+       "max": 10
+      },
+      "text": "(unchanged)"
+     },
+     {
+      "stat": "Lifeblood",
+      "delta": -3,
+      "from": {
+       "current": 10,
+       "max": 10
+      },
+      "to": {
+       "current": 7,
+       "max": 10
+      },
+      "text": "## Shala of Satarla (player: Dee)\nAttributes: Strength 0 Agility 2 Mind 1 Appeal 2\nCombat: Initiative 1 Melee 1 Ranged 2 Defence 0\nCareers: Sky Pilot 2, Temptress 1, Beast Master 0, Noble 1\nBoons: Attractive, Born Athlete (climbing, leaping), Marked by the Gods\nFlaws: Greed\nWeapons: sword d6; three daggers d6L (thrown, 10 ft); bow d6\nLanguages: Lemurian\nLifeblood: 7/10   Hero Points: 5/5\nProtection: none\nAdvancement Points: unspent 3\nNotes: owes the Sky Guild 20 gold. Remember: the key is under the third stone.\nShe said: I will not go back.\nArcane Power: 11/12\nLifeblood at dawn was 12\n"
+     },
+     {
+      "stat": "Lifeblood",
+      "delta": 5,
+      "from": {
+       "current": 10,
+       "max": 10
+      },
+      "to": {
+       "current": 10,
+       "max": 10
+      },
+      "text": "(unchanged)"
+     },
+     {
+      "stat": "Hero Points",
+      "delta": -1,
+      "from": {
+       "current": 5,
+       "max": 5
+      },
+      "to": {
+       "current": 4,
+       "max": 5
+      },
+      "text": "## Shala of Satarla (player: Dee)\nAttributes: Strength 0 Agility 2 Mind 1 Appeal 2\nCombat: Initiative 1 Melee 1 Ranged 2 Defence 0\nCareers: Sky Pilot 2, Temptress 1, Beast Master 0, Noble 1\nBoons: Attractive, Born Athlete (climbing, leaping), Marked by the Gods\nFlaws: Greed\nWeapons: sword d6; three daggers d6L (thrown, 10 ft); bow d6\nLanguages: Lemurian\nLifeblood: 10/10   Hero Points: 4/5\nProtection: none\nAdvancement Points: unspent 3\nNotes: owes the Sky Guild 20 gold. Remember: the key is under the third stone.\nShe said: I will not go back.\nArcane Power: 11/12\nLifeblood at dawn was 12\n"
+     },
+     {
+      "stat": "Hero Points",
+      "delta": 1,
+      "from": {
+       "current": 5,
+       "max": 5
+      },
+      "to": {
+       "current": 6,
+       "max": 5
+      },
+      "text": "## Shala of Satarla (player: Dee)\nAttributes: Strength 0 Agility 2 Mind 1 Appeal 2\nCombat: Initiative 1 Melee 1 Ranged 2 Defence 0\nCareers: Sky Pilot 2, Temptress 1, Beast Master 0, Noble 1\nBoons: Attractive, Born Athlete (climbing, leaping), Marked by the Gods\nFlaws: Greed\nWeapons: sword d6; three daggers d6L (thrown, 10 ft); bow d6\nLanguages: Lemurian\nLifeblood: 10/10   Hero Points: 6/5\nProtection: none\nAdvancement Points: unspent 3\nNotes: owes the Sky Guild 20 gold. Remember: the key is under the third stone.\nShe said: I will not go back.\nArcane Power: 11/12\nLifeblood at dawn was 12\n"
+     },
+     {
+      "stat": "Hero Points",
+      "delta": 2,
+      "from": {
+       "current": 5,
+       "max": 5
+      },
+      "to": {
+       "current": 7,
+       "max": 5
+      },
+      "text": "## Shala of Satarla (player: Dee)\nAttributes: Strength 0 Agility 2 Mind 1 Appeal 2\nCombat: Initiative 1 Melee 1 Ranged 2 Defence 0\nCareers: Sky Pilot 2, Temptress 1, Beast Master 0, Noble 1\nBoons: Attractive, Born Athlete (climbing, leaping), Marked by the Gods\nFlaws: Greed\nWeapons: sword d6; three daggers d6L (thrown, 10 ft); bow d6\nLanguages: Lemurian\nLifeblood: 10/10   Hero Points: 7/5\nProtection: none\nAdvancement Points: unspent 3\nNotes: owes the Sky Guild 20 gold. Remember: the key is under the third stone.\nShe said: I will not go back.\nArcane Power: 11/12\nLifeblood at dawn was 12\n"
+     }
+    ]
+   }
+  ]
+ },
+ "three-digit numbers, a year and dice in a line": {
+  "tableRules": "",
+  "companions": [],
+  "heroes": [
+   {
+    "name": "Old",
+    "title": "Old of Oomis",
+    "player": null,
+    "lifeblood": {
+     "current": 100,
+     "max": 120
+    },
+    "heroPoints": {
+     "current": 5,
+     "max": 5
+    },
+    "attributes": [
+     {
+      "name": "Agility",
+      "value": 12
+     },
+     {
+      "name": "Mind",
+      "value": 3
+     },
+     {
+      "name": "Appeal",
+      "value": 0
+     }
+    ],
+    "combat": [
+     {
+      "name": "Initiative",
+      "value": 1
+     },
+     {
+      "name": "Melee",
+      "value": 2
+     },
+     {
+      "name": "Ranged",
+      "value": 0
+     },
+     {
+      "name": "Defence",
+      "value": 1
+     }
+    ],
+    "careers": [
+     {
+      "name": "Scribe",
+      "value": 3
+     },
+     {
+      "name": "Priest",
+      "value": 1
+     }
+    ],
+    "raw": "## Old of Oomis\nAttributes: Strength 100 Agility 12 Mind 3 Appeal 0\nCombat: Initiative 1 Melee 2d6 Ranged 0 Defence 1\nCareers: Scribe 3 (since 1203), Priest 1\nLifeblood: 100/120   Hero Points: 5/5",
+    "sheet": {
+     "attributes": [
+      [
+       "Strength",
+       100
+      ],
+      [
+       "Agility",
+       12
+      ],
+      [
+       "Mind",
+       3
+      ],
+      [
+       "Appeal",
+       0
+      ]
+     ],
+     "combat": [
+      [
+       "Initiative",
+       1
+      ],
+      [
+       "Ranged",
+       0
+      ],
+      [
+       "Defence",
+       1
+      ]
+     ],
+     "careers": [
+      [
+       "Scribe",
+       3
+      ],
+      [
+       "Priest",
+       1
+      ]
+     ],
+     "lists": [],
+     "other": [],
+     "rawFallback": null
+    },
+    "clicks": [
+     {
+      "stat": "Lifeblood",
+      "delta": -1,
+      "from": {
+       "current": 100,
+       "max": 120
+      },
+      "to": {
+       "current": 99,
+       "max": 120
+      },
+      "text": "## Old of Oomis\nAttributes: Strength 100 Agility 12 Mind 3 Appeal 0\nCombat: Initiative 1 Melee 2d6 Ranged 0 Defence 1\nCareers: Scribe 3 (since 1203), Priest 1\nLifeblood: 99/120   Hero Points: 5/5\n"
+     },
+     {
+      "stat": "Lifeblood",
+      "delta": 1,
+      "from": {
+       "current": 100,
+       "max": 120
+      },
+      "to": {
+       "current": 101,
+       "max": 120
+      },
+      "text": "## Old of Oomis\nAttributes: Strength 100 Agility 12 Mind 3 Appeal 0\nCombat: Initiative 1 Melee 2d6 Ranged 0 Defence 1\nCareers: Scribe 3 (since 1203), Priest 1\nLifeblood: 101/120   Hero Points: 5/5\n"
+     },
+     {
+      "stat": "Lifeblood",
+      "delta": -3,
+      "from": {
+       "current": 100,
+       "max": 120
+      },
+      "to": {
+       "current": 97,
+       "max": 120
+      },
+      "text": "## Old of Oomis\nAttributes: Strength 100 Agility 12 Mind 3 Appeal 0\nCombat: Initiative 1 Melee 2d6 Ranged 0 Defence 1\nCareers: Scribe 3 (since 1203), Priest 1\nLifeblood: 97/120   Hero Points: 5/5\n"
+     },
+     {
+      "stat": "Lifeblood",
+      "delta": 5,
+      "from": {
+       "current": 100,
+       "max": 120
+      },
+      "to": {
+       "current": 105,
+       "max": 120
+      },
+      "text": "## Old of Oomis\nAttributes: Strength 100 Agility 12 Mind 3 Appeal 0\nCombat: Initiative 1 Melee 2d6 Ranged 0 Defence 1\nCareers: Scribe 3 (since 1203), Priest 1\nLifeblood: 105/120   Hero Points: 5/5\n"
+     },
+     {
+      "stat": "Hero Points",
+      "delta": -1,
+      "from": {
+       "current": 5,
+       "max": 5
+      },
+      "to": {
+       "current": 4,
+       "max": 5
+      },
+      "text": "## Old of Oomis\nAttributes: Strength 100 Agility 12 Mind 3 Appeal 0\nCombat: Initiative 1 Melee 2d6 Ranged 0 Defence 1\nCareers: Scribe 3 (since 1203), Priest 1\nLifeblood: 100/120   Hero Points: 4/5\n"
+     },
+     {
+      "stat": "Hero Points",
+      "delta": 1,
+      "from": {
+       "current": 5,
+       "max": 5
+      },
+      "to": {
+       "current": 6,
+       "max": 5
+      },
+      "text": "## Old of Oomis\nAttributes: Strength 100 Agility 12 Mind 3 Appeal 0\nCombat: Initiative 1 Melee 2d6 Ranged 0 Defence 1\nCareers: Scribe 3 (since 1203), Priest 1\nLifeblood: 100/120   Hero Points: 6/5\n"
+     },
+     {
+      "stat": "Hero Points",
+      "delta": 2,
+      "from": {
+       "current": 5,
+       "max": 5
+      },
+      "to": {
+       "current": 7,
+       "max": 5
+      },
+      "text": "## Old of Oomis\nAttributes: Strength 100 Agility 12 Mind 3 Appeal 0\nCombat: Initiative 1 Melee 2d6 Ranged 0 Defence 1\nCareers: Scribe 3 (since 1203), Priest 1\nLifeblood: 100/120   Hero Points: 7/5\n"
+     }
+    ]
+   }
+  ]
+ }
+}

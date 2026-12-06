@@ -2,6 +2,7 @@ import { randomInt, randomUUID } from "node:crypto";
 import { tool } from "@anthropic-ai/claude-agent-sdk";
 import { z } from "zod";
 import { COMBAT_ROLLS, type DamageDie, type Hero, type RollRequest, type SheetValue, type TableRoll } from "../../shared/protocol.ts";
+import { ratingValues } from "../../shared/sheet.ts";
 
 export interface RollSpec {
   count: number;
@@ -81,14 +82,14 @@ export function sheetPair(hero: Hero | null | undefined, sheet: unknown): string
   if (!hero || !sheet || typeof sheet !== "object") return null;
   const { attribute, with: other } = sheet as Record<string, unknown>;
   if (typeof attribute !== "string" || typeof other !== "string" || attribute.length > 40 || other.length > 40) return null;
-  const attr = findOn(hero.attributes, attribute);
+  const attr = findOn(ratingValues(hero.ratings, "attributes"), attribute);
   if (!attr) return null;
-  const combat = findOn(hero.combat, other);
+  const combat = findOn(ratingValues(hero.ratings, "combat"), other);
   if (combat) {
     const ok = COMBAT_ROLLS.some((c) => c.attribute.toLowerCase() === attr.name.toLowerCase() && c.ability.toLowerCase() === combat.name.toLowerCase());
     return ok ? `${attr.name} + ${combat.name}` : null;
   }
-  const career = findOn(hero.careers, other);
+  const career = findOn(ratingValues(hero.ratings, "careers"), other);
   return career ? `${attr.name} + ${career.name}` : null;
 }
 

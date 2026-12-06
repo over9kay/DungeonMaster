@@ -1,5 +1,5 @@
 // The fight overview and the heroes' numbers on screen. Pure logic, no DOM.
-import type { Board, Foe, Stat } from "../shared/protocol.ts";
+import type { Board, Foe } from "../shared/protocol.ts";
 
 /** The conditions offered by the "+ Condition" list. Anything else can be typed with "Other…". */
 export const CONDITIONS = ["Stunned", "Prone", "Poisoned", "Bleeding", "Grappled", "Blinded", "Frightened", "Disarmed", "Unconscious"];
@@ -56,13 +56,6 @@ export function stripText(board: Board): string {
     parts.push(isDown(f) ? `${f.name} down` : n ? `${f.name} ${n}` : f.name);
   }
   return parts.join(" · ");
-}
-
-/** Whether a hero's number gets [−]/[+] buttons, and whether they can be pressed now. */
-export function statButtons(stat: Stat | null, busy: boolean): { show: boolean; disabled: boolean; title: string } {
-  if (!stat) return { show: false, disabled: true, title: "The GM keeps this one" };
-  if (busy) return { show: true, disabled: true, title: "Wait until the GM has finished" };
-  return { show: true, disabled: false, title: "" };
 }
 
 /**

@@ -9,12 +9,20 @@ import { systemSchema } from "../shared/system.ts";
 import { BOL, SYSTEMS_DIR } from "./tableHelpers.ts";
 
 const SYSTEM = {
-  format: 1,
+  format: 2,
   id: "tales",
   name: "Tales of the Loop Road",
   version: "0.1.0",
   words: { campaign: "mystery", character: "kid", characters: "kids", liveNumbers: "Condition and Luck" },
   prose: { start: ["rules.md"] },
+  sheet: {
+    trackers: [
+      { id: "condition", line: "Condition", kind: "boxes", mode: "ticked", short: "C", onBox: true },
+      { id: "luck", line: "Luck", kind: "counter", short: "LK", onBox: true },
+    ],
+    ratings: [{ id: "traits", line: "Traits" }],
+    lists: ["Gear"],
+  },
 };
 const TABLE = "# The Table's passages\n\n## Your rolls\n\nRoll in the open.\n\n## The players' rolls\n\nCount their sixes.\n\n## Fights\n\nThere are no fights in this game.\n";
 
@@ -89,7 +97,11 @@ test("a pack with a mistake is refused in one plain sentence that names the pack
   const cases: [string, (pack: string) => void, RegExp][] = [
     ["no system.json", (p) => fs.rmSync(path.join(p, "system.json")), /it has no system\.json/],
     ["not JSON", (p) => fs.writeFileSync(path.join(p, "system.json"), "{ nope"), /cannot be read \(it is not valid JSON\)/],
-    ["a newer format", (p) => json(p, (s) => (s.format = 2)), /made for a newer version of the Table/],
+    ["a newer format", (p) => json(p, (s) => (s.format = 3)), /made for a newer version of the Table/],
+    ["an older format", (p) => json(p, (s) => (s.format = 1)), /made for an older version of the Table/],
+    ["no sheet", (p) => json(p, (s) => delete s.sheet), /a mistake at "sheet"/],
+    ["a mistake in the sheet", (p) => json(p, (s) => delete s.sheet.trackers[1].short), /a mistake at "sheet\.trackers\.1\.short" \("luck" stands on the player box and needs a short label\)/],
+    ["an unknown entry in the sheet", (p) => json(p, (s) => (s.sheet.trackers[0].colour = "red")), /does not know \(sheet\.trackers\.0\.colour\)/],
     ["an unknown entry", (p) => json(p, (s) => (s.dice = "d100")), /an entry this Table does not know \(dice\)/],
     ["an unknown entry inside", (p) => json(p, (s) => (s.words.money = "gold")), /does not know \(words\.money\)/],
     ["a missing word", (p) => json(p, (s) => delete s.words.character), /a mistake at "words\.character"/],

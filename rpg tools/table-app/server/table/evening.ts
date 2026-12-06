@@ -7,6 +7,7 @@ import type { EveningStore } from "../eveningStore.ts";
 import type { GmSession } from "../gm.ts";
 import type { TableDeps } from "../table.ts";
 import type { NoteGame } from "../round.ts";
+import type { SheetDef } from "../../shared/sheet.ts";
 
 /** The one running evening the Table keeps. */
 export interface Evening {
@@ -16,6 +17,8 @@ export interface Evening {
   campaignPath: string;
   /** The game being played, as the Table's notes and prompts name it. */
   game: NoteGame;
+  /** What the game's pack says about its character sheets, as read when the evening started. */
+  sheet: SheetDef;
   lanes: Lane[];
   party: Party;
   store: EveningStore;

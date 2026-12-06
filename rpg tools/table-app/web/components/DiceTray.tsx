@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "preact/hooks";
 import type { ClientMsg, DamageDie, Hero, Lane, RollRequest } from "../../shared/protocol.ts";
+import { ratingValues } from "../../shared/sheet.ts";
 import {
   DAMAGE_DICE,
   DEFAULT_DICE,
@@ -57,8 +58,8 @@ export function LaneDice({ lane, hero, state, send, dropped }: { lane: Lane; her
   }, [waitingKey]);
 
   const combat = combatChoices(hero);
-  const attributes = hero?.attributes ?? [];
-  const careers = hero?.careers ?? [];
+  const attributes = ratingValues(hero?.ratings, "attributes") ?? [];
+  const careers = ratingValues(hero?.ratings, "careers") ?? [];
   const isUsed = (c: { attribute: string; with: string }) => settings.use?.attribute === c.attribute && settings.use.with === c.with;
   /** A sheet value sets the modifier; choosing the one in use again lets go of it (back to +0). */
   const pick = (c: SheetChoice) => setSettings((s) => (isUsed(c) ? { ...s, modifier: 0, use: null } : chooseSheetValue(s, c)));

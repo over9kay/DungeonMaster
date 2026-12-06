@@ -12,7 +12,7 @@ import type { RulebooksInfo } from "../shared/protocol.ts";
 import { makePdf } from "./pdfHelper.ts";
 import { BOL, SYSTEMS_DIR } from "./tableHelpers.ts";
 
-const SYSTEM = { format: 1, id: "tales", name: "Tales of the Loop Road", version: "0.1.0", words: { campaign: "mystery", character: "kid", characters: "kids", liveNumbers: "Condition and Luck" }, prose: { start: ["rules.md"] } };
+const SYSTEM = { format: 2, id: "tales", name: "Tales of the Loop Road", version: "0.1.0", words: { campaign: "mystery", character: "kid", characters: "kids", liveNumbers: "Condition and Luck" }, prose: { start: ["rules.md"] }, sheet: { trackers: [], ratings: [], lists: [] } };
 const TABLE = "## Your rolls\n\nRoll in the open.\n\n## The players' rolls\n\nCount their sixes.\n\n## Fights\n\nThere are none.\n";
 /** A book of four pages in the PDF: a cover without a number, then printed pages 1 to 3. */
 const BOOKS = { format: 1, books: [{ id: "core", title: "Tales of the Loop Road", edition: "Second Edition", printing: "The 2019 PDF of 4 pages.", filePages: 4, pages: [{ file: 2, printed: 1 }] }] };

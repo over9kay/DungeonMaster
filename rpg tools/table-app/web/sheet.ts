@@ -1,78 +1,67 @@
-import type { Hero, Lane, Party, Stat } from "../shared/protocol.ts";
+import type { Hero, Lane, Party, SheetPenalty, Tracker } from "../shared/protocol.ts";
 
-export interface SheetView {
-  title: string;
-  player: string | null;
-  attributes: [string, number][];
-  combat: [string, number][];
-  careers: [string, number][];
-  lifeblood: Stat | null;
-  heroPoints: Stat | null;
-  /** Boons, Flaws, Weapons, Languages */
-  lists: [string, string[]][];
-  /** Every remaining field, verbatim. */
-  other: [string, string][];
-  /** Set when the block has no readable attributes, combat or careers. */
-  rawFallback: string | null;
-}
-
-const LIST_FIELDS = ["Boons", "Flaws", "Weapons", "Languages"];
-const SHOWN_ELSEWHERE = new Set(["Attributes", "Combat", "Careers", "Lifeblood", "Hero Points", ...LIST_FIELDS]);
-
-/** "Strength 3 Agility 1" -> [["Strength",3],["Agility",1]] */
-function namedNumbers(value: string | undefined): [string, number][] {
-  const out: [string, number][] = [];
-  for (const m of (value ?? "").matchAll(/([A-Za-z][A-Za-z' -]*?)\s+(-?\d+)(?=\s|,|$)/g)) {
-    out.push([m[1].trim(), Number(m[2])]);
-  }
-  return out;
-}
-
-/** Splits on ";" when the value uses them, otherwise on "," outside brackets. */
-function splitList(value: string): string[] {
-  const separator = value.includes(";") ? ";" : ",";
-  const parts: string[] = [];
-  let depth = 0;
-  let current = "";
-  for (const ch of value) {
-    if (ch === "(") depth++;
-    if (ch === ")") depth = Math.max(0, depth - 1);
-    if (ch === separator && depth === 0) {
-      parts.push(current);
-      current = "";
-    } else {
-      current += ch;
-    }
-  }
-  parts.push(current);
-  return parts.map((p) => p.trim()).filter((p) => p.length > 0);
-}
-
-export function toSheetView(hero: Hero): SheetView {
-  const attributes = namedNumbers(hero.fields["Attributes"]);
-  const combat = namedNumbers(hero.fields["Combat"]);
-  const careers = namedNumbers(hero.fields["Careers"]);
-  const lists: [string, string[]][] = LIST_FIELDS.filter((name) => hero.fields[name]).map((name) => [
-    name,
-    splitList(hero.fields[name]),
-  ]);
-  const other = Object.entries(hero.fields).filter(([name]) => !SHOWN_ELSEWHERE.has(name)) as [string, string][];
-  const unreadable = attributes.length === 0 && combat.length === 0 && careers.length === 0;
-  return {
-    title: hero.title,
-    player: hero.player,
-    attributes,
-    combat,
-    careers,
-    lifeblood: hero.lifeblood,
-    heroPoints: hero.heroPoints,
-    lists,
-    other,
-    rawFallback: unreadable ? hero.raw.replace(/^##[^\n]*\n?/, "").trim() : null,
-  };
-}
+// What the page makes of a character's sheet. The reading is the server's (server\sheet): the page only decides
+// how a number is written and whether it gets buttons.
 
 export function heroForLane(lane: Lane, party: Party | null): Hero | null {
   if (!party || !lane.heroName) return null;
   return party.heroes.find((h) => h.name === lane.heroName) ?? null;
+}
+
+/** A number of a "signed" group: +2, 0, -1. */
+export const signed = (n: number): string => (n > 0 ? `+${n}` : String(n));
+
+/** The character's block as it is written, without its heading: shown when the sheet could not be read as numbers. */
+export function writtenSheet(hero: Hero): string {
+  return hero.raw.replace(/^##[^\n]*\n?/, "").trim();
+}
+
+/** The live numbers on a player's closed box: the character's, or the game's as dashes while the player has none. */
+export function boxTrackers(hero: Hero | null, blanks: readonly Tracker[]): Tracker[] {
+  return (hero ? hero.trackers : blanks).filter((t) => t.onBox);
+}
+
+/** A tracker as a short text: "13/15", "3", "2/11" (boxes filled or ticked), "2/3" (slots filled), "2" (tags), "–". */
+export function trackerText(t: Tracker): string {
+  switch (t.kind) {
+    case "pool":
+      return `${t.current}/${t.max}`;
+    case "counter":
+      return String(t.value);
+    case "boxes":
+      return t.mode === "count" ? `${t.filled}/${t.size}` : `${t.ticked.filter(Boolean).length}/${t.ticked.length}`;
+    case "slots":
+      return `${t.slots.filter((s) => s.text).length}/${t.slots.length}`;
+    case "tags":
+      return String(t.tags.length);
+    case "none":
+      return "–";
+  }
+}
+
+export const GM_KEEPS_TITLE = "The GM keeps this one";
+export const BUSY_TITLE = "Wait until the GM has finished";
+
+/** Whether a live number gets buttons, and whether they can be pressed now. */
+export function trackerButtons(t: Tracker, busy: boolean): { show: boolean; disabled: boolean; title: string } {
+  if (t.kind === "none" || t.kind === "slots" || t.kind === "tags" || t.gmKept) return { show: false, disabled: true, title: GM_KEEPS_TITLE };
+  if (busy) return { show: true, disabled: true, title: BUSY_TITLE };
+  return { show: true, disabled: false, title: "" };
+}
+
+/** The penalties worth showing: those that are not 0. */
+export function shownPenalties(penalties: readonly SheetPenalty[] | undefined): SheetPenalty[] {
+  return (penalties ?? []).filter((p) => p.value !== 0);
+}
+
+/** A penalty as it is shown: "Hurt −2". */
+export const penaltyText = (p: SheetPenalty): string => `${p.name} ${p.value < 0 ? `−${-p.value}` : p.value}`;
+
+/**
+ * True when a closed box holds anything but one or two pools (a third number, a counter, boxes, a penalty): its
+ * row may then wrap, and its buttons stand beside the numbers instead of floating over the neighbours.
+ */
+export function isCrowded(trackers: readonly Tracker[], penalties: readonly SheetPenalty[] | undefined): boolean {
+  const plain = (t: Tracker) => t.kind === "pool" || (t.kind === "none" && t.of === "pool");
+  return trackers.length > 2 || !trackers.every(plain) || shownPenalties(penalties).length > 0;
 }

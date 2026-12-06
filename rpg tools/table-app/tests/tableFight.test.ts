@@ -12,7 +12,11 @@ const partyFile = () => path.join(root, SAGA, "party.md");
 const fightFile = () => path.join(root, SAGA, "fight.json");
 const readState = () => JSON.parse(fs.readFileSync(path.join(root, SAGA, "table-state.json"), "utf8"));
 const lastError = () => sent.map((m) => (m.type === "notice" && m.item.kind === "notice" && m.item.level === "error" ? m.item.text : null)).filter(Boolean).at(-1);
-const stat = (laneId: number, s: "lifeblood" | "heroPoints", delta: 1 | -1): ClientMsg => ({ type: "heroStat", laneId, stat: s, delta });
+const stat = (laneId: number, s: "lifeblood" | "heroPoints", delta: 1 | -1): ClientMsg => ({ type: "tracker", laneId, tracker: s, change: { step: delta } });
+/** A click as a broken or meddled-with page might send it: any tracker id, any change, or none at all. */
+const click = (laneId: number, tracker: unknown, change?: unknown): ClientMsg => ({ type: "tracker", laneId, tracker, ...(change === undefined ? {} : { change }) }) as unknown as ClientMsg;
+/** Lifeblood as the page is sent it for a hero of the fixture. */
+const lifeblood = (current: number, max: number) => ({ id: "lifeblood", name: "Lifeblood", short: "LB", onBox: true, kind: "pool", current, max });
 const goblins = { foes: [{ name: "Goblins", kind: "rabble" as const, count: 6 }, { name: "Chief", kind: "tough" as const, lifeblood: 10 }], order: ["Bear", "Chief", "Goblins"], turn: "Bear" };
 
 test("a +/- while the GM is answering is refused and party.md is not touched", async () => {
@@ -31,7 +35,7 @@ test("between turns a +/- changes only that number, every window sees it, and th
   await table.handle(stat(1, "lifeblood", -1));
   await table.handle(stat(2, "heroPoints", 1));
   expect(fs.readFileSync(partyFile(), "utf8")).toBe(fixture.replace("Lifeblood: 13/15", "Lifeblood: 11/15").replace("Lifeblood: 11/11   Hero Points: 2/5", "Lifeblood: 11/11   Hero Points: 3/5"));
-  expect(last("party")!.party.heroes[0].lifeblood).toEqual({ current: 11, max: 15 });
+  expect(last("party")!.party.heroes[0].trackers[0]).toEqual(lifeblood(11, 15));
   expect(readState().untold).toHaveLength(2);
   await table.handle({ type: "sendRound", entries: [{ laneId: 1, label: "Bear", text: "I bind my wounds." }] });
   expect(gms[0].sent.at(-1)).toBe(
@@ -51,6 +55,49 @@ test("a number the GM keeps in another form is refused with a plain reason", asy
   await table.handle(start());
   await table.handle(stat(1, "lifeblood", -1));
   expect(lastError()).toBe("The GM keeps this number: it could not be found in party.md.");
+});
+
+// A click that is not one the page may send: dropped without a word. Each has one fault in an otherwise good click
+// on lane 1, and a good click afterwards shows that the clicks do arrive.
+const malformed: [string, ClientMsg][] = [
+  ["a step of 2", click(1, "lifeblood", { step: 2 })],
+  ["a step with a box's on beside it", click(1, "lifeblood", { step: 1, on: true })],
+  ["a step of 2 on Hero Points", click(1, "heroPoints", { step: 2 })],
+  ["a step with a box's on beside it, on Hero Points", click(1, "heroPoints", { step: 1, on: true })],
+  ["an unknown tracker id", click(1, "sanity", { step: -1 })],
+  ["a missing change", click(1, "lifeblood")],
+];
+test.each(malformed)("a malformed click is refused silently: %s", async (_what, msg) => {
+  const table = makeTable();
+  await table.handle(start());
+  sent.length = 0;
+  await table.handle(msg);
+  // Nothing written, nothing shown in any window, nothing kept for the GM.
+  expect(fs.readFileSync(partyFile(), "utf8")).toBe(fixture);
+  expect(fs.existsSync(`${partyFile()}.tmp`)).toBe(false);
+  expect(sent).toEqual([]);
+  expect(readState().untold).toEqual([]);
+  await table.handle({ type: "sendRound", entries: [{ laneId: 1, label: "Bear", text: "Onward." }] });
+  expect(gms[0].sent.at(-1)).toBe("Bear: Onward.");
+  // A well-formed click right after it is taken.
+  await table.handle(stat(1, "lifeblood", -1));
+  expect(fs.readFileSync(partyFile(), "utf8")).toBe(fixture.replace("Lifeblood: 13/15", "Lifeblood: 12/15"));
+  expect(last("party")!.party.heroes[0].trackers[0]).toEqual(lifeblood(12, 15));
+  expect(readState().untold).toHaveLength(1);
+});
+
+test.each(["lifeblood", "heroPoints"] as const)("a box click on a pool is refused with the notice that the GM keeps the number: %s", async (pool) => {
+  const table = makeTable();
+  await table.handle(start());
+  sent.length = 0;
+  await table.handle(click(1, pool, { tick: 0, on: true }));
+  // A pool has no boxes: one notice, nothing written, nothing kept for the GM.
+  expect(sent).toHaveLength(1);
+  expect(lastError()).toBe("The GM keeps this number: it could not be found in party.md.");
+  expect(fs.readFileSync(partyFile(), "utf8")).toBe(fixture);
+  expect(readState().untold).toEqual([]);
+  await table.handle({ type: "sendRound", entries: [{ laneId: 1, label: "Bear", text: "Onward." }] });
+  expect(gms[0].sent.at(-1)).toBe("Bear: Onward.");
 });
 
 test("on Resume the untold changes come before the opening words", async () => {

@@ -1,5 +1,8 @@
 // Types shared by the server and the browser window.
 import type { SceneId } from "./ambience.ts";
+import type { RatingGroup, SheetPenalty, SheetValue, Tracker, TrackerChange } from "./sheet.ts";
+
+export type { RatingGroup, SheetPenalty, SheetValue, Tracker, TrackerChange };
 
 export interface Stat {
   current: number;
@@ -9,28 +12,26 @@ export interface Stat {
 export interface Hero {
   /** Short name, e.g. "Bear" (heading text before " of ", or the whole heading). */
   name: string;
-  /** Full heading without the player note, e.g. "Bear of Valgard". */
+  /** The heading up to the player note, e.g. "Bear of Valgard". */
   title: string;
   /** From "(player: X)" in the heading. */
   player: string | null;
-  /** "Attributes" -> "Strength 3 Agility 1 ..." */
-  fields: Record<string, string>;
-  lifeblood: Stat | null;
-  heroPoints: Stat | null;
-  /** From "Attributes: Strength 3 Agility 1 Mind 0 Appeal 0", in sheet order. Missing when the sheet has no such line (or only blanks). */
-  attributes?: SheetValue[];
-  /** From "Combat: Initiative 0 Melee 3 Ranged 0 Defence 1", in sheet order. */
-  combat?: SheetValue[];
-  /** From "Careers: Barbarian 2, Hunter 1, Mercenary 1", in sheet order. */
-  careers?: SheetValue[];
+  /** What the heading says after the player note: "troll street samurai". */
+  description?: string;
+  /** The live numbers the game's pack names, in its order: Lifeblood, Hero Points. One the sheet lacks is there as a dash. */
+  trackers: Tracker[];
+  /** The groups of named numbers the pack names that this sheet has: Attributes, Combat, Careers. */
+  ratings: RatingGroup[];
+  /** The lines the pack shows as lists: Boons, Weapons. */
+  lists: { name: string; items: string[] }[];
+  /** Every other "Key: value" line, in sheet order, as written. */
+  rest: { name: string; value: string }[];
+  /** Penalties worked out from filled boxes, as the pack says. */
+  penalties: SheetPenalty[];
+  /** True when the sheet is better shown as it is written (a character still being made, free prose). */
+  plain?: true;
   /** The block's original markdown. */
   raw: string;
-}
-
-/** One named number on a hero's sheet: "Strength" 3, "Melee" 3, "Hunter" 1. */
-export interface SheetValue {
-  name: string;
-  value: number;
 }
 
 /**
@@ -277,8 +278,8 @@ export type ClientMsg =
   | { type: "roll"; laneId: number; request: RollRequest }
   /** The ✕ on a roll still waiting in a player's box: takes it back. Only that lane's waiting rolls; the GM is never told. */
   | { type: "dropRoll"; laneId: number; rollId: string }
-  /** A +/- on a player's box: changes that hero's Lifeblood or Hero Points in party.md. */
-  | { type: "heroStat"; laneId: number; stat: "lifeblood" | "heroPoints"; delta: 1 | -1 }
+  /** A click on one of a character's live numbers: one step up or down, or one box ticked or cleared. It changes that number in party.md. `tracker` is the id the pack gives it: "lifeblood". */
+  | { type: "tracker"; laneId: number; tracker: string; change: TrackerChange }
   /** A click on the fight overview. */
   | { type: "fightClick"; click: FightClick };
 
@@ -423,6 +424,8 @@ export type ServerMsg =
       lanes: Lane[];
       chat: ChatItem[];
       party: Party;
+      /** The live numbers every character of this game has, as dashes: what a player's box shows before there is a character. */
+      blankTrackers: Tracker[];
       busy: boolean;
       speech: SpeechInfo;
       pictures: PicturesInfo | null;
