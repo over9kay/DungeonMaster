@@ -43,11 +43,11 @@
       }
     ],
     "after": [
-      { "id": "invoke", "name": "Invoke +2", "on": ["skill"], "does": "add", "amount": 2, "times": 6, "pays": { "tracker": "fate" }, "late": true },
+      { "id": "invoke", "name": "Invoke", "on": ["skill"], "does": "add", "amount": 2, "times": 6, "pays": { "tracker": "fate" }, "late": true },
       { "id": "reroll", "name": "Invoke to reroll", "on": ["skill"], "does": "reroll", "times": 6, "pays": { "tracker": "fate" }, "late": true },
-      { "id": "free", "name": "Free invoke +2", "on": ["skill"], "does": "add", "amount": 2, "times": 6, "pays": { "tag": "aspect" }, "late": true },
+      { "id": "free", "name": "Free invoke", "on": ["skill"], "does": "add", "amount": 2, "times": 6, "pays": { "tag": "aspect" }, "late": true },
       { "id": "freeReroll", "name": "Free invoke to reroll", "on": ["skill"], "does": "reroll", "times": 6, "pays": { "tag": "aspect" }, "late": true },
-      { "id": "boost", "name": "Boost +2", "on": ["skill"], "does": "add", "amount": 2, "times": 6, "pays": { "tag": "boost" }, "late": true },
+      { "id": "boost", "name": "Boost", "on": ["skill"], "does": "add", "amount": 2, "times": 6, "pays": { "tag": "boost" }, "late": true },
       { "id": "boostReroll", "name": "Boost to reroll", "on": ["skill"], "does": "reroll", "times": 6, "pays": { "tag": "boost" }, "late": true }
     ],
     "ladder": [
