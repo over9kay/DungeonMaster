@@ -1,9 +1,9 @@
 {
-  "format": 2,
+  "format": 3,
   "id": "tales",
   "name": "Tales of the Loop Road",
   "edition": "Test printing",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "words": {
     "campaign": "mystery",
     "character": "kid",
@@ -32,5 +32,30 @@
       { "id": "edges", "line": "Edges", "split": "list", "decimals": true }
     ],
     "lists": ["Gear", "Contacts"]
+  },
+  "dice": {
+    "rolls": [
+      {
+        "id": "trouble", "name": "Trouble Roll", "engine": "pool",
+        "dice": { "sides": 6, "hit": 5, "max": 30, "glitch": "ones" },
+        "limit": { "name": "Limit", "max": 12 },
+        "explode": { "name": "Lucky Sixes" },
+        "adds": [{ "from": ["traits", "skills"], "names": ["Trait", "Skill"] }]
+      },
+      {
+        "id": "nerve", "name": "Nerve Roll", "engine": "fate",
+        "dice": { "count": 4 },
+        "modifier": { "min": -4, "max": 8 }
+      },
+      { "id": "d6", "name": "Harm d6", "kind": "harm", "group": "Harm", "button": "d6", "engine": "sum", "dice": { "count": 1, "sides": 6 }, "modifier": { "min": -4, "max": 8 } },
+      { "id": "worst", "name": "Harm 2d6L", "kind": "harm", "group": "Harm", "button": "2d6L", "engine": "sum", "dice": { "count": 2, "sides": 6, "keep": "lowest" } }
+    ],
+    "ladder": [
+      { "value": -2, "name": "Hopeless" }, { "value": -1, "name": "Shaky" }, { "value": 0, "name": "So-so" },
+      { "value": 1, "name": "Fair" }, { "value": 2, "name": "Good" }, { "value": 3, "name": "Great" }, { "value": 4, "name": "Amazing" }
+    ],
+    "gm": {
+      "examples": "Examples: Trouble Roll of 7 dice -> {mode:'pool',count:7}; with a limit of 3 -> {mode:'pool',count:7,limit:3}; Nerve Roll at +2 -> {mode:'fate',modifier:2}; harm -> {count:1,sides:6}."
+    }
   }
 }

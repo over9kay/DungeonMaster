@@ -1,10 +1,11 @@
+import { LEMURIA_DICE } from "./lemuriaSheets.ts";
 import { expect, test } from "vitest";
 import type { ServerMsg } from "../shared/protocol.ts";
 import { applyServer, initialState } from "../web/store.ts";
 
 const lanes = [{ id: 1, label: "Bear", heroName: "Bear", playerName: null }];
 const party = { tableRules: "", heroes: [], companions: [] };
-const evening = { type: "evening", folder: "Saga", saga: "Saga", lanes, chat: [], party, blankTrackers: [], busy: false, speech: { status: "ready", reason: "" }, pictures: null, voices: null, model: null } as ServerMsg;
+const evening = { type: "evening", folder: "Saga", saga: "Saga", lanes, chat: [], party, blankTrackers: [], dice: LEMURIA_DICE, busy: false, speech: { status: "ready", reason: "" }, pictures: null, voices: null, model: null } as ServerMsg;
 const campaigns: ServerMsg = { type: "campaigns", campaigns: [], systems: [], settings: { sendImmediately: false }, speech: { status: "off", reason: "" }, pictures: null, voices: null, model: null };
 
 test("no background sound at first", () => {

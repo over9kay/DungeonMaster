@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { addGroups, diceSchema } from "./dice.ts";
 import { sheetSchema } from "./sheet.ts";
 
 // One game's pack: a folder in "rpg tools\GMSkill\systems" that holds everything about that game. system.json is its
@@ -11,14 +12,15 @@ import { sheetSchema } from "./sheet.ts";
 export const SYSTEM_ID = /^[a-z][a-z0-9-]{0,30}$/;
 
 /** The format of system.json this Table reads. */
-export const SYSTEM_FORMAT = 2;
+export const SYSTEM_FORMAT = 3;
 
 const word = z.string().regex(/^[\p{L}][\p{L} '-]{0,30}$/u, "must be a plain word");
 /** One line of plain text that can stand in the middle of a sentence of the Game Master's notes. */
 const line = z.string().trim().min(1).max(80).regex(/^[^\r\n\t`]+$/, "must be one line of plain text");
 const proseFile = z.string().regex(/^[a-z][a-z0-9-]{0,40}\.md$/, "must be the name of an .md file of the pack, in small letters");
 
-export const systemSchema = z.strictObject({
+export const systemSchema = z
+  .strictObject({
   format: z.literal(SYSTEM_FORMAT),
   /** The same as the pack's folder name. */
   id: z.string().regex(SYSTEM_ID),
@@ -46,7 +48,19 @@ export const systemSchema = z.strictObject({
   }),
   /** The game's character sheets: which lines of a sheet in party.md are live numbers, groups of named numbers and lists (sheet.ts). */
   sheet: sheetSchema,
-});
+  /** The game's dice: the rolls the players' dice buttons offer, and what the Game Master's dice tool is told (dice.ts). */
+  dice: diceSchema,
+})
+  .superRefine((system, ctx) => {
+    // A roll may only add numbers of a group the sheet has.
+    const groups = new Map(system.sheet.ratings.map((r) => [r.id, r]));
+    for (const g of addGroups(system.dice)) {
+      const group = groups.get(g);
+      if (!group) ctx.addIssue({ code: "custom", message: `a roll adds numbers from "${g}", but the sheet has no ratings with that id`, path: ["dice", "rolls"] });
+      // Dice only take whole numbers.
+      else if ((group as { decimals?: boolean }).decimals) ctx.addIssue({ code: "custom", message: `a roll adds numbers from "${g}", but those may have decimals and dice only take whole numbers`, path: ["dice", "rolls"] });
+    }
+  });
 
 export type System = z.infer<typeof systemSchema>;
 

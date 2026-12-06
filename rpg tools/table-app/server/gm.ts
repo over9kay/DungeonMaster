@@ -69,6 +69,8 @@ export interface GmOptions {
   drawPicture?: PictureHooks["drawPicture"];
   /** Shows the GM's rolls to the players. */
   onRoll?: PictureHooks["onRoll"];
+  /** The game's dice, for the GM's dice tool. */
+  dice?: PictureHooks["dice"];
   /** The fight on the players' screen (start_fight, update_fight, end_fight). */
   fight?: PictureHooks["fight"];
   /** Sets the background sound the players hear (set_sound). */
@@ -199,6 +201,7 @@ export class GmSession extends EventEmitter<GmEvents> {
             drawInventory: this.opts.drawInventory,
             drawPicture: this.opts.drawPicture,
             onRoll: this.opts.onRoll,
+            dice: this.opts.dice,
             fight: this.opts.fight,
             scene: this.opts.scene,
           }),

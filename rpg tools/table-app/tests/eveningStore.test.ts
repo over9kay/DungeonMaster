@@ -210,7 +210,7 @@ test("badly formed rolls and changes in the saved file are left out", () => {
   store.begin(lanes, null);
   const file = path.join(dir, "table-state.json");
   const raw = JSON.parse(fs.readFileSync(file, "utf8"));
-  raw.pendingRolls = [bearRoll, { ...bearRoll, laneId: 0 }, { ...bearRoll, dice: [7] }, { ...bearRoll, text: "x".repeat(201) }, { ...bearRoll, total: 1.5 }, { ...bearRoll, kind: "gm" }, null, "roll"];
+  raw.pendingRolls = [bearRoll, { ...bearRoll, laneId: 0 }, { ...bearRoll, dice: [101] }, { ...bearRoll, dice: [-2] }, { ...bearRoll, text: "x".repeat(701) }, { ...bearRoll, roll: "Task Roll" }, { ...bearRoll, kind: 7 }, { ...bearRoll, total: 1.5 }, { ...bearRoll, kind: "gm" }, null, "roll"];
   raw.untold = [change, { ...change, from: 3 }, { ...change, kind: "other" }, null];
   fs.writeFileSync(file, JSON.stringify(raw));
   const saved = new EveningStore(dir, later).load()!;

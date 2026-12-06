@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import type { ChatItem, Lane, TableRoll } from "../shared/protocol.ts";
 import { isSceneId, type SceneId } from "../shared/ambience.ts";
+import { MAX_DICE } from "../shared/dice.ts";
 import { rollsText } from "./round.ts";
 import { mergeUntold, type Untold } from "./untold.ts";
 
@@ -54,18 +55,31 @@ const pathStr = (s: unknown): s is string => typeof s === "string" && s.length >
 const MAX_PENDING = 36;
 const MAX_UNTOLD = 50;
 const shortStr = (s: unknown): s is string => typeof s === "string" && s.length <= 200;
-const wholes = (a: unknown, lo: number, hi: number) => Array.isArray(a) && a.length <= 10 && a.every((n) => Number.isInteger(n) && n >= lo && n <= hi);
+/** The id of a pack's roll, or its kind ("task", "damage", "d6H"). */
+const ROLL_NAME = /^[a-z][A-Za-z0-9]{0,23}$/;
+/** A roll's text: long enough for the largest pool (MAX_DICE dice written out). */
+const ROLL_TEXT = 700;
+const wholes = (a: unknown, lo: number, hi: number) => Array.isArray(a) && a.length <= MAX_DICE && a.every((n) => Number.isInteger(n) && n >= lo && n <= hi);
 
 /** A saved roll from a file anyone could have edited; null when it is not well formed. */
 function cleanRoll(r: any): TableRoll | null {
   if (!r || typeof r !== "object") return null;
   if (typeof r.id !== "string" || r.id.length > 80 || !Number.isInteger(r.laneId) || r.laneId < 1 || r.laneId > 6) return null;
-  if (r.kind !== "task" && r.kind !== "damage") return null;
-  if (!wholes(r.dice, 1, 6) || !wholes(r.kept, 1, 6) || !Number.isInteger(r.total) || !Number.isInteger(r.modifier)) return null;
-  if (!shortStr(r.text) || !shortStr(r.label) || !shortStr(r.who) || !shortStr(r.at)) return null;
+  // A player's roll: the kind and the id of a roll of the game's pack, never the GM's.
+  const isName = (s: unknown) => typeof s === "string" && ROLL_NAME.test(s);
+  if (!isName(r.kind) || r.kind === "gm" || (r.roll !== undefined && !isName(r.roll))) return null;
+  // The dice of any engine: a sum's faces, fate dice (-1, 0, 1), a pool with the dice rolled again.
+  if (!wholes(r.dice, -1, 100) || !wholes(r.kept, -1, 100) || !Number.isInteger(r.total) || !Number.isInteger(r.modifier)) return null;
+  if (typeof r.text !== "string" || r.text.length > ROLL_TEXT || !shortStr(r.label) || !shortStr(r.who) || !shortStr(r.at)) return null;
+  if (r.engine !== undefined && r.engine !== "fate" && r.engine !== "pool") return null;
   return {
-    id: r.id, laneId: r.laneId, who: r.who, kind: r.kind, label: r.label, dice: r.dice, kept: r.kept, modifier: r.modifier, total: r.total,
-    ...(r.natural === 12 || r.natural === 2 ? { natural: r.natural } : {}),
+    id: r.id, laneId: r.laneId, who: r.who, kind: r.kind, ...(r.roll !== undefined ? { roll: r.roll } : {}),
+    label: r.label, dice: r.dice, kept: r.kept, modifier: r.modifier, total: r.total,
+    ...(Number.isInteger(r.natural) && r.natural >= 1 && r.natural <= 1000 ? { natural: r.natural } : {}),
+    ...(r.engine !== undefined ? { engine: r.engine } : {}),
+    ...(Number.isInteger(r.limit) && r.limit >= 0 && r.limit <= 999 ? { limit: r.limit } : {}),
+    ...(r.glitch === "glitch" || r.glitch === "critical" ? { glitch: r.glitch } : {}),
+    ...(typeof r.ladder === "string" && r.ladder.length <= 40 ? { ladder: r.ladder } : {}),
     text: r.text, at: r.at,
   };
 }

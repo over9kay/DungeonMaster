@@ -1,9 +1,9 @@
 {
-  "format": 2,
+  "format": 3,
   "id": "bol",
   "name": "Barbarians of Lemuria",
   "edition": "Mythic+ Edition",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "words": {
     "campaign": "saga",
     "character": "hero",
@@ -25,5 +25,27 @@
     ],
     "lists": ["Boons", "Flaws", "Weapons", "Languages"],
     "statusWords": ["lifeblood", "hero point", "hero points", "LB", "HP"]
+  },
+  "dice": {
+    "rolls": [
+      { "id": "task", "name": "Task Roll", "modifier": {"min": -10, "max": 15}, "engine": "sum", "dice": {"count": 2, "sides": 6}, "extra": {"max": 3, "bonus": "bonus", "penalty": "penalty"},
+        "marks": [
+          {"when": "highest", "text": "Natural 12 – always succeeds", "tone": "good"},
+          {"when": "lowest", "text": "Natural 2 – always fails", "tone": "bad"}
+        ],
+        "adds": [
+          {"from": ["attributes", "combat"], "names": ["Fight"], "pairs": [{"first": "Mind", "second": "Initiative"}, {"first": "Agility", "second": "Melee"}, {"first": "Strength", "second": "Melee", "note": "brawling, grappling or an all-power blow"}, {"first": "Agility", "second": "Ranged"}]},
+          {"from": ["attributes", "careers"], "names": ["Attribute", "Career"]}
+        ]
+      },
+      { "id": "d3", "name": "Damage d3", "kind": "damage", "group": "Damage", "button": "d3", "modifier": {"min": -10, "max": 15}, "engine": "sum", "dice": {"count": 1, "sides": 6, "halved": true} },
+      { "id": "d6", "name": "Damage d6", "kind": "damage", "group": "Damage", "button": "d6", "modifier": {"min": -10, "max": 15}, "engine": "sum", "dice": {"count": 1, "sides": 6} },
+      { "id": "d6H", "name": "Damage d6H", "kind": "damage", "group": "Damage", "button": "d6H", "modifier": {"min": -10, "max": 15}, "engine": "sum", "dice": {"count": 2, "sides": 6, "keep": "highest"} },
+      { "id": "d6L", "name": "Damage d6L", "kind": "damage", "group": "Damage", "button": "d6L", "modifier": {"min": -10, "max": 15}, "engine": "sum", "dice": {"count": 2, "sides": 6, "keep": "lowest"} }
+    ],
+    "gm": {
+      "examples": "Examples: Task Roll 2d6 -> {count:2,sides:6,task:true}; bonus die -> {count:3,sides:6,keep:'highest',keepCount:2,task:true}; penalty die -> {count:3,sides:6,keep:'lowest',keepCount:2,task:true}; d6H -> {count:2,sides:6,keep:'highest'}; d6L -> {count:2,sides:6,keep:'lowest'}.",
+      "task": "true when this is a Task Roll"
+    }
   }
 }

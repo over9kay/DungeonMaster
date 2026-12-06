@@ -2,6 +2,7 @@ import { createSdkMcpServer, tool } from "@anthropic-ai/claude-agent-sdk";
 import { z } from "zod";
 import { composeScene } from "../pictures/prompt.ts";
 import { DOOR_KINDS, FEATURE_KINDS, FIGURES, SIDES, TERRAINS, TOKEN_KINDS } from "../../shared/map.ts";
+import type { DiceDef } from "../../shared/dice.ts";
 import { makeRollDiceTool, type GmRollArgs, type RollResult } from "./dice.ts";
 import type { GmFightCall } from "../fightBoard.ts";
 import { SCENE_IDS, sceneLabel, type SceneId } from "../../shared/ambience.ts";
@@ -37,6 +38,8 @@ export interface PictureHooks {
   drawPicture?: (drawing: unknown) => Promise<PictureOutcome>;
   /** Hears of every roll the GM makes, to show it to the players. */
   onRoll?: (result: RollResult, args: GmRollArgs) => void;
+  /** What the game's pack says about its dice: the dice tool is made from it. */
+  dice?: DiceDef;
   /** Changes the fight on the players' screen; the text answers the GM (the whole fight, or why not). */
   fight?: (call: GmFightCall) => Promise<{ ok: boolean; text: string }>;
   /** Sets the background sound the players hear; null for silence. */
@@ -68,7 +71,7 @@ const answer = (out: PictureOutcome, done: string) => ({
 
 /** The GM's own tools at the Table: dice and the background sound always, pictures when the table offers them. */
 export function makeTableToolServer(hooks: PictureHooks) {
-  const tools: any[] = [makeRollDiceTool(hooks.onRoll), makeSetSoundTool(hooks.scene)];
+  const tools: any[] = [makeRollDiceTool(hooks.onRoll, hooks.dice), makeSetSoundTool(hooks.scene)];
 
   if (hooks.fight) {
     const fight = hooks.fight;

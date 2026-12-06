@@ -1,3 +1,4 @@
+import { LEMURIA_DICE } from "./lemuriaSheets.ts";
 import { expect, test } from "vitest";
 import { GROUP_LANE, type ServerMsg, type Tracker } from "../shared/protocol.ts";
 import {
@@ -23,7 +24,7 @@ const lanes = [
   { id: 3, label: "Anna", heroName: null, playerName: "Anna" },
 ];
 const party = { tableRules: "", heroes: [], companions: [] };
-const evening: ServerMsg = { type: "evening", folder: "Saga", saga: "Saga", lanes, chat: [], party, blankTrackers: [], busy: false, speech: { status: "ready", reason: "" }, pictures: { source: "auto", cloudflare: true, local: true }, voices: null, model: null };
+const evening: ServerMsg = { type: "evening", folder: "Saga", saga: "Saga", lanes, chat: [], party, blankTrackers: [], dice: LEMURIA_DICE, busy: false, speech: { status: "ready", reason: "" }, pictures: { source: "auto", cloudflare: true, local: true }, voices: null, model: null };
 const tableState: UiState = applyServer(initialState, evening);
 
 test("starts on the connecting screen", () => {

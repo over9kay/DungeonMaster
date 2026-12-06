@@ -10,7 +10,7 @@ import { dice, gms, last, makeTable, resetTable, root, SAGA, sent, start } from 
 
 beforeEach(resetTable);
 
-const task = (laneId: number, extra = 0, modifier = 0): ClientMsg => ({ type: "roll", laneId, request: { kind: "task", extra, modifier } });
+const task = (laneId: number, extra = 0, modifier = 0): ClientMsg => ({ type: "roll", laneId, request: { roll: "task", extra, modifier } });
 const readState = () => JSON.parse(fs.readFileSync(path.join(root, SAGA, "table-state.json"), "utf8"));
 const lastError = () => sent.map((m) => (m.type === "notice" && m.item.kind === "notice" && m.item.level === "error" ? m.item.text : null)).filter(Boolean).at(-1);
 
@@ -42,7 +42,7 @@ test("a 7th roll in one box, a roll for Everyone or an unknown box, and a bad re
   expect(lastError()).toBe("That roll could not be made.");
   await table.handle(task(9));
   expect(lastError()).toBe("That roll could not be made.");
-  await table.handle({ type: "roll", laneId: 2, request: { kind: "task", extra: 7, modifier: 0 } });
+  await table.handle({ type: "roll", laneId: 2, request: { roll: "task", extra: 7, modifier: 0 } });
   expect(lastError()).toBe("That roll could not be made.");
   expect(readState().pendingRolls).toHaveLength(7);
 });
@@ -60,7 +60,7 @@ test("a round of rolls only reaches the GM with the Table dice, and the boxes em
   expect(players.entries[0].rolls[0]).toMatchObject({ total: 13, natural: 12 });
   // The words and the dice go together.
   dice.push(4);
-  await table.handle({ type: "roll", laneId: 2, request: { kind: "damage", die: "d6", modifier: 1 } });
+  await table.handle({ type: "roll", laneId: 2, request: { roll: "d6", modifier: 1 } });
   await table.handle({ type: "sendRound", entries: [{ laneId: 2, label: "Wolf", text: "I stab him." }, { laneId: 2, label: "Wolf", text: "Again." }] });
   expect(gms[0].sent.at(-1)).toBe("Wolf: I stab him. [Table dice: Damage d6: 1d6 (4) = 4 +1 = 5]\nWolf: Again.");
 });
@@ -191,9 +191,38 @@ test("a roll from the hero's sheet is labelled from party.md, and the evening sh
   const bear = last("evening")!.party.heroes.find((h) => h.name === "Bear")!;
   expect(ratingValues(bear.ratings, "combat")).toContainEqual({ name: "Melee", value: 3 });
   dice.push(3, 4);
-  await table.handle({ type: "roll", laneId: 1, request: { kind: "task", extra: 0, modifier: 6, sheet: { attribute: "Strength", with: "Melee" } } });
+  await table.handle({ type: "roll", laneId: 1, request: { roll: "task", extra: 0, modifier: 6, use: ["Strength", "Melee"] } });
   expect(last("pendingRolls")!.rolls[0]).toMatchObject({ label: "Task Roll: Strength + Melee, +6", total: 13 });
   // Wolf has no Mercenary career: Bear's career does not count for Wolf.
-  await table.handle({ type: "roll", laneId: 2, request: { kind: "task", extra: 0, modifier: 1, sheet: { attribute: "Mind", with: "Mercenary" } } });
+  await table.handle({ type: "roll", laneId: 2, request: { roll: "task", extra: 0, modifier: 1, use: ["Mind", "Mercenary"] } });
   expect(last("pendingRolls")!.rolls[1].label).toBe("Task Roll");
+});
+
+test("an evening saved before the dice came from the pack is resumed: its waiting rolls come back, and new ones are made beside them", async () => {
+  const table = makeTable();
+  await table.handle(start());
+  dice.push(3, 4);
+  await table.handle(task(2, 0, 1));
+  // As that Table saved a roll: without the name of the pack's roll it was made with.
+  const file = path.join(root, SAGA, "table-state.json");
+  const state = readState();
+  const old = state.pendingRolls.map(({ roll: _roll, ...rest }: any) => rest);
+  expect(old[0]).not.toHaveProperty("roll");
+  fs.writeFileSync(file, JSON.stringify({ ...state, pendingRolls: old }));
+  const again = makeTable();
+  sent.length = 0;
+  await again.handle(start({ resume: true }));
+  const evening = last("evening")!;
+  expect(evening.pendingRolls).toEqual(old);
+  expect(evening.dice.rolls.map((r) => r.id)).toEqual(["task", "d3", "d6", "d6H", "d6L"]);
+  dice.push(6, 6, 2, 5);
+  await again.handle(task(2));
+  await again.handle({ type: "roll", laneId: 2, request: { roll: "d6H", modifier: 0 } });
+  expect(last("pendingRolls")!.rolls.map((r) => [r.roll, r.text])).toEqual([
+    [undefined, "2d6 (3,4) = 7 +1 = 8"],
+    ["task", "2d6 (6,6) = 12"],
+    ["d6H", "2d6 (2,5) keep highest 1 = 5"],
+  ]);
+  await again.handle({ type: "sendRound", entries: [{ laneId: 2, label: "Wolf", text: "On." }] });
+  expect(gms.at(-1)!.sent.at(-1)).toContain("Wolf: On. [Table dice: Task Roll: 2d6 (3,4) = 7 +1 = 8; Task Roll: 2d6 (6,6) = 12, natural 12; Damage d6H: 2d6 (2,5) keep highest 1 = 5]");
 });

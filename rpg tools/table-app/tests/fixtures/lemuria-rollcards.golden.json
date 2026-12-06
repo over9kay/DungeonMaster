@@ -1,0 +1,50 @@
+{
+ "a plain Task Roll": {
+  "big": "<div class=\"roll-card \" role=\"group\" aria-label=\"Bear, Task Roll: 2d6 (3,5) = 8\"><div class=\"roll-label\">Task Roll</div><div class=\"roll-main\"><span class=\"roll-total\">8</span><span class=\"roll-dice\" aria-hidden=\"true\"><span class=\"roll-die \">3</span><span class=\"roll-die \">5</span></span></div></div>",
+  "chip": "<span class=\"roll-chip \" title=\"Task Roll: 2d6 (3,5) = 8\"><span class=\"roll-chip-label\">Task Roll</span><b class=\"roll-chip-total\">8</b><span class=\"roll-dice\" aria-hidden=\"true\"><span class=\"roll-die \">3</span><span class=\"roll-die \">5</span></span></span>"
+ },
+ "a Task Roll whose name the box leaves out": {
+  "big": "<div class=\"roll-card \" role=\"group\" aria-label=\"Bear: 2d6 (3,5) = 8\"><div class=\"roll-main\"><span class=\"roll-total\">8</span><span class=\"roll-dice\" aria-hidden=\"true\"><span class=\"roll-die \">3</span><span class=\"roll-die \">5</span></span></div></div>",
+  "chip": "<span class=\"roll-chip \" title=\"2d6 (3,5) = 8\"><b class=\"roll-chip-total\">8</b><span class=\"roll-dice\" aria-hidden=\"true\"><span class=\"roll-die \">3</span><span class=\"roll-die \">5</span></span></span>"
+ },
+ "a natural 12 from the sheet with a bonus die": {
+  "big": "<div class=\"roll-card is-mighty\" role=\"group\" aria-label=\"Bear, Task Roll, 1 bonus die: Strength + Melee, +6: 3d6 (6,2,6) keep highest 2 = 12 +6 = 18\"><div class=\"roll-label\">Task Roll, 1 bonus die: Strength + Melee, +6</div><div class=\"roll-natural is-mighty\">Natural 12 – always succeeds</div><div class=\"roll-main\"><span class=\"roll-total\">18</span><span class=\"roll-dice\" aria-hidden=\"true\"><span class=\"roll-die \">6</span><span class=\"roll-die is-dropped\">2</span><span class=\"roll-die \">6</span><span class=\"roll-mod\">+6</span></span></div></div>",
+  "chip": "<span class=\"roll-chip is-mighty\" title=\"Task Roll, 1 bonus die: Strength + Melee, +6: 3d6 (6,2,6) keep highest 2 = 12 +6 = 18\"><span class=\"roll-chip-label\">Task Roll, 1 bonus die: Strength + Melee, +6</span><b class=\"roll-chip-total\">18</b><span class=\"roll-dice\" aria-hidden=\"true\"><span class=\"roll-die \">6</span><span class=\"roll-die is-dropped\">2</span><span class=\"roll-die \">6</span><span class=\"roll-mod\">+6</span></span><span class=\"roll-chip-natural\">12!</span></span>"
+ },
+ "a natural 2 with penalty dice": {
+  "big": "<div class=\"roll-card is-calamity\" role=\"group\" aria-label=\"Bear, Task Roll, 2 penalty dice: 4d6 (1,4,1,5) keep lowest 2 = 2 -1 = 1\"><div class=\"roll-label\">Task Roll, 2 penalty dice</div><div class=\"roll-natural is-calamity\">Natural 2 – always fails</div><div class=\"roll-main\"><span class=\"roll-total\">1</span><span class=\"roll-dice\" aria-hidden=\"true\"><span class=\"roll-die \">1</span><span class=\"roll-die is-dropped\">4</span><span class=\"roll-die \">1</span><span class=\"roll-die is-dropped\">5</span><span class=\"roll-mod\">−1</span></span></div></div>",
+  "chip": "<span class=\"roll-chip is-calamity\" title=\"Task Roll, 2 penalty dice: 4d6 (1,4,1,5) keep lowest 2 = 2 -1 = 1\"><span class=\"roll-chip-label\">Task Roll, 2 penalty dice</span><b class=\"roll-chip-total\">1</b><span class=\"roll-dice\" aria-hidden=\"true\"><span class=\"roll-die \">1</span><span class=\"roll-die is-dropped\">4</span><span class=\"roll-die \">1</span><span class=\"roll-die is-dropped\">5</span><span class=\"roll-mod\">−1</span></span><span class=\"roll-chip-natural\">2!</span></span>"
+ },
+ "two dice alike, one dropped": {
+  "big": "<div class=\"roll-card \" role=\"group\" aria-label=\"Bear, Task Roll, 1 bonus die: 3d6 (5,5,2) keep highest 2 = 10\"><div class=\"roll-label\">Task Roll, 1 bonus die</div><div class=\"roll-main\"><span class=\"roll-total\">10</span><span class=\"roll-dice\" aria-hidden=\"true\"><span class=\"roll-die \">5</span><span class=\"roll-die \">5</span><span class=\"roll-die is-dropped\">2</span></span></div></div>",
+  "chip": "<span class=\"roll-chip \" title=\"Task Roll, 1 bonus die: 3d6 (5,5,2) keep highest 2 = 10\"><span class=\"roll-chip-label\">Task Roll, 1 bonus die</span><b class=\"roll-chip-total\">10</b><span class=\"roll-dice\" aria-hidden=\"true\"><span class=\"roll-die \">5</span><span class=\"roll-die \">5</span><span class=\"roll-die is-dropped\">2</span></span></span>"
+ },
+ "damage d3": {
+  "big": "<div class=\"roll-card \" role=\"group\" aria-label=\"Bear, Damage d3: d3 (6→3) = 3\"><div class=\"roll-label\">Damage d3</div><div class=\"roll-main\"><span class=\"roll-total\">3</span><span class=\"roll-dice\" aria-hidden=\"true\"><span class=\"roll-die \">6</span></span></div></div>",
+  "chip": "<span class=\"roll-chip \" title=\"Damage d3: d3 (6→3) = 3\"><span class=\"roll-chip-label\">Damage d3</span><b class=\"roll-chip-total\">3</b><span class=\"roll-dice\" aria-hidden=\"true\"><span class=\"roll-die \">6</span></span></span>"
+ },
+ "damage d6": {
+  "big": "<div class=\"roll-card \" role=\"group\" aria-label=\"Bear, Damage d6: 1d6 (4) = 4 +2 = 6\"><div class=\"roll-label\">Damage d6</div><div class=\"roll-main\"><span class=\"roll-total\">6</span><span class=\"roll-dice\" aria-hidden=\"true\"><span class=\"roll-die \">4</span><span class=\"roll-mod\">+2</span></span></div></div>",
+  "chip": "<span class=\"roll-chip \" title=\"Damage d6: 1d6 (4) = 4 +2 = 6\"><span class=\"roll-chip-label\">Damage d6</span><b class=\"roll-chip-total\">6</b><span class=\"roll-dice\" aria-hidden=\"true\"><span class=\"roll-die \">4</span><span class=\"roll-mod\">+2</span></span></span>"
+ },
+ "damage d6H": {
+  "big": "<div class=\"roll-card \" role=\"group\" aria-label=\"Bear, Damage d6H: 2d6 (5,1) keep highest 1 = 5 +3 = 8\"><div class=\"roll-label\">Damage d6H</div><div class=\"roll-main\"><span class=\"roll-total\">8</span><span class=\"roll-dice\" aria-hidden=\"true\"><span class=\"roll-die \">5</span><span class=\"roll-die is-dropped\">1</span><span class=\"roll-mod\">+3</span></span></div></div>",
+  "chip": "<span class=\"roll-chip \" title=\"Damage d6H: 2d6 (5,1) keep highest 1 = 5 +3 = 8\"><span class=\"roll-chip-label\">Damage d6H</span><b class=\"roll-chip-total\">8</b><span class=\"roll-dice\" aria-hidden=\"true\"><span class=\"roll-die \">5</span><span class=\"roll-die is-dropped\">1</span><span class=\"roll-mod\">+3</span></span></span>"
+ },
+ "damage d6L": {
+  "big": "<div class=\"roll-card \" role=\"group\" aria-label=\"Bear, Damage d6L: 2d6 (5,1) keep lowest 1 = 1 -1 = 0\"><div class=\"roll-label\">Damage d6L</div><div class=\"roll-main\"><span class=\"roll-total\">0</span><span class=\"roll-dice\" aria-hidden=\"true\"><span class=\"roll-die is-dropped\">5</span><span class=\"roll-die \">1</span><span class=\"roll-mod\">−1</span></span></div></div>",
+  "chip": "<span class=\"roll-chip \" title=\"Damage d6L: 2d6 (5,1) keep lowest 1 = 1 -1 = 0\"><span class=\"roll-chip-label\">Damage d6L</span><b class=\"roll-chip-total\">0</b><span class=\"roll-dice\" aria-hidden=\"true\"><span class=\"roll-die is-dropped\">5</span><span class=\"roll-die \">1</span><span class=\"roll-mod\">−1</span></span></span>"
+ },
+ "the GM's roll": {
+  "big": "<div class=\"roll-card is-mighty\" role=\"group\" aria-label=\"GM, Chief attacks Bear: 2d6 (6,6) = 12 +2 = 14\"><div class=\"roll-label\">Chief attacks Bear</div><div class=\"roll-natural is-mighty\">Natural 12 – always succeeds</div><div class=\"roll-main\"><span class=\"roll-total\">14</span><span class=\"roll-dice\" aria-hidden=\"true\"><span class=\"roll-die \">6</span><span class=\"roll-die \">6</span><span class=\"roll-mod\">+2</span></span></div></div>",
+  "chip": "<span class=\"roll-chip is-mighty\" title=\"Chief attacks Bear: 2d6 (6,6) = 12 +2 = 14\"><span class=\"roll-chip-label\">Chief attacks Bear</span><b class=\"roll-chip-total\">14</b><span class=\"roll-dice\" aria-hidden=\"true\"><span class=\"roll-die \">6</span><span class=\"roll-die \">6</span><span class=\"roll-mod\">+2</span></span><span class=\"roll-chip-natural\">12!</span></span>"
+ },
+ "the GM's roll on another die, unnamed": {
+  "big": "<div class=\"roll-card \" role=\"group\" aria-label=\"GM: 1d20 (17) = 17\"><div class=\"roll-main\"><span class=\"roll-total\">17</span><span class=\"roll-dice\" aria-hidden=\"true\"><span class=\"roll-die \">17</span></span></div></div>",
+  "chip": "<span class=\"roll-chip \" title=\"1d20 (17) = 17\"><b class=\"roll-chip-total\">17</b><span class=\"roll-dice\" aria-hidden=\"true\"><span class=\"roll-die \">17</span></span></span>"
+ },
+ "the GM's secret roll": {
+  "big": "<p class=\"roll-secret\">The GM rolled in secret</p>",
+  "chip": "<span class=\"roll-chip roll-secret\">The GM rolled in secret</span>"
+ }
+}

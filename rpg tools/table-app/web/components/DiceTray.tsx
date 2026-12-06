@@ -1,22 +1,34 @@
 import { useEffect, useRef, useState } from "preact/hooks";
-import type { ClientMsg, DamageDie, Hero, Lane, RollRequest } from "../../shared/protocol.ts";
+import { mainRoll, type AddDef, type DiceDef, type RollDef } from "../../shared/dice.ts";
+import type { ClientMsg, Hero, Lane, RollRequest } from "../../shared/protocol.ts";
 import { ratingValues } from "../../shared/sheet.ts";
 import {
-  DAMAGE_DICE,
-  DEFAULT_DICE,
-  careerChoice,
   choiceName,
   chooseSheetValue,
-  combatChoices,
-  damageRequest,
+  crossChoice,
+  defaultDice,
   extraLabel,
+  extraMax,
+  isSet,
+  mainRequest,
+  numberRange,
+  numberText,
+  pairChoices,
   rollSummary,
   rollsFor,
   roundTookRolls,
+  samePick,
+  setText,
+  sideModifier,
+  sideRequest,
+  sideRolls,
   signed,
+  singleChoices,
   stepExtra,
+  stepLimit,
   stepModifier,
-  taskRequest,
+  trayTitle,
+  withArticle,
   type DiceSettings,
   type SheetChoice,
 } from "../dice.ts";
@@ -34,16 +46,208 @@ function blurred(run: () => void) {
   };
 }
 
+/** A pool shows the sheet's numbers as they are (5 dice); a sum or fate dice with their sign (+5). */
+const shown = (def: RollDef, n: number) => (def.engine === "pool" ? String(n) : signed(n));
+
+/** The Roll button and the arrow that opens the tray, in the lane's header. */
+export function DiceButtons({ dice, lane, settings, open, onRoll, onToggle }: { dice: DiceDef; lane: Lane; settings: DiceSettings; open: boolean; onRoll: () => void; onToggle: () => void }) {
+  const main = mainRoll(dice);
+  const changed = isSet(settings, main);
+  const summary = rollSummary(settings, main);
+  return (
+    <span class="dice-buttons">
+      <button type="button" class={`btn btn-small dice-roll ${changed ? "is-set" : ""}`} title={`${main.name}: ${summary}`} aria-label={`${main.name} for ${lane.label}: ${summary}`} onClick={blurred(onRoll)}>
+        <span aria-hidden="true">🎲</span> Roll
+        {changed && <span class="dice-roll-set">{setText(settings, main)}</span>}
+      </button>
+      <button type="button" class={`btn btn-small dice-more ${open ? "is-on" : ""}`} aria-expanded={open} title={open ? "Close the dice" : trayTitle(dice)} aria-label={`More dice for ${lane.label}`} onClick={blurred(onToggle)}>
+        ▾
+      </button>
+    </span>
+  );
+}
+
+/** The rows of one way to add sheet values: named pairs in one row, any-with-any in two, single values in one. */
+function AddRows({ add, index, def, hero, settings, firsts, pick, setFirst }: { add: AddDef; index: number; def: RollDef; hero: Hero | null; settings: DiceSettings; firsts: Record<number, string>; pick: (c: SheetChoice) => void; setFirst: (index: number, name: string | null) => void }) {
+  const isUsed = (c: SheetChoice) => samePick(settings.use, c);
+  if (add.from.length === 2 && !add.pairs) {
+    const firstValues = ratingValues(hero?.ratings, add.from[0]) ?? [];
+    const secondValues = ratingValues(hero?.ratings, add.from[1]) ?? [];
+    if (firstValues.length === 0 || secondValues.length === 0) return null;
+    const first = firsts[index] ?? null;
+    return (
+      <>
+        <div class="dice-row">
+          <span class="dice-row-name">{add.names[0]}</span>
+          {firstValues.map((a) => (
+            <button type="button" class={`dice-pick ${first === a.name ? "is-on" : ""}`} key={a.name} aria-pressed={first === a.name} title={`${a.name} ${shown(def, a.value)}: then choose ${withArticle(add.names[1])}`} onClick={blurred(() => setFirst(index, first === a.name ? null : a.name))}>
+              {a.name} <b>{shown(def, a.value)}</b>
+            </button>
+          ))}
+        </div>
+        <div class="dice-row">
+          <span class="dice-row-name">{add.names[1]}</span>
+          {secondValues.map((c) => {
+            const choice = first ? crossChoice(hero, add, first, c.name) : null;
+            return (
+              <button
+                type="button"
+                class={`dice-pick ${choice && isUsed(choice) ? "is-on" : ""}`}
+                key={c.name}
+                disabled={!choice}
+                aria-pressed={choice ? isUsed(choice) : false}
+                title={choice ? `${choiceName(choice)} = ${shown(def, choice.value)}` : `${c.name} ${shown(def, c.value)}: choose ${withArticle(add.names[0])} first`}
+                onClick={blurred(() => choice && pick(choice))}
+              >
+                {c.name} <b>{choice ? shown(def, choice.value) : shown(def, c.value)}</b>
+              </button>
+            );
+          })}
+        </div>
+      </>
+    );
+  }
+  const choices = add.pairs ? pairChoices(hero, add) : singleChoices(hero, add);
+  if (choices.length === 0) return null;
+  return (
+    <div class="dice-row">
+      <span class="dice-row-name">{add.names[0]}</span>
+      {choices.map((c) => (
+        <button type="button" class={`dice-pick ${isUsed(c) ? "is-on" : ""}`} key={choiceName(c)} aria-pressed={isUsed(c)} title={`${choiceName(c)} = ${shown(def, c.value)}${c.note ? ` (${c.note})` : ""}`} onClick={blurred(() => pick(c))}>
+          {choiceName(c)} <b>{shown(def, c.value)}</b>
+        </button>
+      ))}
+    </div>
+  );
+}
+
 /**
- * A player's dice, in the lane's header: Roll makes a Task Roll at once with the lane's settings, and the
- * arrow opens a tray (inside the box) for bonus and penalty dice, a modifier and damage dice.
+ * The open tray, drawn from the game's pack: extra dice, the sheet values that may be added, the number, a pool's
+ * limit, and the buttons that roll. It keeps nothing itself: `settings` and `firsts` (the first value picked of an
+ * any-with-any pair, "Mind" before "Hunter") are the lane's.
+ */
+export function DiceTrayBody({
+  dice,
+  lane,
+  hero,
+  settings,
+  firsts,
+  change,
+  setFirst,
+  roll,
+}: {
+  dice: DiceDef;
+  lane: Lane;
+  hero: Hero | null;
+  settings: DiceSettings;
+  firsts: Record<number, string>;
+  change: (to: (s: DiceSettings) => DiceSettings) => void;
+  setFirst: (index: number, name: string | null) => void;
+  roll: (request: RollRequest) => void;
+}) {
+  const main = mainRoll(dice);
+  const range = numberRange(main);
+  const extra = main.engine === "sum" ? main.extra : undefined;
+  const pool = main.engine === "pool" ? main : null;
+  /** A sheet value sets the number; choosing the one in use again lets go of it (back to a plain roll's number). */
+  const pick = (c: SheetChoice) => change((s) => (samePick(s.use, c) ? { ...s, modifier: defaultDice(main).modifier, use: null } : chooseSheetValue(s, c, main)));
+  return (
+    <div class="dice-tray" role="group" aria-label={`Dice for ${lane.label}`}>
+      {extra && (
+        <div class="dice-row">
+          <span class="dice-row-name">Dice</span>
+          <button type="button" class="dice-step" title={`One more ${extra.penalty} die`} aria-label={`One more ${extra.penalty} die`} disabled={settings.extra <= -extraMax(main)} onClick={blurred(() => change((s) => stepExtra(s, -1, main)))}>
+            −
+          </button>
+          <span class={`dice-value ${settings.extra > 0 ? "is-bonus" : settings.extra < 0 ? "is-penalty" : ""}`}>{extraLabel(settings.extra, main)}</span>
+          <button type="button" class="dice-step" title={`One more ${extra.bonus} die`} aria-label={`One more ${extra.bonus} die`} disabled={settings.extra >= extraMax(main)} onClick={blurred(() => change((s) => stepExtra(s, 1, main)))}>
+            +
+          </button>
+        </div>
+      )}
+      {(main.adds ?? []).map((add, i) => (
+        <AddRows add={add} index={i} def={main} hero={hero} settings={settings} firsts={firsts} pick={pick} setFirst={setFirst} key={i} />
+      ))}
+      {range && !pool && (
+        <div class="dice-row">
+          <span class="dice-row-name">Modifier</span>
+          <button type="button" class="dice-step" title="Modifier −1" aria-label="Modifier minus 1" disabled={settings.modifier <= range.min} onClick={blurred(() => change((s) => stepModifier(s, -1, main)))}>
+            −
+          </button>
+          <span class="dice-value">
+            {settings.use ? `${choiceName(settings.use)}, ` : ""}
+            {signed(settings.modifier)}
+          </span>
+          <button type="button" class="dice-step" title="Modifier +1" aria-label="Modifier plus 1" disabled={settings.modifier >= range.max} onClick={blurred(() => change((s) => stepModifier(s, 1, main)))}>
+            +
+          </button>
+        </div>
+      )}
+      {range && pool && (
+        <div class="dice-row">
+          <span class="dice-row-name">Pool</span>
+          <button type="button" class="dice-step" title="One die fewer" aria-label="One die fewer" disabled={settings.modifier <= range.min} onClick={blurred(() => change((s) => stepModifier(s, -1, main)))}>
+            −
+          </button>
+          <span class="dice-value">
+            {settings.use ? `${choiceName(settings.use)}, ` : ""}
+            {numberText(settings, main)}
+          </span>
+          <button type="button" class="dice-step" title="One die more" aria-label="One die more" disabled={settings.modifier >= range.max} onClick={blurred(() => change((s) => stepModifier(s, 1, main)))}>
+            +
+          </button>
+        </div>
+      )}
+      {pool?.limit && (
+        <div class="dice-row">
+          <span class="dice-row-name">{pool.limit.name}</span>
+          <button type="button" class="dice-step" title={`${pool.limit.name} −1`} aria-label={`${pool.limit.name} minus 1`} disabled={settings.limit === null} onClick={blurred(() => change((s) => stepLimit(s, -1, main)))}>
+            −
+          </button>
+          <span class="dice-value">{settings.limit === null ? "None" : settings.limit}</span>
+          <button type="button" class="dice-step" title={`${pool.limit.name} +1`} aria-label={`${pool.limit.name} plus 1`} disabled={settings.limit !== null && settings.limit >= pool.limit.max} onClick={blurred(() => change((s) => stepLimit(s, 1, main)))}>
+            +
+          </button>
+        </div>
+      )}
+      {pool?.explode && (
+        <div class="dice-row">
+          <button type="button" class={`dice-pick ${settings.explode ? "is-on" : ""}`} aria-pressed={settings.explode} title={`${pool.explode.name}: every die showing ${pool.dice.sides} is rolled again`} onClick={blurred(() => change((s) => ({ ...s, explode: !s.explode })))}>
+            {pool.explode.name}
+          </button>
+        </div>
+      )}
+      <div class="dice-row">
+        <button type="button" class="btn btn-small dice-task" onClick={blurred(() => roll(mainRequest(settings, main)))}>
+          {main.name}
+        </button>
+        {sideRolls(dice).map((row) => (
+          <>
+            {row.name && <span class="dice-row-name">{row.name}</span>}
+            {row.rolls.map((def) => (
+              <button type="button" class="btn btn-small dice-damage" key={def.id} title={`${def.name}${def.modifier && !pool && settings.modifier !== 0 ? ` ${signed(settings.modifier)}` : ""}`} onClick={blurred(() => roll(sideRequest(def, sideModifier(settings, main))))}>
+                {def.button ?? def.name}
+              </button>
+            ))}
+          </>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/**
+ * A player's dice, in the lane's header: Roll makes the game's main roll at once with the lane's settings, and the
+ * arrow opens a tray (inside the box) for what the game's pack offers: extra dice, a modifier, sheet values, other rolls.
  * Rolling is allowed while the GM is answering: the rolls wait and go with the next round.
  */
 export function LaneDice({ lane, hero, state, send, dropped }: { lane: Lane; hero: Hero | null; state: UiState; send: (m: ClientMsg) => boolean; dropped: Set<string> }) {
-  const [settings, setSettings] = useState<DiceSettings>(DEFAULT_DICE);
+  const dice = state.dice;
+  const plain = dice ? defaultDice(mainRoll(dice)) : null;
+  const [settings, setSettings] = useState<DiceSettings | null>(null);
   const [open, setOpen] = useState(false);
-  /** The attribute picked for a career roll ("Mind" before "Hunter"). */
-  const [attribute, setAttribute] = useState<string | null>(null);
+  /** The first value picked for an any-with-any pair ("Mind" before "Hunter"), by the row's place in the pack. */
+  const [firsts, setFirsts] = useState<Record<number, string>>({});
   const waitingIds = rollsFor(state.pendingRolls, lane.id).map((r) => r.id);
   const waitingKey = waitingIds.join(",");
 
@@ -51,148 +255,39 @@ export function LaneDice({ lane, hero, state, send, dropped }: { lane: Lane; her
   const before = useRef(waitingIds);
   useEffect(() => {
     if (roundTookRolls(before.current, waitingIds, dropped)) {
-      setSettings(DEFAULT_DICE);
-      setAttribute(null);
+      setSettings(null);
+      setFirsts({});
     }
     before.current = waitingIds;
   }, [waitingKey]);
 
-  const combat = combatChoices(hero);
-  const attributes = ratingValues(hero?.ratings, "attributes") ?? [];
-  const careers = ratingValues(hero?.ratings, "careers") ?? [];
-  const isUsed = (c: { attribute: string; with: string }) => settings.use?.attribute === c.attribute && settings.use.with === c.with;
-  /** A sheet value sets the modifier; choosing the one in use again lets go of it (back to +0). */
-  const pick = (c: SheetChoice) => setSettings((s) => (isUsed(c) ? { ...s, modifier: 0, use: null } : chooseSheetValue(s, c)));
-
+  if (!dice || !plain) return null;
+  const now = settings ?? plain;
   const roll = (request: RollRequest) => {
     send({ type: "roll", laneId: lane.id, request });
     setOpen(false);
   };
-  const changed = settings.extra !== 0 || settings.modifier !== 0 || settings.use !== null;
-  const summary = rollSummary(settings);
-
   return (
     <>
-      <span class="dice-buttons">
-        <button
-          type="button"
-          class={`btn btn-small dice-roll ${changed ? "is-set" : ""}`}
-          title={`Task Roll: ${summary}`}
-          aria-label={`Task Roll for ${lane.label}: ${summary}`}
-          onClick={blurred(() => roll(taskRequest(settings)))}
-        >
-          <span aria-hidden="true">🎲</span> Roll
-          {changed && <span class="dice-roll-set">{settings.use ? ` ${choiceName(settings.use)}` : ""}{settings.extra !== 0 ? (settings.extra > 0 ? ` +${settings.extra}d` : ` −${-settings.extra}d`) : ""}{settings.modifier !== 0 ? ` ${signed(settings.modifier)}` : ""}</span>}
-        </button>
-        <button
-          type="button"
-          class={`btn btn-small dice-more ${open ? "is-on" : ""}`}
-          aria-expanded={open}
-          title={open ? "Close the dice" : "Bonus and penalty dice, a modifier, damage"}
-          aria-label={`More dice for ${lane.label}`}
-          onClick={blurred(() => setOpen(!open))}
-        >
-          ▾
-        </button>
-      </span>
+      <DiceButtons dice={dice} lane={lane} settings={now} open={open} onRoll={() => roll(mainRequest(now, mainRoll(dice)))} onToggle={() => setOpen(!open)} />
       {open && (
-        <div class="dice-tray" role="group" aria-label={`Dice for ${lane.label}`}>
-          <div class="dice-row">
-            <span class="dice-row-name">Dice</span>
-            <button type="button" class="dice-step" title="One more penalty die" aria-label="One more penalty die" disabled={settings.extra <= -3} onClick={blurred(() => setSettings((s) => stepExtra(s, -1)))}>
-              −
-            </button>
-            <span class={`dice-value ${settings.extra > 0 ? "is-bonus" : settings.extra < 0 ? "is-penalty" : ""}`}>{extraLabel(settings.extra)}</span>
-            <button type="button" class="dice-step" title="One more bonus die" aria-label="One more bonus die" disabled={settings.extra >= 3} onClick={blurred(() => setSettings((s) => stepExtra(s, 1)))}>
-              +
-            </button>
-          </div>
-          {combat.length > 0 && (
-            <div class="dice-row">
-              <span class="dice-row-name">Fight</span>
-              {combat.map((c) => (
-                <button
-                  type="button"
-                  class={`dice-pick ${isUsed(c) ? "is-on" : ""}`}
-                  key={choiceName(c)}
-                  aria-pressed={isUsed(c)}
-                  title={`${choiceName(c)} = ${signed(c.value)}${c.note ? ` (${c.note})` : ""}`}
-                  onClick={blurred(() => pick(c))}
-                >
-                  {choiceName(c)} <b>{signed(c.value)}</b>
-                </button>
-              ))}
-            </div>
-          )}
-          {attributes.length > 0 && careers.length > 0 && (
-            <>
-              <div class="dice-row">
-                <span class="dice-row-name">Attribute</span>
-                {attributes.map((a) => (
-                  <button
-                    type="button"
-                    class={`dice-pick ${attribute === a.name ? "is-on" : ""}`}
-                    key={a.name}
-                    aria-pressed={attribute === a.name}
-                    title={`${a.name} ${signed(a.value)}: then choose a career`}
-                    onClick={blurred(() => setAttribute(attribute === a.name ? null : a.name))}
-                  >
-                    {a.name} <b>{signed(a.value)}</b>
-                  </button>
-                ))}
-              </div>
-              <div class="dice-row">
-                <span class="dice-row-name">Career</span>
-                {careers.map((c) => {
-                  const choice = attribute ? careerChoice(hero, attribute, c.name) : null;
-                  return (
-                    <button
-                      type="button"
-                      class={`dice-pick ${choice && isUsed(choice) ? "is-on" : ""}`}
-                      key={c.name}
-                      disabled={!choice}
-                      aria-pressed={choice ? isUsed(choice) : false}
-                      title={choice ? `${choiceName(choice)} = ${signed(choice.value)}` : `${c.name} ${signed(c.value)}: choose an attribute first`}
-                      onClick={blurred(() => choice && pick(choice))}
-                    >
-                      {c.name} <b>{choice ? signed(choice.value) : signed(c.value)}</b>
-                    </button>
-                  );
-                })}
-              </div>
-            </>
-          )}
-          <div class="dice-row">
-            <span class="dice-row-name">Modifier</span>
-            <button type="button" class="dice-step" title="Modifier −1" aria-label="Modifier minus 1" disabled={settings.modifier <= -10} onClick={blurred(() => setSettings((s) => stepModifier(s, -1)))}>
-              −
-            </button>
-            <span class="dice-value">
-              {settings.use ? `${choiceName(settings.use)}, ` : ""}
-              {signed(settings.modifier)}
-            </span>
-            <button type="button" class="dice-step" title="Modifier +1" aria-label="Modifier plus 1" disabled={settings.modifier >= 15} onClick={blurred(() => setSettings((s) => stepModifier(s, 1)))}>
-              +
-            </button>
-          </div>
-          <div class="dice-row">
-            <button type="button" class="btn btn-small dice-task" onClick={blurred(() => roll(taskRequest(settings)))}>
-              Task Roll
-            </button>
-            <span class="dice-row-name">Damage</span>
-            {DAMAGE_DICE.map((die: DamageDie) => (
-              <button
-                type="button"
-                class="btn btn-small dice-damage"
-                key={die}
-                title={`Damage ${die}${settings.modifier !== 0 ? ` ${signed(settings.modifier)}` : ""}`}
-                onClick={blurred(() => roll(damageRequest(die, settings.modifier)))}
-              >
-                {die}
-              </button>
-            ))}
-          </div>
-        </div>
+        <DiceTrayBody
+          dice={dice}
+          lane={lane}
+          hero={hero}
+          settings={now}
+          firsts={firsts}
+          change={(to) => setSettings((s) => to(s ?? plain))}
+          setFirst={(index, name) =>
+            setFirsts((f) => {
+              const next = { ...f };
+              if (name === null) delete next[index];
+              else next[index] = name;
+              return next;
+            })
+          }
+          roll={roll}
+        />
       )}
     </>
   );
@@ -210,8 +305,9 @@ export function LaneRolls({ lane, state, send, dropped }: { lane: Lane; state: U
     if (rolls.length <= 1) setShowAll(false);
   }, [rolls.length]);
   if (rolls.length === 0) return null;
-  // A plain "Task Roll" needs no name in the box: it is what the Roll button makes. Damage and the like keep theirs.
-  const plain = (r: (typeof rolls)[number]) => (r.label === "Task Roll" ? { ...r, label: "" } : r);
+  // A plain main roll ("Task Roll") needs no name in the box: it is what the Roll button makes. Damage and the like keep theirs.
+  const mainName = state.dice ? mainRoll(state.dice).name : null;
+  const plain = (r: (typeof rolls)[number]) => (r.label === mainName ? { ...r, label: "" } : r);
   const newest = rolls[rolls.length - 1];
   const earlier = rolls.slice(0, -1).reverse();
   const takeBack = (r: (typeof rolls)[number]) => (
@@ -231,7 +327,7 @@ export function LaneRolls({ lane, state, send, dropped }: { lane: Lane; state: U
     <div class="lane-rolls" aria-live="polite" aria-label={`${lane.label}'s rolls, sent with the round`} title="Rolled: goes to the GM with the round">
       <div class="lane-rolls-line">
         <span class="roll-waiting is-newest" key={newest.id}>
-          <RollCard roll={plain(newest)} size="chip" />
+          <RollCard roll={plain(newest)} size="chip" dice={state.dice ?? undefined} />
           {takeBack(newest)}
         </span>
         {earlier.length > 0 && (
@@ -251,7 +347,7 @@ export function LaneRolls({ lane, state, send, dropped }: { lane: Lane; state: U
         <div class="roll-chips">
           {earlier.map((r) => (
             <span class="roll-waiting" key={r.id}>
-              <RollCard roll={plain(r)} size="chip" />
+              <RollCard roll={plain(r)} size="chip" dice={state.dice ?? undefined} />
               {takeBack(r)}
             </span>
           ))}

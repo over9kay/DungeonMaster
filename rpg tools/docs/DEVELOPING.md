@@ -141,8 +141,8 @@ looks in `GMSkill` first and uses `gm-skill` only where `GMSkill` does not exist
 
 - `system.json`, for the Table: the game's name, its version, what it calls things (`words`: a campaign is a
   "saga", a character a "hero"), which of its files the GM is handed at the start (`prose.start`, `rules.md`
-  first) and how its character sheets are read (`sheet`, below). Its `format` is 2 since sheets came from the pack;
-  a pack of format 1 is refused as made for an older Table. It is read strictly (`shared\system.ts`): an entry the Table does not know refuses the whole pack, so a
+  first), how its character sheets are read (`sheet`, below) and what its dice are (`dice`, below). Its `format` is 3 since dice came from the pack;
+  a pack of an older format is refused as made for an older Table. It is read strictly (`shared\system.ts`): an entry the Table does not know refuses the whole pack, so a
   pack made for a later Table is never half understood.
 - The `.md` files, for the GM: the rules in the pack author's own words. `table.md` is different: it holds the
   three passages the Table puts into its own notes for the GM (`## Your rolls`, `## The players' rolls`,
@@ -255,6 +255,76 @@ twice is shown twice, and others): the last test of that file pins each, and `HA
 Table. To see it on screen, copy the packs folder and `SKILL.md` to a throwaway skill folder, add the `tales`
 folder to its `systems`, point `LEMURIA_SKILL` there and start a campaign whose `campaign.json` says
 `{ "system": "tales" }`.
+
+**Dice from the pack** (`dice` in `system.json`, format 3; `shared\dice.ts` has the schema and the types,
+`server\tools\diceEngines.ts` the three kinds of dice, `server\tools\dice.ts` the players' rolls and the GM's dice
+tool, `web\dice.ts` and `web\components\DiceTray.tsx`, `RollCard.tsx` what is drawn). The Table no longer knows
+what a "Task Roll" is: the pack lists its rolls, and the dice tray, the roll cards, the lines the GM reads
+(`[Table dice: ...]`) and the GM's own dice tool are made from that list. The Table only rolls and shows. It never
+compares a roll with a target: the GM reads the result.
+
+A roll has an `id` (what a dice button asks for), a `name` (on screen and in what the GM reads), and an `engine`:
+
+- `sum`: dice added up. `dice` is `{ count, sides }`, with `keep: "highest" | "lowest"` (and `keepCount`) or
+  `halved: true` (a d3 from a d6). `extra` gives the player more dice for a better or worse chance (Lemuria's
+  bonus and penalty dice, with the game's words for them). `marks` are the special results (every counting die at
+  its highest face, or at 1) with the text the players read.
+- `fate`: `dice: { count: 4 }` dice of plus, blank and minus, added to a number. If the pack has a `ladder`, the
+  total is named with its word ("+3 (Great)").
+- `pool`: many dice, each at `hit` or above is a hit. `dice` is `{ sides, hit, max }`, with `hits` for other words
+  than "hit, hits" and `glitch: "ones"` to flag more than half ones (and "critical" when there is no hit too).
+  `limit` lets the player cap the hits, `explode` lets them roll every highest face again; each has the name it
+  goes by in the tray.
+
+A `sum` or `fate` roll may have a `modifier`: the range of the number a player may add. A pool has none; its
+number is how many dice are rolled, up to `dice.max`. The main roll may have `adds`, the numbers of the sheet that may
+be added (for a pool: that make up its size), as rows in the tray: one group of the sheet's `ratings`
+(`{ "from": ["skills"], "names": ["Skill"] }`), any of one group with any of another (two names), or only the pairs
+listed (`pairs`, one row). A group named there must be in the pack's `sheet.ratings` and hold whole numbers.
+
+What does not fit together is refused when the pack is read, in one plain sentence: `adds` on another roll than the
+main one, `adds` on a sum or fate roll without a `modifier`, extra dice on a roll that keeps its highest or lowest or
+is halved, more than ten dice with the extra ones, a roll called `gm`.
+
+The first roll without a `group` is the main roll: the Roll button on a player's box makes it. Rolls with the same
+`group` stand in one row of the tray under that name, each as a small button (`button`). `kind` says which rolls
+belong together (Lemuria's four damage dice are all "damage").
+
+`gm.examples` is one line that is put into the description of the GM's dice tool as written, so the GM knows how
+to ask for this game's rolls. In a game that only has `sum` rolls the tool takes what it always took (count, sides,
+keep, modifier, and `task` if `gm.task` describes it). A game with Fate dice or a pool gets a `mode` setting
+(`"fate"`, `"pool"`), and for a pool `limit` and `explode`.
+
+Beside a pool, the tray's other rolls are made without a number (a pool's size is no modifier). The GM's tool
+refuses what a kind of dice does not have (a modifier or other sides for a pool, `keep` for Fate dice) instead of
+dropping it.
+
+Two short examples (Lemuria's whole list is in `GMSkill\systems\bol\system.json`, the made-up game's in
+`tests\fixtures\packs\tales\system.json`):
+
+```json
+{ "id": "task", "name": "Task Roll", "engine": "sum", "dice": { "count": 2, "sides": 6 },
+  "extra": { "max": 3, "bonus": "bonus", "penalty": "penalty" }, "modifier": { "min": -10, "max": 15 },
+  "marks": [{ "when": "highest", "text": "Natural 12 – always succeeds", "tone": "good" }],
+  "adds": [{ "from": ["attributes", "careers"], "names": ["Attribute", "Career"] }] }
+
+{ "id": "trouble", "name": "Trouble Roll", "engine": "pool", "dice": { "sides": 6, "hit": 5, "max": 30, "glitch": "ones" },
+  "limit": { "name": "Limit", "max": 12 }, "explode": { "name": "Lucky Sixes" },
+  "adds": [{ "from": ["traits", "skills"], "names": ["Trait", "Skill"] }] }
+```
+
+What holds Lemuria still: three records made with the old code before it was changed, which the new code must
+match. `tests\fixtures\lemuria-dice.golden.json` (292 player rolls, 80 GM rolls, the tool, the lines of a round, an
+evening; `lemuriaDiceGolden.test.ts`), `lemuria-rollcards.golden.json` and `lemuria-tray.golden.json` (the markup of
+roll cards and of the tray, byte for byte). A roll now also carries `roll`, the id of the pack's roll it was made
+with; an evening saved before that is still read.
+
+Limits: a roll never has more than 100 dice on the table (`MAX_DICE`), a pool's rerolled dice counted; a pack has at
+most 12 rolls. A roll takes only the settings its kind has (a Fate roll with bonus dice is refused, not rolled).
+
+**Not built yet for dice:** a second roll that follows a first one and costs something (a reroll for a point, an
+invoke); it comes as its own pull request. Also dice of several sizes in one roll, and a pool whose hit number the
+player sets.
 
 **Not built yet (noted for the packs that need them):** a number that overflows into another track, a character's
 own shift of a penalty, a split rule per list, ratings with a note of their own (a skill's specialisation), labels

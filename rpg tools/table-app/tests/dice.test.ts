@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 import { gmRoll, makeRollDiceTool, naturalOf, playerRoll, rollDice } from "../server/tools/dice.ts";
 import { parseParty } from "../server/party.ts";
-import { LEMURIA_SHEET } from "./lemuriaSheets.ts";
+import { LEMURIA_DICE, LEMURIA_SHEET } from "./lemuriaSheets.ts";
 
 const fixed = (values: number[]) => () => values.shift()!;
 
@@ -62,87 +62,89 @@ test("bad specs throw", () => {
 
 
 const at = () => new Date("2026-11-29T20:00:00.000Z");
+/** Lemuria's Task Roll, as its pack has it. */
+const TASK = LEMURIA_DICE.rolls[0];
 
 test("a plain Task Roll is 2d6 plus the modifier", () => {
-  const r = playerRoll({ kind: "task", extra: 0, modifier: 2 }, "Bear", 1, fixed([5, 4]), at);
+  const r = playerRoll(LEMURIA_DICE, { roll: "task", extra: 0, modifier: 2 }, "Bear", 1, fixed([5, 4]), at);
   expect(r).toMatchObject({ laneId: 1, who: "Bear", kind: "task", label: "Task Roll", dice: [5, 4], kept: [5, 4], modifier: 2, total: 11, text: "2d6 (5,4) = 9 +2 = 11", at: "2026-11-29T20:00:00.000Z" });
   expect(r.natural).toBeUndefined();
   expect(typeof r.id).toBe("string");
 });
 
 test("bonus dice keep the highest two, penalty dice the lowest two", () => {
-  const one = playerRoll({ kind: "task", extra: 1, modifier: 0 }, "Bear", 1, fixed([2, 5, 6]), at);
+  const one = playerRoll(LEMURIA_DICE, { roll: "task", extra: 1, modifier: 0 }, "Bear", 1, fixed([2, 5, 6]), at);
   expect(one).toMatchObject({ label: "Task Roll, 1 bonus die", dice: [2, 5, 6], kept: [5, 6], total: 11, text: "3d6 (2,5,6) keep highest 2 = 11" });
-  const two = playerRoll({ kind: "task", extra: 2, modifier: 0 }, "Bear", 1, fixed([1, 2, 5, 6]), at);
+  const two = playerRoll(LEMURIA_DICE, { roll: "task", extra: 2, modifier: 0 }, "Bear", 1, fixed([1, 2, 5, 6]), at);
   expect(two).toMatchObject({ label: "Task Roll, 2 bonus dice", kept: [5, 6], total: 11 });
-  const pen = playerRoll({ kind: "task", extra: -1, modifier: -1 }, "Bear", 1, fixed([2, 5, 6]), at);
+  const pen = playerRoll(LEMURIA_DICE, { roll: "task", extra: -1, modifier: -1 }, "Bear", 1, fixed([2, 5, 6]), at);
   expect(pen).toMatchObject({ label: "Task Roll, 1 penalty die", kept: [2, 5], total: 6, text: "3d6 (2,5,6) keep lowest 2 = 7 -1 = 6" });
-  const three = playerRoll({ kind: "task", extra: -3, modifier: 0 }, "Bear", 1, fixed([6, 6, 6, 1, 3]), at);
+  const three = playerRoll(LEMURIA_DICE, { roll: "task", extra: -3, modifier: 0 }, "Bear", 1, fixed([6, 6, 6, 1, 3]), at);
   expect(three).toMatchObject({ label: "Task Roll, 3 penalty dice", dice: [6, 6, 6, 1, 3], kept: [1, 3], total: 4 });
 });
 
 test("a natural 12 or 2 is read from the kept pair only", () => {
-  expect(playerRoll({ kind: "task", extra: 0, modifier: 0 }, "Bear", 1, fixed([6, 6]), at).natural).toBe(12);
-  expect(playerRoll({ kind: "task", extra: 0, modifier: 5 }, "Bear", 1, fixed([1, 1]), at).natural).toBe(2);
+  expect(playerRoll(LEMURIA_DICE, { roll: "task", extra: 0, modifier: 0 }, "Bear", 1, fixed([6, 6]), at).natural).toBe(12);
+  expect(playerRoll(LEMURIA_DICE, { roll: "task", extra: 0, modifier: 5 }, "Bear", 1, fixed([1, 1]), at).natural).toBe(2);
   // (6,6,1) with a penalty die keeps 1 and 6: no natural 12.
-  expect(playerRoll({ kind: "task", extra: -1, modifier: 0 }, "Bear", 1, fixed([6, 6, 1]), at).natural).toBeUndefined();
+  expect(playerRoll(LEMURIA_DICE, { roll: "task", extra: -1, modifier: 0 }, "Bear", 1, fixed([6, 6, 1]), at).natural).toBeUndefined();
   // (1,1,6) with a bonus die keeps 1 and 6: no natural 2.
-  expect(playerRoll({ kind: "task", extra: 1, modifier: 0 }, "Bear", 1, fixed([1, 1, 6]), at).natural).toBeUndefined();
-  expect(playerRoll({ kind: "task", extra: 1, modifier: 0 }, "Bear", 1, fixed([1, 6, 6]), at).natural).toBe(12);
-  expect(naturalOf([6, 6], 6)).toBe(12);
-  expect(naturalOf([6, 6], 8)).toBeUndefined();
-  expect(naturalOf([6], 6)).toBeUndefined();
-  expect(naturalOf([1, 1, 1], 6)).toBeUndefined();
+  expect(playerRoll(LEMURIA_DICE, { roll: "task", extra: 1, modifier: 0 }, "Bear", 1, fixed([1, 1, 6]), at).natural).toBeUndefined();
+  expect(playerRoll(LEMURIA_DICE, { roll: "task", extra: 1, modifier: 0 }, "Bear", 1, fixed([1, 6, 6]), at).natural).toBe(12);
+  expect(naturalOf(TASK, [6, 6], 6)).toBe(12);
+  expect(naturalOf(TASK, [6, 6], 8)).toBeUndefined();
+  expect(naturalOf(TASK, [6], 6)).toBeUndefined();
+  expect(naturalOf(TASK, [1, 1, 1], 6)).toBeUndefined();
 });
 
 test("damage dice: d6, d6H, d6L and d3", () => {
-  expect(playerRoll({ kind: "damage", die: "d6", modifier: 3 }, "Bear", 1, fixed([4]), at)).toMatchObject({ kind: "damage", label: "Damage d6", dice: [4], kept: [4], total: 7, text: "1d6 (4) = 4 +3 = 7" });
-  expect(playerRoll({ kind: "damage", die: "d6H", modifier: 0 }, "Bear", 1, fixed([2, 5]), at)).toMatchObject({ label: "Damage d6H", dice: [2, 5], kept: [5], total: 5, text: "2d6 (2,5) keep highest 1 = 5" });
-  expect(playerRoll({ kind: "damage", die: "d6L", modifier: 1 }, "Bear", 1, fixed([2, 5]), at)).toMatchObject({ label: "Damage d6L", kept: [2], total: 3 });
-  expect(playerRoll({ kind: "damage", die: "d3", modifier: 0 }, "Bear", 1, fixed([5]), at)).toMatchObject({ label: "Damage d3", dice: [5], kept: [3], total: 3, text: "d3 (5→3) = 3" });
-  expect(playerRoll({ kind: "damage", die: "d3", modifier: -1 }, "Bear", 1, fixed([1]), at)).toMatchObject({ kept: [1], total: 0, text: "d3 (1→1) = 1 -1 = 0" });
+  expect(playerRoll(LEMURIA_DICE, { roll: "d6", modifier: 3 }, "Bear", 1, fixed([4]), at)).toMatchObject({ kind: "damage", label: "Damage d6", dice: [4], kept: [4], total: 7, text: "1d6 (4) = 4 +3 = 7" });
+  expect(playerRoll(LEMURIA_DICE, { roll: "d6H", modifier: 0 }, "Bear", 1, fixed([2, 5]), at)).toMatchObject({ label: "Damage d6H", dice: [2, 5], kept: [5], total: 5, text: "2d6 (2,5) keep highest 1 = 5" });
+  expect(playerRoll(LEMURIA_DICE, { roll: "d6L", modifier: 1 }, "Bear", 1, fixed([2, 5]), at)).toMatchObject({ label: "Damage d6L", kept: [2], total: 3 });
+  expect(playerRoll(LEMURIA_DICE, { roll: "d3", modifier: 0 }, "Bear", 1, fixed([5]), at)).toMatchObject({ label: "Damage d3", dice: [5], kept: [3], total: 3, text: "d3 (5→3) = 3" });
+  expect(playerRoll(LEMURIA_DICE, { roll: "d3", modifier: -1 }, "Bear", 1, fixed([1]), at)).toMatchObject({ kept: [1], total: 0, text: "d3 (1→1) = 1 -1 = 0" });
   // Two d6 kept as one die never count as a natural.
-  expect(playerRoll({ kind: "damage", die: "d6H", modifier: 0 }, "Bear", 1, fixed([6, 6]), at).natural).toBeUndefined();
+  expect(playerRoll(LEMURIA_DICE, { roll: "d6H", modifier: 0 }, "Bear", 1, fixed([6, 6]), at).natural).toBeUndefined();
 });
 
 test("bad roll requests throw a RangeError", () => {
   const bad: unknown[] = [
-    { kind: "task", extra: 4, modifier: 0 },
-    { kind: "task", extra: -4, modifier: 0 },
-    { kind: "task", extra: 0.5, modifier: 0 },
-    { kind: "task", extra: 0, modifier: 16 },
-    { kind: "task", extra: 0, modifier: -11 },
-    { kind: "task", extra: 0, modifier: 1.5 },
-    { kind: "task", extra: "1", modifier: 0 },
-    { kind: "damage", die: "d8", modifier: 0 },
-    { kind: "damage", die: "d6", modifier: 99 },
-    { kind: "attack" },
+    { roll: "task", extra: 4, modifier: 0 },
+    { roll: "task", extra: -4, modifier: 0 },
+    { roll: "task", extra: 0.5, modifier: 0 },
+    { roll: "task", extra: 0, modifier: 16 },
+    { roll: "task", extra: 0, modifier: -11 },
+    { roll: "task", extra: 0, modifier: 1.5 },
+    { roll: "task", extra: "1", modifier: 0 },
+    { roll: "d8", modifier: 0 },
+    { roll: "d6", modifier: 99 },
+    { roll: "attack" },
     null,
   ];
-  for (const req of bad) expect(() => playerRoll(req as any, "Bear", 1, fixed([3, 3, 3, 3, 3]), at)).toThrow(RangeError);
+  for (const req of bad) expect(() => playerRoll(LEMURIA_DICE, req, "Bear", 1, fixed([3, 3, 3, 3, 3]), at)).toThrow(RangeError);
 });
 
 test("a GM roll becomes a TableRoll with the GM's own words", () => {
   const args = { count: 2, sides: 6, modifier: 1, for: "  Chief attacks Bear " };
   const result = rollDice(args, fixed([6, 6]));
-  expect(gmRoll(result, { ...args, task: true }, at)).toMatchObject({ laneId: null, who: "GM", kind: "gm", label: "Chief attacks Bear", dice: [6, 6], kept: [6, 6], modifier: 1, total: 13, natural: 12, text: "2d6 (6,6) = 12 +1 = 13" });
-  expect(gmRoll(rollDice({ count: 1, sides: 20 }, fixed([7])), { count: 1, sides: 20 }, at)).toMatchObject({ label: "", modifier: 0, total: 7 });
+  expect(gmRoll(result, { ...args, task: true }, at, LEMURIA_DICE)).toMatchObject({ laneId: null, who: "GM", kind: "gm", label: "Chief attacks Bear", dice: [6, 6], kept: [6, 6], modifier: 1, total: 13, natural: 12, text: "2d6 (6,6) = 12 +1 = 13" });
+  expect(gmRoll(rollDice({ count: 1, sides: 20 }, fixed([7])), { count: 1, sides: 20 }, at, LEMURIA_DICE)).toMatchObject({ label: "", modifier: 0, total: 7 });
 });
 
 test("a GM roll is a natural 12 or 2 only when the GM marks it as a Task Roll", () => {
   const reaction = { count: 2, sides: 6, for: "Mood of the tavern crowd" };
-  expect(gmRoll(rollDice(reaction, fixed([1, 1])), reaction, at)).not.toHaveProperty("natural");
-  expect(gmRoll(rollDice(reaction, fixed([6, 6])), { ...reaction, task: false }, at)).not.toHaveProperty("natural");
-  expect(gmRoll(rollDice(reaction, fixed([1, 1])), { ...reaction, task: true }, at).natural).toBe(2);
+  expect(gmRoll(rollDice(reaction, fixed([1, 1])), reaction, at, LEMURIA_DICE)).not.toHaveProperty("natural");
+  expect(gmRoll(rollDice(reaction, fixed([6, 6])), { ...reaction, task: false }, at, LEMURIA_DICE)).not.toHaveProperty("natural");
+  expect(gmRoll(rollDice(reaction, fixed([1, 1])), { ...reaction, task: true }, at, LEMURIA_DICE).natural).toBe(2);
   // A Task Roll with a bonus die looks at the kept pair.
   const bonus = { count: 3, sides: 6, keep: "highest" as const, keepCount: 2, task: true };
-  expect(gmRoll(rollDice(bonus, fixed([1, 6, 6])), bonus, at).natural).toBe(12);
-  expect(gmRoll(rollDice(bonus, fixed([1, 1, 6])), bonus, at)).not.toHaveProperty("natural");
+  expect(gmRoll(rollDice(bonus, fixed([1, 6, 6])), bonus, at, LEMURIA_DICE).natural).toBe(12);
+  expect(gmRoll(rollDice(bonus, fixed([1, 1, 6])), bonus, at, LEMURIA_DICE)).not.toHaveProperty("natural");
 });
 
 test("roll_dice takes an optional task flag and passes it on", async () => {
   const seen: unknown[] = [];
-  const t = makeRollDiceTool((_result, args) => seen.push(args)) as any;
+  const t = makeRollDiceTool((_result, args) => seen.push(args), LEMURIA_DICE) as any;
   expect(Object.keys(t.inputSchema)).toContain("task");
   expect(t.inputSchema.task.description).toBe("true when this is a Task Roll");
   expect(t.inputSchema.task.safeParse(undefined).success).toBe(true);
@@ -152,7 +154,7 @@ test("roll_dice takes an optional task flag and passes it on", async () => {
 
 test("the roll_dice tool tells the table about each roll it makes, with its `for`", async () => {
   const seen: [unknown, unknown][] = [];
-  const t = makeRollDiceTool((result, args) => seen.push([result, args])) as any;
+  const t = makeRollDiceTool((result, args) => seen.push([result, args]), LEMURIA_DICE) as any;
   const ok = await t.handler({ count: 2, sides: 6, for: "Goblin stabs Wolf" }, {});
   expect(ok.isError).toBeUndefined();
   expect(ok.content[0].text).toMatch(/^2d6 \(\d,\d\) = \d+$/);
@@ -174,17 +176,17 @@ test("the roll_dice tool tells the table about each roll it makes, with its `for
 
 test("a secret GM roll keeps no numbers and no `for` text for the players", () => {
   const args = { count: 3, sides: 100, modifier: 7, for: "ZZTRAP pit", task: true, secret: true };
-  const r = gmRoll(rollDice(args, fixed([97, 98, 96])), args, at);
+  const r = gmRoll(rollDice(args, fixed([97, 98, 96])), args, at, LEMURIA_DICE);
   expect(r).toMatchObject({ laneId: null, who: "GM", kind: "gm", secret: true, label: "", dice: [], kept: [], modifier: 0, total: 0, text: "", at: "2026-11-29T20:00:00.000Z" });
   expect(r.natural).toBeUndefined();
-  const open = gmRoll(rollDice({ count: 2, sides: 6 }, fixed([6, 6])), { count: 2, sides: 6, task: true, secret: false }, at);
+  const open = gmRoll(rollDice({ count: 2, sides: 6 }, fixed([6, 6])), { count: 2, sides: 6, task: true, secret: false }, at, LEMURIA_DICE);
   expect(open.secret).toBeUndefined();
   expect(open.natural).toBe(12);
 });
 
 test("roll_dice takes an optional secret flag; the GM still gets the whole result", async () => {
   const seen: unknown[] = [];
-  const t = makeRollDiceTool((_result, args) => seen.push(args)) as any;
+  const t = makeRollDiceTool((_result, args) => seen.push(args), LEMURIA_DICE) as any;
   expect(t.inputSchema.secret.description).toBe("true for a roll the players must not see, e.g. a hidden trap check");
   expect(t.inputSchema.secret.safeParse(undefined).success).toBe(true);
   const res = await t.handler({ count: 2, sides: 6, secret: true, for: "trap" }, {});
@@ -199,26 +201,26 @@ const sheetHero = parseParty(
 ).heroes[0];
 
 test("a Task Roll from the sheet is labelled with the attribute and the ability or career", () => {
-  const melee = playerRoll({ kind: "task", extra: 0, modifier: 6, sheet: { attribute: "Strength", with: "Melee" } }, "Bear", 1, fixed([3, 4]), at, sheetHero);
+  const melee = playerRoll(LEMURIA_DICE, { roll: "task", extra: 0, modifier: 6, use: ["Strength", "Melee"] }, "Bear", 1, fixed([3, 4]), at, sheetHero);
   expect(melee).toMatchObject({ label: "Task Roll: Strength + Melee, +6", modifier: 6, total: 13 });
-  const bonus = playerRoll({ kind: "task", extra: 1, modifier: 1, sheet: { attribute: "mind", with: "hunter" } }, "Bear", 1, fixed([3, 4, 5]), at, sheetHero);
+  const bonus = playerRoll(LEMURIA_DICE, { roll: "task", extra: 1, modifier: 1, use: ["mind", "hunter"] }, "Bear", 1, fixed([3, 4, 5]), at, sheetHero);
   expect(bonus.label).toBe("Task Roll, 1 bonus die: Mind + Hunter, +1");
-  const init = playerRoll({ kind: "task", extra: 0, modifier: -1, sheet: { attribute: "Mind", with: "Initiative" } }, "Bear", 1, fixed([3, 4]), at, sheetHero);
+  const init = playerRoll(LEMURIA_DICE, { roll: "task", extra: 0, modifier: -1, use: ["Mind", "Initiative"] }, "Bear", 1, fixed([3, 4]), at, sheetHero);
   expect(init.label).toBe("Task Roll: Mind + Initiative, -1");
-  const zero = playerRoll({ kind: "task", extra: 0, modifier: 0, sheet: { attribute: "Agility", with: "Ranged" } }, "Bear", 1, fixed([3, 4]), at, sheetHero);
+  const zero = playerRoll(LEMURIA_DICE, { roll: "task", extra: 0, modifier: 0, use: ["Agility", "Ranged"] }, "Bear", 1, fixed([3, 4]), at, sheetHero);
   expect(zero.label).toBe("Task Roll: Agility + Ranged, +0");
 });
 
 test("sheet names that are not on the hero's sheet, or a pairing the rules do not have, leave the plain label", () => {
   const plain = (sheet: unknown, hero: typeof sheetHero | null = sheetHero) =>
-    playerRoll({ kind: "task", extra: 0, modifier: 2, sheet } as never, "Bear", 1, fixed([3, 4]), at, hero).label;
-  expect(plain({ attribute: "Strength", with: "Sorcerer" })).toBe("Task Roll");
-  expect(plain({ attribute: "Luck", with: "Hunter" })).toBe("Task Roll");
-  expect(plain({ attribute: "Mind", with: "Melee" })).toBe("Task Roll");
-  expect(plain({ attribute: "Agility", with: "Defence" })).toBe("Task Roll");
-  expect(plain({ attribute: "Strength <b>", with: "Melee" })).toBe("Task Roll");
+    playerRoll(LEMURIA_DICE, { roll: "task", extra: 0, modifier: 2, use: sheet }, "Bear", 1, fixed([3, 4]), at, hero).label;
+  expect(plain(["Strength", "Sorcerer"])).toBe("Task Roll");
+  expect(plain(["Luck", "Hunter"])).toBe("Task Roll");
+  expect(plain(["Mind", "Melee"])).toBe("Task Roll");
+  expect(plain(["Agility", "Defence"])).toBe("Task Roll");
+  expect(plain(["Strength <b>", "Melee"])).toBe("Task Roll");
   expect(plain("Strength + Melee")).toBe("Task Roll");
-  expect(plain({ attribute: "Strength", with: "Melee" }, null)).toBe("Task Roll");
+  expect(plain(["Strength", "Melee"], null)).toBe("Task Roll");
   // A damage roll never carries a sheet label.
-  expect(playerRoll({ kind: "damage", die: "d6", modifier: 0, sheet: { attribute: "Strength", with: "Melee" } } as never, "Bear", 1, fixed([3]), at, sheetHero).label).toBe("Damage d6");
+  expect(playerRoll(LEMURIA_DICE, { roll: "d6", modifier: 0, use: ["Strength", "Melee"] }, "Bear", 1, fixed([3]), at, sheetHero).label).toBe("Damage d6");
 });

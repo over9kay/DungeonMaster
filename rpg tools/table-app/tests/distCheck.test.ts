@@ -89,8 +89,8 @@ test("a build whose rules pack the Table would refuse is refused too", async () 
   fs.renameSync(path.join(bol, "the-world.md"), path.join(bol, "world.md"));
   // A system.json the Table cannot read.
   const good = fs.readFileSync(path.join(bol, "system.json"), "utf8");
-  fs.writeFileSync(path.join(bol, "system.json"), good.replace('"format"', '"dice": "d100", "format"'));
-  expect(packProblems(skill)[0]).toMatch(/an entry this Table does not know \(dice\)/);
+  fs.writeFileSync(path.join(bol, "system.json"), good.replace('"format"', '"magic": "d100", "format"'));
+  expect(packProblems(skill)[0]).toMatch(/an entry this Table does not know \(magic\)/);
   fs.writeFileSync(path.join(bol, "system.json"), good);
   // A second pack with a mistake stops the build as well; the Lemuria pack missing altogether does too.
   fs.mkdirSync(path.join(skill, "systems", "tales"));

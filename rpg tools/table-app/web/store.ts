@@ -1,3 +1,4 @@
+import type { DiceDef } from "../shared/dice.ts";
 import { isSceneId, type SceneId } from "../shared/ambience.ts";
 import { GROUP_LANE, type CampaignInfo, type ChatItem, type Lane, type Party, type Tracker, type RoundEntry, type PicturesInfo, type ServerMsg, type SpeechInfo, type VoicesInfo, type GmModelInfo, type AccountsInfo, type GalleryItem, type AddonInfo, type WelcomeInfo, type SignInInfo, type BackupInfo, type Board, type TableRoll, type StraySagas, type SystemInfo, type RulebooksInfo } from "../shared/protocol.ts";
 
@@ -44,6 +45,8 @@ export interface UiState {
   party: Party | null;
   /** The game's live numbers as dashes, for a player's box without a character. */
   blankTrackers: Tracker[];
+  /** The game's dice, from its pack; null before an evening. */
+  dice: DiceDef | null;
   busy: boolean;
   /** laneId -> text typed so far this round */
   round: Record<number, string>;
@@ -96,6 +99,7 @@ export const initialState: UiState = {
   chat: [],
   party: null,
   blankTrackers: [],
+  dice: null,
   busy: false,
   round: {},
   openSheet: null,
@@ -164,6 +168,7 @@ export function applyServer(state: UiState, msg: ServerMsg): UiState {
         chat: msg.chat,
         party: msg.party,
         blankTrackers: msg.blankTrackers ?? [],
+        dice: msg.dice ?? null,
         busy: msg.busy,
         speech: msg.speech,
         pictures: msg.pictures,

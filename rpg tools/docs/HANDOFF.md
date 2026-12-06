@@ -19,7 +19,7 @@ before it, and **merged only when the owner says so**:
 | 0 | The Table finds the sagas again, backups hold them, lost memory is recovered | merged into `main` on 2026-12-06 on the owner's word (pull request https://github.com/over9kay/DungeonMaster/pull/2) |
 | 1 | Rule systems as packs; Lemuria is the first pack; the skill is split into a core and a Lemuria pack | built, **the switch to the new skill made** (see below), and merged into `main` on 2026-12-06 on the owner's word (pull request https://github.com/over9kay/DungeonMaster/pull/3) |
 | 6 | Rulebooks screen, a text copy of the books, lookups | built, reviewed and merged into `main` on 2026-12-06 on the owner's word ("merge"; pull request https://github.com/over9kay/DungeonMaster/pull/4). The installed chat skill got the pack's `books.json` afterwards. The owner chose the Lemuria book on the Rulebooks page of their real Table the same day (its text copy, 234 pages and the stamp, is in `Rules\.text\bol\core`) |
-| 2 | General sheets, dice and scenes (three pull requests) | **2a (sheets and live numbers) built** on branch `claude/stage-2a-sheets`, pull request 6 open (https://github.com/over9kay/DungeonMaster/pull/6), merged only on the owner's word (started from stage 6, which is merged, so its pull request is against `main`); 2b (dice) and 2c (fights as scenes) are next |
+| 2 | General sheets, dice and scenes (three pull requests) | **2a (sheets and live numbers) merged** on 2026-12-06 on the owner's word (pull request 6, https://github.com/over9kay/DungeonMaster/pull/6), `bol/system.json` copied to the installed chat skill; **2b (dice) built** on branch `claude/stage-2b-dice`, pull request against `main` open, waiting for the owner's word; then follow-up rolls (a reroll, an invoke) as their own pull request, and 2c (fights as scenes) |
 | 3 | The screen follows the game: colours, looks, the system step, a neutral name | |
 | 4 | Fate Core pack | |
 | 5 | Shadowrun 5 pack at starter depth | |
@@ -33,6 +33,39 @@ download for a new Setup (stage 7).
 Pull requests are opened in the app's browser pane, where the owner is signed in to GitHub (there is no `gh` on this
 PC): `https://github.com/over9kay/DungeonMaster/compare/<base>...<branch>?expand=1`. The app cannot bind them to the
 session without `gh`, so their state is read in the browser.
+
+## Stage 2b: what changed
+
+Branch `claude/stage-2b-dice`. How it works is in `DEVELOPING.md` ("Dice from the pack"). In one sentence: the Table
+no longer knows what a "Task Roll" or a "d6H" is; the game's pack lists its rolls, and the tray, the roll cards, the
+lines the GM reads and the GM's dice tool are made from that list, with three kinds of dice (sum, Fate, pool).
+
+- **The Lemuria pack was changed, data only:** `bol\system.json` is format 3, version 1.3.0, and has a `dice` part
+  (the Task Roll with bonus and penalty dice and its two special results, the four damage dice, the pairs of the
+  Fight row, the examples of the GM's tool, word for word what the code held). No prose was touched. It was changed
+  in the branch's last step, together with the build, because the shortcut reads the pack live. After the merge,
+  copy it to the installed chat skill (`~/.claude/skills/tabletop-game-master/systems/bol/`).
+- **Lemuria is held still by three records** made with the old code: 292 player rolls, 80 GM rolls, the tool, the
+  round lines and an evening (`lemuria-dice.golden.json`), the markup of the roll cards and of the tray (byte for
+  byte). Meant differences: a roll now carries `roll` (the id of the pack's roll); a damage die the game does not
+  have is refused inside as "not a roll" (the player reads the same sentence as before).
+- **The made-up game** (`tests\fixtures\packs\tales`) has a pool as its main roll (limit, sixes rolled again, a
+  glitch flagged), a Fate roll with a ladder, and two plain dice. `talesDice.test.ts` plays it on the whole Table.
+- **Decided while building:** only the main roll takes numbers of the sheet (`adds`); a pool has no modifier;
+  beside a pool the other rolls get no number from the tray; what does not fit together in a pack's dice is refused
+  when the pack is read. The dice tray stays inside the player's box (moving it is stage 3).
+- **Not built, on purpose:** a roll that follows another and costs something (a reroll for a point, an invoke):
+  its own pull request, next. A size control for a pool that is not the main roll. Numbers of the sheet for other
+  rolls than the main one. Dice of several sizes in one roll.
+- **The review** (five reviewers, each finding checked by another) found 22 things in 9 groups, all in what a pack
+  could say that the Table then did wrong or ignored, plus two on screen (beside a pool the other rolls took the
+  pool's size as their modifier; a pool's card did not name the limit). All fixed and tested; none touched Lemuria.
+- **Tests that had to change:** `dice.test.ts` and `diceUi.test.ts` (rewritten: requests name the pack's roll, the
+  functions take the pack's dice), `tableDice`, `tableGoBack`, `goBack`, `gallery`, `store`, `storeScene`
+  (requests and rolls in the new shape), `eveningStore` (what a saved roll may be: up to 100 dice, 700 characters,
+  a `roll` name), `systems`, `books`, `rulebooks`, `distCheck` (packs are format 3 with `dice`; the unknown-entry
+  probe is now "magic"), `talesTable` (the made-up pack has dice). New: `diceEngines`, `diceSchema`, `talesDice`,
+  `lemuriaDiceGolden`, `rollCardGolden`, `diceTrayGolden` and the helpers `lemuriaDice.ts`, `render.ts`.
 
 ## Stage 2a: what changed
 
@@ -389,8 +422,8 @@ may read), so it listed no sagas any more, and its backups were empty.
 ## Things to know before going on
 
 - **`Start the Table.cmd` builds and runs the checked-out code; the shortcut runs the last build** (`build\`,
-  `dist\`). The stage-2b branch (stage 2a plus work in progress) is checked out; the last build was made on the stage-2a branch on 2026-12-06, so the shortcut runs stage 2a (stage 6 plus sheets read
-  from the pack; Lemuria looks and plays as before), and that is what the owner plays on until another branch is checked out and built. Since the switch that means the core and the Lemuria pack: the same rules as before, cut into two
+  `dist\`). The stage-2b branch is checked out and was built on 2026-12-06, so the shortcut runs stage 2b (sheets and dice read
+  from the pack; Lemuria looks and plays as before), and that is what the owner plays on until another branch is checked out and built. **The build and the Lemuria pack now go together:** this build needs `bol\system.json` of format 3 (with `dice`), and the stage-2a build refuses that file. So after checking out `main` before 2b is merged, run `npm run build` at once, or the shortcut cannot start a Lemuria evening. Since the switch that means the core and the Lemuria pack: the same rules as before, cut into two
   texts, and the Table's notes word for word what they were. After changing code, run `npm run build`, or the shortcut still runs the older build. `main`
   has the sagas in `Campaigns\` since stage 0 was merged (2026-12-06); never check out a commit from before that
   (`b4a397b` or older), which would move them back out of `Campaigns\`.
