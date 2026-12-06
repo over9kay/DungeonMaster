@@ -45,9 +45,9 @@ pause ("pause at the next convenient point"). Branch `claude/stage-4-fate` start
 - late follow-ups (`late`), follow-ups paid from a tag's count (`pays.tag`), ticked opponent tracks, tag options
   `counts.start`, `counts.gone`, `gmGives`, `sceneFirst`, the kind named in what the GM reads, the World button for
   a campaign's `world.md`, the crowded-box layout fix (`DEVELOPING.md` describes each);
-- the Fate pack, **still in `table-app	estsixtures\packsate`** so it is not on the owner's start page yet,
-  its sheet sample `testsixturesate-party.md`, `testsatePack.test.ts`;
-- the rules quiz `GMSkill\quizzesate.md`: **passed 16 of 16** with the real Game Master from the pack alone.
+- the Fate pack, **still in `table-app\tests\fixtures\packs\fate`** so it is not on the owner's start page yet,
+  its sheet sample `tests\fixtures\fate-party.md`, `tests\fatePack.test.ts`;
+- the rules quiz `GMSkill\quizzes\fate.md`: **passed 16 of 16** with the real Game Master from the pack alone.
 
 **Tried with the real Game Master** on throwaway folders (two players, six rounds): an advantage created, a late
 invoke after the GM read the roll, a free invoke used by the other player, a paid reroll, a compel accepted and one
@@ -63,7 +63,7 @@ reached in that run: a concession, a contest, stress clearing, a boost, an invok
 3. A second real-GM evening for what was not reached (above).
 4. The flip, all in one commit with the build: `SYSTEM_FORMAT` 6 (this branch added `late`, `pays.tag`,
    `ticked`, `counts.start/gone`, `gmGives`, `sceneFirst`), `bol/system.json` to format 6, the Fate pack moved to
-   `GMSkill\systemsate`, tests pointed there, then `npm run build`.
+   `GMSkill\systems\fate`, tests pointed there, then `npm run build`.
 5. `STATUS.md`, this file, the pull request against `main` (list the tests that changed: `talesScene` names a tag's
    kind), and after its merge copy the skill folder to the installed chat skill.
 
