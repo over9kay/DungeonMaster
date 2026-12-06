@@ -5,9 +5,9 @@ The game's own world, in brief and in our words. The box's setting booklet and t
 ## The world in brief
 
 - **When**: the mid 2070s. Magic came back to the world around 2011 (the **Awakening**), and the world has not been the same since: this is the **Sixth World**.
-- **Who rules**: the **megacorporations**. The biggest are above most nations' law: their grounds are their own territory, they keep their own armies and police, and a citizen without a **SIN** (System Identification Number) does not exist for them. Governments are weak, borders changed, and many nations broke apart.
+- **Who rules**: the **megacorporations** (Core p.22-25). The biggest are above most nations' law: their grounds are their own territory, they keep their own armies and police, and a citizen without a **SIN** (System Identification Number) does not exist for them. Governments are weak, borders changed, and many nations broke apart.
 - **Magic**: one in a hundred or so is Awakened. **Magicians** cast spells and call spirits; **adepts** turn magic inward into body and skill. Dragons came back too, and some of them run corporations.
-- **Metahumans**: many were born, or changed, as **dwarves, elves, orks and trolls** (RotS p.12-13). Prejudice against them is everyday; orks and trolls have it worst.
+- **Metahumans**: many were born, or changed, as **dwarves, elves, orks and trolls** (RotS p.12-13; Core p.65-66). Prejudice against them is everyday; orks and trolls have it worst.
 - **Technology**: chrome and flesh mix. **Cyberware** replaces eyes, limbs and nerves at the cost of **Essence**, a little of the soul. Everyone is online all the time through a **commlink**, and the **Matrix** is wireless and everywhere; reality is overlaid with AR. Drones fill the air and the streets.
 - **The shadows**: when corps want something done that they cannot be seen to do, they hire deniable outsiders through a fixer: **shadowrunners**. The runners are criminals, often SINless, working for money, for a cause, or because they have no other way to live.
 - **Tone**: neon, rain, chrome and old magic; corporate cool against street desperation. Style matters. Betrayal is common, loyalty is rare and precious.
@@ -26,7 +26,7 @@ The **Seattle Metroplex** is a corporate city-state on the Pacific coast, an enc
 - **Fort Lewis**: the military zone; gear and black markets.
 - **Puyallup Barrens**: volcanic ash, poverty, gangs, squats; police seldom come.
 - **Redmond Barrens**: the worst of the sprawl; toxic ruins, gangs and the forgotten.
-- **Council Island**: native land in the middle of the sound; its own law.
+- **Council Island**: native land on an island in Lake Washington; its own law.
 
 **Gangs**: street gangs hold blocks in the Barrens and fight for them: biker gangs, go-gangs on bikes, metahuman gangs, and wilder ones. **Organized crime**: the Mafia, the Yakuza, the Seoulpa Rings, the Triads and the Vory, each with its turf and code. **Corps**: the big ones have offices, labs or arcologies in Seattle; Johnsons come from all of them.
 
@@ -79,5 +79,6 @@ Write the file after the first evening, in the players' language, and keep it tr
 
 ## How we play
 - Tone: <what the table wants and does not want>
+- Books: Core<; and the optional books switched on, see rules.md, session zero>
 - Rulings: <any ruling the group settled, with the date>
 ```

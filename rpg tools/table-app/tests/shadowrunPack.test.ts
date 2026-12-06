@@ -76,7 +76,7 @@ test("the pack loads from the registry: format 8, its books, its Table passages 
   // The city's sounds, and the weather and wild places it shares with the old world; no tavern, castle or sword fight.
   expect(SR.system.sounds).toEqual(expect.arrayContaining(["street", "citynight", "bar", "club", "serverroom", "gunfight", "rain", "storm"]));
   for (const old of ["tavern", "village", "castle", "ship", "battle"]) expect(SR.system.sounds).not.toContain(old);
-  expect(SR.books?.map((b) => [b.id, b.filePages])).toEqual([["rots", 91], ["core", 490]]);
+  expect(SR.books?.map((b) => [b.id, b.filePages])).toEqual([["rots", 90], ["core", 489], ["rg", 218], ["sg", 234], ["rf", 258]]);
   expect(SR.table.gmRolls).toContain("{mode:'pool', count: <dice>, limit: <limit>}");
   expect(SR.table.playerRolls).toContain("Test: Agility + Pistols, wounds -1, limit Physical 7");
   expect(SR.table.fights).toContain("score_changes");

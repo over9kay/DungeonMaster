@@ -1,4 +1,4 @@
-# Handoff: the overhaul to several games, stages 0 to 6 merged, city sounds and stage 7 built (2026-12-06)
+# Handoff: the overhaul to several games, every stage merged; Shadowrun full depth in work (2026-12-06)
 
 For the next Claude session. Read `rpg tools\CLAUDE.md` first (rules, and the git rules are new), then this, then
 `STATUS.md` (what is built, what is open) and `DEVELOPING.md` (where things are, how to build and test). The owner is
@@ -24,7 +24,7 @@ before it, and **merged only when the owner says so**:
 | 3 | The screen follows the game: colours, looks, the system step, a neutral name | **merged** into `main` on 2026-12-06 on the owner's word (pull request 10, https://github.com/over9kay/DungeonMaster/pull/10) |
 | 4 | Fate Core pack | **merged** into `main` on 2026-12-06 on the owner's word ("continue, i approve"; pull request 11, https://github.com/over9kay/DungeonMaster/pull/11); the skill folder was copied to the installed chat skill. See "Stage 4: what changed" below |
 | 5 | Shadowrun 5 pack at starter depth | **merged** into `main` on 2026-12-06 on the owner's word ("merge."; pull request 12, https://github.com/over9kay/DungeonMaster/pull/12); the skill folder was copied to the installed chat skill; the pack's id is `shadowrun-5`. See "Stage 5: what changed" below. Its city sounds: branch `claude/city-sounds`, see "City sounds" below |
-| 7 | Setup and second PC | built on branch `claude/stage-7-setup` (started from `claude/city-sounds`, so it holds the city sounds too), pull request open, waiting for the owner. See "Stage 7: what changed" below |
+| 7 | Setup and second PC | **merged** into `main` on 2026-12-06 on the owner's word ("merge"; pull request 14, https://github.com/over9kay/DungeonMaster/pull/14, after the city sounds' pull request 13); the skill folder was copied to the installed chat skill. See "Stage 7: what changed" below |
 
 What still needs the owner's word before it happens: merging any pull request; a changed wording in the core or in
 a pack that is already played (show it first, and list it in the pull request); the 110 MB Electron download for a

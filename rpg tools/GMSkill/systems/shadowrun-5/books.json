@@ -5,17 +5,41 @@
       "id": "rots",
       "title": "Shadowrun: Alphaware, Rules of the Street",
       "edition": "Shadowrun Fifth Edition starter box Alphaware (Catalyst Game Labs)",
-      "printing": "The rules booklet of the Alphaware box as a PDF of 91 pages (the last numbered page is 88).",
-      "filePages": 91,
+      "printing": "The rules booklet of the Alphaware box as a PDF of 90 pages (the last numbered page is 88).",
+      "filePages": 90,
       "pages": [{ "file": 3, "printed": 2 }, { "file": 90, "printed": null }]
     },
     {
       "id": "core",
       "title": "Shadowrun Fifth Edition Core Rulebook",
       "edition": "Fifth Edition (Catalyst Game Labs), 2nd printing with errata",
-      "printing": "Pick the 2nd printing PDF (490 pages; its Introduction is on pp. 8-9, before the opening fiction); the 1st printing has the same page count but differs in places.",
-      "filePages": 490,
+      "printing": "Pick the 2nd printing PDF (489 pages; its Introduction is on pp. 8-9, before the opening fiction); the 1st printing differs in places.",
+      "filePages": 489,
       "pages": [{ "file": 4, "printed": 2 }, { "file": 480, "printed": null }]
+    },
+    {
+      "id": "rg",
+      "title": "Run & Gun",
+      "edition": "Shadowrun Fifth Edition combat supplement (Catalyst Game Labs)",
+      "printing": "The Run & Gun PDF of 218 pages (the last numbered page of rules is 213).",
+      "filePages": 218,
+      "pages": [{ "file": 3, "printed": 1 }, { "file": 216, "printed": null }]
+    },
+    {
+      "id": "sg",
+      "title": "Street Grimoire",
+      "edition": "Shadowrun Fifth Edition magic supplement (Catalyst Game Labs)",
+      "printing": "The Street Grimoire PDF of 234 pages (the last numbered page is 231).",
+      "filePages": 234,
+      "pages": [{ "file": 3, "printed": 1 }, { "file": 234, "printed": null }]
+    },
+    {
+      "id": "rf",
+      "title": "Run Faster",
+      "edition": "Shadowrun Fifth Edition character options supplement (Catalyst Game Labs)",
+      "printing": "The Run Faster PDF of 258 pages (the last numbered page is 255).",
+      "filePages": 258,
+      "pages": [{ "file": 3, "printed": 1 }, { "file": 258, "printed": null }]
     }
   ]
 }
