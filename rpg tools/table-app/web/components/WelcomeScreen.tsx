@@ -254,7 +254,7 @@ export function WelcomeScreen({ state, send }: { state: UiState; send: Send }) {
   return (
     <main class="welcome">
       <header class="welcome-head">
-        <h1>Welcome to the Lemuria Table</h1>
+        <h1>Welcome to the Table</h1>
         {!w.repair && <p class="welcome-step">Step {STEP_NUMBER[w.step]} of 3</p>}
       </header>
       <section class="panel welcome-panel">

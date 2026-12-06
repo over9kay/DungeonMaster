@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { ClientMsg } from "../../shared/protocol.ts";
 import { canSend, choosePicture, clearSent, historyIdFor, pictureHistory, roundEntries, type UiState } from "../store.ts";
 import { sendsRound } from "../talkKeys.ts";
+import { gameWords } from "../words.ts";
 import type { Ambience } from "../useAmbience.ts";
 import type { Speech } from "../useSpeech.ts";
 import { DEFAULT_LAYOUT, dragGroup, dragWidths, fitGroup, fitWidths, loadLayout, saveLayout, type Layout, type Widths } from "../layout.ts";
@@ -129,18 +130,22 @@ export function TableScreen({ state, setState, send, speech, ambience }: Props) 
   return (
     <div class="table" ref={tableEl} style={{ "--players-w": `${widths.players}px`, "--side-w": `${widths.side}px`, "--group-h": `${groupHeight}px` } as any}>
       <header class="topbar">
-        <div class="brand">The Lemuria Table</div>
+        <div class="brand">
+          <span class="brand-name">The Table</span>
+          {state.game && (
+            <span class="game-badge" title={state.game.name}>
+              {state.game.badge}
+            </span>
+          )}
+        </div>
         <h1 class="saga-title">{state.saga}</h1>
-        <OptionsBar state={state} send={send} speech={speech} ambience={ambience}>
+        <OptionsBar state={state} send={send} speech={speech} ambience={ambience} onKeys={() => setKeysOpen(true)}>
           {history.length > 0 && (
             <button type="button" class="btn btn-small only-narrow" title="Look through the maps and pictures" onClick={() => setZoomed((shown ?? history.at(-1)!).id)}>
               Pictures ({history.length})
             </button>
           )}
-          <button type="button" class={`btn btn-small btn-toggle ${keysOpen ? "is-on" : ""}`} aria-expanded={keysOpen} title="Which keys do what" onClick={() => setKeysOpen(!keysOpen)}>
-            Keys
-          </button>
-          {keysOpen && <KeysPanel micOn={speech.micOn} onClose={() => setKeysOpen(false)} />}
+          {keysOpen && <KeysPanel micOn={speech.micOn} character={gameWords(state).character} onClose={() => setKeysOpen(false)} />}
           {leaving ? (
             <>
               <span class="leave-note">Saved. You can resume later.</span>
@@ -188,7 +193,7 @@ export function TableScreen({ state, setState, send, speech, ambience }: Props) 
         <h2>
           Map &amp; pictures {history.length > 0 && <span class="count">{history.length}</span>}
         </h2>
-        <PicturePanel history={history} shown={shown} onChoose={choose} onZoom={setZoomed} />
+        <PicturePanel character={gameWords(state).character} history={history} shown={shown} onChoose={choose} onZoom={setZoomed} />
       </aside>
       <Splitter name="group" axis="y" label="Above the whole table's box" onDrag={onDragGroup} onDone={saveSizes} onReset={resetSizes} />
       <GroupBox state={state} setState={setState} speech={speech} />

@@ -275,8 +275,9 @@ export class Table {
       type: "evening",
       folder: e.folder,
       saga: e.folder,
-      game: { id: e.gameId, name: e.game.name, badge: e.badge, character: e.game.words.character, characters: e.game.words.characters, campaign: e.game.words.campaign },
+      game: { id: e.gameId, name: e.game.name, badge: e.badge, character: e.game.words.character, characters: e.game.words.characters, campaign: e.game.words.campaign, look: e.gameLook, ...e.about },
       look: e.look,
+      ownLook: e.ownLook,
       lanes: e.lanes,
       chat: e.store.state?.chat ?? [],
       party: e.party,
@@ -462,7 +463,8 @@ export class Table {
     const e = this.evening;
     if (e && e.folder === known.folder) {
       e.look = look ?? e.gameLook;
-      this.deps.broadcast({ type: "look", look: e.look });
+      e.ownLook = look !== null;
+      this.deps.broadcast({ type: "look", look: e.look, own: e.ownLook });
     } else if (!e) this.deps.broadcast(this.snapshot());
   }
 
@@ -740,7 +742,7 @@ export class Table {
       if (!saved || saved.sessionId === null) store.setCampaignPath(campaignPath);
       // The characters' voices. Read here, not with the other files: going back leaves them as they are.
       const cast = Cast.load(dir);
-      evening = { folder, dir, sheet: pack.system.sheet, dice: pack.system.dice, scene: sceneDef, lanes, party, store, gm, partial: new Map(), streams: new Map(), lang: "en", cast, saySeq: 0, painting: Promise.resolve(), picturesThisTurn: 0, picturesThisEvening: 0, finePicturesThisEvening: 0, map: null, mapVersion: 0, mapsThisTurn: 0, toldDrawn: saved ? null : false, canPaint, board, lostMemory: false, movedOwed: false, recapOwed: false, campaignPath, game, gameId: pack.id, badge: gameInfo(pack).badge, gameLook: gameInfo(pack).look, look: campaignLook(campaignFile.file) ?? gameInfo(pack).look };
+      evening = { folder, dir, sheet: pack.system.sheet, dice: pack.system.dice, scene: sceneDef, lanes, party, store, gm, partial: new Map(), streams: new Map(), lang: "en", cast, saySeq: 0, painting: Promise.resolve(), picturesThisTurn: 0, picturesThisEvening: 0, finePicturesThisEvening: 0, map: null, mapVersion: 0, mapsThisTurn: 0, toldDrawn: saved ? null : false, canPaint, board, lostMemory: false, movedOwed: false, recapOwed: false, campaignPath, game, gameId: pack.id, badge: gameInfo(pack).badge, gameLook: gameInfo(pack).look, ...(pack.system.look ? { about: { about: pack.system.look.about, dice: pack.system.look.dice } } : {}), look: campaignLook(campaignFile.file) ?? gameInfo(pack).look, ownLook: campaignLook(campaignFile.file) !== undefined };
       evening.map = restoreMap(evening);
       holder.evening = evening;
     } catch (err) {

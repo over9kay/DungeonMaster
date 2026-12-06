@@ -71,7 +71,7 @@ const lanes = [
   { id: 3, label: "Cara", heroName: null, playerName: null },
 ];
 const party = { heroes: [hero("Bear"), hero("Wolf")], companions: [], notes: "" } as any;
-const state = (b: unknown, busy = false) => ({ ...initialState, screen: "table", lanes, party, sceneDef: PAGE, board: fromOld(b as OldBoard), busy }) as any;
+const state = (b: unknown, busy = false) => ({ ...initialState, screen: "table", game: { id: "bol", name: "Barbarians of Lemuria", badge: "Lemuria", character: "hero", characters: "heroes", campaign: "saga", look: "torchlit" }, lanes, party, sceneDef: PAGE, board: fromOld(b as OldBoard), busy }) as any;
 const send = () => true;
 
 /**

@@ -74,8 +74,9 @@ test("a new campaign is played with the game chosen for it, and its file says so
   expect(lastError()).toBeUndefined();
   expect(JSON.parse(fs.readFileSync(file("Loop Summer"), "utf8"))).toEqual({ system: "tales" });
   const evening = last("evening")!;
-  expect(evening.game).toEqual({ id: "tales", name: "Tales of the Loop Road", badge: "Loop Road", character: "kid", characters: "kids", campaign: "mystery" });
+  expect(evening.game).toEqual({ id: "tales", name: "Tales of the Loop Road", badge: "Loop Road", character: "kid", characters: "kids", campaign: "mystery", look: "lantern", about: expect.any(String), dice: expect.any(String) });
   expect(evening.look).toBe("lantern");
+  expect(evening.ownLook).toBe(false);
 });
 
 test("a new campaign without a game named is Barbarians of Lemuria, as before", async () => {
@@ -110,10 +111,10 @@ test("a campaign chooses a look of its own: kept in its file with all else untou
   expect(JSON.parse(fs.readFileSync(file(), "utf8"))).toEqual({ system: "bol", language: "German", later: { thing: 1 }, look: "neon" });
   expect(last("campaigns")!.campaigns[0]).toMatchObject({ folder: SAGA, look: "neon", system: "bol" });
   await table.handle(start());
-  expect(last("evening")!.look).toBe("neon");
+  expect(last("evening")).toMatchObject({ look: "neon", ownLook: true, game: { look: "torchlit" } });
   // Back to the game's own look, in the middle of the evening: the page is told at once.
   await table.handle(look(SAGA, null));
-  expect(last("look")).toEqual({ type: "look", look: "torchlit" });
+  expect(last("look")).toEqual({ type: "look", look: "torchlit", own: false });
   expect((table.snapshot() as any).look).toBe("torchlit");
   expect(JSON.parse(fs.readFileSync(file(), "utf8"))).toEqual({ system: "bol", language: "German", later: { thing: 1 } });
   expect(fs.readdirSync(path.join(root, SAGA)).filter((n) => n.endsWith(".tmp"))).toEqual([]);

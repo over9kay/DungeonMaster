@@ -596,3 +596,24 @@ section.lane .lane-head .lane-stats.is-many .fstat.is-ticks { flex-wrap: wrap; m
 .lane-tools .dice-tray { order: 10; }
 .lane-rolls .roll-chip { gap: 0.25rem; padding: 0 0.4rem; min-height: 22px; }
 .lane-rolls .roll-waiting { gap: 0.15rem; }
+
+/* ---------- the new look's own parts ---------- */
+/* The game being played, beside the Table's name. */
+.brand { display: inline-flex; align-items: center; gap: 0.6rem; }
+@media (max-width: 75rem) {
+  .brand-name { display: none; }
+}
+.game-badge { padding: 0.15em 0.6em; border: 1px solid var(--accent); border-radius: 999px; color: var(--accent-bright); letter-spacing: 0.1em; font-weight: 700; }
+
+/* Settings and Help: what is set once stands behind one button each. */
+.settings-panel { width: min(24rem, calc(100vw - 2rem)); }
+.settings-rows { display: grid; gap: 0.6rem; justify-items: start; }
+.settings-rows > label { display: grid; grid-template-columns: 6.5rem auto auto; align-items: center; justify-content: start; gap: 0.5rem; width: 100%; }
+.settings-rows .speed input { width: 8rem; }
+.settings-rows select { max-width: 14rem; }
+.help-menu { width: auto; display: flex; gap: 0.5rem; padding: 0.6rem; }
+
+/* An open dice tray stands beside its player's box, over the story; in a narrow window it opens inside the box. */
+.tray-place { display: contents; }
+.tray-place.is-beside { display: block; position: fixed; z-index: 25; width: min(24rem, calc(100vw - 1rem)); max-height: calc(100vh - 1rem); overflow-y: auto; border-radius: 6px; box-shadow: 0 0.6rem 2rem var(--shadow); }
+.tray-place.is-beside .dice-tray { border-color: var(--accent); background: var(--ground-1); padding: 0.7rem 0.8rem; }

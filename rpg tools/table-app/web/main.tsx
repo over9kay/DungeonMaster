@@ -44,7 +44,7 @@ function App() {
   }, [state.look]);
 
   useEffect(() => {
-    document.title = state.saga ? `${state.saga} – The Lemuria Table` : "The Lemuria Table";
+    document.title = state.saga ? `${state.saga} – The Table` : "The Table";
   }, [state.saga]);
 
   return (
@@ -56,13 +56,13 @@ function App() {
       )}
       {state.screen === "connecting" && (
         <div class="connecting">
-          <h1>The Lemuria Table</h1>
-          <p>Lighting the torches…</p>
+          <h1>The Table</h1>
+          <p>Setting the table…</p>
         </div>
       )}
       {state.screen === "closed" && (
         <div class="connecting">
-          <h1>The Lemuria Table</h1>
+          <h1>The Table</h1>
           <p>The Table is closed. You can close this tab.</p>
         </div>
       )}

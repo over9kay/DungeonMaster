@@ -24,8 +24,12 @@ export interface Evening {
   gameId: string;
   badge: string;
   gameLook: LookId;
+  /** The game in a sentence and its dice in a few words, when its pack says. */
+  about?: { about: string; dice: string };
   /** The look of this evening: the campaign's own choice, or its game's. */
   look: LookId;
+  /** True when the campaign chose that look itself. */
+  ownLook: boolean;
   /** What the game's pack says about its character sheets, as read when the evening started. */
   sheet: SheetDef;
   /** What the game's pack says about its dice, as read when the evening started. */

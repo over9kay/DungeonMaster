@@ -11,4 +11,6 @@ export type LookId = (typeof LOOKS)[number]["id"];
 export const LOOK_IDS = LOOKS.map((l) => l.id) as [LookId, ...LookId[]];
 /** The look of a page that belongs to no game: the start page before a campaign is picked. */
 export const DEFAULT_LOOK: LookId = "torchlit";
+/** A look's name and what it is like, for a menu. */
+export const lookInfo = (id: LookId) => LOOKS.find((l) => l.id === id)!;
 export const isLook = (x: unknown): x is LookId => typeof x === "string" && (LOOK_IDS as string[]).includes(x);

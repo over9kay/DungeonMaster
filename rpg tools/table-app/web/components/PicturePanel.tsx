@@ -10,7 +10,7 @@ function groupLabel(group: string): string {
 }
 
 /** The Map & pictures panel: the chosen picture large, and below it everything posted so far. */
-export function PicturePanel({ history, shown, onChoose, onZoom }: { history: HistoryEntry[]; shown: HistoryEntry | null; onChoose: (id: string | null) => void; onZoom: (id: string) => void }) {
+export function PicturePanel({ history, shown, onChoose, onZoom, character = "character" }: { /** What the game calls a player's character: "hero". */ character?: string; history: HistoryEntry[]; shown: HistoryEntry | null; onChoose: (id: string | null) => void; onZoom: (id: string) => void }) {
   const at = shown ? history.findIndex((h) => h.id === shown.id) : -1;
   const strip = useRef<HTMLDivElement>(null);
   // The chosen picture's small copy is kept in view in the list.
@@ -21,7 +21,7 @@ export function PicturePanel({ history, shown, onChoose, onZoom }: { history: Hi
     return (
       <div class="side-empty">
         <p>No picture yet.</p>
-        <p class="hint">Ask the GM for a map of where you are, or to paint a scene, a place or your hero.</p>
+        <p class="hint">Ask the GM for a map of where you are, or to paint a scene, a place or your {character}.</p>
       </div>
     );
   }

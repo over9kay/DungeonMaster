@@ -1,5 +1,6 @@
 import { isLook, type LookId } from "../shared/looks.ts";
 import type { DiceDef } from "../shared/dice.ts";
+import type { GameNow } from "../shared/protocol.ts";
 import type { ScenePage } from "../shared/scene.ts";
 import { isSceneId, type SceneId } from "../shared/ambience.ts";
 import { GROUP_LANE, type CampaignInfo, type ChatItem, type Lane, type Party, type Tracker, type RoundEntry, type PicturesInfo, type ServerMsg, type SpeechInfo, type VoicesInfo, type GmModelInfo, type AccountsInfo, type GalleryItem, type AddonInfo, type WelcomeInfo, type SignInInfo, type BackupInfo, type Board, type TableRoll, type StraySagas, type SystemInfo, type RulebooksInfo } from "../shared/protocol.ts";
@@ -43,9 +44,11 @@ export interface UiState {
   browsing: boolean;
   saga: string;
   /** The game of the running evening as the page names it; null before an evening (and with a Table from before the looks). */
-  game: { id: string; name: string; badge: string; character: string; characters: string; campaign: string } | null;
+  game: GameNow | null;
   /** The look of the running evening; null before one. */
   look: LookId | null;
+  /** True when the campaign chose that look itself, and does not just have its game's. */
+  ownLook: boolean;
   lanes: Lane[];
   chat: ChatItem[];
   party: Party | null;
@@ -105,6 +108,7 @@ export const initialState: UiState = {
   saga: "",
   game: null,
   look: null,
+  ownLook: false,
   lanes: [],
   chat: [],
   party: null,
@@ -175,8 +179,9 @@ export function applyServer(state: UiState, msg: ServerMsg): UiState {
         screen: "table",
         setupError: null,
         saga: msg.saga,
-        game: msg.game ?? null,
+        game: msg.game && isLook(msg.game.look) ? msg.game : null,
         look: isLook(msg.look) ? msg.look : null,
+        ownLook: msg.ownLook === true,
         lanes: msg.lanes,
         chat: msg.chat,
         party: msg.party,
@@ -206,7 +211,7 @@ export function applyServer(state: UiState, msg: ServerMsg): UiState {
     case "busy":
       return { ...state, busy: msg.busy };
     case "look":
-      return isLook(msg.look) ? { ...state, look: msg.look } : state;
+      return isLook(msg.look) ? { ...state, look: msg.look, ownLook: msg.own === true } : state;
     case "speech":
       return { ...state, speech: msg.speech };
     case "pictures":

@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "preact/hooks";
 import type { ClientMsg } from "../../shared/protocol.ts";
+import { gameWords } from "../words.ts";
 import { heroForLane, penaltyText, shownPenalties, signed, writtenSheet } from "../sheet.ts";
 import { closeSheet, type UiState } from "../store.ts";
 import { SheetTracker } from "./Trackers.tsx";
@@ -32,7 +33,7 @@ export function SheetModal({ state, setState, send }: { state: UiState; setState
         {!hero && (
           <>
             <h2>{lane.label}</h2>
-            <p class="sheet-none">No hero yet. The GM will create one with you.</p>
+            <p class="sheet-none">No {gameWords(state).character} yet. The GM will create one with you.</p>
           </>
         )}
         {hero && (

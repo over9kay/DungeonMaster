@@ -71,6 +71,22 @@ export interface CampaignInfo {
 }
 
 /** One game the Table has a pack for, or a pack with a mistake (`problem` then says what is wrong, in one sentence). */
+/** The game of a running evening, as the page names it. */
+export interface GameNow {
+  id: string;
+  name: string;
+  /** A short name for a badge: "Lemuria". */
+  badge: string;
+  character: string;
+  characters: string;
+  campaign: string;
+  /** The look that is the game's own. */
+  look: LookId;
+  /** The game in a sentence, and its dice in a few words; absent when its pack does not say. */
+  about?: string;
+  dice?: string;
+}
+
 export type SystemInfo =
   | {
       id: string;
@@ -464,9 +480,10 @@ export type ServerMsg =
       folder: string;
       saga: string;
       /** The game being played: its name, its short name, and what it calls a character. */
-      game?: { id: string; name: string; badge: string; character: string; characters: string; campaign: string };
-      /** The look of this evening: the campaign's own choice, or its game's. */
+      game?: GameNow;
+      /** The look of this evening: the campaign's own choice, or its game's. `ownLook` says which. */
       look?: LookId;
+      ownLook?: boolean;
       lanes: Lane[];
       chat: ChatItem[];
       party: Party;
@@ -493,7 +510,7 @@ export type ServerMsg =
       scene?: SceneId | null;
     }
   /** The look of the evening changed (the campaign chose another). */
-  | { type: "look"; look: LookId }
+  | { type: "look"; look: LookId; own: boolean }
   | { type: "speech"; speech: SpeechInfo }
   | { type: "pictures"; pictures: PicturesInfo | null }
   | { type: "voices"; voices: VoicesInfo | null }
