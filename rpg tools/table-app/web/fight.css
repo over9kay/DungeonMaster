@@ -55,6 +55,7 @@
 .foe-name { flex: 1; min-width: 0; font-family: var(--font-ui); font-size: 0.9rem; font-variant-numeric: tabular-nums; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .foe-kind { margin-left: 0.5em; font-style: normal; font-size: 0.6rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--calm); }
 .foe-steps { display: flex; gap: 0.25rem; flex: none; }
+.foe-ticks { align-items: center; }
 .foe-steps-name { align-self: center; font-family: var(--font-ui); font-size: 0.6rem; letter-spacing: 0.08em; color: var(--text-dim); }
 .foe-line { flex-wrap: wrap; }
 .foe-line.is-many .foe-name { flex-basis: 100%; }

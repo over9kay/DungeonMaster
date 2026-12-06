@@ -7,6 +7,9 @@ import fs from "node:fs";
 import path from "node:path";
 import {
   amountArg,
+  MAX_TICKED_BOXES,
+  tickedText,
+  withTick,
   awaitsScores,
   counterRange,
   isDown,
@@ -155,7 +158,8 @@ function cleanFight(f: any, s: SceneDef): Fight | null {
     const tracks: Fighter["tracks"] = {};
     for (const trackId of kind.tracks) {
       const v = raw.tracks[trackId];
-      if (!v || !isInt(v.max, 1, 99) || !isInt(v.current, 0, v.max)) return null;
+      const ticked = trackOf(s, trackId)?.kind === "ticked";
+      if (!v || !isInt(v.max, 1, ticked ? MAX_TICKED_BOXES : 99) || !isInt(v.current, 0, ticked ? 2 ** v.max - 1 : v.max)) return null;
       tracks[trackId] = { current: v.current, max: v.max };
     }
     const fighter: Fighter = { id, name, kind: kind.id, tracks };
@@ -421,7 +425,7 @@ function makeFighters(s: SceneDef, board: Board, args: unknown, names: string[])
         if (def.kind === "count") return { error: `${base} are ${kind.id}: give ${startArg(def)}, how many of them there are (1 to ${def.max}).` };
         return { error: `${base} ${hasCount(s, kind.id) ? "are" : "is a"} ${kind.id}: give ${startArg(def)} (1 to ${def.max}).` };
       }
-      tracks[trackId] = def.kind === "boxes" ? { current: 0, max: v } : { current: v, max: v };
+      tracks[trackId] = def.kind === "boxes" || def.kind === "ticked" ? { current: 0, max: v } : { current: v, max: v };
     }
     const fighter: Fighter = { id, name, kind: kind.id, tracks };
     if (s.sides && a.side !== undefined && a.side !== "opponent") {
@@ -779,7 +783,12 @@ export function applyGmFight(s: SceneDef, board: Board, call: GmFightCall, names
         if (!f) errors.push(unknownFighter(s, fight, String(d?.[w.one] ?? "")));
         else if (!f.tracks[track.id]) errors.push(wrongTrack(s, f, track));
         else if (!isInt(amount, 1, track.max)) errors.push(`${change.arg} ${amountArg(track)} is a whole number from 1 to ${track.max}.`);
-        else {
+        else if (track.kind === "ticked") {
+          // Which box, counted from 1: it is ticked or cleared, whatever it was.
+          const v = f.tracks[track.id];
+          if (amount > v.max) errors.push(`${f.name} has ${v.max === 1 ? "one box" : `${v.max} boxes`} of ${track.name}: ${change.arg} box is 1${v.max === 1 ? "" : ` to ${v.max}`}.`);
+          else v.current = withTick(v, amount - 1, change.by === 1);
+        } else {
           const v = f.tracks[track.id];
           v.current = Math.max(0, Math.min(v.max, v.current + change.by * amount));
         }
@@ -850,7 +859,7 @@ export function applyGmFight(s: SceneDef, board: Board, call: GmFightCall, names
 function wrongTrack(s: SceneDef, f: Fighter, asked: TrackDef): string {
   const own = Object.keys(f.tracks).map((t) => trackOf(s, t)!);
   const count = own.find((t) => t.kind === "count");
-  const arg = (t: TrackDef) => t.changes.find((c) => c.by === (t.kind === "boxes" ? 1 : -1))?.arg ?? t.changes[0]?.arg;
+  const arg = (t: TrackDef) => t.changes.find((c) => c.by === (t.kind === "boxes" || t.kind === "ticked" ? 1 : -1))?.arg ?? t.changes[0]?.arg;
   if (count && arg(count)) return `${f.name} are ${f.kind}, counted as a group: use ${arg(count)} for those taken out.`;
   const other = own.find((t) => arg(t));
   if (other) return `${f.name} is a ${f.kind}: use ${arg(other)} for their ${other.name}.`;
@@ -958,9 +967,11 @@ export function applyClick(s: SceneDef, board: Board, click: FightClick, names: 
     const def = typeof c.track === "string" ? trackOf(s, c.track) : undefined;
     const v = def ? f.tracks[def.id] : undefined;
     if (!def || !v) return bad;
-    const show = (n: number) => (def.kind === "count" ? String(n) : `${n}/${v.max}`);
+    if ((def.kind === "ticked") !== (c.box !== undefined)) return bad;
+    if (def.kind === "ticked" && !isInt(c.box, 0, v.max - 1)) return bad;
+    const show = (n: number) => (def.kind === "count" ? String(n) : def.kind === "ticked" ? tickedText(def, { current: n, max: v.max }) : `${n}/${v.max}`);
     const from = show(v.current);
-    v.current = Math.max(0, Math.min(v.max, v.current + c.delta));
+    v.current = def.kind === "ticked" ? withTick(v, c.box!, c.delta === 1) : Math.max(0, Math.min(v.max, v.current + c.delta));
     const to = show(v.current);
     const label = def.kind === "count" ? `${f.name} standing` : `${f.name} ${def.name}`;
     return { ok: true, board: b, untold: from === to ? [] : [{ key: `foe:${f.id}:${def.id}`, label, from, to, kind: "change" }] };
@@ -980,6 +991,7 @@ function fighterText(s: SceneDef, board: Board, f: Fighter): string {
   if (isDown(s, f)) return `${name} down${cond}`;
   const tracks = Object.entries(f.tracks).map(([trackId, v]) => {
     const def = trackOf(s, trackId)!;
+    if (def.kind === "ticked") return `${def.name} ${tickedText(def, v)}`;
     return def.kind === "count" ? `${v.current} of ${v.max} standing` : `${def.name} ${v.current}/${v.max}`;
   });
   return `${name}${tracks.length ? ` ${tracks.join(", ")}` : ""}${cond}`;

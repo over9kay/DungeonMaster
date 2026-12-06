@@ -2,7 +2,7 @@ import { gameWords } from "../words.ts";
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
 import type { ClientMsg, FightClick, Fighter } from "../../shared/protocol.ts";
-import { counterRange, kindName, scoreOrder, tagsOn, type Board, type ScenePage, type TagKindDef, type TagTarget } from "../../shared/scene.ts";
+import { boxLabel, counterRange, isTicked, kindName, scoreOrder, tagsOn, type Board, type ScenePage, type TagKindDef, type TagTarget } from "../../shared/scene.ts";
 import { foeLine, isDown, nextStep, same, stepTitles, stripText, tagsWithoutLane, turnText, zoneOf, zonesOf } from "../fight.ts";
 import { heroForLane } from "../sheet.ts";
 import type { UiState } from "../store.ts";
@@ -46,6 +46,25 @@ function FoeRow({ scene, board, foe, busy, click }: { scene: ScenePage; board: B
         {tracks.map(([trackId, v]) => {
           const [minus, plus] = stepTitles(scene, trackId);
           const def = scene.tracks.find((t) => t.id === trackId);
+          if (def?.kind === "ticked") {
+            // Boxes ticked one by one: each is its own button, with its number on it.
+            return (
+              <span class="foe-steps foe-ticks" key={trackId}>
+                <span class="foe-steps-name">{def.short ?? def.name}</span>
+                <span class="fticks">
+                  {Array.from({ length: v.max }, (_, box) => {
+                    const on = isTicked(v, box);
+                    const what = `${def.name} ${boxLabel(def, box)}`;
+                    return (
+                      <button type="button" class={`ftick ${on ? "is-on" : ""}`} key={box} disabled={busy} aria-pressed={on} title={title(on ? `Clear ${what}` : `Tick ${what}`)} aria-label={`${foe.name}: ${what}`} onClick={pressed(() => click({ op: "track", id: foe.id, track: trackId, delta: on ? -1 : 1, box }))}>
+                        {boxLabel(def, box)}
+                      </button>
+                    );
+                  })}
+                </span>
+              </span>
+            );
+          }
           return (
             // The server clamps too; greying out the end stops makes the limits visible.
             <span class="foe-steps" key={trackId}>
