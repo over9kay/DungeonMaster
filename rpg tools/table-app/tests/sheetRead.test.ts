@@ -1200,8 +1200,10 @@ describe("found by the review of the whole change", () => {
   });
 
   test("a counter that goes on as another number after a space is no counter", () => {
-    for (const value of ["3 - 4", "3 – 4", "3 -4", "3 +1", `3 ${MINUS} 4`]) expect(readCounterValue(value), value).toBeNull();
+    for (const value of ["3 - 4", "3 – 4", "3 -4", "3 +1", `3 ${MINUS} 4`, "3 - 4,000", "3 -4.5", "3 - 4/5"]) expect(readCounterValue(value), value).toBeNull();
     for (const value of ["3 - spent some", "6 (total 23)", "4200¥", "99 silver, 2 owed to Brack", "12k"]) expect(readCounterValue(value), value).not.toBeNull();
+    // A note that starts with a number and goes on in words is a note.
+    for (const value of ["4200 -500 owed", "4200 - 500 owed", "3 — 1 spent on the bridge", "12 +1 magic arrow"]) expect(readCounterValue(value), value).not.toBeNull();
   });
 
   test("a list of named numbers written without any comma is read word by word", () => {
@@ -1215,6 +1217,16 @@ describe("found by the review of the whole change", () => {
     expect(readRatings("Beast Tamer 1 / Sky-Pirate 2", list)).toStrictEqual([
       { name: "Beast Tamer", value: 1 },
       { name: "Sky-Pirate", value: 2 },
+    ]);
+    // Words in small letters after a number are a note, also when a number follows them.
+    expect(readRatings("Barbarian 2 see page 30", list)).toStrictEqual([{ name: "Barbarian", value: 2 }]);
+    expect(readRatings("Barbarian 2 and Hunter 1", list)).toStrictEqual([
+      { name: "Barbarian", value: 2 },
+      { name: "Hunter", value: 1 },
+    ]);
+    expect(readRatings("Soldier of Fortune 2 Thief 1", list)).toStrictEqual([
+      { name: "Soldier of Fortune", value: 2 },
+      { name: "Thief", value: 1 },
     ]);
     // With a comma, what follows a number in a part is still a note.
     expect(readRatings("Barbarian 2 Hunter 1, Sailor 0", list)).toStrictEqual([

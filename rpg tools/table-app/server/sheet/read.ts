@@ -31,8 +31,9 @@ export function readCounterValue(value: string): { value: number; length: number
   const after = value.slice(m[0].length);
   // A sign and a digit right after the number, a slash, or a digit after spaces: the number goes on.
   if (/^[^\s\p{L}\p{N}(\[]\d/u.test(after) || /^\s*[.,]\d/.test(after) || /^\s*\//.test(after) || /^\s+\d/.test(after)) return null;
-  // The same after spaces: a sign or a dash and a digit ("3 - 4", "3 +1").
-  if (/^\s+[-+−–—]\s*\d/.test(after)) return null;
+  // The same after spaces: a sign or a dash and a number that ends the value or goes on ("3 - 4", "3 +1", "3 - 4,000").
+  // A note that starts with such a number and then has words is free text ("4200 -500 owed").
+  if (/^\s+[-+−–—]\s*\d+(?:\s*$|(?![\d\s]|\p{L}))/u.test(after)) return null;
   return { value: Number(m[0]), length: m[0].length };
 }
 
@@ -143,7 +144,14 @@ export function readRatings(value: string, def: Pick<RatingDef, "split" | "decim
       return m ? [{ name: nameOf(m[1]), value: sheetNumber(m[2]) }] : [];
     });
   }
-  return [...plain.matchAll(re)].map((m) => ({ name: nameOf(m[1]), value: sheetNumber(m[2]) }));
+  const all = [...plain.matchAll(re)];
+  if (def.split !== "list") return all.map((m) => ({ name: nameOf(m[1]), value: sheetNumber(m[2]) }));
+  // In such a list, words in small letters before a later name are a note ("Barbarian 2 and Hunter 1"), and a
+  // name of nothing else is no name ("Barbarian 2 see page 30").
+  return all.flatMap((m, i) => {
+    const name = i === 0 ? nameOf(m[1]) : nameOf(m[1]).replace(/^(?:\p{Ll}\S*(?:\s+|$))+/u, "");
+    return name ? [{ name, value: sheetNumber(m[2]) }] : [];
+  });
 }
 
 /** A list line's items: split on ";" when the value has one, otherwise on "," outside brackets. */

@@ -84,8 +84,11 @@ is no number pair shows what is written on the open sheet (before: a dash; the c
 (`13/15,5`) makes the line one the GM keeps (before: read as 13/15); a
 byte order mark right before the first character's heading no longer hides that character; words after the player
 note are a description, no longer part of the name. For that last one, an evening saved before 2a finds its
-character again by the player's name (`matchLanes`: a lane whose character is no longer in `party.md` under its
-name takes the character of its player that no other lane has; `tests\tableFolders.test.ts`).
+character again by the player's name when it is taken up again (`matchLanes` with `lostToo`: a lane whose
+character is not in `party.md` under its saved name takes the character of its player that no lane has;
+`tests\tableFolders.test.ts`). Known and left: conditions saved under the old name do not move with it. Also
+known: a careers line that mixes both ways (`Barbarian 2 Hunter 1, Thief 1`) shows only the first career of each
+comma part on the open sheet, as the dice always read it (before: the sheet showed all three).
 
 **Decided in 2a, to know for later:**
 

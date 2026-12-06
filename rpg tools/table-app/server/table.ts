@@ -579,7 +579,7 @@ export class Table {
 
       let lanes: Lane[];
       if (saved) {
-        lanes = matchLanes(saved.lanes, party);
+        lanes = matchLanes(saved.lanes, party, true);
       } else {
         const heroes = party.heroes.filter((h) => msg.heroes.includes(h.name));
         lanes = [

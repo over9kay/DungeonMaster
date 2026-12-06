@@ -117,16 +117,23 @@ export function readParty(campaignDir: string, sheet: SheetDef = NO_SHEET): Part
 }
 
 /**
- * A lane created for a player without a hero gets linked once a hero with "(player: X)" exists. So does a lane
- * whose hero is no longer in party.md under that name (renamed, or named by another rule in a saved evening).
+ * A lane created for a player without a hero gets linked once a hero with "(player: X)" exists.
+ *
+ * `lostToo` is for a saved evening that is taken up again: there a lane whose hero is not in party.md under the
+ * saved name (an evening saved when names were made by another rule) takes the hero of its player that no lane
+ * has. Not during play: a block that is gone for a moment, or for good, must not hand the lane to another character.
  */
-export function matchLanes(lanes: Lane[], party: Party): Lane[] {
+export function matchLanes(lanes: Lane[], party: Party, lostToo = false): Lane[] {
+  const known = (name: string | null) => name !== null && party.heroes.some((h) => h.name === name);
+  const held = new Set(lanes.flatMap((lane) => (known(lane.heroName) ? [lane.heroName!] : [])));
   return lanes.map((lane) => {
-    if (!lane.playerName || (lane.heroName && party.heroes.some((h) => h.name === lane.heroName))) return lane;
+    if (!lane.playerName || known(lane.heroName)) return lane;
+    const lost = lane.heroName !== null;
+    if (lost && !lostToo) return lane;
     const wanted = lane.playerName.trim().toLowerCase();
-    // (A lane that lost its hero only takes one that no other lane has.)
-    const taken = (name: string) => lane.heroName !== null && lanes.some((other) => other !== lane && other.heroName === name);
-    const hero = party.heroes.find((h) => h.player?.trim().toLowerCase() === wanted && !taken(h.name));
-    return hero ? { ...lane, heroName: hero.name, label: hero.name } : lane;
+    const hero = party.heroes.find((h) => h.player?.trim().toLowerCase() === wanted && !(lost && held.has(h.name)));
+    if (!hero) return lane;
+    held.add(hero.name);
+    return { ...lane, heroName: hero.name, label: hero.name };
   });
 }

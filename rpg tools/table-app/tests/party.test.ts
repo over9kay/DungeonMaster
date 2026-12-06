@@ -350,7 +350,9 @@ test("matchLanes links a lane again whose hero is no longer in party.md under th
     { id: 3, label: "Gone", heroName: "Gone", playerName: null },
     { id: 4, label: "Lost", heroName: "Lost", playerName: "Nobody" },
   ];
-  expect(matchLanes(lanes, party)).toEqual([{ id: 1, label: "Krongar", heroName: "Krongar", playerName: "Tom" }, lanes[1], lanes[2], lanes[3]]);
+  expect(matchLanes(lanes, party, true)).toEqual([{ id: 1, label: "Krongar", heroName: "Krongar", playerName: "Tom" }, lanes[1], lanes[2], lanes[3]]);
+  // Only when a saved evening is taken up again, never during play.
+  expect(matchLanes(lanes, party)).toEqual(lanes);
 });
 
 test("matchLanes gives a lane that lost its hero only a hero no other lane has", () => {
@@ -360,8 +362,14 @@ test("matchLanes gives a lane that lost its hero only a hero no other lane has",
     { id: 1, label: "Bear", heroName: "Bear", playerName: "Anna" },
     { id: 2, label: "Fox", heroName: "Fox", playerName: "Anna" },
   ];
-  expect(matchLanes(lanes, party)).toEqual([lanes[0], { id: 2, label: "Wolf", heroName: "Wolf", playerName: "Anna" }]);
+  expect(matchLanes(lanes, party, true)).toEqual([lanes[0], { id: 2, label: "Wolf", heroName: "Wolf", playerName: "Anna" }]);
   // With no free character of that player, the lane stays as it is.
   const one = parseParty("## Bear of Valgard (player: Anna)\n", LEMURIA_SHEET);
-  expect(matchLanes(lanes, one)).toEqual(lanes);
+  expect(matchLanes(lanes, one, true)).toEqual(lanes);
+  // Two lanes that both lost their names each get a character of their own.
+  const both = [
+    { id: 1, label: "Bear , a troll", heroName: "Bear , a troll", playerName: "Anna" },
+    { id: 2, label: "Wolf , a hunter", heroName: "Wolf , a hunter", playerName: "Anna" },
+  ];
+  expect(matchLanes(both, party, true).map((l) => l.heroName)).toEqual(["Bear", "Wolf"]);
 });
