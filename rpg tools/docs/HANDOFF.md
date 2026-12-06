@@ -1,4 +1,4 @@
-# Handoff: the overhaul to several games, stages 0 to 6 merged, city sounds built (2026-12-06)
+# Handoff: the overhaul to several games, stages 0 to 6 merged, city sounds and stage 7 built (2026-12-06)
 
 For the next Claude session. Read `rpg tools\CLAUDE.md` first (rules, and the git rules are new), then this, then
 `STATUS.md` (what is built, what is open) and `DEVELOPING.md` (where things are, how to build and test). The owner is
@@ -24,11 +24,11 @@ before it, and **merged only when the owner says so**:
 | 3 | The screen follows the game: colours, looks, the system step, a neutral name | **merged** into `main` on 2026-12-06 on the owner's word (pull request 10, https://github.com/over9kay/DungeonMaster/pull/10) |
 | 4 | Fate Core pack | **merged** into `main` on 2026-12-06 on the owner's word ("continue, i approve"; pull request 11, https://github.com/over9kay/DungeonMaster/pull/11); the skill folder was copied to the installed chat skill. See "Stage 4: what changed" below |
 | 5 | Shadowrun 5 pack at starter depth | **merged** into `main` on 2026-12-06 on the owner's word ("merge."; pull request 12, https://github.com/over9kay/DungeonMaster/pull/12); the skill folder was copied to the installed chat skill; the pack's id is `shadowrun-5`. See "Stage 5: what changed" below. Its city sounds: branch `claude/city-sounds`, see "City sounds" below |
-| 7 | Setup and second PC | |
+| 7 | Setup and second PC | built on branch `claude/stage-7-setup` (started from `claude/city-sounds`, so it holds the city sounds too), pull request open, waiting for the owner. See "Stage 7: what changed" below |
 
 What still needs the owner's word before it happens: merging any pull request; a changed wording in the core or in
 a pack that is already played (show it first, and list it in the pull request); the 110 MB Electron download for a
-new Setup (stage 7). The owner said yes to the city sounds on 2026-12-06 ("download city background sounds").
+new Setup (stage 7; the owner said yes on 2026-12-06: "start stage 7, dont ask for download, i approve"). The owner said yes to the city sounds on 2026-12-06 ("download city background sounds").
 
 **The owner's answer on Shadowrun's full depth (2026-12-06): "use shadowrun 5 rules".** Read as: the Fifth Edition
 books count (the core rulebook and the 5th-edition supplements in `Rules\Shadowrun`, such as Run & Gun, Street
@@ -37,6 +37,28 @@ Grimoire and Run Faster); nothing from other editions. Full depth itself is not 
 Pull requests are opened in the app's browser pane, where the owner is signed in to GitHub (there is no `gh` on this
 PC): `https://github.com/over9kay/DungeonMaster/compare/<base>...<branch>?expand=1`. The app cannot bind them to the
 session without `gh`, so their state is read in the browser.
+
+## Stage 7: what changed
+
+Branch `claude/stage-7-setup`, from `claude/city-sounds`.
+
+- **The neutral name** (decision 3): the window, the shortcut and the Setup file are called "The Table"
+  (`The Table Setup 2.0.0.exe`); the program is version 2.0.0. `productName` and `appId` stayed as they were, so the
+  new Setup installs over the old one into the same folder (`%LOCALAPPDATA%\Programs\lemuria-table`), and data and
+  add-ons stay where they were (`%APPDATA%\Lemuria Table`, `%LOCALAPPDATA%\Lemuria Table\addons`).
+- **Versions shown**: the start page's bottom line and Help say the program's version and each game's pack version
+  ("The Table 2.0.0 · Lemuria 1.8.0 · Fate 1.2.0 · Shadowrun 1.1.0"); during an evening Help names only that game.
+- **A campaign file names its game**: `lemuria-saga.json` has `system`, `game` and `pack` (the pack's version).
+  Lemuria campaigns stay `format: 1`, so a Table from before 2.0.0 still reads them; other games are `format: 2`,
+  which an old Table refuses. Importing refuses, in a plain sentence, a campaign whose game is missing on this PC
+  or whose pack is newer than this PC's. A file from an old Table (no `system`) imports as before.
+- **Docs**: `Playing at a friend's place.md` rewritten for three games, the readme, the backup's restore text.
+- **Checked on this PC with the real Setup**: the old 1.0.0 Setup was installed silently, then the 2.0.0 Setup over
+  it (same folder, the shortcut "The Table" on the desktop and in the Start menu, the old shortcut gone). The
+  installed program, run on throwaway folders: exported a campaign of each game; on a second set of folders (a
+  "friend's PC") imported them, plus a Lemuria file the old 1.0.0 Table had exported; refused a file with newer
+  Shadowrun rules and one of a game it does not have; the start page and Help showed the versions; an evening of
+  each game started. Then uninstalled again.
 
 ## City sounds: what changed
 
@@ -631,6 +653,5 @@ may read), so it listed no sagas any more, and its backups were empty.
 
 ## Still open from before the overhaul
 
-- The Setup.exe in `Installer\` is from 2026-11-29: it has neither the compact player boxes nor anything of the
-  overhaul. A new one is part of stage 7 (ask before the 110 MB download).
+- The Setup.exe in `Installer\` is `The Table Setup 2.0.0.exe` (stage 7, built from `claude/stage-7-setup`).
 - The older open items are in `STATUS.md`.

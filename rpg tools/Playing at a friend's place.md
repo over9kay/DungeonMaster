@@ -5,7 +5,7 @@ plays the same games, by the same rules, as the PC the Setup was made on.
 
 ## What to put on the USB stick (at home)
 
-1. **The installer:** copy the Setup file (`The Table Setup 2.0.0.exe`, about SETUP_SIZE) from
+1. **The installer:** copy the Setup file (`The Table Setup 2.0.0.exe`, about 300 MB) from
    `C:\AIProjects\BarbariansOfLemuria\Installer\` onto the stick. You need it the first time, and again whenever the
    Table at home got a newer Setup (see "When a campaign is refused" below).
 2. **The campaign:** start the Table at home. On the start page, press **Export** on the campaign's card and save the

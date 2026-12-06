@@ -391,7 +391,7 @@ export async function startTable(opts: StartOptions): Promise<RunningTable> {
     throw e;
   }
   const url = `http://localhost:${port}`;
-  console.log(`The Lemuria Table is running at ${url}`);
+  console.log(`The Table is running at ${url}`);
 
   let closed = false;
   return {
