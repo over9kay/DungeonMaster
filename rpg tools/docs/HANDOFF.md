@@ -82,7 +82,7 @@ cards, and the window calls itself "The Table".
   "campaign"); `store` and `lemuriaFightGolden` (the evening message carries the game); `setupRules` (cards, the
   game step, the game's words); `sagaTransfer`, `sagaTransferClient`, `sagaZip`, `welcome`, `backup` (sentences
   that said "saga" say "campaign"); `tableGoBack` (the notice); `guide` follows the new button names through the
-  source; the made-up game's pack in `testsixtures\packs	ales` (format 5, with a look). New: `looks`,
+  source; the made-up game's pack in `tests\fixtures\packs\tales` (format 5, with a look). New: `looks`,
   `tableLooks`, two in `pictures`.
 
 ## Stage 2c: what changed
