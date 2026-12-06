@@ -10,7 +10,8 @@ Old plans and records: `archive\` (history only).
 |---|---|
 | Project root, the GM's working folder (and the git repository) | `C:\AIProjects\BarbariansOfLemuria`. The GM's conversations are started here, so Claude files its memory of every evening under this folder's name. It must not change. |
 | The sagas (the campaigns place) | `C:\AIProjects\BarbariansOfLemuria\Campaigns\<saga>`. On a PC without a `Campaigns` folder (every installed copy so far) the sagas are subfolders of the working folder itself. |
-| The owner's rulebooks | `C:\AIProjects\BarbariansOfLemuria\Rules\<game>` (PDFs, copyrighted, not in git). The GM may read them, never write. |
+| The owner's rulebooks | `C:\AIProjects\BarbariansOfLemuria\Rules\<game>` (PDFs, copyrighted, not in git). The GM never opens them. |
+| The rulebooks as text | `Rules\.text\<game>\<book>` (made by the Table from a chosen PDF, one file per page; copyrighted, not in git, not in backups, not in a Setup). The GM may read the books of the game being played, never write. |
 | The program (dev tree) | `rpg tools\table-app` (TypeScript: `server\`, `web\`, `shared\`, `electron\`, `tests\`, `scripts\`) |
 | The GM skill folder, source | `rpg tools\GMSkill`: `SKILL.md` (the core for every game, named `tabletop-game-master`) and `systems\<game>` (one pack per game; `systems\bol` is Lemuria) |
 | The GM skill folder, build copy | `rpg tools\table-app\gm-skill` (`SKILL.md` and `systems\`; git-ignored, made by `npm run dist`) |
@@ -41,13 +42,14 @@ in the program folder. This PC has no add-ons, so it runs speech from `table-app
   start page says so and where to move it (it travels with the list of sagas, `strays` in the `campaigns`
   message), and backups pack it all the same.
 - The **rulebooks** are `Rules` inside the working folder, or nothing (also nothing when `Rules` is itself a saga).
+  The GM is not given that folder: it gets the page folders of the books chosen for the game (below).
 - `placesOf(workFolder)` gives all three; the start and the welcome both use it. In the welcome, choosing a
   project's `Campaigns` folder takes the folder around it (`server\welcome.ts`), so the rulebooks and Claude's
   memory of the evenings stay in reach.
 
 **What the GM may touch** (`server\permissions.ts`, `GmAccess`): it reads and writes only inside the one saga being
-played, and reads its skill (or, on the Table's own instructions, the pack of the game being played) and the
-rulebooks. Everything else is closed: other sagas, the working folder itself,
+played, and reads its skill (or, on the Table's own instructions, the pack of the game being played) and the page
+folders of the rulebooks chosen for that game. Everything else is closed: the PDFs and other games' books, other sagas, the working folder itself,
 `rpg tools`, `.git`, `.claude`, the data folder, the backups. The GM is told the saga's folder as a path from the
 working folder (`Campaigns\<saga>`). Claude's automatic notes and its view of git are switched off for the GM
 (`server\gm.ts`); without that it would be shown the branch and the names of changed files, which are saga files.
@@ -184,6 +186,36 @@ every sentence, bullet, table row and code line of the single skill is in exactl
 of a longer one. `--notes` writes `docs\skill-split.md` from that list, and only when nothing is wrong. The check
 stays in force after the switch, so a later edit cannot quietly drop a rule: a passage that is reworded on purpose is
 added to the exceptions with its reason, and `--notes` is run again.
+
+**A pack may name its rulebooks** in `books.json` (`shared\books.ts`, read by `server\systems\registry.ts`; a
+mistake in it refuses the whole pack, like any other mistake):
+
+```json
+{ "format": 1, "books": [ { "id": "core", "title": "...", "edition": "...", "printing": "one line that tells the owner which file is the right one",
+    "filePages": 234, "pages": [ { "file": 3, "printed": 1 } ] } ] }
+```
+
+`filePages` is the PDF's number of pages: a file with another number is another printing and is refused, because
+the pack's page references would not match. `pages` maps the PDF's pages to printed page numbers in runs: from PDF
+page `file` on, the printed number counts up from `printed` (`null`: no printed numbers from there on). Check the
+numbers against the book before writing them (page labels in the PDF, or the number printed on a few pages).
+
+**The Rulebooks page** (`server\rulebooks.ts`, `server\pdfText.ts`, `web\components\RulebooksPanel.tsx`): the owner
+says which PDF in `Rules` is which book; the choice is kept in this PC's `settings.json` (`books`), never in the
+pack or a saga. The Table reads the PDF in the program itself (the `unpdf` package, which carries PDF.js; nothing is
+installed and nothing leaves the PC) and writes `Rules\.text\<game>\<book>\p0067.txt` (printed page 67) or
+`pdf-0001.txt` (a page without a printed number), each starting with a line that names the book and the page, and
+`copy.json`, the Table's stamp (the source file, its size and date, the book as the pack described it). A copy is
+written beside the old one and swapped in when whole. It is made anew when the PDF or the pack's description of the
+book changed (looked at when the Table starts and whenever the page is opened). A folder without the Table's stamp
+that holds anything is never emptied. Refused: a file outside `Rules`, a wrong number of pages, a scan (fewer than a
+third of the pages have text), a PDF that cannot be read. Choosing and taking away are refused while an evening is
+running.
+
+**What the GM gets:** at the start of an evening the page folders of the books that are ready for that game, as
+read-only folders (`Table`, `books` in its deps; `Rulebooks.ready`), and one more numbered rule in the Table's
+notes that names each book and its folder and says how pages are named (`booksRule` in `server\round.ts`). With no
+book ready the notes are exactly what they were. **Never copy a page's text into the repository, a doc or chat.**
 
 **Each pack has a rules quiz** (`GMSkill\quizzes\<name>.md`): questions with answers checked against the rulebook,
 in our own words, with printed page numbers and a pass mark. It is not part of the pack: the GM is never handed it

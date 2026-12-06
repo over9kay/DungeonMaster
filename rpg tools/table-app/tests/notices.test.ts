@@ -154,3 +154,29 @@ test("the background sounds' makers are listed when the sounds are there", () =>
   expect(text).toContain("Licence: Creative Commons 0 (public domain)");
   expect(text).toContain('tavern.ogg  "Tavern" by someone');
 });
+
+test("the PDF reader is listed with the licences of what it carries inside", () => {
+  const root = JSON.parse(fs.readFileSync(path.join(app, "package.json"), "utf8"));
+  root.dependencies.unpdf = "2.2.3";
+  pkg("", root);
+  pkg("node_modules/unpdf", { name: "unpdf", version: "2.2.3", license: "MIT" });
+  put("node_modules/unpdf/LICENSE", "Unpdf licence text");
+  put("node_modules/unpdf/dist/licenses/LICENSE_PDFJS", "PDF.js licence text");
+  put("node_modules/unpdf/dist/licenses/LICENSE_OPENJPEG", "OpenJPEG licence text");
+  put("node_modules/unpdf/dist/licenses/notes.txt", "not a licence");
+  const text = buildNotices(app);
+  const part = text.slice(text.indexOf("unpdf 2.2.3"));
+  for (const piece of ["Licence: MIT", "PDF.js by Mozilla", "Unpdf licence text", "--- LICENSE_PDFJS ---", "PDF.js licence text", "--- LICENSE_OPENJPEG ---", "OpenJPEG licence text"]) expect(part, piece).toContain(piece);
+  expect(text).not.toContain("not a licence");
+  // Its own licence first, then what it carries.
+  expect(part.indexOf("Unpdf licence text")).toBeLessThan(part.indexOf("PDF.js licence text"));
+});
+
+test("a PDF reader that came without the licences of what it carries stops the build", () => {
+  const root = JSON.parse(fs.readFileSync(path.join(app, "package.json"), "utf8"));
+  root.dependencies.unpdf = "2.2.3";
+  pkg("", root);
+  pkg("node_modules/unpdf", { name: "unpdf", version: "2.2.3", license: "MIT" });
+  put("node_modules/unpdf/LICENSE", "Unpdf licence text");
+  expect(() => buildNotices(app)).toThrow(/unpdf.*dist\/licenses/);
+});

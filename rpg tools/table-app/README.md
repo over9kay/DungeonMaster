@@ -157,6 +157,36 @@ come as more packs.
   The other games go on working. Once you have put the mistake right, press **Look again** on
   the start page (or just come back to the window): nothing needs to be restarted.
 
+## Your rulebooks
+
+The GM knows each game's rules from the summary in that game's pack. With your own rulebook
+at hand it can also look things up in the book itself: a rule the summary leaves out, exact
+wording, a creature's numbers, a table. It then names the page ("rulebook p. 67").
+
+1. Put the rulebook's PDF into the rulebooks folder: `Rules` beside `Campaigns` (a subfolder
+   such as `Rules\BarbariansOfLemuria` is fine).
+2. On the start page press **Rulebooks**. Every book a game's pack knows is listed with its
+   title, its edition, and a line that says which printing is the right file.
+3. Press **Choose the PDF** and pick the file (type part of its name when there are many).
+   The Table reads it once, which takes a moment, and then shows the book as "At hand".
+
+What happens: the Table writes the book's text into a folder of its own inside your rulebooks
+folder, `Rules\.text\<game>\<book>`, one small text file per page, named by the printed page
+number (`p0067.txt` is page 67). The GM reads and searches those files. Nothing leaves this
+PC, nothing is installed, and your PDF is never changed. The text is not in backups and not
+in a Setup. You can delete `Rules\.text` at any time: choosing the book again makes it anew.
+
+- **Only the edition the pack knows is taken.** The pack's page numbers must match the book.
+  A file with another number of pages is refused, with a line that says so. For Lemuria the
+  right file is the Mythic+ edition as a PDF of 234 pages.
+- **A scanned book** (pictures of pages, no text in them) cannot be read, and the Table says so.
+- **Take it away from the Game Master** removes the text and the choice. Without a book the
+  GM rules from the pack's summary, as before.
+- **Between evenings only.** While an evening is running the page says to end it first.
+- When you replace the PDF with another file of the same name, the Table notices at its next
+  start, or when you open the Rulebooks page, and reads it again.
+- Which file is which book is kept in this PC's settings, so another PC chooses its own.
+
 ## Accounts & keys
 
 **Accounts & keys**, at the top right of the start page, shows every sign-in and key the
@@ -391,7 +421,7 @@ English) shows up in the *Voices* menu after a restart.
 | What | Where |
 |---|---|
 | A campaign's heroes, chronicle and GM notes | its own folder in the campaigns folder (on this PC `BarbariansOfLemuria\Campaigns`), e.g. `The Dreamwine of Urceb` |
-| Your rulebooks | `Rules` beside `Campaigns` (on this PC `BarbariansOfLemuria\Rules`); the GM may read them |
+| Your rulebooks | `Rules` beside `Campaigns` (on this PC `BarbariansOfLemuria\Rules`). The GM reads only the text of the books chosen on the **Rulebooks** page, in `Rules\.text` |
 | Transcript of each evening | `<campaign>\transcripts\` (one file per evening) |
 | Pictures, maps and drawings | `<campaign>\pictures\` |
 | Saved state of the last evening | `<campaign>\table-state.json` |
@@ -413,6 +443,7 @@ English) shows up in the *Voices* menu after a restart.
 - `"pictures"`: where pictures come from (`auto`, `cloudflare`, `cloudflareFine`, `local`,
   `chatgpt`, or `claude` for the GM's own drawings). Set by the **Pictures** choice in the window.
 - `"voices"`: the narrator voice for German (`de`) and English (`en`). Set in the voice panel.
+- `"books"`: which PDF in the rulebooks folder is which book of which game. Set on the **Rulebooks** page.
 
 Restart the Table after changing settings.
 
@@ -421,7 +452,8 @@ Restart the Table after changing settings.
 - The GM runs on the Claude login of this PC and counts against that subscription's usage
   limits. If the limit is reached, the Table says so; continue when the limit resets.
 - The GM can only read and write inside the saga being played (no other saga, not `rpg tools`, nor the Table's
-  data folder), can read its own skill and your rulebooks, and has no other access to the PC.
+  data folder), can read its game's pack and the text of the rulebooks chosen for that game, and has no other
+  access to the PC.
 - Claude keeps its memory of an evening for a limited time (about a month) and only on the PC where it was
   played. When you resume an older evening and that memory is gone, the Table says so in one line and the GM
   opens with a short recap from the saga's chronicle and the last transcript. Nothing of the saga is lost.

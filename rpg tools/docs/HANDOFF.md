@@ -1,4 +1,4 @@
-# Handoff: the overhaul to several games, stages 0 and 1 (2026-12-06)
+# Handoff: the overhaul to several games, stages 0, 1 and 6 (2026-12-06)
 
 For the next Claude session. Read `rpg tools\CLAUDE.md` first (rules, and the git rules are new), then this, then
 `STATUS.md` (what is built, what is open) and `DEVELOPING.md` (where things are, how to build and test). The owner is
@@ -18,8 +18,8 @@ before it, and **merged only when the owner says so**:
 |---|---|---|
 | 0 | The Table finds the sagas again, backups hold them, lost memory is recovered | merged into `main` on 2026-12-06 on the owner's word (pull request https://github.com/over9kay/DungeonMaster/pull/2) |
 | 1 | Rule systems as packs; Lemuria is the first pack; the skill is split into a core and a Lemuria pack | built, **the switch to the new skill made** (see below), and merged into `main` on 2026-12-06 on the owner's word (pull request https://github.com/over9kay/DungeonMaster/pull/3) |
-| 6 | Rulebooks screen, a text copy of the books, lookups | next |
-| 2 | General sheets, dice and scenes (three pull requests) | |
+| 6 | Rulebooks screen, a text copy of the books, lookups | built on branch `claude/stage-6-rulebooks` (started from stage 1, with `main` merged in); see below for its state |
+| 2 | General sheets, dice and scenes (three pull requests) | next |
 | 3 | The screen follows the game: colours, looks, the system step, a neutral name | |
 | 4 | Fate Core pack | |
 | 5 | Shadowrun 5 pack at starter depth | |
@@ -33,6 +33,44 @@ download for a new Setup (stage 7).
 Pull requests are opened in the app's browser pane, where the owner is signed in to GitHub (there is no `gh` on this
 PC): `https://github.com/over9kay/DungeonMaster/compare/<base>...<branch>?expand=1`. The app cannot bind them to the
 session without `gh`, so their state is read in the browser.
+
+## Stage 6: what changed
+
+Branch `claude/stage-6-rulebooks`. How it works is written up in `DEVELOPING.md` ("A pack may name its rulebooks",
+"The Rulebooks page", "What the GM gets") and for the owner in `table-app\README.md` ("Your rulebooks") and in Help.
+In short:
+
+- **A pack names its books** in `books.json` (title, edition, a line that says which printing is the right file,
+  the PDF's number of pages, and how PDF pages map to printed pages). Lemuria's pack names one: the Mythic+ book,
+  234 PDF pages, printed page 1 on PDF page 3. The pack's version went from 1.0.0 to 1.1.0. No prose of the core
+  or the pack was touched.
+- **The Rulebooks page** (a button on the start page): the owner says which PDF in `Rules` is which book. The
+  choice is in this PC's `settings.json`. The Table reads the PDF in the program (`unpdf`, 3.4 MB, MIT, carries
+  PDF.js; nothing is installed, nothing leaves the PC) and writes one small text file per page into
+  `Rules\.text\<game>\<book>`.
+- **The GM** gets the page folders of the books that are ready for the game being played, read-only, and one more
+  rule in the Table's notes (how pages are named, when to look things up, name the page, never paste the page).
+  It is no longer given the `Rules` folder itself. With no book chosen the notes are what they were.
+- **Refused, each with a plain sentence:** another printing (wrong number of pages), a scan, an unreadable PDF, a
+  file outside `Rules`, and any change while an evening is running.
+- **The licences** of `unpdf` and of what it carries are written into `THIRD-PARTY-NOTICES.txt` when a Setup is
+  built (`scripts\notices.mjs`), and a Setup without `unpdf` is refused (`scripts\distCheck.mjs`).
+
+**The text copy is the owner's copyrighted book.** `Rules\` is git-ignored, the copy is in no backup and no Setup,
+and nothing of it may be pasted into the repository, a doc or chat. The owner has not chosen a book on their real
+Table yet: that is theirs to do on the Rulebooks page (the file whose name starts with `ilide.info`).
+
+**The skill for ordinary chats** (`%USERPROFILE%\.claude\skills\tabletop-game-master`) is still the stage-1 copy.
+Copy the folder again once this stage is merged (the pack then has `books.json` and version 1.1.0).
+
+### How stage 6 was checked
+
+- Type check clean, all tests pass (see `STATUS.md` for the count), `npm run build` passes.
+- Live on a throwaway work folder holding copies of the owner's two Lemuria PDFs, with the real Claude: the page
+  refused the 103-page edition and took the 234-page one (234 page files and the stamp). A new evening was then
+  asked, out of character, a rules question that the pack's summary leaves out: the GM searched the book's folder,
+  opened two page files and answered in its own words with the printed pages, which match the book. Done twice:
+  on the single skill before the switch, and on the core and pack after it.
 
 ## Stage 1: what changed
 
@@ -224,8 +262,8 @@ may read), so it listed no sagas any more, and its backups were empty.
 ## Things to know before going on
 
 - **`Start the Table.cmd` builds and runs the checked-out code; the shortcut runs the last build** (`build\`,
-  `dist\`). The stage-1 branch is checked out and was built on 2026-12-06, so both run stage 1, and that is what the
-  owner plays on. Since the switch that means the core and the Lemuria pack: the same rules as before, cut into two
+  `dist\`). The stage-6 branch is checked out and was built on 2026-12-06, so both run stage 6 (stage 1 plus the
+  Rulebooks page), and that is what the owner plays on until another branch is checked out and built. Since the switch that means the core and the Lemuria pack: the same rules as before, cut into two
   texts, and the Table's notes word for word what they were. After changing code, run `npm run build`, or the shortcut still runs the older build. `main`
   has the sagas in `Campaigns\` since stage 0 was merged (2026-12-06); never check out a commit from before that
   (`b4a397b` or older), which would move them back out of `Campaigns\`.

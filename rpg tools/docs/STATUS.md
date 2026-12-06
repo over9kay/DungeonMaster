@@ -40,6 +40,7 @@ stage by stage, each on its own branch and pull request, merged only on the owne
 | 2026-12-01 | Compact player boxes: LB and HP beside the name (−/+ show on mouse-over), dice, conditions and waiting rolls on one line ("+N" unfolds earlier rolls), the name opens the sheet (no Sheet button), a one-line text box that grows while typed in, the box of a player who holds their talk key scrolls into view. About 105 px per box, five players fit at 850 px window height (branch `compact-player-lanes`, merged into `main` 2026-12-05) |
 | 2026-12-06 | Overhaul stage 0 (branch `claude\stage-0-find-sagas`): the sagas live in `Campaigns\` and the rulebooks in `Rules\` inside the working folder; the GM reads and writes only the saga being played and reads the rulebooks; a saved evening whose Claude memory is gone opens with a recap instead of failing; backups read the new place, hold the whole project's history and are not made when no sagas are found; a saga left outside `Campaigns\` is named on the start page; Claude's automatic notes and git view are off for the GM |
 | 2026-12-06 | Overhaul stage 1 (branch `claude/stage-1-rule-packs`): each game is a pack (`GMSkill\systems\<game>`); Lemuria is the first, `bol`. A campaign says which game it is in `campaign.json` (none: Lemuria; unreadable: not played). The Table's notes for the GM take the game's words and its dice and fight passages from the pack. The GM skill is split into a core for every game and the Lemuria pack, proved by a program to have lost nothing; the core replaced the single skill on 2026-12-06, on the owner's word (`SKILL.md` is the core now; it is installed for ordinary chats as `tabletop-game-master`, and the old installed skill was removed). The start page shows a campaign or a pack that cannot be used, with the reason. Backups and the Setup take the whole skill folder |
+| 2026-12-06 | Overhaul stage 6 (branch `claude/stage-6-rulebooks`): a **Rulebooks** page on the start page. The owner says which PDF in `Rules` is which book of a game's pack (`books.json` in the pack names each book, its edition and how its PDF pages map to printed pages; Lemuria's Mythic+ book is the first). The Table reads the PDF itself and keeps its text page by page in `Rules\.text\<game>\<book>`; the GM gets only the chosen books of the game being played, is told how the pages are named, and names the page when it rules from the book. Another printing, a scan or an unreadable file is refused with the reason. Nothing is installed and nothing leaves the PC |
 
 ## Decisions in force
 
@@ -60,6 +61,9 @@ stage by stage, each on its own branch and pull request, merged only on the owne
 - **The Table plays on the core and the game's pack since 2026-12-06.** The owner had been shown both (Claude Doc
   https://claude.ai/artifact/BjAgAc6NrwiHfUSCXHUZpa) and said "replace the old skill". The single Lemuria skill's
   text stays in git (commit `b4a397b`). What was done: `HANDOFF.md`, "The switch".
+- **The GM reads a rulebook only as the Table's own text copy of a book the owner chose** (stage 6). It is never
+  given the `Rules` folder or a PDF, and never the books of another game. The text copy is the owner's copyrighted
+  book: it stays in `Rules\.text` on this PC, and is not in git, not in backups and not in a Setup.
 - **A campaign's game is never guessed.** No `campaign.json` means Barbarians of Lemuria (every saga from before the
   packs); a `campaign.json` that cannot be read means the campaign is not played until it is put right.
 - **The German narrator is Grant** (`de-DE-Grant:MAI-Voice-2.1-Flash`, chosen 2026-11-29). He is a Microsoft *preview*
@@ -99,6 +103,12 @@ stage by stage, each on its own branch and pull request, merged only on the owne
   split check, the type check, 1147 tests and the build passed, and one throwaway evening was played on the real
   skill folder (the opening and one round of a fight with a roll from the Table's dice). Not tried: one of the
   owner's own saved evenings resumed after the switch (a throwaway one was, before the switch), and a new Setup.
+- **Stage 6 of the overhaul (2026-12-06):** type check, 1175 tests and `npm run build` passed on branch
+  `claude/stage-6-rulebooks`. Tried live on a throwaway work folder with copies of the owner's two Lemuria PDFs and
+  the real Claude: the Rulebooks page refused the other edition and took the right one, and the GM answered a rules
+  question the pack's summary leaves out from the book's pages, naming the pages (on the single skill, and again on
+  the core and pack). Not tried: the Rulebooks page on the owner's real Table (choosing the book is theirs to do),
+  a book other than Lemuria's, and a new Setup with the PDF reader in it.
 - **Character voices (2026-11-29):** in a throwaway saga the GM marked its characters' lines and voice hints unasked;
   a German test scene was listened to as a file.
 - **Background sound (2026-11-29):** in a throwaway saga (at 1 % volume) the GM set the campfire sound for its
@@ -113,7 +123,7 @@ stage by stage, each on its own branch and pull request, merged only on the owne
   Stages 0 and 1 are merged into `main` (pull requests 2 and 3 of https://github.com/over9kay/DungeonMaster).
 - **Overhaul, left for later stages on purpose:** a saga file that says its game and pack version, and a new
   format number for sagas of other games (stage 4 or 7); the program's and the packs' versions on the start page
-  and in Help (stage 3 or 7); `books.json` and a page lookup for the rulebooks (stage 6); general table manners
+  and in Help (stage 3 or 7); general table manners
   that today stand only in the Lemuria pack (a default for sex and gore, ending on a cliffhanger, hooks from the
   characters' back-stories) get a general form in the core when the second pack is written (stage 4), and the
   notes' "a hero" then needs "an" for a word such as "investigator".
