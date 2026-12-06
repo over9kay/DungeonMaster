@@ -562,13 +562,22 @@ section.lane .lane-stats .fstep { position: absolute; top: 50%; transform: trans
 section.lane .lane-stats .fstep:first-of-type { right: 100%; }
 section.lane .lane-stats .fstep:last-of-type { left: 100%; }
 section.lane .lane-head .fstat:hover .fstep, section.lane .lane-head .fstat:focus-within .fstep { visibility: visible; }
-/* A box with more than two plain numbers (ticked boxes, a third number, a penalty): the numbers may take a line of
-   their own and wrap, and −/+ stand beside their number instead of floating over a neighbour. */
-section.lane .lane-head:has(.lane-stats.is-many) { flex-wrap: wrap; row-gap: 0.15rem; }
-section.lane .lane-head .lane-stats.is-many { flex: 0 1 auto; min-width: 0; max-width: 100%; flex-wrap: wrap; justify-content: flex-end; row-gap: 0.2rem; }
-section.lane .lane-stats.is-many .fstep { position: static; transform: none; visibility: visible; width: 18px; height: 18px; font-size: 0.8rem; }
+/* A box with more than two plain numbers (ticked boxes, a third number, a penalty) stays as short as the others:
+   the name shares its line with the dice and the tags, and the numbers get the line below it, in one row. Their
+   −/+ show under a number while the mouse or the keyboard is on it, so no number pushes another off the line. */
+.players section.lane:has(.lane-stats.is-many) { flex-direction: row; flex-wrap: wrap; align-items: center; column-gap: 0.35rem; }
+section.lane:has(.lane-stats.is-many) > .lane-head, section.lane:has(.lane-stats.is-many) > .lane-tools { display: contents; }
+section.lane:has(.lane-stats.is-many) .lane-head h3 { flex: 1 1 4em; }
+section.lane .lane-head .lane-stats.is-many { order: 8; flex: 1 0 100%; min-width: 0; margin-left: 0; flex-wrap: wrap; justify-content: flex-start; gap: 0.2rem 0.3rem; font-family: var(--font-ui); }
+section.lane:has(.lane-stats.is-many) .lane-input { order: 20; flex: 1 0 100%; }
+.players section.lane:has(.lane-stats.is-many) .lane-input { flex: 1 0 100%; }
 section.lane .lane-stats.is-many .fstat-num { min-width: 0; padding-inline: 0.1rem; }
-section.lane .lane-head .lane-stats.is-many .fstat.is-ticks { flex-wrap: wrap; max-width: 100%; }
+/* (Hidden by being clear, not by being gone: Tab still reaches them, and they show as soon as it does.) */
+section.lane .lane-stats.is-many .fstep { top: 100%; transform: none; visibility: visible; opacity: 0; pointer-events: none; }
+section.lane .lane-head .lane-stats.is-many .fstat:hover .fstep, section.lane .lane-head .lane-stats.is-many .fstat:focus-within .fstep { opacity: 1; pointer-events: auto; }
+section.lane .lane-stats.is-many .fstep:first-of-type { right: 50%; }
+section.lane .lane-stats.is-many .fstep:last-of-type { left: 50%; }
+section.lane .lane-stats.is-many .ftick { width: 16px; height: 16px; }
 /* Dice, sheet, conditions, "your turn", the talk note and the waiting rolls share one wrapping line. */
 .lane-tools { line-height: 1.2; display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 0.35rem; min-width: 0; font-family: var(--font-ui); }
 .lane-tools .dice-buttons .btn { min-height: 24px; padding-block: 0; }
@@ -605,6 +614,13 @@ section.lane .lane-head .lane-stats.is-many .fstat.is-ticks { flex-wrap: wrap; m
 }
 .game-badge { padding: 0.15em 0.6em; border: 1px solid var(--accent); border-radius: 999px; color: var(--accent-bright); letter-spacing: 0.1em; font-weight: 700; }
 
+/* A narrow window: the campaign's name keeps its place beside the badge, and the buttons go below. */
+@media (max-width: 60rem) {
+  .table .topbar { flex-wrap: wrap; row-gap: 0.3rem; }
+  .table .saga-title { flex: 1 1 8rem; }
+  .table .topbar-actions { flex: 1 1 100%; }
+}
+
 /* Settings and Help: what is set once stands behind one button each. */
 .settings-panel { width: min(24rem, calc(100vw - 2rem)); }
 .settings-rows { display: grid; gap: 0.6rem; justify-items: start; }
@@ -617,3 +633,62 @@ section.lane .lane-head .lane-stats.is-many .fstat.is-ticks { flex-wrap: wrap; m
 .tray-place { display: contents; }
 .tray-place.is-beside { display: block; position: fixed; z-index: 25; width: min(24rem, calc(100vw - 1rem)); max-height: calc(100vh - 1rem); overflow-y: auto; border-radius: 6px; box-shadow: 0 0.6rem 2rem var(--shadow); }
 .tray-place.is-beside .dice-tray { border-color: var(--accent); background: var(--ground-1); padding: 0.7rem 0.8rem; }
+
+/* ---------- the start page: campaigns as cards ---------- */
+.setup.start > * { max-width: 68rem; }
+.setup.start > .panel, .setup.start > .setup-warning, .setup.start > .setup-again { max-width: 46rem; }
+.setup.start { padding-top: 1.6rem; }
+.setup.start .setup-head { margin-bottom: 1.4rem; }
+.setup.start .setup-head h1 { font-size: 2.2rem; }
+.start-title { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 0.6rem 1.5rem; margin-bottom: 0.9rem; }
+.start-title h2 { font-size: 1.3rem; color: var(--text); }
+.start-title p { font-family: var(--font-ui); font-size: 0.8rem; color: var(--text-dim); }
+.start-filter { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.start-filter .chip { font-family: var(--font-ui); font-size: 0.75rem; }
+.camp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(17.5rem, 1fr)); gap: 0.9rem; }
+.camp-card { display: flex; flex-direction: column; gap: 0.45rem; min-width: 0; padding: 0.85rem 1rem 0.95rem; text-align: left; color: var(--text); background: var(--ground-1); border: 1px solid var(--edge); border-top: 3px solid var(--accent); border-radius: 6px; font-family: var(--font-story); }
+.camp-card.is-unplayable { border-top-color: var(--edge); }
+.camp-card.is-unplayable .camp-name { color: var(--text-dim); }
+.camp-top { display: flex; align-items: center; gap: 0.6rem; font-family: var(--font-ui); font-size: 0.65rem; text-transform: uppercase; }
+.camp-played { flex: 1; min-width: 0; text-align: right; color: var(--text-dim); letter-spacing: 0.06em; text-transform: none; font-size: 0.72rem; }
+.camp-more { width: 1.9rem; height: 1.6rem; padding: 0; border: 1px solid transparent; border-radius: 4px; background: none; color: var(--text-dim); font-size: 1.1rem; line-height: 1; cursor: pointer; }
+.camp-more:hover, .camp-more.is-on { border-color: var(--accent); color: var(--accent-bright); }
+.camp-name { font-family: var(--font-story); font-size: 1.25rem; line-height: 1.25; color: var(--text-strong); overflow-wrap: anywhere; }
+.camp-heroes { flex: 1; font-family: var(--font-ui); font-size: 0.8rem; line-height: 1.4; color: var(--text-dim); }
+.camp-card.is-unplayable .camp-heroes { color: var(--text); }
+.camp-actions, .camp-menu { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; margin-top: 0.3rem; }
+.camp-menu { justify-content: space-between; }
+.camp-card .saga-confirm { margin-top: 0.3rem; }
+.camp-card .saga-confirm p { flex-basis: 100%; }
+.camp-new, .camp-import { border-top-width: 1px; border-style: dashed; background: none; }
+.camp-new { cursor: pointer; justify-content: center; min-height: 8.5rem; }
+.camp-new:hover { border-color: var(--accent); border-style: solid; background: var(--ground-1); }
+.camp-new .camp-name { color: var(--accent-bright); }
+.camp-new .camp-heroes { flex: none; }
+.this-pc { margin-top: 1.6rem; padding-top: 0.8rem; border-top: 1px solid var(--edge); font-family: var(--font-ui); font-size: 0.75rem; color: var(--text-dim); }
+.this-pc b { margin-right: 0.6rem; font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.14em; color: var(--accent); }
+
+/* Who is playing, and the three steps of a new campaign. */
+.panel.seat { display: grid; gap: 0.9rem; }
+.panel.seat h2 { margin-bottom: 0; align-items: center; gap: 0.8rem; }
+.seat-saga { margin-left: 0.5em; font-family: var(--font-story); font-size: 1.1rem; letter-spacing: 0.02em; text-transform: none; color: var(--text-strong); }
+.seat-count { font-family: var(--font-ui); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.14em; color: var(--accent); display: flex; justify-content: space-between; }
+.panel.seat .hero-picks { margin-bottom: 0; }
+.panel.seat .new-saga { margin-top: 0; }
+.steps { display: flex; flex-wrap: wrap; gap: 0.4rem; list-style: none; padding: 0; margin: 0; }
+.step { padding: 0.35em 0.9em; border: 1px solid var(--edge); border-radius: 999px; background: none; color: var(--text-dim); font-family: var(--font-ui); font-size: 0.75rem; cursor: pointer; }
+.step b { margin-right: 0.3em; color: var(--accent); }
+.step.is-on { border-color: var(--accent); color: var(--text); background: var(--ground-on); }
+.step:disabled { opacity: 0.5; cursor: default; }
+.step-note { font-family: var(--font-ui); font-size: 0.75rem; color: var(--text-dim); }
+.seat-summary { display: flex; align-items: center; gap: 0.7rem; min-height: 1.2rem; padding-top: 0.6rem; border-top: 1px solid var(--edge); font-size: 1rem; color: var(--text-dim); }
+.seat-summary:empty { display: none; }
+.seat-summary .game-badge, .panel.seat h2 .game-badge { font-family: var(--font-ui); font-size: 0.65rem; text-transform: uppercase; }
+.game-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 0.7rem; }
+.game-card { display: grid; align-content: start; gap: 0.4rem; padding: 0.8rem 0.9rem; text-align: left; color: var(--text); background: var(--ground-1); border: 1px solid var(--edge); border-top: 3px solid var(--accent); border-radius: 6px; cursor: pointer; font-family: var(--font-ui); font-size: 0.78rem; line-height: 1.4; }
+.game-card:hover { border-color: var(--accent); }
+.game-card.is-picked { border-color: var(--accent-bright); box-shadow: 0 0 0 2px var(--accent-glow); background: var(--ground-2); }
+.game-name { font-family: var(--font-story); font-size: 1.15rem; color: var(--text-strong); }
+.game-about { color: var(--text-dim); }
+.game-line b { margin-right: 0.4em; font-size: 0.62rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--accent); }
+.game-stat { display: inline-block; margin-right: 0.3em; padding: 0 0.45em; border: 1px solid var(--edge); border-radius: 4px; font-family: var(--font-mono); font-size: 0.72rem; color: var(--text); }

@@ -138,6 +138,7 @@ export function OptionsBar({ state, send, speech, ambience, onKeys, children }: 
       )}
       {speech.ready && (
         <label class="speed" title="How fast the GM speaks">
+          Voice speed
           <input
             type="range"
             min="0.7"
@@ -152,6 +153,7 @@ export function OptionsBar({ state, send, speech, ambience, onKeys, children }: 
       )}
       {ambience && state.screen === "table" && (
           <label class="speed sound-volume" title="How loud the background sound is in this window">
+            Sound volume
             <input
               type="range"
               min="0"
