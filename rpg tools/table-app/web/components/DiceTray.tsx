@@ -301,6 +301,7 @@ export function LaneDice({ lane, hero, state, send, dropped }: { lane: Lane; her
 
 /** Below this width the players sit above the story (styles.css): there the tray opens inside the box, as it always did. */
 const NARROW = "(max-width: 60rem)";
+const TRAY_OPENS = "table-tray-opens";
 
 /**
  * Where an open tray stands: beside its player's box, over the story, so that the boxes below it stay where they
@@ -336,6 +337,11 @@ function TrayBeside({ children, onClose }: { children: ComponentChildren; onClos
     };
   }, []);
   useEffect(() => {
+    // One tray at a time: a tray that opens (also from the keyboard, which presses nothing) closes the others.
+    const mine = {};
+    const onOther = (e: Event) => (e as CustomEvent).detail !== mine && onClose();
+    window.dispatchEvent(new CustomEvent(TRAY_OPENS, { detail: mine }));
+    window.addEventListener(TRAY_OPENS, onOther);
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     const onPress = (e: PointerEvent) => {
       const lane = el.current?.closest(".lane");
@@ -344,6 +350,7 @@ function TrayBeside({ children, onClose }: { children: ComponentChildren; onClos
     window.addEventListener("keydown", onKey);
     window.addEventListener("pointerdown", onPress, true);
     return () => {
+      window.removeEventListener(TRAY_OPENS, onOther);
       window.removeEventListener("keydown", onKey);
       window.removeEventListener("pointerdown", onPress, true);
     };

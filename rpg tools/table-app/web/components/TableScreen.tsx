@@ -12,7 +12,7 @@ import { GroupBox } from "./GroupBox.tsx";
 import { KeysPanel } from "./KeysPanel.tsx";
 import { LaneBox } from "./LaneBox.tsx";
 import { Lightbox } from "./Lightbox.tsx";
-import { OptionsBar } from "./OptionsBar.tsx";
+import { KEYS_OPEN, OptionsBar, PANEL_OPENS } from "./OptionsBar.tsx";
 import { PicturePanel } from "./PicturePanel.tsx";
 import { Splitter } from "./Splitter.tsx";
 
@@ -73,6 +73,11 @@ export function TableScreen({ state, setState, send, speech, ambience }: Props) 
   };
   const [leaving, setLeaving] = useState(false);
   const [keysOpen, setKeysOpen] = useState(false);
+  useEffect(() => {
+    const close = () => setKeysOpen(false);
+    window.addEventListener(PANEL_OPENS, close);
+    return () => window.removeEventListener(PANEL_OPENS, close);
+  }, []);
   /** Id of the picture that is open large. */
   const [zoomed, setZoomed] = useState<string | null>(null);
   const history = useMemo(() => pictureHistory(state), [state.gallery, state.chat]);
@@ -139,7 +144,7 @@ export function TableScreen({ state, setState, send, speech, ambience }: Props) 
           )}
         </div>
         <h1 class="saga-title">{state.saga}</h1>
-        <OptionsBar state={state} send={send} speech={speech} ambience={ambience} onKeys={() => setKeysOpen(true)}>
+        <OptionsBar state={state} send={send} speech={speech} ambience={ambience} onKeys={() => (window.dispatchEvent(new CustomEvent(KEYS_OPEN)), setKeysOpen(true))}>
           {history.length > 0 && (
             <button type="button" class="btn btn-small only-narrow" title="Look through the maps and pictures" onClick={() => setZoomed((shown ?? history.at(-1)!).id)}>
               Pictures ({history.length})

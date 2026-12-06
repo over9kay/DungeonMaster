@@ -200,7 +200,7 @@ test("a fight started after the point is gone after going back, and the tell say
   await table.handle({ type: "goBack", itemId: g1 });
   expect(asOld(last("evening")!.board!)).toEqual({ fight: null, heroConditions: {} });
   expect(fs.existsSync(fightFile())).toBe(false);
-  expect(lastNotice()!.text).toBe("The table went back to this point. What came after is undone (and noted in undone.md); Lifeblood, Hero Points and the fight are as they were then.");
+  expect(lastNotice()!.text).toBe("The table went back to this point. What came after is undone (and noted in undone.md); the numbers on the sheets and the fight are as they were then.");
 });
 
 test("wounds dealt after the point are undone, and the next click works on the restored fight", async () => {

@@ -72,6 +72,16 @@ export function SetupScreen({ state, send, speech, online = true }: { state: UiS
     if (system && !games.some((g) => g.id === system)) setSystem(null);
     else if (!system && games.length === 1) setSystem(games[0].id);
   }, [systems]);
+  // Characters come along only from a campaign of the chosen game: a choice that no longer fits is dropped.
+  useEffect(() => {
+    if (view.kind !== "new" || !copyFrom) return;
+    const from = campaigns.find((c) => c.folder === copyFrom);
+    if (!from || from.system !== system) (setCopyFrom(""), setHeroes([]));
+  }, [system, campaigns, copyFrom]);
+  // A delete question does not wait behind another page or a filter that hides its card.
+  useEffect(() => {
+    if (deleting) setDeleting(null);
+  }, [view.kind, filter]);
 
   // A refusal from the server re-enables the buttons.
   useEffect(() => setStarting(null), [state.setupErrorId]);

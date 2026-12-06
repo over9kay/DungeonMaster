@@ -565,7 +565,7 @@ section.lane .lane-head .fstat:hover .fstep, section.lane .lane-head .fstat:focu
 /* A box with more than two plain numbers (ticked boxes, a third number, a penalty) stays as short as the others:
    the name shares its line with the dice and the tags, and the numbers get the line below it, in one row. Their
    −/+ show under a number while the mouse or the keyboard is on it, so no number pushes another off the line. */
-.players section.lane:has(.lane-stats.is-many) { flex-direction: row; flex-wrap: wrap; align-items: center; column-gap: 0.35rem; }
+.players section.lane:has(.lane-stats.is-many) { flex-direction: row; flex-wrap: wrap; align-items: center; align-content: flex-start; column-gap: 0.35rem; }
 section.lane:has(.lane-stats.is-many) > .lane-head, section.lane:has(.lane-stats.is-many) > .lane-tools { display: contents; }
 section.lane:has(.lane-stats.is-many) .lane-head h3 { flex: 1 1 4em; }
 section.lane .lane-head .lane-stats.is-many { order: 8; flex: 1 0 100%; min-width: 0; margin-left: 0; flex-wrap: wrap; justify-content: flex-start; gap: 0.2rem 0.3rem; font-family: var(--font-ui); }
@@ -575,7 +575,9 @@ section.lane:has(.lane-stats.is-many) .lane-rolls { order: 9; flex: 1 0 100%; }
 .players section.lane:has(.lane-stats.is-many) .lane-input { flex: 1 0 100%; }
 section.lane .lane-stats.is-many .fstat-num { min-width: 0; padding-inline: 0.1rem; }
 /* (Hidden by being clear, not by being gone: Tab still reaches them, and they show as soon as it does.) */
-section.lane .lane-stats.is-many .fstep { top: 100%; transform: none; visibility: visible; opacity: 0; pointer-events: none; }
+/* They hang over the line below, so the mouse must rest on the number a moment before they are there: a pointer on its way to the text box does not meet them. */
+section.lane .lane-stats.is-many .fstep { top: 100%; transform: none; visibility: visible; opacity: 0; pointer-events: none; transition: opacity 0s 0.25s, pointer-events 0s 0.25s; transition-behavior: allow-discrete; }
+section.lane .lane-head .lane-stats.is-many .fstat:focus-within .fstep { transition: none; }
 section.lane .lane-head .lane-stats.is-many .fstat:hover .fstep, section.lane .lane-head .lane-stats.is-many .fstat:focus-within .fstep { opacity: 1; pointer-events: auto; }
 section.lane .lane-stats.is-many .fstep:first-of-type { right: 50%; }
 section.lane .lane-stats.is-many .fstep:last-of-type { left: 50%; }
@@ -620,7 +622,9 @@ section.lane .lane-stats.is-many .ftick { width: 16px; height: 16px; }
 @media (max-width: 60rem) {
   .table .topbar { flex-wrap: wrap; row-gap: 0.3rem; }
   .table .saga-title { flex: 1 1 8rem; }
-  .table .topbar-actions { flex: 1 1 100%; }
+  .table .topbar-actions { flex: 1 1 100%; position: relative; }
+  /* The buttons are on a line of their own here: the panels open below that line, not over it. */
+  .table .topbar-actions .voice-panel { top: calc(100% + 0.5rem); right: 0; }
 }
 
 /* Settings and Help: what is set once stands behind one button each. */

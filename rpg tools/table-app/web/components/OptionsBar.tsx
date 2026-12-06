@@ -27,6 +27,10 @@ interface Props {
  * with its scene. Behind Settings: the narrator voices, the voice's speed, the sound's volume, where pictures come
  * from, which Claude model plays the GM, and the look. Behind Help: the keys and the guide.
  */
+/** Said on the window when a panel of the bar opens, and when the table's Keys panel does: each closes for the other. */
+export const PANEL_OPENS = "table-panel-opens";
+export const KEYS_OPEN = "table-keys-open";
+
 export function OptionsBar({ state, send, speech, ambience, onKeys, children }: Props) {
   const [choosingVoices, setChoosingVoices] = useState(false);
   const [readingGuide, setReadingGuide] = useState(false);
@@ -39,9 +43,27 @@ export function OptionsBar({ state, send, speech, ambience, onKeys, children }: 
     if (!settingsOpen && !helpOpen) return;
     if (settingsOpen) settingsClose.current?.focus();
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && (setSettingsOpen(false), setHelpOpen(false));
+    // A press anywhere else closes them too: while one is open the talk keys rest, and play should not stall on it.
+    const onPress = (e: PointerEvent) => {
+      if (e.target instanceof Element && !e.target.closest(".voice-panel, .topbar-actions .btn-toggle")) (setSettingsOpen(false), setHelpOpen(false));
+    };
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    window.addEventListener("pointerdown", onPress, true);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("pointerdown", onPress, true);
+    };
   }, [settingsOpen, helpOpen]);
+  // One panel at a time: they all open in the same place. (The Keys panel is the table's; it listens too.)
+  useEffect(() => {
+    if (settingsOpen || helpOpen) setChoosingVoices(false);
+    if (settingsOpen || helpOpen || choosingVoices) window.dispatchEvent(new CustomEvent(PANEL_OPENS));
+  }, [settingsOpen, helpOpen, choosingVoices]);
+  useEffect(() => {
+    const onKeysPanel = () => (setSettingsOpen(false), setHelpOpen(false), setChoosingVoices(false));
+    window.addEventListener(KEYS_OPEN, onKeysPanel);
+    return () => window.removeEventListener(KEYS_OPEN, onKeysPanel);
+  }, []);
   const pictures = state.pictures;
   return (
     <div class="topbar-actions">

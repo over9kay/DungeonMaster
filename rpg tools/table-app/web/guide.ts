@@ -40,7 +40,7 @@ export const GUIDE: GuideSection[] = [
         "**New evening** asks who is playing tonight, and then begins with a short recap of the story so far.",
         "**+ New campaign** takes three steps: its name, its rule system, and who is playing. The rule system cannot be changed afterwards.",
       ),
-      p("Tick the characters who play tonight. Someone without one types their name and presses **Add player**; the GM makes the character with them. Then press **Start the evening**."),
+      p("Tick the characters who play tonight. Someone without one types their name and presses **Add player**; the GM makes the character with them. Then press **Start the evening**. (For a new campaign the button is named after the game, for example \"Begin the saga\".)"),
       p("The bar at the top (**Mic**, **GM voice**, **Settings**) works on the start page too, so everything can be set before you begin."),
     ],
   },
