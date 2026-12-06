@@ -75,6 +75,10 @@ export function playerRoll(dice: DiceDef, req: unknown, who: string, laneId: num
   const base = { id: randomUUID(), laneId, who, at: now().toISOString(), kind: kindOf(def), roll: def.id };
   const pair = sheetPair(hero, def, r.use);
 
+  // Only a sum has extra dice; only a pool has a size, a limit and dice rolled again.
+  if (def.engine !== "sum") setting(r.extra, undefined, "extra dice");
+  if (def.engine !== "pool" && (r.dice !== undefined || r.limit !== undefined || r.explode !== undefined)) throw new RangeError("this roll is no pool");
+
   if (def.engine === "pool") {
     const count = setting(r.dice, { min: 1, max: def.dice.max }, "dice");
     if (r.modifier !== undefined && r.modifier !== 0) throw new RangeError("a pool has no modifier: send the dice");

@@ -504,6 +504,12 @@ a.btn { text-decoration: none; display: inline-block; }
 .roll-die { min-width: 1.5em; height: 1.5em; padding: 0 0.2em; display: inline-grid; place-content: center; border: 1px solid var(--parchment-dim); border-radius: 4px; background: var(--stone-3); font-size: 0.75rem; font-weight: 700; font-variant-numeric: tabular-nums; }
 .roll-die.is-dropped { opacity: 0.35; text-decoration: line-through; border-style: dashed; }
 .roll-mod { font-size: 0.8rem; font-weight: 700; color: var(--parchment-dim); margin-left: 0.15rem; }
+/* Other games' dice: what a pool's number counts ("of 9") and a fate total's word; fate faces; a pool's many dice. */
+.roll-unit { font-size: 0.8rem; font-weight: 700; color: var(--parchment-dim); margin-left: -0.35rem; }
+.roll-chip-unit { color: var(--parchment-dim); font-size: 0.7rem; }
+.roll-dice.is-fate .roll-die { min-width: 1.5em; font-weight: 700; }
+.roll-dice.is-pool { gap: 0.15rem; }
+.roll-dice.is-pool .roll-die.is-dropped { text-decoration: none; }
 .roll-chips, .msg-rolls { display: flex; flex-wrap: wrap; gap: 0.3rem; }
 .msg-rolls { margin-top: 0.25rem; white-space: normal; }
 .roll-chip { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.15rem 0.5rem; border: 1px solid var(--edge); border-radius: 999px; background: var(--stone-2); font-family: var(--sans); font-size: 0.7rem; color: var(--parchment); }

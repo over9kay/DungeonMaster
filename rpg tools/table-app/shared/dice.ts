@@ -136,7 +136,9 @@ const poolRoll = z.strictObject({
   explode: z.strictObject({ name }).optional(),
 });
 
-export const rollSchema = z.discriminatedUnion("engine", [sumRoll, fateRoll, poolRoll]).superRefine((r, ctx) => {
+export const rollSchema = z
+  .discriminatedUnion("engine", [sumRoll, fateRoll, poolRoll], { error: 'must have an engine: "sum", "fate" or "pool"' })
+  .superRefine((r, ctx) => {
   if (r.engine === "pool" && r.dice.hit > r.dice.sides) ctx.addIssue({ code: "custom", message: "has a hit number above its dice's sides", path: ["dice", "hit"] });
   if ((r.group === undefined) !== (r.button === undefined)) ctx.addIssue({ code: "custom", message: "needs group and button together", path: ["button"] });
 });
@@ -155,7 +157,8 @@ export const diceSchema = z
       .refine((l) => new Set(l.map((s) => s.value)).size === l.length, "names a value twice")
       .optional(),
     /** For the Game Master's own dice tool. */
-    gm: z.strictObject({
+    gm: z.strictObject(
+      {
       /** Examples of this game's rolls as the tool takes them, put into the tool's description as written. */
       examples: z.string().trim().min(1).max(700).regex(/^[^\r\n\t`]+$/, "must be one line of plain text"),
       /**
@@ -163,7 +166,9 @@ export const diceSchema = z
        * this is how the tool describes that switch ("true when this is a Task Roll").
        */
       task: text.optional(),
-    }),
+      },
+      { error: (issue) => (issue.input === undefined ? "is missing: the examples for the Game Master's dice tool" : undefined) },
+    ),
   })
   .superRefine((d, ctx) => {
     const ids = d.rolls.map((r) => r.id);
