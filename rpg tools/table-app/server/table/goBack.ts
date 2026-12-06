@@ -75,7 +75,7 @@ export async function goBack(host: GoBackHost, e: Evening | null, itemId: unknow
     snapshotCampaign(e.dir, path.join(history, aside), extras);
     restoreCampaign(e.dir, path.join(history, point.snapshot));
     // The fight on screen is the one of that point again (fight.json is part of the copy).
-    e.board = loadBoard(e.dir);
+    e.board = loadBoard(e.dir, e.scene);
     e.gm.rewindTo(point.sessionAt);
     const pointsBefore = state.checkpoints.map((c: Checkpoint) => c.id);
     const { undone, dropped } = e.store.rewind(point);

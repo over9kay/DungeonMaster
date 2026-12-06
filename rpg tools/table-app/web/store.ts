@@ -1,4 +1,5 @@
 import type { DiceDef } from "../shared/dice.ts";
+import type { ScenePage } from "../shared/scene.ts";
 import { isSceneId, type SceneId } from "../shared/ambience.ts";
 import { GROUP_LANE, type CampaignInfo, type ChatItem, type Lane, type Party, type Tracker, type RoundEntry, type PicturesInfo, type ServerMsg, type SpeechInfo, type VoicesInfo, type GmModelInfo, type AccountsInfo, type GalleryItem, type AddonInfo, type WelcomeInfo, type SignInInfo, type BackupInfo, type Board, type TableRoll, type StraySagas, type SystemInfo, type RulebooksInfo } from "../shared/protocol.ts";
 
@@ -67,8 +68,10 @@ export interface UiState {
   talkNote: { laneId: number; text: string } | null;
   /** The players' dice-button rolls not yet sent to the GM, all lanes (the Table keeps them). */
   pendingRolls: TableRoll[];
-  /** The fight on screen and the heroes' conditions; null until the Table says. */
+  /** The fight on screen, the tags and the scene's counters; null until the Table says. */
   board: Board | null;
+  /** The game's fights and scenes, as its pack describes them; null when the game has none. */
+  sceneDef: ScenePage | null;
   /** The background sound of the scene (shared by every window); null for silence. */
   scene: SceneId | null;
 }
@@ -112,6 +115,7 @@ export const initialState: UiState = {
   talkNote: null,
   pendingRolls: [],
   board: null,
+  sceneDef: null,
   scene: null,
 };
 
@@ -178,6 +182,7 @@ export function applyServer(state: UiState, msg: ServerMsg): UiState {
         points: Array.isArray(msg.points) ? msg.points : [],
         pendingRolls: Array.isArray(msg.pendingRolls) ? msg.pendingRolls : [],
         board: msg.board ?? null,
+        sceneDef: msg.sceneDef ?? null,
         scene: isSceneId(msg.scene) ? msg.scene : null,
         browsing: false,
         // After a reload: the current map if there is one, else the newest picture.

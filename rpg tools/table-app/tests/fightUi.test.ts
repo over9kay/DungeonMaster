@@ -1,6 +1,26 @@
 import { expect, test } from "vitest";
-import type { Board, Foe } from "../shared/protocol.ts";
-import { CONDITIONS, conditionsOf, conditionsWithoutLane, foeLine, isDown, isTurnOf, nextTurnState, stripText, turnText } from "../web/fight.ts";
+import { scenePage } from "../shared/scene.ts";
+import * as ui from "../web/fight.ts";
+import { fromOld, LEMURIA_SCENE, type OldBoard as Board, type OldFoe as Foe } from "./lemuriaFight.ts";
+
+// These tests were written for Lemuria's fight before fights became scenes of the pack. They still speak of foes and
+// conditions; each question is put to today's functions with the scene of Lemuria's pack.
+const PAGE = scenePage(LEMURIA_SCENE);
+const CONDITION = PAGE.tags[0];
+const CONDITIONS = CONDITION.offered!;
+const nb = (b: Board | null) => b && fromOld(b);
+const fighter = (f: Foe) => fromOld({ fight: { round: 1, turn: null, order: [], foes: [f] }, heroConditions: {} }).fight!.who[0];
+const conditionsOf = (b: Board | null, name: string | null) => ui.tagsOf(nb(b), name, "condition").map((t) => t.text);
+const isTurnOf = (b: Board | null, name: string | null) => ui.isTurnOf(nb(b), name);
+const { turnText } = ui;
+const isDown = (f: Foe) => ui.isDown(PAGE, fighter(f));
+const foeLine = (f: Foe) => ui.foeLine(PAGE, fighter(f));
+const stripText = (b: Board) => ui.stripText(PAGE, fromOld(b));
+const conditionsWithoutLane = (b: Board | null, lanes: (string | null)[]) => ui.tagsWithoutLane(nb(b), CONDITION, lanes, []).map((r) => ({ name: r.name, conditions: r.tags.map((t) => t.text) }));
+const nextTurnState = (order: string[], busy: boolean) => {
+  const s = ui.nextStep(PAGE, { round: 1, turn: null, order, who: [] }, busy);
+  return { disabled: s.disabled, title: s.title };
+};
 
 const goblins: Foe = { id: "goblins", name: "Goblins", kind: "rabble", count: 4, start: 5, conditions: [] };
 const priest: Foe = { id: "skull-priest", name: "Skull-Priest", kind: "villain", lifeblood: { current: 6, max: 10 }, conditions: ["Stunned"] };

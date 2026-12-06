@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { addGroups, diceSchema, payTrackers } from "./dice.ts";
+import { sceneSchema } from "./scene.ts";
 import { sheetSchema } from "./sheet.ts";
 
 // One game's pack: a folder in "rpg tools\GMSkill\systems" that holds everything about that game. system.json is its
@@ -12,7 +13,7 @@ import { sheetSchema } from "./sheet.ts";
 export const SYSTEM_ID = /^[a-z][a-z0-9-]{0,30}$/;
 
 /** The format of system.json this Table reads. */
-export const SYSTEM_FORMAT = 3;
+export const SYSTEM_FORMAT = 4;
 
 const word = z.string().regex(/^[\p{L}][\p{L} '-]{0,30}$/u, "must be a plain word");
 /** One line of plain text that can stand in the middle of a sentence of the Game Master's notes. */
@@ -50,6 +51,8 @@ export const systemSchema = z
   sheet: sheetSchema,
   /** The game's dice: the rolls the players' dice buttons offer, and what the Game Master's dice tool is told (dice.ts). */
   dice: diceSchema,
+  /** The game's fights and scenes: kinds of opponents, the order of action, tags and counters (scene.ts). Without it the game has no fight on screen. */
+  scene: sceneSchema.optional(),
 })
   .superRefine((system, ctx) => {
     // A roll may only add numbers of a group the sheet has.

@@ -1,5 +1,5 @@
 {
-  "format": 3,
+  "format": 4,
   "id": "tales",
   "name": "Tales of the Loop Road",
   "edition": "Test printing",
@@ -62,6 +62,40 @@
     ],
     "gm": {
       "examples": "Examples: Trouble Roll of 7 dice -> {mode:'pool',count:7}; with a limit of 3 -> {mode:'pool',count:7,limit:3}; Nerve Roll at +2 -> {mode:'fate',modifier:2}; harm -> {count:1,sides:6}."
+    }
+  },
+  "scene": {
+    "words": {"title": "Clash", "one": "other", "many": "others"},
+    "tracks": [
+      {"id": "heads", "name": "Heads", "kind": "count", "max": 20, "says": "A crowd: how many", "changes": [{"arg": "drop", "by": -1, "says": "Of a crowd, those out of it"}, {"arg": "rally", "by": 1}]},
+      {"id": "grit", "name": "Grit", "short": "GR", "kind": "pool", "max": 30, "says": "Named ones and drones: their Grit", "changes": [{"arg": "hurt", "by": -1, "says": "Grit lost"}, {"arg": "mend", "by": 1}]},
+      {"id": "strain", "name": "Strain", "short": "ST", "kind": "boxes", "max": 6, "says": "Named ones: how many Strain boxes", "changes": [{"arg": "strain", "by": 1, "says": "Strain boxes filled"}, {"arg": "ease", "by": -1}]}
+    ],
+    "kinds": [
+      {"id": "crowd", "name": "crowd", "tracks": ["heads"]},
+      {"id": "named", "tracks": ["grit", "strain"]},
+      {"id": "drone", "name": "machine", "tracks": ["grit"]},
+      {"id": "thing", "tracks": []}
+    ],
+    "order": {"kind": "score", "name": "Tempo", "drop": 10, "max": 40},
+    "tags": [
+      {"id": "mark", "name": "Mark", "plural": "marks", "short": "Mark", "length": 20, "per": 3, "owners": ["fighter"], "on": "marks_on", "off": "marks_off", "text": "mark", "start": "marks", "offered": ["Dazed", "Pinned", "Shaken"], "onBox": true},
+      {"id": "feature", "name": "Feature", "plural": "features", "length": 60, "per": 5, "owners": ["scene", "zone", "fighter"], "on": "features_on", "off": "features_off", "text": "feature", "counts": {"name": "free uses", "arg": "feature_uses", "max": 3}, "hide": true}
+    ],
+    "counters": [
+      {"id": "alarm", "name": "Alarm", "max": 6},
+      {"id": "watch", "name": "The Watch", "gmKept": true, "max": 40}
+    ],
+    "zones": true,
+    "sides": true,
+    "gm": {
+      "start": "Puts a clash on the players' screen: the others, what is counted on them, and everyone's Tempo. Crowds are counted by heads; named ones have Grit and Strain boxes; machines have Grit; things have nothing.",
+      "update": "Changes the clash on screen. Send only what changed; amounts are changes, never new totals. Marks lie on fighters, features on the scene, a zone or a fighter. The answer shows everything as it now stands.",
+      "end": "Takes the clash off the screen. Marks on kids, features and the counters stay unless cleared.",
+      "name": "As the players call them",
+      "order": "Everyone's Tempo for this round, kids and others by name",
+      "who": "One of the others, or a kid by name",
+      "clear": "clear_scene"
     }
   }
 }

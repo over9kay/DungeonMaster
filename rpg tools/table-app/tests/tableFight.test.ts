@@ -3,6 +3,8 @@ import path from "node:path";
 import { beforeEach, expect, test } from "vitest";
 import type { ClientMsg } from "../shared/protocol.ts";
 import { fixture, gms, last, makeTable, resetTable, root, SAGA, sent, start } from "./tableHelpers.ts";
+// The fight is spoken to in its old shape (lemuriaFight.ts); the Table carries it out as a scene of the pack.
+import { asOld, newClick } from "./lemuriaFight.ts";
 
 // The fight overview and the +/- on the players' boxes.
 
@@ -117,19 +119,19 @@ test("fight clicks: refused while the GM answers, saved and shown between turns"
   const gm = gms[0];
   const answer = await gm.opts.fight!({ op: "start", args: goblins });
   expect(answer).toEqual({ ok: true, text: "Fight, round 1, turn: Bear. Order: Bear, Chief, Goblins. Goblins 6 of 6 standing; Chief Lifeblood 10/10." });
-  expect(last("board")!.board.fight!.foes).toHaveLength(2);
+  expect(asOld(last("board")!.board).fight!.foes).toHaveLength(2);
   gm.busy = true;
-  await table.handle({ type: "fightClick", click: { op: "rabble", foeId: "goblins", delta: -1 } });
+  await table.handle({ type: "fightClick", click: newClick({ op: "rabble", foeId: "goblins", delta: -1 }) });
   expect(lastError()).toBe("Wait until the GM has finished, then change it.");
   gm.busy = false;
-  await table.handle({ type: "fightClick", click: { op: "rabble", foeId: "goblins", delta: -1 } });
-  await table.handle({ type: "fightClick", click: { op: "condition", target: { hero: "bear" }, condition: "Stunned", on: true } });
+  await table.handle({ type: "fightClick", click: newClick({ op: "rabble", foeId: "goblins", delta: -1 }) });
+  await table.handle({ type: "fightClick", click: newClick({ op: "condition", target: { hero: "bear" }, condition: "Stunned", on: true }) });
   await table.handle({ type: "fightClick", click: { op: "nextTurn" } });
-  const board = JSON.parse(fs.readFileSync(fightFile(), "utf8"));
-  expect(board.fight.foes[0].count).toBe(5);
+  const board = asOld(JSON.parse(fs.readFileSync(fightFile(), "utf8")));
+  expect(board.fight!.foes[0].count).toBe(5);
   expect(board.heroConditions).toEqual({ Bear: ["Stunned"] });
-  expect(last("board")!.board).toEqual(board);
-  expect((table.snapshot() as any).board).toEqual(board);
+  expect(asOld(last("board")!.board)).toEqual(board);
+  expect(asOld((table.snapshot() as any).board)).toEqual(board);
   // The GM's next change answers with the whole fight, the players' clicks included.
   const next = await gm.opts.fight!({ op: "update", args: { damage: [{ foe: "Chief", amount: 3 }] } });
   expect(next.text).toBe("Fight, round 1, turn: Chief. Order: Bear, Chief, Goblins. Goblins 5 of 6 standing; Chief Lifeblood 7/10. Heroes: Bear Stunned.");
@@ -148,7 +150,7 @@ test("a new evening takes an old fight off but keeps the heroes' conditions; a r
   expect(last("evening")!.board!.fight).not.toBeNull();
   const fresh = makeTable();
   await fresh.handle(start());
-  expect(last("evening")!.board).toEqual({ fight: null, heroConditions: { Wolf: ["poisoned"] } });
+  expect(asOld(last("evening")!.board!)).toEqual({ fight: null, heroConditions: { Wolf: ["poisoned"] } });
   expect(JSON.parse(fs.readFileSync(fightFile(), "utf8")).fight).toBeNull();
 });
 

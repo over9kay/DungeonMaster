@@ -36,6 +36,10 @@
 .fcond-list { display: contents; }
 .fcond-pick.is-cancel { background: none; color: var(--parchment-dim); }
 .fcond:disabled, .fcond-add:disabled, .fcond-pick:disabled { opacity: 0.45; cursor: default; }
+.fcond-other.is-long { width: 22em; }
+.fcond-count { display: inline-flex; align-items: center; gap: 0.15rem; }
+.fcond-count .fstep, .fight-counters .fstep, .fight-scores .fstep { width: 22px; height: 22px; font-size: 0.85rem; }
+.fcond-n { min-width: 1.2em; text-align: center; font-variant-numeric: tabular-nums; color: var(--parchment); }
 .fcond-other { width: 12em; max-width: 100%; font: inherit; padding: 0.25em 0.6em; border-radius: 4px; border: 1px solid var(--bronze); background: var(--stone-0); color: var(--parchment); }
 
 /* The fight panel at the top of the pictures column; the pictures take the rest of the height. */
@@ -51,14 +55,39 @@
 .foe-name { flex: 1; min-width: 0; font-family: var(--sans); font-size: 0.9rem; font-variant-numeric: tabular-nums; color: var(--parchment); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .foe-kind { margin-left: 0.5em; font-style: normal; font-size: 0.6rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--verdigris); }
 .foe-steps { display: flex; gap: 0.25rem; flex: none; }
+.foe-steps-name { align-self: center; font-family: var(--sans); font-size: 0.6rem; letter-spacing: 0.08em; color: var(--parchment-dim); }
+.foe-line { flex-wrap: wrap; }
+.foe-side, .foe-zone, .fight-order-zone, .fight-score-name em { margin-left: 0.5em; font-style: normal; font-size: 0.6rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--bronze-bright); }
+.foe-zone, .fight-order-zone { color: var(--parchment-dim); }
+.foe.is-ours { border-color: var(--verdigris); }
 .foe.is-down { opacity: 0.55; }
 .foe.is-down .foe-name { text-decoration: line-through; color: var(--parchment-dim); }
+
+/* The order by score: one row each, the highest first; those who have acted or are at zero are dimmed. */
+.fight-scores { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.15rem; font-family: var(--sans); font-size: 0.8rem; }
+.fight-scores li { display: flex; align-items: center; gap: 0.3rem; }
+.fight-score-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--parchment); }
+.fight-score-n, .fight-counter-n { min-width: 1.8em; text-align: center; font-variant-numeric: tabular-nums; font-weight: 600; color: var(--parchment); }
+.fight-scores .is-now .fight-score-name { color: var(--bronze-bright); font-weight: 700; }
+.fight-scores .is-acted, .fight-scores .is-out { opacity: 0.55; }
+/* The scene: its counters, and what lies on it and on its zones. */
+.fight-scene { display: grid; gap: 0.35rem; }
+.fight-counters { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.3rem 0.9rem; font-family: var(--sans); font-size: 0.8rem; }
+.fight-counters li { display: inline-flex; align-items: center; gap: 0.3rem; }
+.fight-counter-name { color: var(--parchment-dim); }
+.fight-zone { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
+.fight-zone h3 { margin: 0; font-family: var(--sans); font-size: 0.65rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--parchment-dim); }
+/* Where a character stands, on the player's box. */
+.zone-tag { font-family: var(--sans); font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.08em; padding: 0.2em 0.6em; border-radius: 999px; border: 1px solid var(--edge); color: var(--parchment-dim); white-space: nowrap; }
 
 /* One line at the top of the story, only in a narrow window, where the pictures column is hidden. */
 .fight-strip { display: none; }
 @media (max-width: 60rem) {
   .fight-strip { display: grid; gap: 0.3rem; position: sticky; top: 0; z-index: 1; padding: 0.35rem 0.7rem; background: var(--stone-1); border-bottom: 1px solid var(--bronze); }
-  .fight-strip-line { font-family: var(--sans); font-size: 0.75rem; font-variant-numeric: tabular-nums; color: var(--bronze-bright); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .fight-strip-head { display: flex; align-items: center; gap: 0.5rem; min-width: 0; }
+  .fight-strip-toggle { flex: none; }
+  .fight-strip .fight-panel { max-height: 55vh; margin: 0; padding: 0; border: 0; }
+  .fight-strip-line { flex: 1; min-width: 0; font-family: var(--sans); font-size: 0.75rem; font-variant-numeric: tabular-nums; color: var(--bronze-bright); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 }
 
 /* Conditions on companions and on heroes with no player box tonight. */

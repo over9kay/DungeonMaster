@@ -2,9 +2,9 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { expect, test } from "vitest";
-import type { Board } from "../shared/protocol.ts";
 import { makeTableToolServer } from "../server/tools/tableTools.ts";
-import { applyClick, applyGmFight, describeBoard, emptyBoard, FIGHT_FILE, loadBoard, saveBoard, type GmFightCall } from "../server/fightBoard.ts";
+// Lemuria's fight, spoken to in its old shape and carried out by today's code (lemuriaFight.ts).
+import { applyClick, applyGmFight, describeBoard, emptyBoard, FIGHT_FILE, LEMURIA_SCENE, loadBoard, saveBoard, type GmFightCall, type OldBoard as Board } from "./lemuriaFight.ts";
 
 const names = ["Bear", "Wolf", "Izzara"];
 
@@ -224,6 +224,7 @@ test("fight.json is saved and loaded; a broken one is set aside", () => {
 test("the fight tools pass the GM's call on and mark a refusal as an error", async () => {
   const calls: GmFightCall[] = [];
   const server: any = makeTableToolServer({
+    sceneDef: LEMURIA_SCENE,
     fight: async (call) => (calls.push(call), call.op === "update" ? { ok: false, text: "No fight is on screen; start one with start_fight." } : { ok: true, text: "No fight on screen." }),
   });
   const tools = server.instance._registeredTools;

@@ -1,4 +1,5 @@
 import { LEMURIA_DICE } from "./lemuriaSheets.ts";
+import type { Board } from "../shared/scene.ts";
 import { expect, test } from "vitest";
 import { GROUP_LANE, type ServerMsg, type Tracker } from "../shared/protocol.ts";
 import {
@@ -356,7 +357,7 @@ const aRoll = (id: string, laneId: number) => ({
   text: "2d6 (6,6) = 12 +2 = 14",
   at: "2026-11-29T20:00:00.000Z",
 });
-const aBoard = { fight: { round: 1, turn: "Bear", order: ["Bear", "Goblins"], foes: [] }, heroConditions: { Bear: ["Stunned"] } };
+const aBoard: Board = { format: 2, fight: { round: 2, turn: "Bear", order: ["Bear"], who: [] }, tags: [{ kind: "condition", text: "Prone", on: { hero: "Bear" } }], counters: {} };
 
 test("a new table starts with no rolls waiting and no fight", () => {
   expect(initialState.pendingRolls).toEqual([]);
