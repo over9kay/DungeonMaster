@@ -3,6 +3,7 @@
 // lemuriaGolden.test.ts hold the general reader to it.
 import fs from "node:fs";
 import path from "node:path";
+import { sheetSchema, type SheetDef } from "../shared/sheet.ts";
 
 export const SESSION_1 = fs.readFileSync(path.join(import.meta.dirname, "fixtures", "party-session1.md"), "utf8");
 
@@ -118,3 +119,18 @@ export const LEMURIA_STEPS: readonly (readonly ["Lifeblood" | "Hero Points", num
   ["Hero Points", 1],
   ["Hero Points", 2],
 ];
+
+/** Lemuria's sheet, as its pack says it. */
+export const LEMURIA_SHEET: SheetDef = sheetSchema.parse({
+  trackers: [
+    { id: "lifeblood", line: "Lifeblood", kind: "pool", short: "LB", onBox: true, lowest: "-max", lowAt: 0.34 },
+    { id: "heroPoints", line: "Hero Points", kind: "pool", short: "HP", onBox: true, highest: 99 },
+  ],
+  ratings: [
+    { id: "attributes", line: "Attributes", show: "signed" },
+    { id: "combat", line: "Combat", show: "signed" },
+    { id: "careers", line: "Careers", split: "list" },
+  ],
+  lists: ["Boons", "Flaws", "Weapons", "Languages"],
+  statusWords: ["lifeblood", "hero point", "hero points", "LB", "HP"],
+});
