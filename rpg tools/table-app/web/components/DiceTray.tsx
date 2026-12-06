@@ -315,12 +315,19 @@ export function LaneRolls({ lane, state, send, dropped }: { lane: Lane; state: U
   const earlier = rolls.slice(0, -1).reverse();
   const trackerName = (id: string) => state.blankTrackers.find((t) => t.id === id)?.name;
   /** What can still be done to a roll (an invoke, a reroll), as small buttons beside it. */
-  const after = (r: (typeof rolls)[number]) =>
-    afterChoices(r, state.dice).map((a) => (
-      <button type="button" class="roll-after-btn" key={a.id} title={afterTitle(a, trackerName)} onClick={blurred(() => send({ type: "rollAfter", laneId: lane.id, rollId: r.id, after: a.id }))}>
-        {a.name}
-      </button>
-    ));
+  const after = (r: (typeof rolls)[number]) => {
+    const choices = afterChoices(r, state.dice);
+    if (choices.length === 0) return null;
+    return (
+      <span class="roll-afters">
+        {choices.map((a) => (
+          <button type="button" class="roll-after-btn" key={a.id} title={afterTitle(a, trackerName)} onClick={blurred(() => send({ type: "rollAfter", laneId: lane.id, rollId: r.id, after: a.id }))}>
+            {a.name}
+          </button>
+        ))}
+      </span>
+    );
+  };
   const takeBack = (r: (typeof rolls)[number]) => !canTakeBack(r, state.dice) ? null : (
     <button
       type="button"
@@ -339,8 +346,8 @@ export function LaneRolls({ lane, state, send, dropped }: { lane: Lane; state: U
       <div class="lane-rolls-line">
         <span class="roll-waiting is-newest" key={newest.id}>
           <RollCard roll={plain(newest)} size="chip" dice={state.dice ?? undefined} />
-          {after(newest)}
           {takeBack(newest)}
+          {after(newest)}
         </span>
         {earlier.length > 0 && (
           <button
@@ -360,8 +367,8 @@ export function LaneRolls({ lane, state, send, dropped }: { lane: Lane; state: U
           {earlier.map((r) => (
             <span class="roll-waiting" key={r.id}>
               <RollCard roll={plain(r)} size="chip" dice={state.dice ?? undefined} />
-              {after(r)}
               {takeBack(r)}
+              {after(r)}
             </span>
           ))}
         </div>

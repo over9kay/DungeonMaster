@@ -509,6 +509,11 @@ a.btn { text-decoration: none; display: inline-block; }
 .roll-chip-unit { color: var(--parchment-dim); font-size: 0.7rem; }
 /* What was done to a roll after it was made (an invoke, a reroll), and the buttons that do it. */
 .roll-after, .roll-chip-after { color: var(--bronze-bright); font-size: 0.7rem; font-style: italic; }
+.roll-chip-after { white-space: nowrap; }
+/* A chip that tells more may break into two lines, and the buttons stand under it. */
+.roll-chip.has-after { flex-wrap: wrap; border-radius: 12px; row-gap: 0.1rem; padding-top: 0.15rem; padding-bottom: 0.15rem; max-width: 100%; }
+.roll-waiting:has(.roll-afters), .roll-waiting:has(.has-after) { flex-wrap: wrap; max-width: 100%; min-width: 0; }
+.roll-afters { display: flex; flex-wrap: wrap; gap: 0.25rem; flex-basis: 100%; }
 .roll-after-btn { flex: none; font-family: var(--sans); font-size: 0.7rem; padding: 0.15em 0.55em; border: 1px solid var(--bronze); border-radius: 999px; background: var(--stone-3); color: var(--bronze-bright); cursor: pointer; white-space: nowrap; }
 .roll-after-btn:hover { background: var(--stone-0); border-color: var(--bronze-bright); }
 .roll-dice.is-fate .roll-die { min-width: 1.5em; font-weight: 700; }

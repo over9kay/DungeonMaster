@@ -33,7 +33,7 @@ export function RollCard({ roll, size, dice }: { roll: TableRoll; size: "big" | 
   const was = steps.length ? `${steps.map((s) => s.name).join(", ")} (was ${firstTotal(roll)})` : null;
   if (size === "chip") {
     return (
-      <span class={`roll-chip ${newsClass}`} title={`${roll.label ? `${roll.label}: ` : ""}${roll.text}`}>
+      <span class={`roll-chip ${newsClass}${was ? " has-after" : ""}`} title={`${roll.label ? `${roll.label}: ` : ""}${roll.text}`}>
         {roll.label && <span class="roll-chip-label">{roll.label}</span>}
         <b class="roll-chip-total">{totalText(roll)}</b>
         {unit && <span class="roll-chip-unit">{unit}</span>}
