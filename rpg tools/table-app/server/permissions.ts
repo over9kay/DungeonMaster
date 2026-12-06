@@ -21,7 +21,7 @@ const WRITE_TOOLS = new Set(["Write", "Edit"]);
 const DENIED = "Not available at the table.";
 /** The refusal that says how to search. With the Table's own instructions there is no skill, so none is named. */
 const searchNeedsFolder = (access: GmAccess) =>
-  `Not available at the table. Search inside one folder: pass \`path\` set to the campaign folder${access.noSkills ? "" : " (or the skill's folder)"}, and keep the pattern inside it.`;
+  `Not available at the table. Search inside one folder: pass \`path\` set to the campaign folder${access.noSkills ? "" : " (or the skill's folder)"}${access.readOnlyDirs?.length ? " (or a rulebook's folder)" : ""}, and keep the pattern inside it.`;
 
 const win = path.win32;
 
@@ -39,7 +39,7 @@ export interface GmAccess {
   skillsDir: string;
   /** True when the GM's instructions are handed to it by the Table: then no skill may be loaded. */
   noSkills?: boolean;
-  /** More folders the GM may read and never write: the rulebooks. */
+  /** More folders the GM may read and never write: the page folders of the rulebooks at hand, and nothing else (a refused search names them as rulebooks). */
   readOnlyDirs?: string[];
   /** Folders the GM may never touch even when they lie inside the campaign (the Table's program and data, the backups). */
   privateDirs?: string[];
@@ -165,10 +165,10 @@ function denyReason(toolName: string, input: Record<string, unknown>, access: Gm
     const target = input.path;
     if (typeof target !== "string" || target.length === 0) return searchNeedsFolder(access);
     if (!isPathAllowed(toolName, target, access)) {
-      // The working folder, or a folder around the campaign (the sagas' own folder): the GM meant well and only
-      // named too much. It is told which folder to name; anything else gets the plain refusal.
+      // The working folder, or a folder around the campaign (the sagas' own folder) or around a rulebook's pages:
+      // the GM meant well and only named too much. It is told which folder to name; anything else gets the plain refusal.
       const named = win.resolve(access.workFolder, target);
-      const around = [named, canonical(named)].some((p) => mayBeInside(access.campaignDir, p));
+      const around = [named, canonical(named)].some((p) => mayBeInside(access.campaignDir, p) || (access.readOnlyDirs ?? []).some((d) => mayBeInside(d, p)));
       return around ? searchNeedsFolder(access) : DENIED;
     }
     const filePattern = toolName === "Glob" ? input.pattern : input.glob;

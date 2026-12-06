@@ -15,7 +15,8 @@ import type { GmOptions, GmSession } from "./gm.ts";
 import { matchLanes, readParty } from "./party.ts";
 import { buildTableNote, formatRound, openingPrompt, type NoteGame } from "./round.ts";
 import { DEFAULT_SYSTEM, readCampaignFile, type CampaignRead } from "./systems/campaignFile.ts";
-import { laterProse, loadPacks, packFor, startProse, type PackState } from "./systems/registry.ts";
+import { laterProse, loadPacks, packFor, startProse, type Pack, type PackState } from "./systems/registry.ts";
+import { notAtHandNote, type EveningBook } from "./rulebooks.ts";
 import { describeBoard, describeHeroConditions, loadBoard, saveBoard } from "./fightBoard.ts";
 import type { Rng } from "./tools/dice.ts";
 import { untoldLine } from "./untold.ts";
@@ -33,8 +34,13 @@ export interface TableDeps {
    * Claude keeps its memory of an evening under this folder, so it stays the same wherever the sagas are.
    */
   workFolder?: string;
-  /** The owner's rulebooks, which the GM may read and never write. */
-  rulebooks?: string | null;
+  /**
+   * The rulebooks of a game that are at hand as text right now (the owner chose them on the Rulebooks page): the GM
+   * may read their pages and never write them. Without it there are none.
+   */
+  books?: (pack: Pack) => EveningBook[];
+  /** The titles of the books chosen for a game that are not at hand right now (there is no up-to-date text copy of them): said at the start of the evening. */
+  booksNotAtHand?: (pack: Pack) => string[];
   /** Where the copies for going back are kept, one folder per campaign (in app data, where the GM never looks). */
   undoDir: string;
   /** Where a deleted campaign's folder is moved (in app data). */
@@ -210,6 +216,11 @@ export class Table {
 
   get campaignDir(): string | null {
     return this.evening?.dir ?? null;
+  }
+
+  /** True while an evening is being played. */
+  get playing(): boolean {
+    return this.evening !== null;
   }
 
   snapshot(): ServerMsg {
@@ -419,11 +430,10 @@ export class Table {
    * The campaigns folder chosen in the welcome. Only between evenings: a running GM keeps the
    * folder it started with. Every later evening (and its GM's file access) uses the new one.
    */
-  setRoot(dir: string, workFolder: string = dir, rulebooks: string | null = null): boolean {
+  setRoot(dir: string, workFolder: string = dir): boolean {
     if (this.evening) return false;
     this.deps.root = dir;
     this.deps.workFolder = workFolder;
-    this.deps.rulebooks = rulebooks;
     return true;
   }
 
@@ -472,6 +482,12 @@ export class Table {
   /** Shows every window a short message that is not part of the story (and is not saved). */
   tell(text: string): void {
     this.deps.broadcast({ type: "notice", item: { kind: "notice", id: randomUUID(), level: "info", text } });
+  }
+
+  /** Says a line that belongs to the evening being played, and keeps it in the evening's record: a window that reloads still shows it. Without an evening it is only said. */
+  note(text: string): void {
+    if (this.evening) this.appendItem(this.evening, { kind: "notice", id: randomUUID(), level: "info", text });
+    else this.tell(text);
   }
 
   refuse(text: string): void {
@@ -539,12 +555,21 @@ export class Table {
 
     let evening: Evening;
     let skillNote: string | null = null;
+    let booksNote: string | null = null;
     /** How the GM names the campaign's folder: its path from the working folder. */
     let campaignPath = "";
     try {
       const folder = isNewSaga ? createCampaign(root, msg.newSaga!, msg.copyHeroesFrom, pack.id) : msg.folder!;
       const dir = path.join(root, folder);
       const workFolder = this.deps.workFolder ?? root;
+      // The rulebooks chosen for this game whose pages are at hand. Without any, the GM rules from its summary alone.
+      let books: EveningBook[] = [];
+      try {
+        books = this.deps.books?.(pack) ?? [];
+        booksNote = notAtHandNote(this.deps.booksNotAtHand?.(pack) ?? []);
+      } catch (err) {
+        console.error("Could not look for the rulebooks:", err);
+      }
       campaignPath = path.relative(workFolder, dir) || folder;
       const party = readParty(dir);
 
@@ -603,7 +628,8 @@ export class Table {
         campaignDir: dir,
         // With the Table's own instructions the GM reads this game's pack and nothing of Claude's skills.
         skillsDir: skill.from === "core" ? pack.dir : this.deps.skillsDir,
-        readOnlyDirs: this.deps.rulebooks ? [this.deps.rulebooks] : [],
+        // Of the rulebooks, only the pages of the books chosen for this game: never the PDFs, never another game's.
+        readOnlyDirs: books.map((b) => b.dir),
         privateDirs: this.deps.privateDirs ?? [],
         tableNote: buildTableNote({
           campaignFolder: campaignPath,
@@ -613,6 +639,7 @@ export class Table {
           ...(campaignFile.file.language ? { language: campaignFile.file.language } : {}),
           ...(instructions !== null ? { skillText: instructions } : {}),
           ...(skill.from === "core" ? { ownSkill: true, ...(later.length ? { later: { folder: pack.dir, files: later } } : {}) } : {}),
+          ...(books.length ? { books: books.map((b) => ({ title: b.title, edition: b.edition, folder: path.relative(workFolder, b.dir) })) } : {}),
         }),
         useSkill: skill.from === "installed",
         noSkills: skill.from === "core",
@@ -664,6 +691,7 @@ export class Table {
 
     this.deps.broadcast(this.snapshot());
     if (skillNote) this.appendItem(evening, { kind: "notice", id: randomUUID(), level: skillNote.startsWith("Neither") ? "error" : "info", text: skillNote });
+    if (booksNote) this.appendItem(evening, { kind: "notice", id: randomUUID(), level: "info", text: booksNote });
     // Resumed after going back (and before the GM answered again): it is told so with the first words.
     const back = saved?.resumeAt ? `${WENT_BACK}
 ` : "";

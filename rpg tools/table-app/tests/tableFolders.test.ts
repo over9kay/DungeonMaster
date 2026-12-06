@@ -4,6 +4,7 @@ import path from "node:path";
 import { beforeEach, expect, test, vi } from "vitest";
 import type { GmOptions, GmSession } from "../server/gm.ts";
 import { LOST_MEMORY, Table } from "../server/table.ts";
+import type { EveningBook } from "../server/rulebooks.ts";
 import type { ServerMsg } from "../shared/protocol.ts";
 import { snapshotCampaign } from "../server/history.ts";
 import { FakeGm, fixture, SAGA, start, SYSTEMS_DIR } from "./tableHelpers.ts";
@@ -29,11 +30,13 @@ class ForgetfulGm extends FakeGm {
   }
 }
 
-function makeTable(over: { gm?: new (opts: GmOptions) => FakeGm; flat?: boolean } = {}) {
+function makeTable(over: { gm?: new (opts: GmOptions) => FakeGm; flat?: boolean; books?: EveningBook[]; notAtHand?: string[] } = {}) {
   const Gm = over.gm ?? FakeGm;
   return new Table({
     root: over.flat ? work : campaigns,
-    ...(over.flat ? {} : { workFolder: work, rulebooks: rules }),
+    ...(over.flat ? {} : { workFolder: work }),
+    ...(over.books ? { books: (pack) => (pack.id === "bol" ? over.books! : []) } : {}),
+    ...(over.notAtHand ? { booksNotAtHand: (pack) => (pack.id === "bol" ? over.notAtHand! : []) } : {}),
     undoDir: path.join(work, "data", "undo-history"),
     deletedDir: path.join(work, "data", "deleted campaigns"),
     skillsDir: "C:\\skills",
@@ -87,16 +90,79 @@ beforeEach(() => {
   gms = [];
 });
 
-test("the GM works in the working folder, may write only the campaign being played and may read the rulebooks", async () => {
-  const table = makeTable();
+test("the GM works in the working folder, may write only the campaign being played and may read the pages of the chosen rulebooks", async () => {
+  const pages = path.join(rules, ".text", "bol", "core");
+  const table = makeTable({ books: [{ title: "Barbarians of Lemuria", edition: "Mythic+ Edition", dir: pages }] });
   await table.handle(start());
   const o = gms[0].opts;
   // Claude files its memory of the evening under the working folder, which the sagas' own folder must not change.
   expect(o.projectRoot).toBe(work);
   expect(o.campaignDir).toBe(path.join(campaigns, SAGA));
-  expect(o.readOnlyDirs).toEqual([rules]);
-  // The note names the folder as the GM reaches it from where it works.
+  // Of the rulebooks only the chosen book's pages: never the folder of PDFs itself.
+  expect(o.readOnlyDirs).toEqual([pages]);
+  // The note names the folders as the GM reaches them from where it works.
   expect(o.tableNote).toContain(`the folder \`${path.join("Campaigns", SAGA)}\` inside the working folder`);
+  expect(o.tableNote).toContain(`15. The rulebook is at hand as text, page by page: *Barbarians of Lemuria, Mythic+ Edition* in the folder \`${path.join("Rules", ".text", "bol", "core")}\`.`);
+});
+
+test("without a chosen rulebook the GM reads nothing of the rulebooks folder, and its notes say nothing of a rulebook", async () => {
+  const table = makeTable();
+  await table.handle(start());
+  expect(gms[0].opts.readOnlyDirs).toEqual([]);
+  expect(gms[0].opts.tableNote).not.toMatch(/rulebook/i);
+  // Looking for the books can fail (a disk error): the evening starts all the same, without them.
+  gms = [];
+  const broken = new Table({ ...(makeTable() as unknown as { deps: ConstructorParameters<typeof Table>[0] }).deps, books: () => { throw new Error("disk"); } });
+  const error = vi.spyOn(console, "error").mockImplementation(() => {});
+  await broken.handle(start());
+  error.mockRestore();
+  expect(gms[0].opts.readOnlyDirs).toEqual([]);
+});
+
+test("a resumed evening gets the chosen rulebooks like a new one, and none when none is chosen", async () => {
+  const dir = path.join(campaigns, SAGA);
+  savedEvening(dir, { campaignPath: path.join("Campaigns", SAGA) });
+  const pages = path.join(rules, ".text", "bol", "core");
+  await makeTable({ books: [{ title: "Barbarians of Lemuria", edition: "Mythic+ Edition", dir: pages }] }).handle(start({ resume: true, heroes: [] }));
+  expect(gms[0].opts.sessionId).toBe("sess-old");
+  expect(gms[0].opts.readOnlyDirs).toEqual([pages]);
+  expect(gms[0].opts.tableNote).toContain("15. The rulebook is at hand as text, page by page: *Barbarians of Lemuria, Mythic+ Edition*");
+  await makeTable().handle(start({ resume: true, heroes: [] }));
+  expect(gms[1].opts.sessionId).toBe("sess-old");
+  expect(gms[1].opts.readOnlyDirs).toEqual([]);
+  expect(gms[1].opts.tableNote).not.toMatch(/rulebook/i);
+});
+
+test("a chosen rulebook that is not at hand is said once when the evening starts, and the evening starts without it", async () => {
+  const notices = () => sent.flatMap((m) => (m.type === "notice" && m.item.kind === "notice" ? [m.item] : []));
+  await makeTable({ books: [], notAtHand: ["Barbarians of Lemuria"] }).handle(start());
+  expect(gms[0].opts.readOnlyDirs).toEqual([]);
+  expect(gms[0].opts.tableNote).not.toMatch(/rulebook/i);
+  expect(notices()).toEqual([
+    expect.objectContaining({
+      level: "info",
+      text: 'The rulebook "Barbarians of Lemuria" is not at hand this evening (the Table has no up-to-date text of it right now), so the Game Master rules from its own summary. Look at Rulebooks on the start page after the evening.',
+    }),
+  ]);
+  // With every chosen book at hand, and with none chosen, nothing is said.
+  sent = [];
+  await makeTable({ books: [], notAtHand: [] }).handle(start());
+  await makeTable().handle(start());
+  expect(notices()).toEqual([]);
+});
+
+test("a line said for the evening is kept in its record, so a window that connects later still shows it", async () => {
+  const table = makeTable();
+  // Without an evening it is only said.
+  table.note("Before the evening.");
+  expect(sent).toEqual([{ type: "notice", item: expect.objectContaining({ kind: "notice", level: "info", text: "Before the evening." }) }]);
+  await table.handle(start());
+  sent = [];
+  table.note("The book was not taken.");
+  expect(sent).toEqual([{ type: "notice", item: expect.objectContaining({ kind: "notice", level: "info", text: "The book was not taken." }) }]);
+  const snapshot = table.snapshot();
+  expect(snapshot.type === "evening" && snapshot.chat.some((item) => item.kind === "notice" && item.text === "The book was not taken.")).toBe(true);
+  expect(snapshot.type === "evening" && snapshot.chat.some((item) => item.kind === "notice" && item.text === "Before the evening.")).toBe(false);
 });
 
 test("without a folder of their own the sagas are where they always were, and the note names the saga's folder alone", async () => {
@@ -205,7 +271,7 @@ test("a folder chosen in the welcome brings its own campaigns folder: its sagas 
   const other = fs.mkdtempSync(path.join(os.tmpdir(), "table-other-"));
   saga(path.join(other, "Campaigns", "Ice and Iron"));
   saga(path.join(other, "Left Behind"));
-  expect(table.setRoot(path.join(other, "Campaigns"), other, null)).toBe(true);
+  expect(table.setRoot(path.join(other, "Campaigns"), other)).toBe(true);
   const snap = table.snapshot() as Extract<ServerMsg, { type: "campaigns" }>;
   expect(snap.campaigns.map((c) => c.folder)).toEqual(["Ice and Iron"]);
   expect(table.straySagas()).toEqual(["Left Behind"]);
@@ -236,7 +302,6 @@ test("the sagas directly in the working folder, named as the working folder too,
   const table = new Table({
     root: work,
     workFolder: work,
-    rulebooks: null,
     undoDir: path.join(work, "data", "undo-history"),
     deletedDir: path.join(work, "data", "deleted campaigns"),
     skillsDir: "C:\\skills",
@@ -257,18 +322,15 @@ test("the start page is told of stray sagas with every list of sagas, and where 
   expect(snap.strays).toEqual({ sagas: ["Left Behind"], moveTo: campaigns });
 });
 
-test("after another folder is chosen in the welcome, the GM works there: its sagas, its rulebooks, its working folder", async () => {
+test("after another folder is chosen in the welcome, the GM works there: its sagas, its working folder", async () => {
   const other = fs.mkdtempSync(path.join(os.tmpdir(), "table-other-"));
-  const otherRules = path.join(other, "Rules");
-  fs.mkdirSync(otherRules);
   saga(path.join(other, "Campaigns", SAGA));
   const table = makeTable({ flat: true });
-  expect(table.setRoot(path.join(other, "Campaigns"), other, otherRules)).toBe(true);
+  expect(table.setRoot(path.join(other, "Campaigns"), other)).toBe(true);
   await table.handle(start());
   const o = gms[0].opts;
   expect(o.projectRoot).toBe(other);
   expect(o.campaignDir).toBe(path.join(other, "Campaigns", SAGA));
-  expect(o.readOnlyDirs).toEqual([otherRules]);
 });
 
 test("a new evening notes where the GM was told the folder is, so a later move can be told", async () => {

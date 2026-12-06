@@ -3,15 +3,17 @@ import type { ClientMsg } from "../../shared/protocol.ts";
 import { straysText, type UiState } from "../store.ts";
 import type { Speech } from "../useSpeech.ts";
 import { AccountsPanel } from "./AccountsPanel.tsx";
+import { RulebooksPanel } from "./RulebooksPanel.tsx";
 import { OptionsBar } from "./OptionsBar.tsx";
 import { exportSagaFile, importSagaFile, saveFile, type ImportMode } from "../sagaTransfer.ts";
 import { campaignReason, firstCampaign, MAX_LANES, setupOffer, somethingToPutRight } from "../setupRules.ts";
 
 const NEW = "\u0000new";
 
-export function SetupScreen({ state, send, speech }: { state: UiState; send: (msg: ClientMsg) => boolean; speech: Speech }) {
+export function SetupScreen({ state, send, speech, online = true }: { state: UiState; send: (msg: ClientMsg) => boolean; speech: Speech; /** False while contact with the Table is lost. */ online?: boolean }) {
   const { campaigns } = state;
   const [accountsOpen, setAccountsOpen] = useState(false);
+  const [rulebooksOpen, setRulebooksOpen] = useState(false);
   const [quitting, setQuitting] = useState(false);
   /** The campaign picked at first: the one played last that can be played now. */
   const first = () => firstCampaign(campaigns);
@@ -142,6 +144,14 @@ export function SetupScreen({ state, send, speech }: { state: UiState; send: (ms
           >
             Accounts &amp; keys
           </button>
+          <button
+            type="button"
+            class={`btn btn-small btn-toggle ${rulebooksOpen ? "is-on" : ""}`}
+            title="Your rulebook PDFs: which one the Game Master may look things up in"
+            onClick={() => setRulebooksOpen(true)}
+          >
+            Rulebooks
+          </button>
           {quitting ? (
             <>
               <span class="leave-note">Stop the Table and close this window?</span>
@@ -159,6 +169,7 @@ export function SetupScreen({ state, send, speech }: { state: UiState; send: (ms
           )}
         </OptionsBar>
       </header>
+      {rulebooksOpen && <RulebooksPanel rulebooks={state.rulebooks} said={state.rulebooksSaid} online={online} send={send} onClose={() => setRulebooksOpen(false)} />}
       {accountsOpen && <AccountsPanel accounts={state.accounts} addons={state.addons} signIn={state.signIn} logNote={state.logNote} backups={state.backups} backupNote={state.backupNote} send={send} onClose={() => setAccountsOpen(false)} />}
     <main class="setup">
       <header class="setup-head">

@@ -18,6 +18,8 @@ export const REQUIRED = [
   "speech/service.py",
   "pictures-local/service.py",
   "node_modules/@anthropic-ai/claude-agent-sdk-win32-x64/claude.exe",
+  // Reads the rulebook PDFs for the Rulebooks page.
+  "node_modules/unpdf/dist/index.mjs",
 ];
 
 /** Never in the installer, anywhere: keys, campaign files, the rulebook, Python environments, voices, sign-ins. */

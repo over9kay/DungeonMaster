@@ -61,6 +61,35 @@ test("the rulebooks may be read and searched, never written", () => {
   expect(isPathAllowed("Read", RULES + "\\BarbariansOfLemuria\\index.md", FLAT)).toBe(false);
 });
 
+test("of the rulebooks only the pages of a chosen book are open: not the PDFs, not another game's pages", async () => {
+  const PAGES = RULES + "\\.text\\bol\\core";
+  const access: GmAccess = { ...A, readOnlyDirs: [PAGES] };
+  expect(isPathAllowed("Read", PAGES + "\\p0067.txt", access)).toBe(true);
+  expect(isPathAllowed("Read", "Rules/.text/bol/core/p0067.txt", access)).toBe(true);
+  expect(isPathAllowed("Grep", PAGES, access)).toBe(true);
+  expect(isPathAllowed("Glob", PAGES, access)).toBe(true);
+  expect(isPathAllowed("Write", PAGES + "\\p0067.txt", access)).toBe(false);
+  expect(isPathAllowed("Edit", PAGES + "\\copy.json", access)).toBe(false);
+  // The PDFs beside it, the other books' pages and the rulebooks folder as a whole stay closed.
+  expect(isPathAllowed("Read", RULES + "\\BarbariansOfLemuria\\Rulebook.pdf", access)).toBe(false);
+  expect(isPathAllowed("Read", RULES + "\\.text\\fate\\core\\p0001.txt", access)).toBe(false);
+  expect(isPathAllowed("Read", RULES + "\\.text\\bol\\companion\\p0001.txt", access)).toBe(false);
+  expect(isPathAllowed("Grep", RULES, access)).toBe(false);
+  expect(isPathAllowed("Grep", RULES + "\\.text", access)).toBe(false);
+  const can = makeCanUseTool(access);
+  expect(await can("Grep", { pattern: "Task Roll", path: PAGES }, opts)).toMatchObject({ behavior: "allow" });
+  expect(await can("Grep", { pattern: "Task Roll", path: RULES }, opts)).toMatchObject({ behavior: "deny" });
+  expect(await can("Read", { file_path: PAGES + "\\p0067.txt" }, opts)).toMatchObject({ behavior: "allow" });
+  // A search without a folder is told that a rulebook's folder may be named too; without a book at hand none is spoken of.
+  expect(await can("Grep", { pattern: "Task Roll" }, opts)).toMatchObject({ behavior: "deny", message: expect.stringContaining("(or a rulebook's folder), and keep the pattern inside it.") });
+  expect(await makeCanUseTool({ ...A, readOnlyDirs: [] })("Grep", { pattern: "Task Roll" }, opts)).toMatchObject({ behavior: "deny", message: expect.not.stringContaining("rulebook") });
+  // A search that names a folder around the book's pages named too much: it is told which folder to name. It opens nothing.
+  for (const around of [RULES + "\\.text\\bol", RULES + "\\.text", RULES]) {
+    expect(await can("Grep", { pattern: "Task Roll", path: around }, opts), around).toMatchObject({ behavior: "deny", message: expect.stringContaining("(or a rulebook's folder)") });
+  }
+  expect(await can("Grep", { pattern: "Task Roll", path: RULES + "\\.text\\fate" }, opts)).toMatchObject({ behavior: "deny", message: "Not available at the table." });
+});
+
 test("the app's own folder is off limits", () => {
   expect(isPathAllowed("Read", ROOT + "\\rpg tools\\table-app\\settings.json", A)).toBe(false);
   expect(isPathAllowed("Glob", ROOT + "\\rpg tools", A)).toBe(false);

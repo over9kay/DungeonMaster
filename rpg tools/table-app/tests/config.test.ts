@@ -13,7 +13,7 @@ test("a setting is changed and the others are kept", () => {
   fs.writeFileSync(file, JSON.stringify({ model: "claude-haiku-5-5", sendImmediately: true, somethingElse: 7 }));
   saveSettings({ pictures: "local" }, file);
   expect(JSON.parse(fs.readFileSync(file, "utf8"))).toEqual({ model: "claude-haiku-5-5", sendImmediately: true, somethingElse: 7, pictures: "local" });
-  expect(loadSettings(file)).toEqual({ model: "claude-haiku-5-5", sendImmediately: true, pictures: "local", voices: { de: "piper:de_DE-karlsson-low", en: "piper:en_GB-alan-medium" }, characterVoices: true });
+  expect(loadSettings(file)).toEqual({ model: "claude-haiku-5-5", sendImmediately: true, pictures: "local", voices: { de: "piper:de_DE-karlsson-low", en: "piper:en_GB-alan-medium" }, characterVoices: true, books: {} });
 });
 
 test("a missing settings file is created", () => {
@@ -24,15 +24,18 @@ test("a missing settings file is created", () => {
 test("a settings file that cannot be read is left exactly as it is", () => {
   const broken = '{ "model": "claude-haiku-5-5", oops';
   fs.writeFileSync(file, broken);
-  saveSettings({ pictures: "local" }, file);
+  // Whoever asked is told that nothing was written.
+  expect(saveSettings({ pictures: "local" }, file)).toBe(false);
   expect(fs.readFileSync(file, "utf8")).toBe(broken);
+  fs.writeFileSync(file, "{}");
+  expect(saveSettings({ pictures: "local" }, file)).toBe(true);
 });
 
 test("a settings file saved by Notepad with a byte-order mark still reads", () => {
   fs.writeFileSync(file, "﻿" + JSON.stringify({ model: "claude-haiku-5-5", pictures: "local" }));
-  expect(loadSettings(file)).toEqual({ model: "claude-haiku-5-5", sendImmediately: false, pictures: "local", voices: { de: "piper:de_DE-karlsson-low", en: "piper:en_GB-alan-medium" }, characterVoices: true });
+  expect(loadSettings(file)).toEqual({ model: "claude-haiku-5-5", sendImmediately: false, pictures: "local", voices: { de: "piper:de_DE-karlsson-low", en: "piper:en_GB-alan-medium" }, characterVoices: true, books: {} });
   saveSettings({ pictures: "auto" }, file);
-  expect(loadSettings(file)).toEqual({ model: "claude-haiku-5-5", sendImmediately: false, pictures: "auto", voices: { de: "piper:de_DE-karlsson-low", en: "piper:en_GB-alan-medium" }, characterVoices: true });
+  expect(loadSettings(file)).toEqual({ model: "claude-haiku-5-5", sendImmediately: false, pictures: "auto", voices: { de: "piper:de_DE-karlsson-low", en: "piper:en_GB-alan-medium" }, characterVoices: true, books: {} });
 });
 
 test("the chosen voices are remembered", () => {

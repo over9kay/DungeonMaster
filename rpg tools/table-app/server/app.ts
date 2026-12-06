@@ -28,7 +28,8 @@ import { locateAddon } from "./addons/locate.ts";
 import { hasNvidia, installAddon } from "./addons/install.ts";
 import { AddonManager } from "./addons/manager.ts";
 import { downloadFile, runQuietly } from "./addons/run.ts";
-import { readConfig, readConfigStatus, type AppPaths } from "./paths.ts";
+import { RULEBOOKS_FOLDER, readConfig, readConfigStatus, rulebooksPlace, type AppPaths } from "./paths.ts";
+import { EVENING_FIRST, Rulebooks } from "./rulebooks.ts";
 import { Welcome, startupFolderPlan, welcomeStart } from "./welcome.ts";
 import { ClaudeSignIn, claudeAuthStatus, claudeExe } from "./claudeSignIn.ts";
 import { SHUTDOWN_LIMIT_MS, backupFolderFor, lastBackupTime, makeBackup, type BackupResult } from "./backup.ts";
@@ -186,11 +187,28 @@ export async function startTable(opts: StartOptions): Promise<RunningTable> {
     },
   });
 
+  // The rulebooks as text (see rulebooks.ts). The folder is looked for every time: the owner may make it while the Table runs.
+  const rulebooks = new Rulebooks({
+    rulesDir: () => rulebooksPlace(paths.workFolder),
+    expected: () => path.join(paths.workFolder, RULEBOOKS_FOLDER),
+    systemsDir: path.join(paths.skillBackup, "systems"),
+    chosen: () => settings.books,
+    // Kept in the settings file first: a choice that cannot be written is not made.
+    save: (books) => {
+      if (!save({ books })) return false;
+      settings.books = books;
+      return true;
+    },
+    // Reading a book takes a while: an evening that began meanwhile keeps the pages its Game Master was given.
+    blocked: () => (table.playing ? EVENING_FIRST : null),
+  });
+
   const sockets = new Set<WebSocket>();
   const table = new Table({
     root: paths.campaigns,
     workFolder: paths.workFolder,
-    rulebooks: paths.rulebooks,
+    books: (pack) => rulebooks.ready(pack),
+    booksNotAtHand: (pack) => rulebooks.notAtHand(pack),
     undoDir: paths.undoHistory,
     deletedDir: paths.deletedCampaigns,
     privateDirs: paths.privateDirs,
@@ -219,6 +237,9 @@ export async function startTable(opts: StartOptions): Promise<RunningTable> {
     },
     broadcast,
   });
+  // A book whose PDF, or whose page count or page numbering in the pack, changed while the Table was closed is read again now.
+  // (Here and not sooner: the rulebooks ask the table whether an evening is being played.)
+  rulebooks.refresh().catch((err) => console.error("Could not look after the rulebooks:", err));
   function broadcast(msg: ServerMsg): void {
     const data = JSON.stringify(msg);
     for (const s of sockets) if (s.readyState === WebSocket.OPEN) s.send(data);
@@ -246,7 +267,7 @@ export async function startTable(opts: StartOptions): Promise<RunningTable> {
     setRoot: (dir) => {
       // The folder chosen is the GM's working folder; the sagas are in its Campaigns folder when it has one.
       const { campaigns, rulebooks } = placesOf(dir);
-      if (!table.setRoot(campaigns, dir, rulebooks)) return false;
+      if (!table.setRoot(campaigns, dir)) return false;
       paths.workFolder = dir;
       paths.campaigns = campaigns;
       paths.rulebooks = rulebooks;
@@ -326,7 +347,7 @@ export async function startTable(opts: StartOptions): Promise<RunningTable> {
   addPageRoutes(app, { table, program: PROGRAM });
 
   const server = http.createServer(app);
-  attachSockets(server, { sockets, port: () => port, paths, configStatus, welcome, signIn, table, addons, backupInfo, runBackup, broadcast, copyText: opts.copyText });
+  attachSockets(server, { sockets, port: () => port, paths, configStatus, welcome, signIn, table, addons, backupInfo, runBackup, rulebooks, broadcast, copyText: opts.copyText });
 
   // Watch the active campaign's party.md so sheets and lane numbers stay live.
   let watched = "";

@@ -1,4 +1,4 @@
-# Handoff: the overhaul to several games, stages 0 and 1 (2026-12-06)
+# Handoff: the overhaul to several games, stages 0, 1 and 6 (2026-12-06)
 
 For the next Claude session. Read `rpg tools\CLAUDE.md` first (rules, and the git rules are new), then this, then
 `STATUS.md` (what is built, what is open) and `DEVELOPING.md` (where things are, how to build and test). The owner is
@@ -18,8 +18,8 @@ before it, and **merged only when the owner says so**:
 |---|---|---|
 | 0 | The Table finds the sagas again, backups hold them, lost memory is recovered | merged into `main` on 2026-12-06 on the owner's word (pull request https://github.com/over9kay/DungeonMaster/pull/2) |
 | 1 | Rule systems as packs; Lemuria is the first pack; the skill is split into a core and a Lemuria pack | built, **the switch to the new skill made** (see below), and merged into `main` on 2026-12-06 on the owner's word (pull request https://github.com/over9kay/DungeonMaster/pull/3) |
-| 6 | Rulebooks screen, a text copy of the books, lookups | next |
-| 2 | General sheets, dice and scenes (three pull requests) | |
+| 6 | Rulebooks screen, a text copy of the books, lookups | built and reviewed on branch `claude/stage-6-rulebooks` (started from stage 1, with `main` merged in); pull request https://github.com/over9kay/DungeonMaster/pull/4 is open and waits for the owner's word |
+| 2 | General sheets, dice and scenes (three pull requests) | next |
 | 3 | The screen follows the game: colours, looks, the system step, a neutral name | |
 | 4 | Fate Core pack | |
 | 5 | Shadowrun 5 pack at starter depth | |
@@ -33,6 +33,93 @@ download for a new Setup (stage 7).
 Pull requests are opened in the app's browser pane, where the owner is signed in to GitHub (there is no `gh` on this
 PC): `https://github.com/over9kay/DungeonMaster/compare/<base>...<branch>?expand=1`. The app cannot bind them to the
 session without `gh`, so their state is read in the browser.
+
+## Stage 6: what changed
+
+Branch `claude/stage-6-rulebooks`. How it works is written up in `DEVELOPING.md` ("A pack may name its rulebooks",
+"The Rulebooks page", "What the GM gets") and for the owner in `table-app\README.md` ("Your rulebooks") and in Help.
+In short:
+
+- **A pack names its books** in `books.json` (title, edition, a line that says which printing is the right file,
+  the PDF's number of pages, and how PDF pages map to printed pages). Lemuria's pack names one: the Mythic+ book,
+  234 PDF pages, printed page 1 on PDF page 3. The pack's version went from 1.0.0 to 1.1.0. No prose of the core
+  or the pack was touched.
+- **The Rulebooks page** (a button on the start page): the owner says which PDF in `Rules` is which book. The
+  choice is in this PC's `settings.json`. The Table reads the PDF in the program (`unpdf`, 3.4 MB, MIT, carries
+  PDF.js; nothing is installed, nothing leaves the PC) and writes one small text file per page into
+  `Rules\.text\<game>\<book>`.
+- **The GM** gets the page folders of the books that are ready for the game being played, read-only, and one more
+  rule in the Table's notes (how pages are named, when to look things up, name the page, never paste the page).
+  It is no longer given the `Rules` folder itself. With no book chosen the notes are what they were.
+- **Refused, each with a plain sentence:** another printing (wrong number of pages), a scan, an unreadable PDF, a
+  file outside `Rules`, and any change while an evening is running.
+- **A chosen book that is not at hand** when an evening starts (there is no up-to-date text copy of it: the PDF
+  was moved or replaced, the text was deleted, or it is still being read) is said in one notice, and the GM rules
+  from the pack's summary that evening.
+- **The licences** of `unpdf` and of what it carries are written into `THIRD-PARTY-NOTICES.txt` when a Setup is
+  built (`scripts\notices.mjs`), and a Setup without `unpdf` is refused (`scripts\distCheck.mjs`).
+
+**The text copy is the owner's copyrighted book.** `Rules\` is git-ignored, the copy is in no backup and no Setup,
+and nothing of it may be pasted into the repository, a doc or chat. The owner has not chosen a book on their real
+Table yet: that is theirs to do on the Rulebooks page (the file whose name starts with `ilide.info`).
+
+**The skill for ordinary chats** (`%USERPROFILE%\.claude\skills\tabletop-game-master`) is still the stage-1 copy.
+Copy the folder again once this stage is merged (the pack then has `books.json` and version 1.1.0).
+
+### How stage 6 was checked
+
+- Type check clean, all tests pass (see `STATUS.md` for the count), `npm run build` passes.
+- Live on a throwaway work folder holding copies of the owner's two Lemuria PDFs, with the real Claude: the page
+  refused the 103-page edition and took the 234-page one (234 page files and the stamp). A new evening was then
+  asked, out of character, a rules question that the pack's summary leaves out: the GM searched the book's folder,
+  opened two page files and answered in its own words with the printed pages, which match the book. Done twice:
+  on the single skill before the switch, and on the core and pack after it.
+
+### What the stage-6 review changed
+
+Four reviewers read the stage, each checked by a skeptic: 32 findings, 27 confirmed, all small. All 27 are fixed,
+each behaviour fix with a test. The ones worth knowing:
+
+- **Nothing changes under a running evening.** A choice begun just before an evening started used to finish during
+  it and swap the pages under the GM. The rulebooks now ask again right before the pages change places.
+- **The swap is safe.** The old copy is moved aside, not deleted first, and moved back when the new one cannot be
+  put in place; a folder held for a moment is tried again; what a cut-off reading left behind is cleared.
+- **Taking a book away waits its turn**, so a book taken away while it is still being read does not come back.
+- **A choice that cannot be saved is not made** (it used to say "is now ..." and be forgotten at the next start).
+- **Looking twice reads once**, and a file that cannot be the book is not read again at every opening of the page.
+- **The GM's notes** say that the skill's printed page numbers are used as they stand (the Lemuria pack says "add 2
+  in the PDF file", which is not true of the page files), and that a book's folder may be named in a search.
+- **The page:** an answer that arrived while the page was closed is shown on reopening; an earlier refusal goes
+  away when something new is asked for; the page asks again when contact with the Table is back; long file names
+  wrap.
+- **Not changed, on purpose:** the pack's own "add 2" sentence (the pack is the owner's to change); keeping Tab
+  inside the dialogs (one change for all three dialogs, not a rulebooks one); the three older "black window"
+  sentences in `table.ts` and `goBack.ts`.
+
+Also checked after the review, because the first live run was on a folder that is no git repository: the GM's
+Grep and Glob find the page files when the working folder is a git repository whose `.gitignore` has `/Rules/`,
+as the owner's has (a throwaway repository, the real Claude, the search results read from the GM's own log).
+
+**A second check of the fixes** (three reviewers, each finding checked by a skeptic) confirmed 12 more points, one
+of them medium, the rest small. All are fixed, with tests:
+
+- A choice is kept and taken back inside the book's own turn, and only that book's entry: it is never held while
+  the Table waits for a held folder (an evening that began then got no book), and a book taken away right behind a
+  failing choice stays away.
+- A choice that an evening overtook is answered with a sentence of its own and is also said at the table, where
+  the owner is by then (it used to be shown, out of place, when the page was opened after the evening).
+- A page that looks while another window has a book read is told when the reading is done ("Reading…" used to
+  stay).
+- The answers on the page keep counting after Quit, so one that arrives while the page is closed is still shown.
+- The evening's notice gives a reason that holds in every case (the Table has no up-to-date text of the book).
+- A search that names a folder around a book's pages is told which folder to name.
+
+**A last look at those fixes** (two reviewers, each finding checked by a skeptic) found seven small points, all
+fixed: a choice that could not be taken back at once (the settings file refused the write) is taken back at the
+next step, and the answer says so when it cannot be; a page that looks is told when every reading is done, also
+one asked for while it waited; the line about an overtaken choice is kept in the evening's record (`Table.note`)
+and has a wording of its own when the file is the one the book already has; one test that did not prove what its
+name said was sharpened; the README no longer promises that opening the page always makes the text again.
 
 ## Stage 1: what changed
 
@@ -224,8 +311,8 @@ may read), so it listed no sagas any more, and its backups were empty.
 ## Things to know before going on
 
 - **`Start the Table.cmd` builds and runs the checked-out code; the shortcut runs the last build** (`build\`,
-  `dist\`). The stage-1 branch is checked out and was built on 2026-12-06, so both run stage 1, and that is what the
-  owner plays on. Since the switch that means the core and the Lemuria pack: the same rules as before, cut into two
+  `dist\`). The stage-6 branch is checked out and was built on 2026-12-06, so both run stage 6 (stage 1 plus the
+  Rulebooks page), and that is what the owner plays on until another branch is checked out and built. Since the switch that means the core and the Lemuria pack: the same rules as before, cut into two
   texts, and the Table's notes word for word what they were. After changing code, run `npm run build`, or the shortcut still runs the older build. `main`
   has the sagas in `Campaigns\` since stage 0 was merged (2026-12-06); never check out a commit from before that
   (`b4a397b` or older), which would move them back out of `Campaigns\`.
@@ -236,8 +323,6 @@ may read), so it listed no sagas any more, and its backups were empty.
 - **Backups are about 190 MB each now** (was about 95), because the project's history holds the sagas' pictures.
 - **Claude's 30 days** were left alone; the recap is the way out. Lengthening them would mean changing the owner's
   own Claude settings.
-- The rulebooks are readable by the GM as a whole folder for now. Narrowing that to the books of the game being
-  played, and telling the GM about them, comes with stages 1 and 6.
 - Heredocs in the Bash tool halve backslashes. Write Windows paths in tests with the Edit tool.
 
 ## Still open from before the overhaul

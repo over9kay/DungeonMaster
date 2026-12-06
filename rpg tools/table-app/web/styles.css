@@ -289,6 +289,14 @@ a.btn { text-decoration: none; display: inline-block; }
 .account-form label { font-family: var(--sans); font-size: 0.7rem; color: var(--parchment-dim); display: grid; gap: 0.25rem; }
 .account-form input { width: 100%; font-family: var(--sans); font-size: 0.85rem; }
 .account-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+.rulebook-picker { display: grid; gap: 0.5rem; padding-top: 0.3rem; }
+.rulebook-picker label { font-family: var(--sans); font-size: 0.7rem; color: var(--parchment-dim); display: grid; gap: 0.25rem; }
+.rulebook-picker input { width: 100%; font-family: var(--sans); font-size: 0.85rem; }
+.rulebook-files { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.25rem; }
+.rulebook-file { width: 100%; display: flex; justify-content: space-between; gap: 1rem; align-items: baseline; text-align: left; font-family: var(--sans); font-size: 0.8rem; padding: 0.45em 0.7em; border-radius: 4px; border: 1px solid var(--edge); background: var(--stone-1); color: var(--parchment); cursor: pointer; overflow-wrap: anywhere; }
+.rulebook-file:hover, .rulebook-file:focus-visible { border-color: var(--bronze); }
+.rulebook-size { flex: none; color: var(--parchment-dim); font-size: 0.7rem; }
+.accounts > p, .account > p { overflow-wrap: anywhere; }
 .account-confirm { display: inline-flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; font-family: var(--sans); font-size: 0.75rem; color: #ffd9d0; }
 
 /* ---------- the history of maps and pictures ---------- */

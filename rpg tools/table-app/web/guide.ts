@@ -139,6 +139,16 @@ export const GUIDE: GuideSection[] = [
     ],
   },
   {
+    id: "rulebooks",
+    heading: "Your rulebooks",
+    blocks: [
+      p("The GM knows the rules from its own summary. With your rulebook at hand it can also look things up in the book, and then names the page."),
+      p("Put the rulebook's PDF into the rulebooks folder. On the start page press **Rulebooks**, then **Choose the PDF** for that book. The Table reads the book once, which takes a moment."),
+      p("The text stays on this PC, and your PDF is never changed. The Table takes only the edition it knows, because the page numbers must match. A scanned book that is only pictures cannot be read."),
+      p("**Take it away from the Game Master** undoes it. Rulebooks are changed between evenings, not during one."),
+    ],
+  },
+  {
     id: "accounts",
     heading: "Accounts & keys",
     blocks: [

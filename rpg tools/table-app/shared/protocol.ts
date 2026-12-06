@@ -175,6 +175,46 @@ export type ChatItem =
   /** A roll the GM made with roll_dice, shown to everyone (a secret one only as "The GM rolled in secret", see TableRoll.secret). */
   | { kind: "roll"; id: string; roll: TableRoll };
 
+/** A PDF in the rulebooks folder. */
+export interface RulebookFile {
+  /** Its path inside the rulebooks folder. */
+  path: string;
+  /** Its size in megabytes, at least 1. */
+  mb: number;
+}
+
+/** A rulebook a pack names, and how it stands on this PC. */
+export interface RulebookInfo {
+  /** The pack's folder name, and the game's name. */
+  system: string;
+  systemName: string;
+  id: string;
+  title: string;
+  edition: string;
+  /** How to tell the right printing, in a sentence. */
+  printing: string;
+  /** The file chosen for it (its path inside the rulebooks folder), or null. */
+  file: string | null;
+  /** True when its text copy is made and right: the Game Master can look things up in it. */
+  ready: boolean;
+  /** Why the chosen file cannot be used as things stand. */
+  problem?: string;
+  /** True while the Table is reading the file. */
+  working?: boolean;
+}
+
+export interface RulebooksInfo {
+  /** The rulebooks folder (a full path), or null when there is none. */
+  folder: string | null;
+  /** Where the rulebooks folder is looked for. */
+  expected: string;
+  books: RulebookInfo[];
+  /** The PDFs in the rulebooks folder and its subfolders. */
+  files: RulebookFile[];
+  /** True when there are more PDFs than are listed. */
+  more?: boolean;
+}
+
 export type ClientMsg =
   | { type: "hello" }
   | {
@@ -227,6 +267,12 @@ export type ClientMsg =
   | { type: "copyLog" }
   /** Makes a backup now, also when the last one is less than an hour old. Answered with backupDone to this window only. */
   | { type: "backupNow" }
+  /** Asks what the Rulebooks page shows. Answered with rulebooks to this window only. */
+  | { type: "getRulebooks" }
+  /** Says which PDF in the rulebooks folder is a book a pack names. The Table reads it and makes its text copy. */
+  | { type: "chooseBook"; system: string; book: string; file: string }
+  /** Takes a book away from the Game Master again. The PDF is not touched. */
+  | { type: "removeBook"; system: string; book: string }
   /** A player's dice button: the server rolls, shows it and sends it to the GM with the round. */
   | { type: "roll"; laneId: number; request: RollRequest }
   /** The ✕ on a roll still waiting in a player's box: takes it back. Only that lane's waiting rolls; the GM is never told. */
@@ -426,6 +472,8 @@ export type ServerMsg =
   | { type: "backups"; backups: BackupInfo }
   /** The answer to "Back up now", for the window that asked: where it went, or why not. */
   | { type: "backupDone"; text: string }
+  /** What the Rulebooks page shows, for the window that asked; `said` is the answer to choosing or removing a book. */
+  | { type: "rulebooks"; rulebooks: RulebooksInfo; said?: { ok: boolean; text: string } }
   /** All lanes' rolls not yet sent, after every change. */
   | { type: "pendingRolls"; rolls: TableRoll[] }
   /** After every change to the fight (a GM tool or a click). */

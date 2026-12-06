@@ -9,7 +9,17 @@ export const NOTICES_FILE = "THIRD-PARTY-NOTICES.txt";
 /** Packages that are in package.json but not in the installer (Codex is a later add-on). */
 const LEFT_OUT = new Set(["@openai/codex"]);
 const CLAUDE_EXE_PACKAGE = "@anthropic-ai/claude-agent-sdk-win32-x64";
-const LICENCE_FILE = /^(licen[cs]e|copying)([.-].*)?$/i;
+const LICENCE_FILE = /^(licen[cs]e|copying)([._-].*)?$/i;
+/** Packages that carry other people's work inside them, with its licences in a folder of their own. */
+const CARRIED = {
+  unpdf: {
+    folder: "dist/licenses",
+    lines: [
+      "unpdf reads the text of a rulebook PDF on this PC, for the Rulebooks page. It carries PDF.js by Mozilla",
+      "(Apache-2.0) and, inside that, the OpenJPEG and JBIG2 decoders; their licences follow its own.",
+    ],
+  },
+};
 const RULE = "=".repeat(78);
 const THIN = "-".repeat(78);
 
@@ -39,8 +49,9 @@ function licenceOf(json) {
   return "not stated";
 }
 
-/** The full text of every licence file in the package folder, in name order. */
+/** The full text of every licence file in a folder, in name order; nothing where the folder does not exist. */
 function licenceTexts(dir) {
+  if (!fs.existsSync(dir)) return [];
   return fs
     .readdirSync(dir, { withFileTypes: true })
     .filter((e) => e.isFile() && LICENCE_FILE.test(e.name))
@@ -168,7 +179,12 @@ export function buildNotices(appDir) {
     if (p.name === CLAUDE_EXE_PACKAGE) {
       lines.push("This package is claude.exe, the Claude program the Game Master runs on. It is not open source:", "it is under Anthropic's own terms, quoted below as they are.");
     }
-    parts.push(section(`${p.name} ${p.version}`, lines, licenceTexts(p.dir)));
+    const carried = Object.hasOwn(CARRIED, p.name) ? CARRIED[p.name] : null;
+    const inside = carried ? licenceTexts(path.join(p.dir, carried.folder)) : [];
+    // The carried work must come with its licences: a package that moved them stops the build.
+    if (carried && inside.length === 0) throw new Error(`Cannot write the licence notices: the package "${p.name}" has no licence files in ${carried.folder}.`);
+    if (carried) lines.push(...carried.lines);
+    parts.push(section(`${p.name} ${p.version}`, lines, [...licenceTexts(p.dir), ...inside]));
   }
 
   // Windows line endings, so the file reads well in any Windows editor.
