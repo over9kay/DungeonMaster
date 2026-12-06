@@ -146,7 +146,7 @@ Start files are read every evening; the others when a scene needs them.
 | Tests, Edge, the wound modifier, session zero | `rules.md` (start) |
 | Initiative, actions, movement, attacks, defences, damage, called shots, grenades in a fight, dying | `combat.md` (start) |
 | The sheet, the ready-made runners, advancement with Karma, contacts | `characters.md` (start) |
-| The job, Mr. Johnson, legwork, pay and Karma rewards, reputation, lifestyles, designing runs and campaigns | `adventures.md` (start) |
+| The job, Mr. Johnson, legwork, pay and Karma rewards, reputation, designing runs and campaigns | `adventures.md` (start) |
 | Seattle 2075, corps, gangs, the law, slang | `world.md` (start) |
 | Building a runner: priorities, metatypes, qualities, skills, resources, final numbers | `creation.md` |
 | Skill list, defaulting, climbing, perception, stealth, social modifiers, knowledge, languages, building and repairing | `skills.md` |
@@ -155,7 +155,7 @@ Start files are read every evening; the others when a scene needs them.
 | Spells, drain, spirits, the astral, adepts, initiation | `magic.md` |
 | Hacking, marks, the Overwatch Score, hosts and IC, technomancers | `matrix.md` |
 | Riggers, drones, vehicles, chases | `rigging.md` |
-| Weapons, armour, augmentations, gear | `gear.md` |
+| Weapons, armour, augmentations, gear, lifestyles and their costs | `gear.md` |
 | Optional rules, only if the group chose the book | `options-runandgun.md`, `options-grimoire.md`, `options-runfaster.md` |
 | How rolls and fights look on the Table | the Table's own notes |
 

@@ -473,7 +473,7 @@ Mana (M) powers affect only living or magical things; physical (P) ones never wo
 - 5+: deltaware, gene treatment, nanotech; an exact diagnosis; that the subject is a technomancer.
 
 **Astral projection** (full magicians only, Core pp. 313-314):
-- The body lies comatose; damage to the astral form is felt in body and mind. Mental attributes replace physical: Agility→Logic, Body→Willpower, Reaction→Intuition, Strength→Charisma. **Astral Initiative: Intuition x 2 + 3D6**.
+- The body lies comatose; damage to the astral form is felt in body and mind. Mental attributes replace physical: Agility→Logic, Body→Willpower, Reaction→Intuition, Strength→Charisma. **Astral Initiative: Intuition x 2 + 2D6** (ruling in `combat.md`: the projection box says 3D6 total).
 - Moving: anywhere nearby in seconds, a continent in minutes, the globe in hours, seeing only blur; searching pace 100 m per Combat Turn (walk), 5 km (run, with running penalties). Earth is solid; about 80 km up is death or madness.
 - **Manifesting**: a Complex Action to start or stop; a ghostly image that can talk, cannot touch, be shot or recorded, nor cast on physical targets; Magic x 5 minutes per trip. Astral attacks still reach you.
 - **Time limit**: Magic x 2 hours, or the body dies. Back in the body, the clock stops, and it resets only after as long in the body as was spent out.

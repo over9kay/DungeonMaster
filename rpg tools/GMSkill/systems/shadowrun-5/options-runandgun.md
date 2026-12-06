@@ -82,7 +82,7 @@ These are core rules, not options; R&G lists them because they get forgotten. Th
 
 - Unaware targets get no Defense Test; you may allow a Perception Test to notice the attack first.
 - Progressive recoil: the free point plus Strength-based compensation, then −1 per extra round, until the shooter pauses.
-- Knockdown: damage boxes at or above the Physical limit knock the target prone (gel rounds count the limit as 2 lower).
+- Knockdown: *Run & Gun's* wording, damage boxes at or above the Physical limit (the core says more than, `combat.md`; with this book on, play at or above), knock the target prone (gel rounds count the limit as 2 lower).
 - Getting up while wounded: Body + Willpower (2) to stand.
 - Suppressive fire, full defence, surprise and entering combat late as in `combat.md`.
 - Melee teamwork: one fighter rolls his melee skill + Agility [Accuracy] against the target's Intuition; each net hit is a bonus die for whoever attacks that target next.

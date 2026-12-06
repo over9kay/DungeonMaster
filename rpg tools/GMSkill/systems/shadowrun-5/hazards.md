@@ -70,7 +70,7 @@ Extended tests: each roll after the first has one die fewer (`rules.md`). The pa
 - Physical heals only once **all Stun is gone**.
 - **Glitch**: that interval takes twice as long (the boxes still heal).
 - **Critical glitch**: twice as long, and 1D3 more boxes.
-- **Fatigue** does not heal while its cause lasts. Drain damage cannot be healed by magic.
+- **Fatigue** does not heal while its cause lasts. Drain damage heals only naturally: no magic, no medkit, no First Aid (Core p. 278).
 
 ### Dying and stabilising (p. 170, p. 209)
 

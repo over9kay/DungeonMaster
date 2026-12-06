@@ -74,7 +74,7 @@ Each line is the core's grunt, in pools ready to roll. Read it as: Initiative; m
 - Init 7 + 1D6; monitor 10; armor jacket 12; Defense 7; Soak 16. Limits 5 / 4 / 5.
 - Colt Cobra TZ-120 7 [4 (5)], 7P, SA/BF/FA, RC 2 (3). Fichetti Security 600 8 [6 (7)], 7P, SA. Stun baton (no Clubs: defaults at Agility 4 - 1 = 3) [4], 9S(e), AP -5. Unarmed 7 [5], 3S.
 - Perception 5; Running 7; Etiquette 6.
-- Lieutenant, wagemage (hermetic, Magic 3): B3 A4 R4 S3 W4 L4 I4 C3. Init 8 + 1D6, astral 8 + 3D6. Limits 5 / 6 / 6. Spellcasting 7 [Force], with a combat spell focus Force 2 for +2 dice on combat spells. Drain 8 (Logic + Willpower). Counterspelling 7. Summoning 6. Spells: Detect Life, Light, Physical Barrier, Powerbolt, Silence, Stunball. Wears mage sight goggles.
+- Lieutenant, wagemage (hermetic, Magic 3): B3 A4 R4 S3 W4 L4 I4 C3. Init 8 + 1D6, astral 8 + 2D6. Limits 5 / 6 / 6. Spellcasting 7 [Force], with a combat spell focus Force 2 for +2 dice on combat spells. Drain 8 (Logic + Willpower). Counterspelling 7. Summoning 6. Spells: Detect Life, Light, Physical Barrier, Powerbolt, Silence, Stunball. Wears mage sight goggles.
 
 **PR 3, police (Lone Star or Knight Errant patrol).** B4 A3 R4 S3 W3 L2 I3 C3.
 - Init 7 + 1D6; monitor 10; armor jacket 12; Defense 7; Soak 16. Limits 5 / 4 / 5.
@@ -129,7 +129,7 @@ These two are this pack's own, built for common scenes.
 - Hot-sim, jumped in: Init 10 + 4D6. Physical 10, Stun 10.
 - Gunnery 5 + Logic 4 = 9 dice through the drone she rides, with her control rig 2 adding to the vehicle tests (`rigging.md`).
 - She drives the drone she is in. The others act on their own Pilot and autosofts.
-- Two GM-Nissan Dobermans (Core p.466): Handling 5, Speed 3, Accel 1, Body 4, Armor 4, Pilot 3, Sensor 3; monitor 8; one standard mount with an SMG. Autonomous attack: Pilot + Targeting autosoft [weapon Accuracy] (`rigging.md`).
+- Two GM-Nissan Dobermans (Core p.466): Handling 5, Speed 3, Accel 1, Body 4, Armor 4, Pilot 3, Sensor 3; monitor 8; one standard mount with an SMG (Acc 5, DV 7P, AP -, SA/BF, 30 rounds). Autosofts: Targeting (SMG) 3, Maneuvering 3, Clearsight 3. Autonomous attack: Pilot 3 + Targeting 3 = 6 dice [Accuracy 5]; defence Pilot 3 + Maneuvering 3 [Handling 5] (`rigging.md`).
 
 **Corp combat mage (named)**, hermetic, Magic 5, Edge 3, armored coat (Armor 9).
 - Init 9 + 1D6. Physical 10, Stun 10. Defense 9. Soak 12.
@@ -167,7 +167,7 @@ Type (P physical, M mana), action, range, duration are in the book; the effect i
 - **Essence Drain**: only on a sapient physical being who is willing or subdued (held, paralysed, controlled) and feels a strong emotion aimed at the critter (passion, rage, terror). Each point of Essence taken is an extended Charisma + Magic test (threshold 10 - the victim's current Essence, 1 minute); the critter gains it.
 - **Fear**: Willpower + Magic vs Willpower + Logic. The target flees for 1 Combat Turn per net hit, and must pass Willpower + Logic (threshold = those net hits) to face it again.
 - **Guard**: prevents accidents for those it protects; counters Accident.
-- **Hardened Armor**: an attack whose DV, after AP, does not beat this armor does nothing. A bigger attack is soaked with Body + the armor as usual, and half the armor (rounded up) counts as automatic hits.
+- **Hardened Armor**: an attack whose DV, after AP, is lower than this armor does nothing (an equal DV gets through: see the ruling in `magic.md`). A bigger attack is soaked with Body + the armor as usual, and half the armor (rounded up) counts as automatic hits.
 - **Immunity**: against one damage type. Against Normal Weapons (ordinary bullets and blades) it works as Hardened Armor equal to Essence x 2. Spells, foci, other critter powers and weapons that exploit an Allergy ignore it.
 - **Infection**: when the critter's Essence Drain brings a victim to 0 Essence, roll Magic + Charisma vs the victim's Body + Willpower. A win infects them: a coma, then 24 hours later they rise as a new infected critter of their kind with 1 Essence and a desperate hunger. A runner who turns becomes an NPC.
 - **Influence**: Magic + Charisma vs Willpower + Logic. Plants a suggestion that the target follows as if it were their own idea.

@@ -344,7 +344,7 @@ At creation only used, standard and alphaware. Add-ons in a host have the host's
 
 - **Surgery** (after creation): the patient takes Essence cost x 3 boxes on both the Physical and the Stun monitor, never into overflow. They heal normally. A street doc or clinic is a contact or a Lifestyle matter; a bad clinic is a complication.
 - **Augmented attributes** (Core p.94): augmentations can add at most +4 to any one attribute. Many boosts to the same thing are incompatible (Core p.421): muscle replacement with muscle augmentation or toner, bone lacing with bone density augmentation, dermal plating with orthoskin. Wired reflexes, reaction enhancers and the synaptic booster combine with no other Reaction or Initiative boost; the one exception is wired reflexes with reaction enhancers when both have wireless on, which may then go past +4 Reaction together.
-- Sheet: `Wired reflexes 1 (Ess 2); Cybereyes 2 (low-light, smartlink)`. Put raised attributes as `Agility 4 (6)` and recompute Initiative, limits and boxes.
+- Sheet: `Wired reflexes 1 (Ess 2); Cybereyes 2 (low-light, smartlink)`. The Attributes line shows the value in use; the natural value goes in the implant's entry (`Wired reflexes 1 (Reaction 4 natural)`, see `characters.md`). Recompute Initiative, limits and boxes.
 
 **Headware** (Essence, Avail, Cost):
 - Datajack 0.1, 2, 1,000¥ (wireless: Noise reduction 1). Commlink 0.2 [2], -, 2,000¥ + the commlink (sim module included).

@@ -22,10 +22,12 @@ A Combat Turn is 3 seconds (20 turns = 1 minute).
 | Mode | Attribute | Dice |
 |---|---|---|
 | Physical | Reaction + Intuition | 1D6 + augmentations |
-| Astral | Intuition x 2 | 2D6 |
+| Astral | Intuition x 2 | 2D6 (ruling, see below) |
 | Matrix AR, Rigging AR | Reaction + Intuition | 1D6 |
 | Cold-sim VR | Data Processing + Intuition | 3D6 |
 | Hot-sim VR | Data Processing + Intuition | 4D6 |
+
+Ruling: the Initiative table (p. 159) and its example (p. 160) give astral 2D6; the projection box (p. 314) says "+2D6 (3D6 total)". Play Intuition x 2 + 2D6 for a projecting or perceiving magician. Spirits keep their own (F x 2) + 3D6.
 
 - **Changes mid-turn** (p. 160): a changed attribute moves the score by the difference at once; dice gained are rolled and added, dice lost rolled and subtracted. **Wounds** lower the score at once. No change gives an extra action.
 - **Late joiner**: rolls as normal, then takes 10 off per pass already over.
@@ -365,7 +367,7 @@ Scores go on screen with `scores`. `next_pass` takes 10 off everyone, `new_round
 - **Defense Test**: the player's "Two attributes" row, Reaction + Intuition, no limit. Full Defense, Dodge, Parry or Block go on the dice modifier as +Willpower or +skill; Dodge, Parry and Block also take limit Physical. Every defence modifier above (cover, burst, earlier defences) goes on the dice modifier too.
 - **Initiative**: the Initiative buttons roll the dice only. Add the base from the runner's Initiative line (Reaction + Intuition) and take off the wound modifier before you set the score: 9 + 2d6 rolling 8, with wounds -1, is 16.
 - **Resisting damage** is Body + Armor: the single Body row, the modified Armor (AP taken off) stepped onto the dice modifier, no limit. The tray adds the wound modifier by itself: the player **waives it**, because wounds never count on resisting damage; the label then shows `wounds waived`.
-- **Suppressive fire**: the Reaction + Edge test is the "Two attributes" row; the Edge in it is the rating, whatever points are left.
+- **Suppressive fire**: the Reaction + Edge test has no row of its own: the player picks Reaction and steps the Edge rating (whatever points are left) onto the dice; no limit.
 - **Declared, the GM handles it**: Blitz, Seize the Initiative and Dead Man's Trigger (take the Edge off `party.md` yourself), delayed actions, split pools for Multiple Attacks (have the player roll each part with the dice set by hand), scatter (your own dice), grappling.
-- **Damage** goes on the runner's `Physical:` and `Stun:` lines in `party.md`. Add `Overflow: 0/<Body>` only once the runner is dying. Take it off again once the runner is healed.
+- **Damage** goes on the runner's `Physical:` and `Stun:` lines in `party.md`. Add `Overflow: 0/<Body>` only once the runner is dying. Take it off again once the runner is stable and back within the monitor (`hazards.md`).
 - The one-line status at the end of each pass: the scores, each runner's Edge, Physical and Stun, and the opponents still standing.

@@ -22,7 +22,7 @@ Karma: 0
 Qualities: High Pain Tolerance 1 (positive); Code of Honor (negative, never kills a child)
 Weapons: Ares Predator V (Acc 5 (7), DV 8P, AP -1, SA, 15 rounds), Katana (Acc 7, Reach 1, DV 8P, AP -3)
 Armor: Armor jacket (12)
-Augmentations: Wired reflexes 1; Cybereyes 2 (low-light, flare compensation, smartlink)
+Augmentations: Wired reflexes 1 (Reaction 4 natural); Cybereyes 2 (low-light, flare compensation, smartlink)
 Gear: Commlink (Device Rating 3); fake SIN (rating 4)
 Contacts: Fixer "Mama Kessel" (Connection 4, Loyalty 3); Street doc (Connection 2, Loyalty 2)
 ```
@@ -30,7 +30,7 @@ Contacts: Fixer "Mama Kessel" (Connection 4, Loyalty 3); Street doc (Connection 
 Line by line:
 
 - **Heading**: name, player, and the role in a few words. A magician's tradition goes here too: `a combat mage (hermetic)`.
-- **Attributes**: all ten, in this order. Write the value in use, augmentations included (wired reflexes raise Reaction; the line shows the raised value), and put the natural value in the implant's entry on the Augmentations line (`Wired reflexes 1 (Reaction 4 natural)`), since Karma costs go by the natural rating. Magic 0 for the mundane. Humans run 1-6; other metatypes shift the ranges (Core p.66).
+- **Attributes**: all ten, in this order. Write the value in use, augmentations included (wired reflexes raise Reaction; the line shows the raised value), and put the natural value in the implant's entry on the Augmentations line (`Wired reflexes 1 (Reaction 4 natural)`), since Karma costs go by the natural rating. Magic 0 for the mundane. A technomancer adds `Resonance n` after Magic (the line then has eleven). Humans run 1-6; other metatypes shift the ranges (Core p.66).
 - **Essence**: 6 minus every implant's Essence cost, one decimal. Lost Essence lowers Magic and Resonance too (Core p. 52, p. 95).
 - **Initiative**: Reaction + Intuition, the sum, then the dice (1d6, more from wired reflexes, spells or powers) and what gives the extra dice (Core p. 101; at most 5d6).
 - **Limits**: Physical, Mental, Social. You work them out: Physical = (Strength x 2 + Body + Reaction) / 3, Mental = (Logic x 2 + Intuition + Willpower) / 3, Social = (Charisma x 2 + Willpower + Essence) / 3, each rounded up, with Essence rounded up first (Core p. 101). Augmented attributes count. The roll tray offers these as buttons.
@@ -45,7 +45,7 @@ Line by line:
 
 Rules for writing it: no thousands separators anywhere; one value in one place (no copies of Initiative or limits elsewhere); you, not the player, write the computed lines (Initiative, Limits, Physical, Stun, Matrix) and redo them whenever an attribute or an implant changes.
 
-**Lifestyle** goes in Gear as one entry: `Low lifestyle (2 months paid)`. Levels: Street, Squatter, Low, Middle, High, Luxury (costs: `creation.md`, Core p. 95; paying and missing payments: `adventures.md`).
+**Lifestyle** goes in Gear as one entry: `Low lifestyle (2 months paid)`. Levels: Street, Squatter, Low, Middle, High, Luxury (costs: `creation.md`, Core p. 95; paying and missing payments: `gear.md`, Lifestyles).
 
 ## Making runners
 
@@ -69,8 +69,8 @@ Stun: 0/11
 Nuyen: 1800
 Karma: 0
 Qualities: Guts (positive); Distinctive Style (negative, silver ink tattoos on the face)
-Weapons: Light pistol (Acc 6, DV 6P, AP -, SA, 12 rounds)
-Armor: Lined coat (8)
+Weapons: Colt America L36 (Acc 7, DV 7P, AP -, SA, 11 rounds)
+Armor: Lined coat (9)
 Spells: Stunbolt (mana, LOS, instant, Stun, drain F-3); Manabolt (mana, LOS, instant, Physical, drain F-3); Flamethrower (physical, indirect, LOS, instant, fire, Physical, drain F-3); Armor (physical, LOS, sustained, drain F-2); Heal (mana, touch, permanent, drain F-4); Levitate (physical, LOS, sustained, drain F-2)
 Gear: Commlink (Device Rating 2); fake SIN (rating 3); Low lifestyle (1 month paid)
 Contacts: Talismonger (Connection 3, Loyalty 2); Bartender (Connection 2, Loyalty 4)
@@ -91,10 +91,10 @@ Matrix: 0/10
 Nuyen: 2400
 Karma: 0
 Qualities: Codeslinger (positive, Hack on the Fly); Social Stress (negative, crowds)
-Weapons: Taser (Acc 4, DV 8S(e), AP -5, SS, 4 rounds)
-Armor: Lined coat (8)
-Augmentations: Datajack; Cerebral booster 1
-Gear: Cyberdeck (Device Rating 4, array 6 5 5 4, programs 4); commlink (Device Rating 3); fake SIN (rating 3); Low lifestyle (1 month paid)
+Weapons: Defiance EX Shocker (Acc 4, DV 9S(e), AP -5, SS, 4 rounds)
+Armor: Lined coat (9)
+Augmentations: Datajack; Cerebral booster 1 (Logic 5 natural)
+Gear: Renraku Tsurugi cyberdeck (Device Rating 3, array 6 5 5 3, programs 3); commlink (Device Rating 3); fake SIN (rating 3); Low lifestyle (1 month paid)
 Contacts: Data broker (Connection 4, Loyalty 2); Electronics dealer (Connection 2, Loyalty 3)
 ```
 
@@ -112,7 +112,7 @@ Stun: 0/10
 Nuyen: 2900
 Karma: 0
 Qualities: Bilingual (positive, Japanese); SINner (negative, corporate limited)
-Weapons: Light pistol (Acc 6, DV 6P, AP -, SA, 12 rounds)
+Weapons: Colt America L36 (Acc 7, DV 7P, AP -, SA, 11 rounds)
 Armor: Armored business suit (8)
 Augmentations: Datajack
 Gear: Commlink (Device Rating 5); fake SIN (rating 4) with a pistol licence; Middle lifestyle (1 month paid)
@@ -137,7 +137,7 @@ Qualities: Gearhead (positive); Bad Luck (negative)
 Weapons: Submachine gun (Acc 5, DV 7P, AP -, SA/BF, 30 rounds)
 Armor: Armored vest (9)
 Augmentations: Control rig 1
-Gear: Rigger command console (Device Rating 4, Data Processing 4, Firewall 5); van (Handling 3, Speed 3, Body 14, Armor 8, Pilot 2, Sensor 2, rigger interface, Condition 0/19); rotor drone (Handling 4, Speed 4, Body 4, Armor 4, Pilot 4, Sensor 3, Condition 0/8, Matrix 0/10, mounted SMG Acc 5 DV 7P AP - SA/BF 30 rounds); commlink (Device Rating 4); Low lifestyle (1 month paid)
+Gear: Rigger command console (Device Rating 4, Data Processing 4, Firewall 5, Noise Reduction 1, Sharing 3); van (GMC Bulldog Step-Van, Handling 3/3, Speed 3, Accel 1, Body 16, Armor 12, Pilot 1, Sensor 2, rigger interface, Condition 0/20); rotor drone (MCT-Nissan Roto-Drone, Handling 4, Speed 4, Accel 2, Body 4, Armor 4, Pilot 3, Sensor 3, autosofts Targeting (SMG) 3, Maneuvering 3, Clearsight 3, Condition 0/8, Matrix 0/10, mounted SMG Acc 5 DV 7P AP - SA/BF 30 rounds); commlink (Device Rating 4); Low lifestyle (1 month paid)
 Contacts: Mechanic (Connection 2, Loyalty 4); Smuggler (Connection 3, Loyalty 2)
 ```
 

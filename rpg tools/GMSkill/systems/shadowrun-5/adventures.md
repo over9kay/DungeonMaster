@@ -145,7 +145,7 @@ Keep all three in the GM notes and use them: who takes the runners' calls, who a
 - **Mix**: interlace the campaign's runs with one-shot jobs, so the plot does not feel like rails.
 - **Finish**: plan an end, and keep notes (who knows what, which contacts are angry).
 - **Pace**: decide how often runs happen in story time (monthly, fortnightly, every six weeks) and how fast runners should grow (say a small upgrade every run, a big one every three). Adjust the run rewards to keep that pace.
-- **Alternate campaigns** (creation changes; `characters.md` for priorities):
+- **Alternate campaigns** (creation changes; `creation.md` for priorities):
   - Street scum: fewer attribute points, skill points and Resources: priorities B, C, D, E, E (or C, C, D, D, E).
   - High life: A, A, B, C, C, and no Availability limit at creation.
   - Military or mercenary: standard creation, Resources nuyen x 3 or more, and no Availability limit on military gear (or hand out a shared pool of mission gear instead).

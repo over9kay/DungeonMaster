@@ -28,7 +28,7 @@ A deck has a DR, an **attribute array** of four numbers (not yet tied to ASDF), 
 | Microdeck Summit | 1 | 4 3 3 1 | 1 | 3R | 58,000¥ |
 | Microtrónica Azteca 200 | 2 | 5 4 3 2 | 2 | 6R | 110,250¥ |
 | Hermes Chariot | 2 | 5 4 4 2 | 2 | 6R | 123,000¥ |
-| Novatech Navigator | 3 | 6 5 4 3 | 3 | 6R | 205,750¥ |
+| Novatech Navigator | 3 | 6 5 4 3 | 3 | 9R | 205,750¥ |
 | Renraku Tsurugi | 3 | 6 5 5 3 | 3 | 9R | 214,125¥ |
 | Sony CIY-720 | 4 | 7 6 5 4 | 4 | 12R | 345,000¥ |
 | Shiawase Cyber-5 | 5 | 8 7 6 5 | 5 | 15R | 549,375¥ |
