@@ -50,6 +50,8 @@ azure-usage.json
 /rpg tools/table-app/settings.json
 settings.json.tmp
 .claude/settings.local.json
+# Claude's preview setup: full paths of one PC, and an entry that runs on the real sagas
+/.claude/launch.json
 
 # ---------------------------------------------------------------------------
 # Runtime leftovers and automatic backups
