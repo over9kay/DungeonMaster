@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { BOOKS_FORMAT, booksSchema, type Book } from "../../shared/books.ts";
 import { SYSTEM_FORMAT, SYSTEM_ID, systemSchema, type System } from "../../shared/system.ts";
 
 // The packs: one folder per game in the skill folder's "systems". Each is read and checked whenever it is asked
@@ -24,6 +25,8 @@ const TABLE_HEADINGS: Record<keyof TablePassages, string> = {
 };
 const TABLE_FILE = "table.md";
 const SYSTEM_FILE = "system.json";
+/** The rulebooks the pack was written from. A pack may have none. */
+export const BOOKS_FILE = "books.json";
 
 export interface Pack {
   /** The pack's folder name: "bol". */
@@ -32,6 +35,8 @@ export interface Pack {
   dir: string;
   system: System;
   table: TablePassages;
+  /** The rulebooks the pack was written from (its books.json); empty when it names none. */
+  books: Book[];
 }
 
 export type PackState =
@@ -76,6 +81,23 @@ function mistake(raw: unknown): string | null {
   return `its ${SYSTEM_FILE} has a mistake at "${where}" (${issue.message})`;
 }
 
+/** The pack's books.json: its books, none when the file is not there, or what is wrong with it. */
+function readBooks(dir: string): { books: Book[] } | { wrong: string } {
+  let raw: unknown;
+  try {
+    raw = JSON.parse(readText(path.join(dir, BOOKS_FILE)));
+  } catch (err) {
+    if ((err as NodeJS.ErrnoException).code === "ENOENT") return { books: [] };
+    return { wrong: `its ${BOOKS_FILE} cannot be read (it is not valid JSON)` };
+  }
+  if (raw && typeof raw === "object" && typeof (raw as { format?: unknown }).format === "number" && (raw as { format: number }).format > BOOKS_FORMAT) return { wrong: NEWER };
+  const parsed = booksSchema.safeParse(raw);
+  if (parsed.success) return { books: parsed.data.books };
+  const issue = parsed.error.issues[0];
+  if (issue.code === "unrecognized_keys") return { wrong: `its ${BOOKS_FILE} has an entry this Table does not know (${[...issue.path, ...issue.keys].join(".")}); ${NEWER}, or the entry is misspelt` };
+  return { wrong: `its ${BOOKS_FILE} has a mistake at "${issue.path.length ? issue.path.join(".") : "the file"}" (${issue.message})` };
+}
+
 /** Reads and checks one pack folder. */
 export function loadPack(dir: string): PackState {
   const id = path.basename(dir);
@@ -107,7 +129,9 @@ export function loadPack(dir: string): PackState {
     if (!text) return fail(`its ${TABLE_FILE} has nothing under the heading "${TABLE_HEADINGS[key]}"`);
     table[key] = text;
   }
-  return { ok: true, pack: { id, dir, system, table } };
+  const books = readBooks(dir);
+  if ("wrong" in books) return fail(books.wrong);
+  return { ok: true, pack: { id, dir, system, table, books: books.books } };
 }
 
 /** Every pack folder in `systemsDir`, by its folder name. A folder whose name could not be a pack's is not one. */

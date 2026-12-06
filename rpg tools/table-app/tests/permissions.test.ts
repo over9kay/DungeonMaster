@@ -61,6 +61,27 @@ test("the rulebooks may be read and searched, never written", () => {
   expect(isPathAllowed("Read", RULES + "\\BarbariansOfLemuria\\index.md", FLAT)).toBe(false);
 });
 
+test("of the rulebooks only the pages of a chosen book are open: not the PDFs, not another game's pages", async () => {
+  const PAGES = RULES + "\\.text\\bol\\core";
+  const access: GmAccess = { ...A, readOnlyDirs: [PAGES] };
+  expect(isPathAllowed("Read", PAGES + "\\p0067.txt", access)).toBe(true);
+  expect(isPathAllowed("Read", "Rules/.text/bol/core/p0067.txt", access)).toBe(true);
+  expect(isPathAllowed("Grep", PAGES, access)).toBe(true);
+  expect(isPathAllowed("Glob", PAGES, access)).toBe(true);
+  expect(isPathAllowed("Write", PAGES + "\\p0067.txt", access)).toBe(false);
+  expect(isPathAllowed("Edit", PAGES + "\\copy.json", access)).toBe(false);
+  // The PDFs beside it, the other books' pages and the rulebooks folder as a whole stay closed.
+  expect(isPathAllowed("Read", RULES + "\\BarbariansOfLemuria\\Rulebook.pdf", access)).toBe(false);
+  expect(isPathAllowed("Read", RULES + "\\.text\\fate\\core\\p0001.txt", access)).toBe(false);
+  expect(isPathAllowed("Read", RULES + "\\.text\\bol\\companion\\p0001.txt", access)).toBe(false);
+  expect(isPathAllowed("Grep", RULES, access)).toBe(false);
+  expect(isPathAllowed("Grep", RULES + "\\.text", access)).toBe(false);
+  const can = makeCanUseTool(access);
+  expect(await can("Grep", { pattern: "Task Roll", path: PAGES }, opts)).toMatchObject({ behavior: "allow" });
+  expect(await can("Grep", { pattern: "Task Roll", path: RULES }, opts)).toMatchObject({ behavior: "deny" });
+  expect(await can("Read", { file_path: PAGES + "\\p0067.txt" }, opts)).toMatchObject({ behavior: "allow" });
+});
+
 test("the app's own folder is off limits", () => {
   expect(isPathAllowed("Read", ROOT + "\\rpg tools\\table-app\\settings.json", A)).toBe(false);
   expect(isPathAllowed("Glob", ROOT + "\\rpg tools", A)).toBe(false);

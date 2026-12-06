@@ -8,6 +8,7 @@ import type { ClaudeSignIn } from "../claudeSignIn.ts";
 import { copyLog } from "../logTail.ts";
 import { isLocalHost, isLocalOrigin } from "../origin.ts";
 import type { AppPaths, readConfigStatus } from "../paths.ts";
+import { answerRulebooks, type Rulebooks } from "../rulebooks.ts";
 import type { Table } from "../table.ts";
 import { damagedConfigNotice, type Welcome } from "../welcome.ts";
 
@@ -25,13 +26,15 @@ export interface SocketDeps {
   addons: AddonManager;
   backupInfo: () => { folder: string; last: string | null };
   runBackup: (force: boolean) => Promise<BackupResult>;
+  /** The rulebooks as text; without it the Rulebooks page is not answered. */
+  rulebooks?: Rulebooks;
   broadcast: (msg: ServerMsg) => void;
   copyText?: (text: string) => void;
 }
 
 /** The windows' WebSocket at /ws: what a new window is told first, and where each message goes. */
 export function attachSockets(server: http.Server, deps: SocketDeps): void {
-  const { sockets, port, paths, configStatus, welcome, signIn, table, addons, backupInfo, runBackup, broadcast, copyText } = deps;
+  const { sockets, port, paths, configStatus, welcome, signIn, table, addons, backupInfo, runBackup, rulebooks, broadcast, copyText } = deps;
   const wss = new WebSocketServer({ noServer: true });
   server.on("upgrade", (req, socket, head) => {
     const ok = req.url === "/ws" && isLocalHost(req.headers.host, port()) && isLocalOrigin(req.headers.origin, port());
@@ -85,6 +88,15 @@ export function attachSockets(server: http.Server, deps: SocketDeps): void {
         const answer = (text: string) => ws.readyState === WebSocket.OPEN && ws.send(JSON.stringify({ type: "backupDone", text } satisfies ServerMsg));
         if (welcome.active) return void answer("Finish the welcome first, then make a backup.");
         return void runBackup(true).then((r) => answer(r.text));
+      }
+      // The Rulebooks page: answered to this window only. Reading a book takes a moment and never blocks the table.
+      if (msg.type === "getRulebooks" || msg.type === "chooseBook" || msg.type === "removeBook") {
+        if (!rulebooks) return;
+        // The Game Master of a running evening was told which pages it has: they stay as they are until it ends.
+        const blocked = welcome.active ? "Finish the welcome first." : table.playing ? "End the evening first, then change the rulebooks." : null;
+        return void answerRulebooks(rulebooks, msg, blocked, (info, said) => {
+          if (ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ type: "rulebooks", rulebooks: info, ...(said ? { said } : {}) } satisfies ServerMsg));
+        }).catch((e) => console.error("rulebooks error:", e));
       }
       // No saga starts before the campaigns folder is settled.
       if (msg.type === "startEvening" && welcome.active) return void table.tell("Finish the welcome first.");

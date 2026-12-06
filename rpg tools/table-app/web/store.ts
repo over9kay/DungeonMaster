@@ -1,5 +1,5 @@
 import { isSceneId, type SceneId } from "../shared/ambience.ts";
-import { GROUP_LANE, type CampaignInfo, type ChatItem, type Lane, type Party, type RoundEntry, type PicturesInfo, type ServerMsg, type SpeechInfo, type VoicesInfo, type GmModelInfo, type AccountsInfo, type GalleryItem, type AddonInfo, type WelcomeInfo, type SignInInfo, type BackupInfo, type Board, type TableRoll, type StraySagas, type SystemInfo } from "../shared/protocol.ts";
+import { GROUP_LANE, type CampaignInfo, type ChatItem, type Lane, type Party, type RoundEntry, type PicturesInfo, type ServerMsg, type SpeechInfo, type VoicesInfo, type GmModelInfo, type AccountsInfo, type GalleryItem, type AddonInfo, type WelcomeInfo, type SignInInfo, type BackupInfo, type Board, type TableRoll, type StraySagas, type SystemInfo, type RulebooksInfo } from "../shared/protocol.ts";
 
 export interface UiState {
   screen: "connecting" | "setup" | "table" | "closed";
@@ -24,6 +24,10 @@ export interface UiState {
   backups: BackupInfo | null;
   /** What the Table said about the last "Back up now". */
   backupNote: { text: string; seq: number } | null;
+  /** What the Rulebooks page shows; null until it was asked for. */
+  rulebooks: RulebooksInfo | null;
+  /** The answer to the last choice on the Rulebooks page; seq counts up so the same answer twice still shows as new. */
+  rulebooksSaid: { ok: boolean; text: string; seq: number } | null;
   /** The welcome on a new PC (or the repair screen); null when none is pending. */
   welcome: WelcomeInfo | null;
   /** Whether this PC is signed in to Claude, and a sign-in under way; null until the server says. */
@@ -78,6 +82,8 @@ export const initialState: UiState = {
   logNote: null,
   backups: null,
   backupNote: null,
+  rulebooks: null,
+  rulebooksSaid: null,
   welcome: null,
   signIn: null,
   gallery: [],
@@ -137,6 +143,8 @@ export function applyServer(state: UiState, msg: ServerMsg): UiState {
         backups: state.backups,
         backupNote: state.backupNote,
         logNote: state.logNote,
+        rulebooks: state.rulebooks,
+        rulebooksSaid: state.rulebooksSaid,
         ...(unchanged ? { setupError: state.setupError, setupErrorId: state.setupErrorId, setupNote: state.setupNote } : {}),
       };
     }
@@ -205,6 +213,8 @@ export function applyServer(state: UiState, msg: ServerMsg): UiState {
       return { ...state, addons: msg.addons };
     case "logCopied":
       return { ...state, logNote: { text: msg.text, seq: (state.logNote?.seq ?? 0) + 1 } };
+    case "rulebooks":
+      return { ...state, rulebooks: msg.rulebooks, rulebooksSaid: msg.said ? { ...msg.said, seq: (state.rulebooksSaid?.seq ?? 0) + 1 } : state.rulebooksSaid };
     case "backups":
       return { ...state, backups: msg.backups };
     case "backupDone":

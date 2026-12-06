@@ -1,0 +1,13 @@
+{
+  "format": 1,
+  "books": [
+    {
+      "id": "core",
+      "title": "Barbarians of Lemuria",
+      "edition": "Mythic+ Edition",
+      "printing": "The English Mythic+ rulebook of 2015, as a PDF of 234 pages (the last numbered page is 232).",
+      "filePages": 234,
+      "pages": [{ "file": 3, "printed": 1 }]
+    }
+  ]
+}

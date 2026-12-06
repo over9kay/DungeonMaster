@@ -1,5 +1,6 @@
 import os from "node:os";
 import path from "node:path";
+import { readChosen, type ChosenBooks } from "../shared/books.ts";
 import { mergeJsonObject, readJsonObject } from "./jsonFile.ts";
 
 /** The Table's program folder (read-only once installed). Where data goes is decided in paths.ts. */
@@ -27,6 +28,8 @@ export interface Settings {
   voices: { de: string; en: string };
   /** False when the story's characters should not speak in voices of their own (on unless switched off). */
   characterVoices: boolean;
+  /** Which PDF in the rulebooks folder is which book of a game (see server/rulebooks.ts). */
+  books: ChosenBooks;
 }
 
 /** Changes one or more settings in settings.json and leaves the rest of the file as it is. */
@@ -44,7 +47,7 @@ export function saveSettings(change: Partial<Settings>, file: string): void {
 
 export function loadSettings(file: string): Settings {
   const defaultVoices = { de: "piper:de_DE-karlsson-low", en: "piper:en_GB-alan-medium" };
-  const defaults: Settings = { model: null, sendImmediately: false, pictures: "auto", voices: defaultVoices, characterVoices: true };
+  const defaults: Settings = { model: null, sendImmediately: false, pictures: "auto", voices: defaultVoices, characterVoices: true, books: {} };
   // Missing, unreadable or not an object: the defaults.
   const read = readJsonObject(file);
   if (read.status !== "ok") return defaults;
@@ -58,5 +61,6 @@ export function loadSettings(file: string): Settings {
       en: typeof raw.voices?.en === "string" ? raw.voices.en : defaultVoices.en,
     },
     characterVoices: raw.characterVoices !== false,
+    books: readChosen(raw.books),
   };
 }

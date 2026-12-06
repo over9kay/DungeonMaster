@@ -44,6 +44,21 @@ export function soundRule(): string {
   return `Set the background sound with \`set_sound\` when a scene begins and whenever the place or mood changes. The sounds are: ${names}, and \`none\` for silence. Start each evening's first scene with one. Never mention the sound in your reply.`;
 }
 
+/** A rulebook whose pages the GM can search and read this evening. */
+export interface NoteBook {
+  title: string;
+  edition: string;
+  /** The folder of its pages, as the GM names it (from the working folder). */
+  folder: string;
+}
+
+/** What the notes say about the rulebooks at hand. The pages stand in for the PDF, which the GM cannot open. */
+export function booksRule(books: NoteBook[]): string {
+  const one = books.length === 1;
+  const list = books.map((b) => `*${b.title}, ${b.edition}* in the folder \`${b.folder}\``).join("; ");
+  return `${one ? "The rulebook is" : "The rulebooks are"} at hand as text, page by page: ${list}. Each page is one small file, named by its printed page number in four digits: \`p0067.txt\` is page 67. A page without a printed number is named by its place in the PDF (\`pdf-0001.txt\`), and the first line of every file says which page it is. These pages stand in for the PDF the skill speaks of: never open a PDF itself. To look something up, read the page the skill points to, or search ${one ? "that folder" : "a book's folder"} with Grep (\`path\` set to it). Do so when the skill's summary does not settle a question, or when you need exact wording, a stat block, a list or a table. When a ruling comes from the book, name the page (rulebook p. 67), and keep it short: give the ruling, not the page's text.`;
+}
+
 /**
  * The Table's notes for the GM: what is true at this table, in this game's own words. They stand beside the GM's
  * instructions, which are either a skill it loads itself or, with `skillText`, written out at the end of the notes.
@@ -61,6 +76,8 @@ export function buildTableNote(args: {
   language?: string;
   /** Files of the pack that are not part of `skillText`, and the folder they are in: read when a scene needs them. */
   later?: { folder: string; files: string[] };
+  /** The rulebooks at hand as text this evening, each with the folder of its pages. Absent or empty: none, and the notes say nothing of it. */
+  books?: NoteBook[];
 }): string {
   const { name, words, table: passages } = args.game;
   const { campaign, character, characters } = words;
@@ -74,6 +91,10 @@ ${args.pictures ? 13 : 11}. ${args.language ? `This ${campaign} is played in ${a
 ${args.pictures ? 14 : 12}. ${passages.fights}
 ${args.pictures ? 15 : 13}. Your replies are read aloud, and the people of the story (not the ${characters}) can speak in voices of their own. Put a character's spoken words on a line of their own: the name in bold with a colon, then the words in quotes, e.g. \`**Tarsk:** "Turn back, fools!" he snarls.\` Words such as "he snarls" may follow on the same line. Use the same name every time that character speaks. The first time a character speaks, put this line just before it: \`<!-- voice: Tarsk, man, young -->\`, with man, woman or child, and old or young if it matters. The players do not see that line. Quotes without a name in front are read by the narrator. Never read or write \`cast.json\`.
 ${args.pictures ? 16 : 14}. ${soundRule()}`;
+  const lookUp = args.books?.length
+    ? `
+${args.pictures ? 17 : 15}. ${booksRule(args.books)}`
+    : "";
   const pictures = args.pictures
     ? `
 10. You can show the players real illustrations with the \`paint\` tool. Paint when they ask for a picture, and on your own when something new and important enters the story (see below); otherwise not every turn: there is a daily allowance. The painter only manages a few things at once, so fill in the tool's pieces briefly and concretely: what is seen at this one moment, the most important thing first. When the players say a picture missed the scene, paint it again more simply; when they ask for a fine or important picture, use \`quality: "fine"\` (four an evening). When a picture cannot be painted, say so in half a sentence and go on in words. Never use \`paint\` for a map or floor plan; that is what \`draw_map\` is for.
@@ -107,7 +128,7 @@ ${table}
 5. For your own rolls (NPCs, creatures, damage) use the \`roll_dice\` tool; it is the code tool the skill asks for. Give each roll a short \`for\` (e.g. 'Chief attacks Bear'): the players see every roll you make on their screen with it. For a roll they must not see (a hidden trap check, whether a lie is noticed), add \`secret: true\`: you still get the whole result, but the players see only that you rolled, without the dice or the \`for\`. Never write a secret roll's dice, result or purpose in your reply, not even on the code-style roll line of rule 7. ${passages.gmRolls} The players roll with the dice buttons on their screen or with real dice. Table dice arrive after a player's line as \`[Table dice: …]\`: they are already rolled, so never roll again for them. ${passages.playerRolls} Dice typed in words are taken as the players report them, unless the table rules in \`party.md\` say otherwise.
 6. Save ${words.liveNumbers} changes to \`party.md\` as they happen, because the screen shows them live. Change only that number with Edit; never rewrite the whole file for it. Between your replies the players can change these numbers with buttons too, and a round may then begin with \`(Table: since your last reply the players changed on screen: …)\`. Those changes are already saved: take them as true, and read \`party.md\` again before you edit it.
 7. Keep every roll and every status line on its own code-style line, as the skill describes.
-8. Never put anything from \`gm-notes-SPOILERS.md\` into a reply, and never quote or summarise that file for the players, whoever asks. The file \`undone.md\` in the campaign folder is the Table's own record of scenes the players took back: they did not happen. Never read it, never write to it, and if a search shows lines from it, ignore them.${maps}${pictures}${show}${skill}`;
+8. Never put anything from \`gm-notes-SPOILERS.md\` into a reply, and never quote or summarise that file for the players, whoever asks. The file \`undone.md\` in the campaign folder is the Table's own record of scenes the players took back: they did not happen. Never read it, never write to it, and if a search shows lines from it, ignore them.${maps}${pictures}${show}${lookUp}${skill}`;
 }
 
 export interface OpeningArgs {
