@@ -104,3 +104,4 @@ Master is never handed this file, and it is not copied into the Setup.
 
 | Date | Pack | Result | Notes |
 |---|---|---|---|
+| 2026-12-06 | `shadowrun-5` 1.0.0 (still in the test fixtures), with the core for every game | **16 of 16**: passed | New evening of a Shadowrun campaign on throwaway folders, empty `Rules` folder; the Game Master could open only the one pack file for questions 10 to 14. Every bold part was in the answers. Question 12 also named the Check Overwatch Score action and the 2D6 every 15 minutes; question 14 also gave hot-sim Initiative and dumpshock when the drone is destroyed; both right. |

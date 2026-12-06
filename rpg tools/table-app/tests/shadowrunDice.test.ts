@@ -146,7 +146,7 @@ describe("the pool's dice modifier and the sheet's penalties", () => {
 
   test("the pair's note (\"resist\", \"defence\") is the tray's, never the label's", () => {
     // The pack's notes stand only in the tray's button titles; the GM reads the two names alone.
-    const SR = loadPack(path.join(import.meta.dirname, "fixtures", "packs", "shadowrun-5"));
+    const SR = loadPack(path.join(SYSTEMS_DIR, "shadowrun-5"));
     if (!SR.ok) throw new Error(SR.problem);
     const test = mainRoll(SR.pack.system.dice);
     const notes = test.adds!.flatMap((a) => a.pairs ?? []).map((p) => p.note).filter(Boolean) as string[];

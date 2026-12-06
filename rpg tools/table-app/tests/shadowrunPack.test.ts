@@ -1,4 +1,4 @@
-// The Shadowrun pack (tests\fixtures\packs\shadowrun-5) on the whole Table: it loads, the contract's sample runner is
+// The Shadowrun pack (GMSkill\systems\shadowrun-5) on the whole Table: it loads, the contract's sample runner is
 // read, and a Test is rolled with the wound modifier and the limit from her sheet; Push the Limit is paid from Edge, one
 // payment per roll, and Close Call is there only on a glitch.
 import fs from "node:fs";
@@ -17,7 +17,7 @@ import { systemSchema } from "../shared/system.ts";
 import { afterChoices, chooseLimit, chooseSheetValue, crossChoice, defaultDice, explodeCost, limitChoices, mainRequest, rollSummary, stepAdjust, toggleWaive, withPenalties } from "../web/dice.ts";
 import { dice as tableDice, FakeGm, gms, resetTable, root, SAGA, sent, start, SYSTEMS_DIR } from "./tableHelpers.ts";
 
-const PACKS = path.join(import.meta.dirname, "fixtures", "packs");
+const PACKS = SYSTEMS_DIR;
 const SR_PACK = path.join(PACKS, "shadowrun-5");
 const PARTY = fs.readFileSync(path.join(import.meta.dirname, "fixtures", "shadowrun-party.md"), "utf8");
 const loaded = packFor(PACKS, "shadowrun-5");
@@ -63,9 +63,9 @@ const heroOf = (table: Table) => (table.snapshot() as any).party.heroes[0] as He
 const begin = async (table: Table) => table.handle(start({ heroes: ["Juno Vex"] }));
 const edge = (h: Hero) => h.trackers.find((t) => t.id === "edge") as any;
 
-test("the pack loads from the registry: format 6, its books, its Table passages and its start files", () => {
+test("the pack loads from the registry: format 7, its books, its Table passages and its start files", () => {
   const raw = JSON.parse(fs.readFileSync(path.join(SR_PACK, "system.json"), "utf8"));
-  expect(raw.format).toBe(6);
+  expect(raw.format).toBe(7);
   expect(systemSchema.safeParse(raw).success).toBe(true);
   expect(SR.system).toMatchObject({ id: "shadowrun-5", name: "Shadowrun", edition: "Fifth Edition", look: { theme: "neon", badge: "Shadowrun" } });
   expect(SR.system.words).toMatchObject({ campaign: "campaign", character: "runner", characters: "runners" });

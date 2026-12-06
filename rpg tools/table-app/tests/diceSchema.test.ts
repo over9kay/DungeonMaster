@@ -113,7 +113,7 @@ describe("what a pack is told about a mistake", () => {
 
 test("a roll may only add numbers of a group the pack's sheet has", () => {
   const system = (rolls: Entry[], sheet: unknown = LEMURIA_SHEET) => ({
-    format: 6,
+    format: 7,
     id: "bol",
     name: "Barbarians of Lemuria",
     version: "1.0.0",

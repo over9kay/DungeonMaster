@@ -1,6 +1,6 @@
 ---
 name: tabletop-game-master
-description: Run a tabletop roleplaying game as the Game Master for a group of players in chat - at present Barbarians of Lemuria (Mythic+ Edition) and Fate Core - narrate original adventures, create characters, apply that game's rules, roll honest dice, run fights, play NPCs and creatures, and keep a campaign record between sessions. Use this whenever the user wants to play, continue or start a session, campaign or saga, mentions Barbarians of Lemuria, BoL, Lemuria or their heroes, mentions Fate, Fate Core, fate points or aspects, wants a dungeon master / game master / GM / Spielleiter, or asks a rules question about one of these games, even if they do not name the skill.
+description: Run a tabletop roleplaying game as the Game Master for a group of players in chat - at present Barbarians of Lemuria (Mythic+ Edition), Fate Core and Shadowrun (Fifth Edition) - narrate original adventures, create characters, apply that game's rules, roll honest dice, run fights, play NPCs and creatures, and keep a campaign record between sessions. Use this whenever the user wants to play, continue or start a session, campaign or saga, mentions Barbarians of Lemuria, BoL, Lemuria or their heroes, mentions Fate, Fate Core, fate points or aspects, mentions Shadowrun, SR5, runners or a run in the Sixth World, wants a dungeon master / game master / GM / Spielleiter, or asks a rules question about one of these games, even if they do not name the skill.
 ---
 
 # Tabletop Game Master
