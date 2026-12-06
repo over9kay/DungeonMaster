@@ -18,7 +18,7 @@ before it, and **merged only when the owner says so**:
 |---|---|---|
 | 0 | The Table finds the sagas again, backups hold them, lost memory is recovered | merged into `main` on 2026-12-06 on the owner's word (pull request https://github.com/over9kay/DungeonMaster/pull/2) |
 | 1 | Rule systems as packs; Lemuria is the first pack; the skill is split into a core and a Lemuria pack | built, **the switch to the new skill made** (see below), and merged into `main` on 2026-12-06 on the owner's word (pull request https://github.com/over9kay/DungeonMaster/pull/3) |
-| 6 | Rulebooks screen, a text copy of the books, lookups | built on branch `claude/stage-6-rulebooks` (started from stage 1, with `main` merged in); see below for its state |
+| 6 | Rulebooks screen, a text copy of the books, lookups | built and reviewed on branch `claude/stage-6-rulebooks` (started from stage 1, with `main` merged in); pull request https://github.com/over9kay/DungeonMaster/pull/4 is open and waits for the owner's word |
 | 2 | General sheets, dice and scenes (three pull requests) | next |
 | 3 | The screen follows the game: colours, looks, the system step, a neutral name | |
 | 4 | Fate Core pack | |
