@@ -1,0 +1,7418 @@
+{
+ "players": {
+  "task, extra -3 | high | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 0,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll, 3 penalty dice",
+    "dice": [
+     6,
+     6,
+     6,
+     6,
+     6
+    ],
+    "kept": [
+     6,
+     6
+    ],
+    "total": 12,
+    "natural": 12,
+    "text": "5d6 (6,6,6,6,6) keep lowest 2 = 12"
+   },
+   "line": "Task Roll, 3 penalty dice: 5d6 (6,6,6,6,6) keep lowest 2 = 12, natural 12"
+  },
+  "task, extra -3 | low | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 0,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll, 3 penalty dice",
+    "dice": [
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "kept": [
+     1,
+     1
+    ],
+    "total": 2,
+    "natural": 2,
+    "text": "5d6 (1,1,1,1,1) keep lowest 2 = 2"
+   },
+   "line": "Task Roll, 3 penalty dice: 5d6 (1,1,1,1,1) keep lowest 2 = 2, natural 2"
+  },
+  "task, extra -3 | mixed | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 0,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll, 3 penalty dice",
+    "dice": [
+     3,
+     5,
+     2,
+     6,
+     1
+    ],
+    "kept": [
+     1,
+     2
+    ],
+    "total": 3,
+    "text": "5d6 (3,5,2,6,1) keep lowest 2 = 3"
+   },
+   "line": "Task Roll, 3 penalty dice: 5d6 (3,5,2,6,1) keep lowest 2 = 3"
+  },
+  "task, extra -3 | pairs | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 0,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll, 3 penalty dice",
+    "dice": [
+     5,
+     5,
+     2,
+     4,
+     4
+    ],
+    "kept": [
+     2,
+     4
+    ],
+    "total": 6,
+    "text": "5d6 (5,5,2,4,4) keep lowest 2 = 6"
+   },
+   "line": "Task Roll, 3 penalty dice: 5d6 (5,5,2,4,4) keep lowest 2 = 6"
+  },
+  "task, extra -2 | high | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 0,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll, 2 penalty dice",
+    "dice": [
+     6,
+     6,
+     6,
+     6
+    ],
+    "kept": [
+     6,
+     6
+    ],
+    "total": 12,
+    "natural": 12,
+    "text": "4d6 (6,6,6,6) keep lowest 2 = 12"
+   },
+   "line": "Task Roll, 2 penalty dice: 4d6 (6,6,6,6) keep lowest 2 = 12, natural 12"
+  },
+  "task, extra -2 | low | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 0,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll, 2 penalty dice",
+    "dice": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "kept": [
+     1,
+     1
+    ],
+    "total": 2,
+    "natural": 2,
+    "text": "4d6 (1,1,1,1) keep lowest 2 = 2"
+   },
+   "line": "Task Roll, 2 penalty dice: 4d6 (1,1,1,1) keep lowest 2 = 2, natural 2"
+  },
+  "task, extra -2 | mixed | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 0,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll, 2 penalty dice",
+    "dice": [
+     3,
+     5,
+     2,
+     6
+    ],
+    "kept": [
+     2,
+     3
+    ],
+    "total": 5,
+    "text": "4d6 (3,5,2,6) keep lowest 2 = 5"
+   },
+   "line": "Task Roll, 2 penalty dice: 4d6 (3,5,2,6) keep lowest 2 = 5"
+  },
+  "task, extra -2 | pairs | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 0,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll, 2 penalty dice",
+    "dice": [
+     5,
+     5,
+     2,
+     4
+    ],
+    "kept": [
+     2,
+     4
+    ],
+    "total": 6,
+    "text": "4d6 (5,5,2,4) keep lowest 2 = 6"
+   },
+   "line": "Task Roll, 2 penalty dice: 4d6 (5,5,2,4) keep lowest 2 = 6"
+  },
+  "task, extra -1 | high | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 0,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll, 1 penalty die",
+    "dice": [
+     6,
+     6,
+     6
+    ],
+    "kept": [
+     6,
+     6
+    ],
+    "total": 12,
+    "natural": 12,
+    "text": "3d6 (6,6,6) keep lowest 2 = 12"
+   },
+   "line": "Task Roll, 1 penalty die: 3d6 (6,6,6) keep lowest 2 = 12, natural 12"
+  },
+  "task, extra -1 | low | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 0,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll, 1 penalty die",
+    "dice": [
+     1,
+     1,
+     1
+    ],
+    "kept": [
+     1,
+     1
+    ],
+    "total": 2,
+    "natural": 2,
+    "text": "3d6 (1,1,1) keep lowest 2 = 2"
+   },
+   "line": "Task Roll, 1 penalty die: 3d6 (1,1,1) keep lowest 2 = 2, natural 2"
+  },
+  "task, extra -1 | mixed | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 0,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll, 1 penalty die",
+    "dice": [
+     3,
+     5,
+     2
+    ],
+    "kept": [
+     2,
+     3
+    ],
+    "total": 5,
+    "text": "3d6 (3,5,2) keep lowest 2 = 5"
+   },
+   "line": "Task Roll, 1 penalty die: 3d6 (3,5,2) keep lowest 2 = 5"
+  },
+  "task, extra -1 | pairs | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 0,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll, 1 penalty die",
+    "dice": [
+     5,
+     5,
+     2
+    ],
+    "kept": [
+     2,
+     5
+    ],
+    "total": 7,
+    "text": "3d6 (5,5,2) keep lowest 2 = 7"
+   },
+   "line": "Task Roll, 1 penalty die: 3d6 (5,5,2) keep lowest 2 = 7"
+  },
+  "task, extra 0 | high | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 0,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll",
+    "dice": [
+     6,
+     6
+    ],
+    "kept": [
+     6,
+     6
+    ],
+    "total": 12,
+    "natural": 12,
+    "text": "2d6 (6,6) = 12"
+   },
+   "line": "Task Roll: 2d6 (6,6) = 12, natural 12"
+  },
+  "task, extra 0 | low | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 0,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll",
+    "dice": [
+     1,
+     1
+    ],
+    "kept": [
+     1,
+     1
+    ],
+    "total": 2,
+    "natural": 2,
+    "text": "2d6 (1,1) = 2"
+   },
+   "line": "Task Roll: 2d6 (1,1) = 2, natural 2"
+  },
+  "task, extra 0 | mixed | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 0,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll",
+    "dice": [
+     3,
+     5
+    ],
+    "kept": [
+     3,
+     5
+    ],
+    "total": 8,
+    "text": "2d6 (3,5) = 8"
+   },
+   "line": "Task Roll: 2d6 (3,5) = 8"
+  },
+  "task, extra 0 | pairs | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 0,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll",
+    "dice": [
+     5,
+     5
+    ],
+    "kept": [
+     5,
+     5
+    ],
+    "total": 10,
+    "text": "2d6 (5,5) = 10"
+   },
+   "line": "Task Roll: 2d6 (5,5) = 10"
+  },
+  "task, extra 1 | high | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 0,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll, 1 bonus die",
+    "dice": [
+     6,
+     6,
+     6
+    ],
+    "kept": [
+     6,
+     6
+    ],
+    "total": 12,
+    "natural": 12,
+    "text": "3d6 (6,6,6) keep highest 2 = 12"
+   },
+   "line": "Task Roll, 1 bonus die: 3d6 (6,6,6) keep highest 2 = 12, natural 12"
+  },
+  "task, extra 1 | low | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 0,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll, 1 bonus die",
+    "dice": [
+     1,
+     1,
+     1
+    ],
+    "kept": [
+     1,
+     1
+    ],
+    "total": 2,
+    "natural": 2,
+    "text": "3d6 (1,1,1) keep highest 2 = 2"
+   },
+   "line": "Task Roll, 1 bonus die: 3d6 (1,1,1) keep highest 2 = 2, natural 2"
+  },
+  "task, extra 1 | mixed | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 0,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll, 1 bonus die",
+    "dice": [
+     3,
+     5,
+     2
+    ],
+    "kept": [
+     3,
+     5
+    ],
+    "total": 8,
+    "text": "3d6 (3,5,2) keep highest 2 = 8"
+   },
+   "line": "Task Roll, 1 bonus die: 3d6 (3,5,2) keep highest 2 = 8"
+  },
+  "task, extra 1 | pairs | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 0,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll, 1 bonus die",
+    "dice": [
+     5,
+     5,
+     2
+    ],
+    "kept": [
+     5,
+     5
+    ],
+    "total": 10,
+    "text": "3d6 (5,5,2) keep highest 2 = 10"
+   },
+   "line": "Task Roll, 1 bonus die: 3d6 (5,5,2) keep highest 2 = 10"
+  },
+  "task, extra 2 | high | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 0,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll, 2 bonus dice",
+    "dice": [
+     6,
+     6,
+     6,
+     6
+    ],
+    "kept": [
+     6,
+     6
+    ],
+    "total": 12,
+    "natural": 12,
+    "text": "4d6 (6,6,6,6) keep highest 2 = 12"
+   },
+   "line": "Task Roll, 2 bonus dice: 4d6 (6,6,6,6) keep highest 2 = 12, natural 12"
+  },
+  "task, extra 2 | low | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 0,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll, 2 bonus dice",
+    "dice": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "kept": [
+     1,
+     1
+    ],
+    "total": 2,
+    "natural": 2,
+    "text": "4d6 (1,1,1,1) keep highest 2 = 2"
+   },
+   "line": "Task Roll, 2 bonus dice: 4d6 (1,1,1,1) keep highest 2 = 2, natural 2"
+  },
+  "task, extra 2 | mixed | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 0,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll, 2 bonus dice",
+    "dice": [
+     3,
+     5,
+     2,
+     6
+    ],
+    "kept": [
+     5,
+     6
+    ],
+    "total": 11,
+    "text": "4d6 (3,5,2,6) keep highest 2 = 11"
+   },
+   "line": "Task Roll, 2 bonus dice: 4d6 (3,5,2,6) keep highest 2 = 11"
+  },
+  "task, extra 2 | pairs | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 0,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll, 2 bonus dice",
+    "dice": [
+     5,
+     5,
+     2,
+     4
+    ],
+    "kept": [
+     5,
+     5
+    ],
+    "total": 10,
+    "text": "4d6 (5,5,2,4) keep highest 2 = 10"
+   },
+   "line": "Task Roll, 2 bonus dice: 4d6 (5,5,2,4) keep highest 2 = 10"
+  },
+  "task, extra 3 | high | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 0,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll, 3 bonus dice",
+    "dice": [
+     6,
+     6,
+     6,
+     6,
+     6
+    ],
+    "kept": [
+     6,
+     6
+    ],
+    "total": 12,
+    "natural": 12,
+    "text": "5d6 (6,6,6,6,6) keep highest 2 = 12"
+   },
+   "line": "Task Roll, 3 bonus dice: 5d6 (6,6,6,6,6) keep highest 2 = 12, natural 12"
+  },
+  "task, extra 3 | low | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 0,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll, 3 bonus dice",
+    "dice": [
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "kept": [
+     1,
+     1
+    ],
+    "total": 2,
+    "natural": 2,
+    "text": "5d6 (1,1,1,1,1) keep highest 2 = 2"
+   },
+   "line": "Task Roll, 3 bonus dice: 5d6 (1,1,1,1,1) keep highest 2 = 2, natural 2"
+  },
+  "task, extra 3 | mixed | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 0,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll, 3 bonus dice",
+    "dice": [
+     3,
+     5,
+     2,
+     6,
+     1
+    ],
+    "kept": [
+     5,
+     6
+    ],
+    "total": 11,
+    "text": "5d6 (3,5,2,6,1) keep highest 2 = 11"
+   },
+   "line": "Task Roll, 3 bonus dice: 5d6 (3,5,2,6,1) keep highest 2 = 11"
+  },
+  "task, extra 3 | pairs | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 0,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll, 3 bonus dice",
+    "dice": [
+     5,
+     5,
+     2,
+     4,
+     4
+    ],
+    "kept": [
+     5,
+     5
+    ],
+    "total": 10,
+    "text": "5d6 (5,5,2,4,4) keep highest 2 = 10"
+   },
+   "line": "Task Roll, 3 bonus dice: 5d6 (5,5,2,4,4) keep highest 2 = 10"
+  },
+  "task, modifier -10 | high | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": -10,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll",
+    "dice": [
+     6,
+     6
+    ],
+    "kept": [
+     6,
+     6
+    ],
+    "total": 2,
+    "natural": 12,
+    "text": "2d6 (6,6) = 12 -10 = 2"
+   },
+   "line": "Task Roll: 2d6 (6,6) = 12 -10 = 2, natural 12"
+  },
+  "task, modifier -10 | low | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": -10,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll",
+    "dice": [
+     1,
+     1
+    ],
+    "kept": [
+     1,
+     1
+    ],
+    "total": -8,
+    "natural": 2,
+    "text": "2d6 (1,1) = 2 -10 = -8"
+   },
+   "line": "Task Roll: 2d6 (1,1) = 2 -10 = -8, natural 2"
+  },
+  "task, modifier -10 | mixed | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": -10,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll",
+    "dice": [
+     3,
+     5
+    ],
+    "kept": [
+     3,
+     5
+    ],
+    "total": -2,
+    "text": "2d6 (3,5) = 8 -10 = -2"
+   },
+   "line": "Task Roll: 2d6 (3,5) = 8 -10 = -2"
+  },
+  "task, modifier -10 | pairs | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": -10,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll",
+    "dice": [
+     5,
+     5
+    ],
+    "kept": [
+     5,
+     5
+    ],
+    "total": 0,
+    "text": "2d6 (5,5) = 10 -10 = 0"
+   },
+   "line": "Task Roll: 2d6 (5,5) = 10 -10 = 0"
+  },
+  "task, modifier -1 | high | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": -1,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll",
+    "dice": [
+     6,
+     6
+    ],
+    "kept": [
+     6,
+     6
+    ],
+    "total": 11,
+    "natural": 12,
+    "text": "2d6 (6,6) = 12 -1 = 11"
+   },
+   "line": "Task Roll: 2d6 (6,6) = 12 -1 = 11, natural 12"
+  },
+  "task, modifier -1 | low | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": -1,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll",
+    "dice": [
+     1,
+     1
+    ],
+    "kept": [
+     1,
+     1
+    ],
+    "total": 1,
+    "natural": 2,
+    "text": "2d6 (1,1) = 2 -1 = 1"
+   },
+   "line": "Task Roll: 2d6 (1,1) = 2 -1 = 1, natural 2"
+  },
+  "task, modifier -1 | mixed | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": -1,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll",
+    "dice": [
+     3,
+     5
+    ],
+    "kept": [
+     3,
+     5
+    ],
+    "total": 7,
+    "text": "2d6 (3,5) = 8 -1 = 7"
+   },
+   "line": "Task Roll: 2d6 (3,5) = 8 -1 = 7"
+  },
+  "task, modifier -1 | pairs | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": -1,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll",
+    "dice": [
+     5,
+     5
+    ],
+    "kept": [
+     5,
+     5
+    ],
+    "total": 9,
+    "text": "2d6 (5,5) = 10 -1 = 9"
+   },
+   "line": "Task Roll: 2d6 (5,5) = 10 -1 = 9"
+  },
+  "task, modifier 2 | high | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 2,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll",
+    "dice": [
+     6,
+     6
+    ],
+    "kept": [
+     6,
+     6
+    ],
+    "total": 14,
+    "natural": 12,
+    "text": "2d6 (6,6) = 12 +2 = 14"
+   },
+   "line": "Task Roll: 2d6 (6,6) = 12 +2 = 14, natural 12"
+  },
+  "task, modifier 2 | low | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 2,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll",
+    "dice": [
+     1,
+     1
+    ],
+    "kept": [
+     1,
+     1
+    ],
+    "total": 4,
+    "natural": 2,
+    "text": "2d6 (1,1) = 2 +2 = 4"
+   },
+   "line": "Task Roll: 2d6 (1,1) = 2 +2 = 4, natural 2"
+  },
+  "task, modifier 2 | mixed | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 2,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll",
+    "dice": [
+     3,
+     5
+    ],
+    "kept": [
+     3,
+     5
+    ],
+    "total": 10,
+    "text": "2d6 (3,5) = 8 +2 = 10"
+   },
+   "line": "Task Roll: 2d6 (3,5) = 8 +2 = 10"
+  },
+  "task, modifier 2 | pairs | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 2,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll",
+    "dice": [
+     5,
+     5
+    ],
+    "kept": [
+     5,
+     5
+    ],
+    "total": 12,
+    "text": "2d6 (5,5) = 10 +2 = 12"
+   },
+   "line": "Task Roll: 2d6 (5,5) = 10 +2 = 12"
+  },
+  "task, modifier 15 | high | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 15,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll",
+    "dice": [
+     6,
+     6
+    ],
+    "kept": [
+     6,
+     6
+    ],
+    "total": 27,
+    "natural": 12,
+    "text": "2d6 (6,6) = 12 +15 = 27"
+   },
+   "line": "Task Roll: 2d6 (6,6) = 12 +15 = 27, natural 12"
+  },
+  "task, modifier 15 | low | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 15,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll",
+    "dice": [
+     1,
+     1
+    ],
+    "kept": [
+     1,
+     1
+    ],
+    "total": 17,
+    "natural": 2,
+    "text": "2d6 (1,1) = 2 +15 = 17"
+   },
+   "line": "Task Roll: 2d6 (1,1) = 2 +15 = 17, natural 2"
+  },
+  "task, modifier 15 | mixed | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 15,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll",
+    "dice": [
+     3,
+     5
+    ],
+    "kept": [
+     3,
+     5
+    ],
+    "total": 23,
+    "text": "2d6 (3,5) = 8 +15 = 23"
+   },
+   "line": "Task Roll: 2d6 (3,5) = 8 +15 = 23"
+  },
+  "task, modifier 15 | pairs | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 15,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll",
+    "dice": [
+     5,
+     5
+    ],
+    "kept": [
+     5,
+     5
+    ],
+    "total": 25,
+    "text": "2d6 (5,5) = 10 +15 = 25"
+   },
+   "line": "Task Roll: 2d6 (5,5) = 10 +15 = 25"
+  },
+  "task, bonus die and modifier | high | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 4,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll, 1 bonus die",
+    "dice": [
+     6,
+     6,
+     6
+    ],
+    "kept": [
+     6,
+     6
+    ],
+    "total": 16,
+    "natural": 12,
+    "text": "3d6 (6,6,6) keep highest 2 = 12 +4 = 16"
+   },
+   "line": "Task Roll, 1 bonus die: 3d6 (6,6,6) keep highest 2 = 12 +4 = 16, natural 12"
+  },
+  "task, bonus die and modifier | low | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 4,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll, 1 bonus die",
+    "dice": [
+     1,
+     1,
+     1
+    ],
+    "kept": [
+     1,
+     1
+    ],
+    "total": 6,
+    "natural": 2,
+    "text": "3d6 (1,1,1) keep highest 2 = 2 +4 = 6"
+   },
+   "line": "Task Roll, 1 bonus die: 3d6 (1,1,1) keep highest 2 = 2 +4 = 6, natural 2"
+  },
+  "task, bonus die and modifier | mixed | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 4,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll, 1 bonus die",
+    "dice": [
+     3,
+     5,
+     2
+    ],
+    "kept": [
+     3,
+     5
+    ],
+    "total": 12,
+    "text": "3d6 (3,5,2) keep highest 2 = 8 +4 = 12"
+   },
+   "line": "Task Roll, 1 bonus die: 3d6 (3,5,2) keep highest 2 = 8 +4 = 12"
+  },
+  "task, bonus die and modifier | pairs | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 4,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll, 1 bonus die",
+    "dice": [
+     5,
+     5,
+     2
+    ],
+    "kept": [
+     5,
+     5
+    ],
+    "total": 14,
+    "text": "3d6 (5,5,2) keep highest 2 = 10 +4 = 14"
+   },
+   "line": "Task Roll, 1 bonus die: 3d6 (5,5,2) keep highest 2 = 10 +4 = 14"
+  },
+  "task, penalty dice and a minus | high | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": -3,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll, 2 penalty dice",
+    "dice": [
+     6,
+     6,
+     6,
+     6
+    ],
+    "kept": [
+     6,
+     6
+    ],
+    "total": 9,
+    "natural": 12,
+    "text": "4d6 (6,6,6,6) keep lowest 2 = 12 -3 = 9"
+   },
+   "line": "Task Roll, 2 penalty dice: 4d6 (6,6,6,6) keep lowest 2 = 12 -3 = 9, natural 12"
+  },
+  "task, penalty dice and a minus | low | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": -3,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll, 2 penalty dice",
+    "dice": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "kept": [
+     1,
+     1
+    ],
+    "total": -1,
+    "natural": 2,
+    "text": "4d6 (1,1,1,1) keep lowest 2 = 2 -3 = -1"
+   },
+   "line": "Task Roll, 2 penalty dice: 4d6 (1,1,1,1) keep lowest 2 = 2 -3 = -1, natural 2"
+  },
+  "task, penalty dice and a minus | mixed | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": -3,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll, 2 penalty dice",
+    "dice": [
+     3,
+     5,
+     2,
+     6
+    ],
+    "kept": [
+     2,
+     3
+    ],
+    "total": 2,
+    "text": "4d6 (3,5,2,6) keep lowest 2 = 5 -3 = 2"
+   },
+   "line": "Task Roll, 2 penalty dice: 4d6 (3,5,2,6) keep lowest 2 = 5 -3 = 2"
+  },
+  "task, penalty dice and a minus | pairs | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": -3,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll, 2 penalty dice",
+    "dice": [
+     5,
+     5,
+     2,
+     4
+    ],
+    "kept": [
+     2,
+     4
+    ],
+    "total": 3,
+    "text": "4d6 (5,5,2,4) keep lowest 2 = 6 -3 = 3"
+   },
+   "line": "Task Roll, 2 penalty dice: 4d6 (5,5,2,4) keep lowest 2 = 6 -3 = 3"
+  },
+  "sheet: Strength + Melee | high | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 6,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll: Strength + Melee, +6",
+    "dice": [
+     6,
+     6
+    ],
+    "kept": [
+     6,
+     6
+    ],
+    "total": 18,
+    "natural": 12,
+    "text": "2d6 (6,6) = 12 +6 = 18"
+   },
+   "line": "Task Roll: Strength + Melee, +6: 2d6 (6,6) = 12 +6 = 18, natural 12"
+  },
+  "sheet: Strength + Melee | high | no sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 6,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll",
+    "dice": [
+     6,
+     6
+    ],
+    "kept": [
+     6,
+     6
+    ],
+    "total": 18,
+    "natural": 12,
+    "text": "2d6 (6,6) = 12 +6 = 18"
+   },
+   "line": "Task Roll: 2d6 (6,6) = 12 +6 = 18, natural 12"
+  },
+  "sheet: Strength + Melee | low | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 6,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll: Strength + Melee, +6",
+    "dice": [
+     1,
+     1
+    ],
+    "kept": [
+     1,
+     1
+    ],
+    "total": 8,
+    "natural": 2,
+    "text": "2d6 (1,1) = 2 +6 = 8"
+   },
+   "line": "Task Roll: Strength + Melee, +6: 2d6 (1,1) = 2 +6 = 8, natural 2"
+  },
+  "sheet: Strength + Melee | low | no sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 6,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll",
+    "dice": [
+     1,
+     1
+    ],
+    "kept": [
+     1,
+     1
+    ],
+    "total": 8,
+    "natural": 2,
+    "text": "2d6 (1,1) = 2 +6 = 8"
+   },
+   "line": "Task Roll: 2d6 (1,1) = 2 +6 = 8, natural 2"
+  },
+  "sheet: Strength + Melee | mixed | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 6,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll: Strength + Melee, +6",
+    "dice": [
+     3,
+     5
+    ],
+    "kept": [
+     3,
+     5
+    ],
+    "total": 14,
+    "text": "2d6 (3,5) = 8 +6 = 14"
+   },
+   "line": "Task Roll: Strength + Melee, +6: 2d6 (3,5) = 8 +6 = 14"
+  },
+  "sheet: Strength + Melee | mixed | no sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 6,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll",
+    "dice": [
+     3,
+     5
+    ],
+    "kept": [
+     3,
+     5
+    ],
+    "total": 14,
+    "text": "2d6 (3,5) = 8 +6 = 14"
+   },
+   "line": "Task Roll: 2d6 (3,5) = 8 +6 = 14"
+  },
+  "sheet: Strength + Melee | pairs | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 6,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll: Strength + Melee, +6",
+    "dice": [
+     5,
+     5
+    ],
+    "kept": [
+     5,
+     5
+    ],
+    "total": 16,
+    "text": "2d6 (5,5) = 10 +6 = 16"
+   },
+   "line": "Task Roll: Strength + Melee, +6: 2d6 (5,5) = 10 +6 = 16"
+  },
+  "sheet: Strength + Melee | pairs | no sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 6,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll",
+    "dice": [
+     5,
+     5
+    ],
+    "kept": [
+     5,
+     5
+    ],
+    "total": 16,
+    "text": "2d6 (5,5) = 10 +6 = 16"
+   },
+   "line": "Task Roll: 2d6 (5,5) = 10 +6 = 16"
+  },
+  "sheet: Agility + Melee, bonus die | high | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 4,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll, 1 bonus die: Agility + Melee, +4",
+    "dice": [
+     6,
+     6,
+     6
+    ],
+    "kept": [
+     6,
+     6
+    ],
+    "total": 16,
+    "natural": 12,
+    "text": "3d6 (6,6,6) keep highest 2 = 12 +4 = 16"
+   },
+   "line": "Task Roll, 1 bonus die: Agility + Melee, +4: 3d6 (6,6,6) keep highest 2 = 12 +4 = 16, natural 12"
+  },
+  "sheet: Agility + Melee, bonus die | high | no sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 4,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll, 1 bonus die",
+    "dice": [
+     6,
+     6,
+     6
+    ],
+    "kept": [
+     6,
+     6
+    ],
+    "total": 16,
+    "natural": 12,
+    "text": "3d6 (6,6,6) keep highest 2 = 12 +4 = 16"
+   },
+   "line": "Task Roll, 1 bonus die: 3d6 (6,6,6) keep highest 2 = 12 +4 = 16, natural 12"
+  },
+  "sheet: Agility + Melee, bonus die | low | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 4,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll, 1 bonus die: Agility + Melee, +4",
+    "dice": [
+     1,
+     1,
+     1
+    ],
+    "kept": [
+     1,
+     1
+    ],
+    "total": 6,
+    "natural": 2,
+    "text": "3d6 (1,1,1) keep highest 2 = 2 +4 = 6"
+   },
+   "line": "Task Roll, 1 bonus die: Agility + Melee, +4: 3d6 (1,1,1) keep highest 2 = 2 +4 = 6, natural 2"
+  },
+  "sheet: Agility + Melee, bonus die | low | no sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 4,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll, 1 bonus die",
+    "dice": [
+     1,
+     1,
+     1
+    ],
+    "kept": [
+     1,
+     1
+    ],
+    "total": 6,
+    "natural": 2,
+    "text": "3d6 (1,1,1) keep highest 2 = 2 +4 = 6"
+   },
+   "line": "Task Roll, 1 bonus die: 3d6 (1,1,1) keep highest 2 = 2 +4 = 6, natural 2"
+  },
+  "sheet: Agility + Melee, bonus die | mixed | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 4,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll, 1 bonus die: Agility + Melee, +4",
+    "dice": [
+     3,
+     5,
+     2
+    ],
+    "kept": [
+     3,
+     5
+    ],
+    "total": 12,
+    "text": "3d6 (3,5,2) keep highest 2 = 8 +4 = 12"
+   },
+   "line": "Task Roll, 1 bonus die: Agility + Melee, +4: 3d6 (3,5,2) keep highest 2 = 8 +4 = 12"
+  },
+  "sheet: Agility + Melee, bonus die | mixed | no sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 4,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll, 1 bonus die",
+    "dice": [
+     3,
+     5,
+     2
+    ],
+    "kept": [
+     3,
+     5
+    ],
+    "total": 12,
+    "text": "3d6 (3,5,2) keep highest 2 = 8 +4 = 12"
+   },
+   "line": "Task Roll, 1 bonus die: 3d6 (3,5,2) keep highest 2 = 8 +4 = 12"
+  },
+  "sheet: Agility + Melee, bonus die | pairs | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 4,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll, 1 bonus die: Agility + Melee, +4",
+    "dice": [
+     5,
+     5,
+     2
+    ],
+    "kept": [
+     5,
+     5
+    ],
+    "total": 14,
+    "text": "3d6 (5,5,2) keep highest 2 = 10 +4 = 14"
+   },
+   "line": "Task Roll, 1 bonus die: Agility + Melee, +4: 3d6 (5,5,2) keep highest 2 = 10 +4 = 14"
+  },
+  "sheet: Agility + Melee, bonus die | pairs | no sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 4,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll, 1 bonus die",
+    "dice": [
+     5,
+     5,
+     2
+    ],
+    "kept": [
+     5,
+     5
+    ],
+    "total": 14,
+    "text": "3d6 (5,5,2) keep highest 2 = 10 +4 = 14"
+   },
+   "line": "Task Roll, 1 bonus die: 3d6 (5,5,2) keep highest 2 = 10 +4 = 14"
+  },
+  "sheet: Mind + Initiative, minus | high | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": -2,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll: Mind + Initiative, -2",
+    "dice": [
+     6,
+     6
+    ],
+    "kept": [
+     6,
+     6
+    ],
+    "total": 10,
+    "natural": 12,
+    "text": "2d6 (6,6) = 12 -2 = 10"
+   },
+   "line": "Task Roll: Mind + Initiative, -2: 2d6 (6,6) = 12 -2 = 10, natural 12"
+  },
+  "sheet: Mind + Initiative, minus | high | no sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": -2,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll",
+    "dice": [
+     6,
+     6
+    ],
+    "kept": [
+     6,
+     6
+    ],
+    "total": 10,
+    "natural": 12,
+    "text": "2d6 (6,6) = 12 -2 = 10"
+   },
+   "line": "Task Roll: 2d6 (6,6) = 12 -2 = 10, natural 12"
+  },
+  "sheet: Mind + Initiative, minus | low | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": -2,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll: Mind + Initiative, -2",
+    "dice": [
+     1,
+     1
+    ],
+    "kept": [
+     1,
+     1
+    ],
+    "total": 0,
+    "natural": 2,
+    "text": "2d6 (1,1) = 2 -2 = 0"
+   },
+   "line": "Task Roll: Mind + Initiative, -2: 2d6 (1,1) = 2 -2 = 0, natural 2"
+  },
+  "sheet: Mind + Initiative, minus | low | no sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": -2,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll",
+    "dice": [
+     1,
+     1
+    ],
+    "kept": [
+     1,
+     1
+    ],
+    "total": 0,
+    "natural": 2,
+    "text": "2d6 (1,1) = 2 -2 = 0"
+   },
+   "line": "Task Roll: 2d6 (1,1) = 2 -2 = 0, natural 2"
+  },
+  "sheet: Mind + Initiative, minus | mixed | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": -2,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll: Mind + Initiative, -2",
+    "dice": [
+     3,
+     5
+    ],
+    "kept": [
+     3,
+     5
+    ],
+    "total": 6,
+    "text": "2d6 (3,5) = 8 -2 = 6"
+   },
+   "line": "Task Roll: Mind + Initiative, -2: 2d6 (3,5) = 8 -2 = 6"
+  },
+  "sheet: Mind + Initiative, minus | mixed | no sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": -2,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll",
+    "dice": [
+     3,
+     5
+    ],
+    "kept": [
+     3,
+     5
+    ],
+    "total": 6,
+    "text": "2d6 (3,5) = 8 -2 = 6"
+   },
+   "line": "Task Roll: 2d6 (3,5) = 8 -2 = 6"
+  },
+  "sheet: Mind + Initiative, minus | pairs | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": -2,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll: Mind + Initiative, -2",
+    "dice": [
+     5,
+     5
+    ],
+    "kept": [
+     5,
+     5
+    ],
+    "total": 8,
+    "text": "2d6 (5,5) = 10 -2 = 8"
+   },
+   "line": "Task Roll: Mind + Initiative, -2: 2d6 (5,5) = 10 -2 = 8"
+  },
+  "sheet: Mind + Initiative, minus | pairs | no sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": -2,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll",
+    "dice": [
+     5,
+     5
+    ],
+    "kept": [
+     5,
+     5
+    ],
+    "total": 8,
+    "text": "2d6 (5,5) = 10 -2 = 8"
+   },
+   "line": "Task Roll: 2d6 (5,5) = 10 -2 = 8"
+  },
+  "sheet: Agility + Ranged, zero | high | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 0,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll: Agility + Ranged, +0",
+    "dice": [
+     6,
+     6
+    ],
+    "kept": [
+     6,
+     6
+    ],
+    "total": 12,
+    "natural": 12,
+    "text": "2d6 (6,6) = 12"
+   },
+   "line": "Task Roll: Agility + Ranged, +0: 2d6 (6,6) = 12, natural 12"
+  },
+  "sheet: Agility + Ranged, zero | high | no sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 0,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll",
+    "dice": [
+     6,
+     6
+    ],
+    "kept": [
+     6,
+     6
+    ],
+    "total": 12,
+    "natural": 12,
+    "text": "2d6 (6,6) = 12"
+   },
+   "line": "Task Roll: 2d6 (6,6) = 12, natural 12"
+  },
+  "sheet: Agility + Ranged, zero | low | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 0,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll: Agility + Ranged, +0",
+    "dice": [
+     1,
+     1
+    ],
+    "kept": [
+     1,
+     1
+    ],
+    "total": 2,
+    "natural": 2,
+    "text": "2d6 (1,1) = 2"
+   },
+   "line": "Task Roll: Agility + Ranged, +0: 2d6 (1,1) = 2, natural 2"
+  },
+  "sheet: Agility + Ranged, zero | low | no sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 0,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll",
+    "dice": [
+     1,
+     1
+    ],
+    "kept": [
+     1,
+     1
+    ],
+    "total": 2,
+    "natural": 2,
+    "text": "2d6 (1,1) = 2"
+   },
+   "line": "Task Roll: 2d6 (1,1) = 2, natural 2"
+  },
+  "sheet: Agility + Ranged, zero | mixed | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 0,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll: Agility + Ranged, +0",
+    "dice": [
+     3,
+     5
+    ],
+    "kept": [
+     3,
+     5
+    ],
+    "total": 8,
+    "text": "2d6 (3,5) = 8"
+   },
+   "line": "Task Roll: Agility + Ranged, +0: 2d6 (3,5) = 8"
+  },
+  "sheet: Agility + Ranged, zero | mixed | no sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 0,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll",
+    "dice": [
+     3,
+     5
+    ],
+    "kept": [
+     3,
+     5
+    ],
+    "total": 8,
+    "text": "2d6 (3,5) = 8"
+   },
+   "line": "Task Roll: 2d6 (3,5) = 8"
+  },
+  "sheet: Agility + Ranged, zero | pairs | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 0,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll: Agility + Ranged, +0",
+    "dice": [
+     5,
+     5
+    ],
+    "kept": [
+     5,
+     5
+    ],
+    "total": 10,
+    "text": "2d6 (5,5) = 10"
+   },
+   "line": "Task Roll: Agility + Ranged, +0: 2d6 (5,5) = 10"
+  },
+  "sheet: Agility + Ranged, zero | pairs | no sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 0,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll",
+    "dice": [
+     5,
+     5
+    ],
+    "kept": [
+     5,
+     5
+    ],
+    "total": 10,
+    "text": "2d6 (5,5) = 10"
+   },
+   "line": "Task Roll: 2d6 (5,5) = 10"
+  },
+  "sheet: Strength + Ranged (no such pair) | high | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 3,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll",
+    "dice": [
+     6,
+     6
+    ],
+    "kept": [
+     6,
+     6
+    ],
+    "total": 15,
+    "natural": 12,
+    "text": "2d6 (6,6) = 12 +3 = 15"
+   },
+   "line": "Task Roll: 2d6 (6,6) = 12 +3 = 15, natural 12"
+  },
+  "sheet: Strength + Ranged (no such pair) | high | no sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 3,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll",
+    "dice": [
+     6,
+     6
+    ],
+    "kept": [
+     6,
+     6
+    ],
+    "total": 15,
+    "natural": 12,
+    "text": "2d6 (6,6) = 12 +3 = 15"
+   },
+   "line": "Task Roll: 2d6 (6,6) = 12 +3 = 15, natural 12"
+  },
+  "sheet: Strength + Ranged (no such pair) | low | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 3,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll",
+    "dice": [
+     1,
+     1
+    ],
+    "kept": [
+     1,
+     1
+    ],
+    "total": 5,
+    "natural": 2,
+    "text": "2d6 (1,1) = 2 +3 = 5"
+   },
+   "line": "Task Roll: 2d6 (1,1) = 2 +3 = 5, natural 2"
+  },
+  "sheet: Strength + Ranged (no such pair) | low | no sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 3,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll",
+    "dice": [
+     1,
+     1
+    ],
+    "kept": [
+     1,
+     1
+    ],
+    "total": 5,
+    "natural": 2,
+    "text": "2d6 (1,1) = 2 +3 = 5"
+   },
+   "line": "Task Roll: 2d6 (1,1) = 2 +3 = 5, natural 2"
+  },
+  "sheet: Strength + Ranged (no such pair) | mixed | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 3,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll",
+    "dice": [
+     3,
+     5
+    ],
+    "kept": [
+     3,
+     5
+    ],
+    "total": 11,
+    "text": "2d6 (3,5) = 8 +3 = 11"
+   },
+   "line": "Task Roll: 2d6 (3,5) = 8 +3 = 11"
+  },
+  "sheet: Strength + Ranged (no such pair) | mixed | no sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 3,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll",
+    "dice": [
+     3,
+     5
+    ],
+    "kept": [
+     3,
+     5
+    ],
+    "total": 11,
+    "text": "2d6 (3,5) = 8 +3 = 11"
+   },
+   "line": "Task Roll: 2d6 (3,5) = 8 +3 = 11"
+  },
+  "sheet: Strength + Ranged (no such pair) | pairs | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 3,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll",
+    "dice": [
+     5,
+     5
+    ],
+    "kept": [
+     5,
+     5
+    ],
+    "total": 13,
+    "text": "2d6 (5,5) = 10 +3 = 13"
+   },
+   "line": "Task Roll: 2d6 (5,5) = 10 +3 = 13"
+  },
+  "sheet: Strength + Ranged (no such pair) | pairs | no sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 3,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll",
+    "dice": [
+     5,
+     5
+    ],
+    "kept": [
+     5,
+     5
+    ],
+    "total": 13,
+    "text": "2d6 (5,5) = 10 +3 = 13"
+   },
+   "line": "Task Roll: 2d6 (5,5) = 10 +3 = 13"
+  },
+  "sheet: Strength + Defence (not rolled) | high | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 4,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll",
+    "dice": [
+     6,
+     6
+    ],
+    "kept": [
+     6,
+     6
+    ],
+    "total": 16,
+    "natural": 12,
+    "text": "2d6 (6,6) = 12 +4 = 16"
+   },
+   "line": "Task Roll: 2d6 (6,6) = 12 +4 = 16, natural 12"
+  },
+  "sheet: Strength + Defence (not rolled) | high | no sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 4,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll",
+    "dice": [
+     6,
+     6
+    ],
+    "kept": [
+     6,
+     6
+    ],
+    "total": 16,
+    "natural": 12,
+    "text": "2d6 (6,6) = 12 +4 = 16"
+   },
+   "line": "Task Roll: 2d6 (6,6) = 12 +4 = 16, natural 12"
+  },
+  "sheet: Strength + Defence (not rolled) | low | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 4,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll",
+    "dice": [
+     1,
+     1
+    ],
+    "kept": [
+     1,
+     1
+    ],
+    "total": 6,
+    "natural": 2,
+    "text": "2d6 (1,1) = 2 +4 = 6"
+   },
+   "line": "Task Roll: 2d6 (1,1) = 2 +4 = 6, natural 2"
+  },
+  "sheet: Strength + Defence (not rolled) | low | no sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 4,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll",
+    "dice": [
+     1,
+     1
+    ],
+    "kept": [
+     1,
+     1
+    ],
+    "total": 6,
+    "natural": 2,
+    "text": "2d6 (1,1) = 2 +4 = 6"
+   },
+   "line": "Task Roll: 2d6 (1,1) = 2 +4 = 6, natural 2"
+  },
+  "sheet: Strength + Defence (not rolled) | mixed | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 4,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll",
+    "dice": [
+     3,
+     5
+    ],
+    "kept": [
+     3,
+     5
+    ],
+    "total": 12,
+    "text": "2d6 (3,5) = 8 +4 = 12"
+   },
+   "line": "Task Roll: 2d6 (3,5) = 8 +4 = 12"
+  },
+  "sheet: Strength + Defence (not rolled) | mixed | no sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 4,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll",
+    "dice": [
+     3,
+     5
+    ],
+    "kept": [
+     3,
+     5
+    ],
+    "total": 12,
+    "text": "2d6 (3,5) = 8 +4 = 12"
+   },
+   "line": "Task Roll: 2d6 (3,5) = 8 +4 = 12"
+  },
+  "sheet: Strength + Defence (not rolled) | pairs | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 4,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll",
+    "dice": [
+     5,
+     5
+    ],
+    "kept": [
+     5,
+     5
+    ],
+    "total": 14,
+    "text": "2d6 (5,5) = 10 +4 = 14"
+   },
+   "line": "Task Roll: 2d6 (5,5) = 10 +4 = 14"
+  },
+  "sheet: Strength + Defence (not rolled) | pairs | no sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 4,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll",
+    "dice": [
+     5,
+     5
+    ],
+    "kept": [
+     5,
+     5
+    ],
+    "total": 14,
+    "text": "2d6 (5,5) = 10 +4 = 14"
+   },
+   "line": "Task Roll: 2d6 (5,5) = 10 +4 = 14"
+  },
+  "sheet: small letters and spaces | high | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 6,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll: Strength + Melee, +6",
+    "dice": [
+     6,
+     6
+    ],
+    "kept": [
+     6,
+     6
+    ],
+    "total": 18,
+    "natural": 12,
+    "text": "2d6 (6,6) = 12 +6 = 18"
+   },
+   "line": "Task Roll: Strength + Melee, +6: 2d6 (6,6) = 12 +6 = 18, natural 12"
+  },
+  "sheet: small letters and spaces | high | no sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 6,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll",
+    "dice": [
+     6,
+     6
+    ],
+    "kept": [
+     6,
+     6
+    ],
+    "total": 18,
+    "natural": 12,
+    "text": "2d6 (6,6) = 12 +6 = 18"
+   },
+   "line": "Task Roll: 2d6 (6,6) = 12 +6 = 18, natural 12"
+  },
+  "sheet: small letters and spaces | low | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 6,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll: Strength + Melee, +6",
+    "dice": [
+     1,
+     1
+    ],
+    "kept": [
+     1,
+     1
+    ],
+    "total": 8,
+    "natural": 2,
+    "text": "2d6 (1,1) = 2 +6 = 8"
+   },
+   "line": "Task Roll: Strength + Melee, +6: 2d6 (1,1) = 2 +6 = 8, natural 2"
+  },
+  "sheet: small letters and spaces | low | no sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 6,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll",
+    "dice": [
+     1,
+     1
+    ],
+    "kept": [
+     1,
+     1
+    ],
+    "total": 8,
+    "natural": 2,
+    "text": "2d6 (1,1) = 2 +6 = 8"
+   },
+   "line": "Task Roll: 2d6 (1,1) = 2 +6 = 8, natural 2"
+  },
+  "sheet: small letters and spaces | mixed | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 6,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll: Strength + Melee, +6",
+    "dice": [
+     3,
+     5
+    ],
+    "kept": [
+     3,
+     5
+    ],
+    "total": 14,
+    "text": "2d6 (3,5) = 8 +6 = 14"
+   },
+   "line": "Task Roll: Strength + Melee, +6: 2d6 (3,5) = 8 +6 = 14"
+  },
+  "sheet: small letters and spaces | mixed | no sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 6,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll",
+    "dice": [
+     3,
+     5
+    ],
+    "kept": [
+     3,
+     5
+    ],
+    "total": 14,
+    "text": "2d6 (3,5) = 8 +6 = 14"
+   },
+   "line": "Task Roll: 2d6 (3,5) = 8 +6 = 14"
+  },
+  "sheet: small letters and spaces | pairs | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 6,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll: Strength + Melee, +6",
+    "dice": [
+     5,
+     5
+    ],
+    "kept": [
+     5,
+     5
+    ],
+    "total": 16,
+    "text": "2d6 (5,5) = 10 +6 = 16"
+   },
+   "line": "Task Roll: Strength + Melee, +6: 2d6 (5,5) = 10 +6 = 16"
+  },
+  "sheet: small letters and spaces | pairs | no sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 6,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll",
+    "dice": [
+     5,
+     5
+    ],
+    "kept": [
+     5,
+     5
+    ],
+    "total": 16,
+    "text": "2d6 (5,5) = 10 +6 = 16"
+   },
+   "line": "Task Roll: 2d6 (5,5) = 10 +6 = 16"
+  },
+  "sheet: Strength + a career | high | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 5,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll: Strength + Barbarian, +5",
+    "dice": [
+     6,
+     6
+    ],
+    "kept": [
+     6,
+     6
+    ],
+    "total": 17,
+    "natural": 12,
+    "text": "2d6 (6,6) = 12 +5 = 17"
+   },
+   "line": "Task Roll: Strength + Barbarian, +5: 2d6 (6,6) = 12 +5 = 17, natural 12"
+  },
+  "sheet: Strength + a career | high | no sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 5,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll",
+    "dice": [
+     6,
+     6
+    ],
+    "kept": [
+     6,
+     6
+    ],
+    "total": 17,
+    "natural": 12,
+    "text": "2d6 (6,6) = 12 +5 = 17"
+   },
+   "line": "Task Roll: 2d6 (6,6) = 12 +5 = 17, natural 12"
+  },
+  "sheet: Strength + a career | low | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 5,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll: Strength + Barbarian, +5",
+    "dice": [
+     1,
+     1
+    ],
+    "kept": [
+     1,
+     1
+    ],
+    "total": 7,
+    "natural": 2,
+    "text": "2d6 (1,1) = 2 +5 = 7"
+   },
+   "line": "Task Roll: Strength + Barbarian, +5: 2d6 (1,1) = 2 +5 = 7, natural 2"
+  },
+  "sheet: Strength + a career | low | no sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 5,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll",
+    "dice": [
+     1,
+     1
+    ],
+    "kept": [
+     1,
+     1
+    ],
+    "total": 7,
+    "natural": 2,
+    "text": "2d6 (1,1) = 2 +5 = 7"
+   },
+   "line": "Task Roll: 2d6 (1,1) = 2 +5 = 7, natural 2"
+  },
+  "sheet: Strength + a career | mixed | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 5,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll: Strength + Barbarian, +5",
+    "dice": [
+     3,
+     5
+    ],
+    "kept": [
+     3,
+     5
+    ],
+    "total": 13,
+    "text": "2d6 (3,5) = 8 +5 = 13"
+   },
+   "line": "Task Roll: Strength + Barbarian, +5: 2d6 (3,5) = 8 +5 = 13"
+  },
+  "sheet: Strength + a career | mixed | no sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 5,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll",
+    "dice": [
+     3,
+     5
+    ],
+    "kept": [
+     3,
+     5
+    ],
+    "total": 13,
+    "text": "2d6 (3,5) = 8 +5 = 13"
+   },
+   "line": "Task Roll: 2d6 (3,5) = 8 +5 = 13"
+  },
+  "sheet: Strength + a career | pairs | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 5,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll: Strength + Barbarian, +5",
+    "dice": [
+     5,
+     5
+    ],
+    "kept": [
+     5,
+     5
+    ],
+    "total": 15,
+    "text": "2d6 (5,5) = 10 +5 = 15"
+   },
+   "line": "Task Roll: Strength + Barbarian, +5: 2d6 (5,5) = 10 +5 = 15"
+  },
+  "sheet: Strength + a career | pairs | no sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 5,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll",
+    "dice": [
+     5,
+     5
+    ],
+    "kept": [
+     5,
+     5
+    ],
+    "total": 15,
+    "text": "2d6 (5,5) = 10 +5 = 15"
+   },
+   "line": "Task Roll: 2d6 (5,5) = 10 +5 = 15"
+  },
+  "sheet: Mind + a career in small letters, penalty die | high | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 1,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll, 1 penalty die: Mind + Hunter, +1",
+    "dice": [
+     6,
+     6,
+     6
+    ],
+    "kept": [
+     6,
+     6
+    ],
+    "total": 13,
+    "natural": 12,
+    "text": "3d6 (6,6,6) keep lowest 2 = 12 +1 = 13"
+   },
+   "line": "Task Roll, 1 penalty die: Mind + Hunter, +1: 3d6 (6,6,6) keep lowest 2 = 12 +1 = 13, natural 12"
+  },
+  "sheet: Mind + a career in small letters, penalty die | high | no sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 1,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll, 1 penalty die",
+    "dice": [
+     6,
+     6,
+     6
+    ],
+    "kept": [
+     6,
+     6
+    ],
+    "total": 13,
+    "natural": 12,
+    "text": "3d6 (6,6,6) keep lowest 2 = 12 +1 = 13"
+   },
+   "line": "Task Roll, 1 penalty die: 3d6 (6,6,6) keep lowest 2 = 12 +1 = 13, natural 12"
+  },
+  "sheet: Mind + a career in small letters, penalty die | low | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 1,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll, 1 penalty die: Mind + Hunter, +1",
+    "dice": [
+     1,
+     1,
+     1
+    ],
+    "kept": [
+     1,
+     1
+    ],
+    "total": 3,
+    "natural": 2,
+    "text": "3d6 (1,1,1) keep lowest 2 = 2 +1 = 3"
+   },
+   "line": "Task Roll, 1 penalty die: Mind + Hunter, +1: 3d6 (1,1,1) keep lowest 2 = 2 +1 = 3, natural 2"
+  },
+  "sheet: Mind + a career in small letters, penalty die | low | no sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 1,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll, 1 penalty die",
+    "dice": [
+     1,
+     1,
+     1
+    ],
+    "kept": [
+     1,
+     1
+    ],
+    "total": 3,
+    "natural": 2,
+    "text": "3d6 (1,1,1) keep lowest 2 = 2 +1 = 3"
+   },
+   "line": "Task Roll, 1 penalty die: 3d6 (1,1,1) keep lowest 2 = 2 +1 = 3, natural 2"
+  },
+  "sheet: Mind + a career in small letters, penalty die | mixed | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 1,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll, 1 penalty die: Mind + Hunter, +1",
+    "dice": [
+     3,
+     5,
+     2
+    ],
+    "kept": [
+     2,
+     3
+    ],
+    "total": 6,
+    "text": "3d6 (3,5,2) keep lowest 2 = 5 +1 = 6"
+   },
+   "line": "Task Roll, 1 penalty die: Mind + Hunter, +1: 3d6 (3,5,2) keep lowest 2 = 5 +1 = 6"
+  },
+  "sheet: Mind + a career in small letters, penalty die | mixed | no sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 1,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll, 1 penalty die",
+    "dice": [
+     3,
+     5,
+     2
+    ],
+    "kept": [
+     2,
+     3
+    ],
+    "total": 6,
+    "text": "3d6 (3,5,2) keep lowest 2 = 5 +1 = 6"
+   },
+   "line": "Task Roll, 1 penalty die: 3d6 (3,5,2) keep lowest 2 = 5 +1 = 6"
+  },
+  "sheet: Mind + a career in small letters, penalty die | pairs | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 1,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll, 1 penalty die: Mind + Hunter, +1",
+    "dice": [
+     5,
+     5,
+     2
+    ],
+    "kept": [
+     2,
+     5
+    ],
+    "total": 8,
+    "text": "3d6 (5,5,2) keep lowest 2 = 7 +1 = 8"
+   },
+   "line": "Task Roll, 1 penalty die: Mind + Hunter, +1: 3d6 (5,5,2) keep lowest 2 = 7 +1 = 8"
+  },
+  "sheet: Mind + a career in small letters, penalty die | pairs | no sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 1,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll, 1 penalty die",
+    "dice": [
+     5,
+     5,
+     2
+    ],
+    "kept": [
+     2,
+     5
+    ],
+    "total": 8,
+    "text": "3d6 (5,5,2) keep lowest 2 = 7 +1 = 8"
+   },
+   "line": "Task Roll, 1 penalty die: 3d6 (5,5,2) keep lowest 2 = 7 +1 = 8"
+  },
+  "sheet: a career that is not on the sheet | high | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 3,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll",
+    "dice": [
+     6,
+     6
+    ],
+    "kept": [
+     6,
+     6
+    ],
+    "total": 15,
+    "natural": 12,
+    "text": "2d6 (6,6) = 12 +3 = 15"
+   },
+   "line": "Task Roll: 2d6 (6,6) = 12 +3 = 15, natural 12"
+  },
+  "sheet: a career that is not on the sheet | high | no sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 3,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll",
+    "dice": [
+     6,
+     6
+    ],
+    "kept": [
+     6,
+     6
+    ],
+    "total": 15,
+    "natural": 12,
+    "text": "2d6 (6,6) = 12 +3 = 15"
+   },
+   "line": "Task Roll: 2d6 (6,6) = 12 +3 = 15, natural 12"
+  },
+  "sheet: a career that is not on the sheet | low | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 3,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll",
+    "dice": [
+     1,
+     1
+    ],
+    "kept": [
+     1,
+     1
+    ],
+    "total": 5,
+    "natural": 2,
+    "text": "2d6 (1,1) = 2 +3 = 5"
+   },
+   "line": "Task Roll: 2d6 (1,1) = 2 +3 = 5, natural 2"
+  },
+  "sheet: a career that is not on the sheet | low | no sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 3,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll",
+    "dice": [
+     1,
+     1
+    ],
+    "kept": [
+     1,
+     1
+    ],
+    "total": 5,
+    "natural": 2,
+    "text": "2d6 (1,1) = 2 +3 = 5"
+   },
+   "line": "Task Roll: 2d6 (1,1) = 2 +3 = 5, natural 2"
+  },
+  "sheet: a career that is not on the sheet | mixed | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 3,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll",
+    "dice": [
+     3,
+     5
+    ],
+    "kept": [
+     3,
+     5
+    ],
+    "total": 11,
+    "text": "2d6 (3,5) = 8 +3 = 11"
+   },
+   "line": "Task Roll: 2d6 (3,5) = 8 +3 = 11"
+  },
+  "sheet: a career that is not on the sheet | mixed | no sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 3,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll",
+    "dice": [
+     3,
+     5
+    ],
+    "kept": [
+     3,
+     5
+    ],
+    "total": 11,
+    "text": "2d6 (3,5) = 8 +3 = 11"
+   },
+   "line": "Task Roll: 2d6 (3,5) = 8 +3 = 11"
+  },
+  "sheet: a career that is not on the sheet | pairs | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 3,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll",
+    "dice": [
+     5,
+     5
+    ],
+    "kept": [
+     5,
+     5
+    ],
+    "total": 13,
+    "text": "2d6 (5,5) = 10 +3 = 13"
+   },
+   "line": "Task Roll: 2d6 (5,5) = 10 +3 = 13"
+  },
+  "sheet: a career that is not on the sheet | pairs | no sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 3,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll",
+    "dice": [
+     5,
+     5
+    ],
+    "kept": [
+     5,
+     5
+    ],
+    "total": 13,
+    "text": "2d6 (5,5) = 10 +3 = 13"
+   },
+   "line": "Task Roll: 2d6 (5,5) = 10 +3 = 13"
+  },
+  "sheet: an attribute that is not on the sheet | high | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 3,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll",
+    "dice": [
+     6,
+     6
+    ],
+    "kept": [
+     6,
+     6
+    ],
+    "total": 15,
+    "natural": 12,
+    "text": "2d6 (6,6) = 12 +3 = 15"
+   },
+   "line": "Task Roll: 2d6 (6,6) = 12 +3 = 15, natural 12"
+  },
+  "sheet: an attribute that is not on the sheet | high | no sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 3,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll",
+    "dice": [
+     6,
+     6
+    ],
+    "kept": [
+     6,
+     6
+    ],
+    "total": 15,
+    "natural": 12,
+    "text": "2d6 (6,6) = 12 +3 = 15"
+   },
+   "line": "Task Roll: 2d6 (6,6) = 12 +3 = 15, natural 12"
+  },
+  "sheet: an attribute that is not on the sheet | low | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 3,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll",
+    "dice": [
+     1,
+     1
+    ],
+    "kept": [
+     1,
+     1
+    ],
+    "total": 5,
+    "natural": 2,
+    "text": "2d6 (1,1) = 2 +3 = 5"
+   },
+   "line": "Task Roll: 2d6 (1,1) = 2 +3 = 5, natural 2"
+  },
+  "sheet: an attribute that is not on the sheet | low | no sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 3,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll",
+    "dice": [
+     1,
+     1
+    ],
+    "kept": [
+     1,
+     1
+    ],
+    "total": 5,
+    "natural": 2,
+    "text": "2d6 (1,1) = 2 +3 = 5"
+   },
+   "line": "Task Roll: 2d6 (1,1) = 2 +3 = 5, natural 2"
+  },
+  "sheet: an attribute that is not on the sheet | mixed | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 3,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll",
+    "dice": [
+     3,
+     5
+    ],
+    "kept": [
+     3,
+     5
+    ],
+    "total": 11,
+    "text": "2d6 (3,5) = 8 +3 = 11"
+   },
+   "line": "Task Roll: 2d6 (3,5) = 8 +3 = 11"
+  },
+  "sheet: an attribute that is not on the sheet | mixed | no sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 3,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll",
+    "dice": [
+     3,
+     5
+    ],
+    "kept": [
+     3,
+     5
+    ],
+    "total": 11,
+    "text": "2d6 (3,5) = 8 +3 = 11"
+   },
+   "line": "Task Roll: 2d6 (3,5) = 8 +3 = 11"
+  },
+  "sheet: an attribute that is not on the sheet | pairs | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 3,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll",
+    "dice": [
+     5,
+     5
+    ],
+    "kept": [
+     5,
+     5
+    ],
+    "total": 13,
+    "text": "2d6 (5,5) = 10 +3 = 13"
+   },
+   "line": "Task Roll: 2d6 (5,5) = 10 +3 = 13"
+  },
+  "sheet: an attribute that is not on the sheet | pairs | no sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 3,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll",
+    "dice": [
+     5,
+     5
+    ],
+    "kept": [
+     5,
+     5
+    ],
+    "total": 13,
+    "text": "2d6 (5,5) = 10 +3 = 13"
+   },
+   "line": "Task Roll: 2d6 (5,5) = 10 +3 = 13"
+  },
+  "sheet: two attributes | high | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 3,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll",
+    "dice": [
+     6,
+     6
+    ],
+    "kept": [
+     6,
+     6
+    ],
+    "total": 15,
+    "natural": 12,
+    "text": "2d6 (6,6) = 12 +3 = 15"
+   },
+   "line": "Task Roll: 2d6 (6,6) = 12 +3 = 15, natural 12"
+  },
+  "sheet: two attributes | high | no sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 3,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll",
+    "dice": [
+     6,
+     6
+    ],
+    "kept": [
+     6,
+     6
+    ],
+    "total": 15,
+    "natural": 12,
+    "text": "2d6 (6,6) = 12 +3 = 15"
+   },
+   "line": "Task Roll: 2d6 (6,6) = 12 +3 = 15, natural 12"
+  },
+  "sheet: two attributes | low | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 3,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll",
+    "dice": [
+     1,
+     1
+    ],
+    "kept": [
+     1,
+     1
+    ],
+    "total": 5,
+    "natural": 2,
+    "text": "2d6 (1,1) = 2 +3 = 5"
+   },
+   "line": "Task Roll: 2d6 (1,1) = 2 +3 = 5, natural 2"
+  },
+  "sheet: two attributes | low | no sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 3,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll",
+    "dice": [
+     1,
+     1
+    ],
+    "kept": [
+     1,
+     1
+    ],
+    "total": 5,
+    "natural": 2,
+    "text": "2d6 (1,1) = 2 +3 = 5"
+   },
+   "line": "Task Roll: 2d6 (1,1) = 2 +3 = 5, natural 2"
+  },
+  "sheet: two attributes | mixed | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 3,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll",
+    "dice": [
+     3,
+     5
+    ],
+    "kept": [
+     3,
+     5
+    ],
+    "total": 11,
+    "text": "2d6 (3,5) = 8 +3 = 11"
+   },
+   "line": "Task Roll: 2d6 (3,5) = 8 +3 = 11"
+  },
+  "sheet: two attributes | mixed | no sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 3,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll",
+    "dice": [
+     3,
+     5
+    ],
+    "kept": [
+     3,
+     5
+    ],
+    "total": 11,
+    "text": "2d6 (3,5) = 8 +3 = 11"
+   },
+   "line": "Task Roll: 2d6 (3,5) = 8 +3 = 11"
+  },
+  "sheet: two attributes | pairs | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 3,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll",
+    "dice": [
+     5,
+     5
+    ],
+    "kept": [
+     5,
+     5
+    ],
+    "total": 13,
+    "text": "2d6 (5,5) = 10 +3 = 13"
+   },
+   "line": "Task Roll: 2d6 (5,5) = 10 +3 = 13"
+  },
+  "sheet: two attributes | pairs | no sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 3,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll",
+    "dice": [
+     5,
+     5
+    ],
+    "kept": [
+     5,
+     5
+    ],
+    "total": 13,
+    "text": "2d6 (5,5) = 10 +3 = 13"
+   },
+   "line": "Task Roll: 2d6 (5,5) = 10 +3 = 13"
+  },
+  "sheet: a number for a name | high | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 3,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll",
+    "dice": [
+     6,
+     6
+    ],
+    "kept": [
+     6,
+     6
+    ],
+    "total": 15,
+    "natural": 12,
+    "text": "2d6 (6,6) = 12 +3 = 15"
+   },
+   "line": "Task Roll: 2d6 (6,6) = 12 +3 = 15, natural 12"
+  },
+  "sheet: a number for a name | high | no sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 3,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll",
+    "dice": [
+     6,
+     6
+    ],
+    "kept": [
+     6,
+     6
+    ],
+    "total": 15,
+    "natural": 12,
+    "text": "2d6 (6,6) = 12 +3 = 15"
+   },
+   "line": "Task Roll: 2d6 (6,6) = 12 +3 = 15, natural 12"
+  },
+  "sheet: a number for a name | low | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 3,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll",
+    "dice": [
+     1,
+     1
+    ],
+    "kept": [
+     1,
+     1
+    ],
+    "total": 5,
+    "natural": 2,
+    "text": "2d6 (1,1) = 2 +3 = 5"
+   },
+   "line": "Task Roll: 2d6 (1,1) = 2 +3 = 5, natural 2"
+  },
+  "sheet: a number for a name | low | no sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 3,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll",
+    "dice": [
+     1,
+     1
+    ],
+    "kept": [
+     1,
+     1
+    ],
+    "total": 5,
+    "natural": 2,
+    "text": "2d6 (1,1) = 2 +3 = 5"
+   },
+   "line": "Task Roll: 2d6 (1,1) = 2 +3 = 5, natural 2"
+  },
+  "sheet: a number for a name | mixed | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 3,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll",
+    "dice": [
+     3,
+     5
+    ],
+    "kept": [
+     3,
+     5
+    ],
+    "total": 11,
+    "text": "2d6 (3,5) = 8 +3 = 11"
+   },
+   "line": "Task Roll: 2d6 (3,5) = 8 +3 = 11"
+  },
+  "sheet: a number for a name | mixed | no sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 3,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll",
+    "dice": [
+     3,
+     5
+    ],
+    "kept": [
+     3,
+     5
+    ],
+    "total": 11,
+    "text": "2d6 (3,5) = 8 +3 = 11"
+   },
+   "line": "Task Roll: 2d6 (3,5) = 8 +3 = 11"
+  },
+  "sheet: a number for a name | pairs | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 3,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll",
+    "dice": [
+     5,
+     5
+    ],
+    "kept": [
+     5,
+     5
+    ],
+    "total": 13,
+    "text": "2d6 (5,5) = 10 +3 = 13"
+   },
+   "line": "Task Roll: 2d6 (5,5) = 10 +3 = 13"
+  },
+  "sheet: a number for a name | pairs | no sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 3,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll",
+    "dice": [
+     5,
+     5
+    ],
+    "kept": [
+     5,
+     5
+    ],
+    "total": 13,
+    "text": "2d6 (5,5) = 10 +3 = 13"
+   },
+   "line": "Task Roll: 2d6 (5,5) = 10 +3 = 13"
+  },
+  "sheet: a very long name | high | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 3,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll",
+    "dice": [
+     6,
+     6
+    ],
+    "kept": [
+     6,
+     6
+    ],
+    "total": 15,
+    "natural": 12,
+    "text": "2d6 (6,6) = 12 +3 = 15"
+   },
+   "line": "Task Roll: 2d6 (6,6) = 12 +3 = 15, natural 12"
+  },
+  "sheet: a very long name | high | no sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 3,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll",
+    "dice": [
+     6,
+     6
+    ],
+    "kept": [
+     6,
+     6
+    ],
+    "total": 15,
+    "natural": 12,
+    "text": "2d6 (6,6) = 12 +3 = 15"
+   },
+   "line": "Task Roll: 2d6 (6,6) = 12 +3 = 15, natural 12"
+  },
+  "sheet: a very long name | low | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 3,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll",
+    "dice": [
+     1,
+     1
+    ],
+    "kept": [
+     1,
+     1
+    ],
+    "total": 5,
+    "natural": 2,
+    "text": "2d6 (1,1) = 2 +3 = 5"
+   },
+   "line": "Task Roll: 2d6 (1,1) = 2 +3 = 5, natural 2"
+  },
+  "sheet: a very long name | low | no sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 3,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll",
+    "dice": [
+     1,
+     1
+    ],
+    "kept": [
+     1,
+     1
+    ],
+    "total": 5,
+    "natural": 2,
+    "text": "2d6 (1,1) = 2 +3 = 5"
+   },
+   "line": "Task Roll: 2d6 (1,1) = 2 +3 = 5, natural 2"
+  },
+  "sheet: a very long name | mixed | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 3,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll",
+    "dice": [
+     3,
+     5
+    ],
+    "kept": [
+     3,
+     5
+    ],
+    "total": 11,
+    "text": "2d6 (3,5) = 8 +3 = 11"
+   },
+   "line": "Task Roll: 2d6 (3,5) = 8 +3 = 11"
+  },
+  "sheet: a very long name | mixed | no sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 3,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll",
+    "dice": [
+     3,
+     5
+    ],
+    "kept": [
+     3,
+     5
+    ],
+    "total": 11,
+    "text": "2d6 (3,5) = 8 +3 = 11"
+   },
+   "line": "Task Roll: 2d6 (3,5) = 8 +3 = 11"
+  },
+  "sheet: a very long name | pairs | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 3,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll",
+    "dice": [
+     5,
+     5
+    ],
+    "kept": [
+     5,
+     5
+    ],
+    "total": 13,
+    "text": "2d6 (5,5) = 10 +3 = 13"
+   },
+   "line": "Task Roll: 2d6 (5,5) = 10 +3 = 13"
+  },
+  "sheet: a very long name | pairs | no sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 3,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll",
+    "dice": [
+     5,
+     5
+    ],
+    "kept": [
+     5,
+     5
+    ],
+    "total": 13,
+    "text": "2d6 (5,5) = 10 +3 = 13"
+   },
+   "line": "Task Roll: 2d6 (5,5) = 10 +3 = 13"
+  },
+  "sheet: not an object | high | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 3,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll",
+    "dice": [
+     6,
+     6
+    ],
+    "kept": [
+     6,
+     6
+    ],
+    "total": 15,
+    "natural": 12,
+    "text": "2d6 (6,6) = 12 +3 = 15"
+   },
+   "line": "Task Roll: 2d6 (6,6) = 12 +3 = 15, natural 12"
+  },
+  "sheet: not an object | high | no sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 3,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll",
+    "dice": [
+     6,
+     6
+    ],
+    "kept": [
+     6,
+     6
+    ],
+    "total": 15,
+    "natural": 12,
+    "text": "2d6 (6,6) = 12 +3 = 15"
+   },
+   "line": "Task Roll: 2d6 (6,6) = 12 +3 = 15, natural 12"
+  },
+  "sheet: not an object | low | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 3,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll",
+    "dice": [
+     1,
+     1
+    ],
+    "kept": [
+     1,
+     1
+    ],
+    "total": 5,
+    "natural": 2,
+    "text": "2d6 (1,1) = 2 +3 = 5"
+   },
+   "line": "Task Roll: 2d6 (1,1) = 2 +3 = 5, natural 2"
+  },
+  "sheet: not an object | low | no sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 3,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll",
+    "dice": [
+     1,
+     1
+    ],
+    "kept": [
+     1,
+     1
+    ],
+    "total": 5,
+    "natural": 2,
+    "text": "2d6 (1,1) = 2 +3 = 5"
+   },
+   "line": "Task Roll: 2d6 (1,1) = 2 +3 = 5, natural 2"
+  },
+  "sheet: not an object | mixed | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 3,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll",
+    "dice": [
+     3,
+     5
+    ],
+    "kept": [
+     3,
+     5
+    ],
+    "total": 11,
+    "text": "2d6 (3,5) = 8 +3 = 11"
+   },
+   "line": "Task Roll: 2d6 (3,5) = 8 +3 = 11"
+  },
+  "sheet: not an object | mixed | no sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 3,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll",
+    "dice": [
+     3,
+     5
+    ],
+    "kept": [
+     3,
+     5
+    ],
+    "total": 11,
+    "text": "2d6 (3,5) = 8 +3 = 11"
+   },
+   "line": "Task Roll: 2d6 (3,5) = 8 +3 = 11"
+  },
+  "sheet: not an object | pairs | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 3,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll",
+    "dice": [
+     5,
+     5
+    ],
+    "kept": [
+     5,
+     5
+    ],
+    "total": 13,
+    "text": "2d6 (5,5) = 10 +3 = 13"
+   },
+   "line": "Task Roll: 2d6 (5,5) = 10 +3 = 13"
+  },
+  "sheet: not an object | pairs | no sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 3,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll",
+    "dice": [
+     5,
+     5
+    ],
+    "kept": [
+     5,
+     5
+    ],
+    "total": 13,
+    "text": "2d6 (5,5) = 10 +3 = 13"
+   },
+   "line": "Task Roll: 2d6 (5,5) = 10 +3 = 13"
+  },
+  "sheet: empty | high | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 3,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll",
+    "dice": [
+     6,
+     6
+    ],
+    "kept": [
+     6,
+     6
+    ],
+    "total": 15,
+    "natural": 12,
+    "text": "2d6 (6,6) = 12 +3 = 15"
+   },
+   "line": "Task Roll: 2d6 (6,6) = 12 +3 = 15, natural 12"
+  },
+  "sheet: empty | high | no sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 3,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll",
+    "dice": [
+     6,
+     6
+    ],
+    "kept": [
+     6,
+     6
+    ],
+    "total": 15,
+    "natural": 12,
+    "text": "2d6 (6,6) = 12 +3 = 15"
+   },
+   "line": "Task Roll: 2d6 (6,6) = 12 +3 = 15, natural 12"
+  },
+  "sheet: empty | low | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 3,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll",
+    "dice": [
+     1,
+     1
+    ],
+    "kept": [
+     1,
+     1
+    ],
+    "total": 5,
+    "natural": 2,
+    "text": "2d6 (1,1) = 2 +3 = 5"
+   },
+   "line": "Task Roll: 2d6 (1,1) = 2 +3 = 5, natural 2"
+  },
+  "sheet: empty | low | no sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 3,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll",
+    "dice": [
+     1,
+     1
+    ],
+    "kept": [
+     1,
+     1
+    ],
+    "total": 5,
+    "natural": 2,
+    "text": "2d6 (1,1) = 2 +3 = 5"
+   },
+   "line": "Task Roll: 2d6 (1,1) = 2 +3 = 5, natural 2"
+  },
+  "sheet: empty | mixed | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 3,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll",
+    "dice": [
+     3,
+     5
+    ],
+    "kept": [
+     3,
+     5
+    ],
+    "total": 11,
+    "text": "2d6 (3,5) = 8 +3 = 11"
+   },
+   "line": "Task Roll: 2d6 (3,5) = 8 +3 = 11"
+  },
+  "sheet: empty | mixed | no sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 3,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll",
+    "dice": [
+     3,
+     5
+    ],
+    "kept": [
+     3,
+     5
+    ],
+    "total": 11,
+    "text": "2d6 (3,5) = 8 +3 = 11"
+   },
+   "line": "Task Roll: 2d6 (3,5) = 8 +3 = 11"
+  },
+  "sheet: empty | pairs | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 3,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll",
+    "dice": [
+     5,
+     5
+    ],
+    "kept": [
+     5,
+     5
+    ],
+    "total": 13,
+    "text": "2d6 (5,5) = 10 +3 = 13"
+   },
+   "line": "Task Roll: 2d6 (5,5) = 10 +3 = 13"
+  },
+  "sheet: empty | pairs | no sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 3,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "task",
+    "label": "Task Roll",
+    "dice": [
+     5,
+     5
+    ],
+    "kept": [
+     5,
+     5
+    ],
+    "total": 13,
+    "text": "2d6 (5,5) = 10 +3 = 13"
+   },
+   "line": "Task Roll: 2d6 (5,5) = 10 +3 = 13"
+  },
+  "task, extra 4 | high | Bear's sheet": "refused: extra must be a whole number from -3 to 3",
+  "task, extra 4 | low | Bear's sheet": "refused: extra must be a whole number from -3 to 3",
+  "task, extra 4 | mixed | Bear's sheet": "refused: extra must be a whole number from -3 to 3",
+  "task, extra 4 | pairs | Bear's sheet": "refused: extra must be a whole number from -3 to 3",
+  "task, extra -4 | high | Bear's sheet": "refused: extra must be a whole number from -3 to 3",
+  "task, extra -4 | low | Bear's sheet": "refused: extra must be a whole number from -3 to 3",
+  "task, extra -4 | mixed | Bear's sheet": "refused: extra must be a whole number from -3 to 3",
+  "task, extra -4 | pairs | Bear's sheet": "refused: extra must be a whole number from -3 to 3",
+  "task, extra 1.5 | high | Bear's sheet": "refused: extra must be a whole number from -3 to 3",
+  "task, extra 1.5 | low | Bear's sheet": "refused: extra must be a whole number from -3 to 3",
+  "task, extra 1.5 | mixed | Bear's sheet": "refused: extra must be a whole number from -3 to 3",
+  "task, extra 1.5 | pairs | Bear's sheet": "refused: extra must be a whole number from -3 to 3",
+  "task, extra as text | high | Bear's sheet": "refused: extra must be a whole number from -3 to 3",
+  "task, extra as text | low | Bear's sheet": "refused: extra must be a whole number from -3 to 3",
+  "task, extra as text | mixed | Bear's sheet": "refused: extra must be a whole number from -3 to 3",
+  "task, extra as text | pairs | Bear's sheet": "refused: extra must be a whole number from -3 to 3",
+  "task, no extra | high | Bear's sheet": "refused: extra must be a whole number from -3 to 3",
+  "task, no extra | low | Bear's sheet": "refused: extra must be a whole number from -3 to 3",
+  "task, no extra | mixed | Bear's sheet": "refused: extra must be a whole number from -3 to 3",
+  "task, no extra | pairs | Bear's sheet": "refused: extra must be a whole number from -3 to 3",
+  "task, modifier 16 | high | Bear's sheet": "refused: modifier must be a whole number from -10 to 15",
+  "task, modifier 16 | low | Bear's sheet": "refused: modifier must be a whole number from -10 to 15",
+  "task, modifier 16 | mixed | Bear's sheet": "refused: modifier must be a whole number from -10 to 15",
+  "task, modifier 16 | pairs | Bear's sheet": "refused: modifier must be a whole number from -10 to 15",
+  "task, modifier -11 | high | Bear's sheet": "refused: modifier must be a whole number from -10 to 15",
+  "task, modifier -11 | low | Bear's sheet": "refused: modifier must be a whole number from -10 to 15",
+  "task, modifier -11 | mixed | Bear's sheet": "refused: modifier must be a whole number from -10 to 15",
+  "task, modifier -11 | pairs | Bear's sheet": "refused: modifier must be a whole number from -10 to 15",
+  "task, modifier 1.5 | high | Bear's sheet": "refused: modifier must be a whole number from -10 to 15",
+  "task, modifier 1.5 | low | Bear's sheet": "refused: modifier must be a whole number from -10 to 15",
+  "task, modifier 1.5 | mixed | Bear's sheet": "refused: modifier must be a whole number from -10 to 15",
+  "task, modifier 1.5 | pairs | Bear's sheet": "refused: modifier must be a whole number from -10 to 15",
+  "task, no modifier | high | Bear's sheet": "refused: modifier must be a whole number from -10 to 15",
+  "task, no modifier | low | Bear's sheet": "refused: modifier must be a whole number from -10 to 15",
+  "task, no modifier | mixed | Bear's sheet": "refused: modifier must be a whole number from -10 to 15",
+  "task, no modifier | pairs | Bear's sheet": "refused: modifier must be a whole number from -10 to 15",
+  "damage d3, modifier 0 | high | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 0,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "damage",
+    "label": "Damage d3",
+    "dice": [
+     6
+    ],
+    "kept": [
+     3
+    ],
+    "total": 3,
+    "text": "d3 (6→3) = 3"
+   },
+   "line": "Damage d3: d3 (6→3) = 3"
+  },
+  "damage d3, modifier 0 | low | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 0,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "damage",
+    "label": "Damage d3",
+    "dice": [
+     1
+    ],
+    "kept": [
+     1
+    ],
+    "total": 1,
+    "text": "d3 (1→1) = 1"
+   },
+   "line": "Damage d3: d3 (1→1) = 1"
+  },
+  "damage d3, modifier 0 | mixed | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 0,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "damage",
+    "label": "Damage d3",
+    "dice": [
+     3
+    ],
+    "kept": [
+     2
+    ],
+    "total": 2,
+    "text": "d3 (3→2) = 2"
+   },
+   "line": "Damage d3: d3 (3→2) = 2"
+  },
+  "damage d3, modifier 0 | pairs | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 0,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "damage",
+    "label": "Damage d3",
+    "dice": [
+     5
+    ],
+    "kept": [
+     3
+    ],
+    "total": 3,
+    "text": "d3 (5→3) = 3"
+   },
+   "line": "Damage d3: d3 (5→3) = 3"
+  },
+  "damage d3, modifier 3 | high | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 3,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "damage",
+    "label": "Damage d3",
+    "dice": [
+     6
+    ],
+    "kept": [
+     3
+    ],
+    "total": 6,
+    "text": "d3 (6→3) = 3 +3 = 6"
+   },
+   "line": "Damage d3: d3 (6→3) = 3 +3 = 6"
+  },
+  "damage d3, modifier 3 | low | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 3,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "damage",
+    "label": "Damage d3",
+    "dice": [
+     1
+    ],
+    "kept": [
+     1
+    ],
+    "total": 4,
+    "text": "d3 (1→1) = 1 +3 = 4"
+   },
+   "line": "Damage d3: d3 (1→1) = 1 +3 = 4"
+  },
+  "damage d3, modifier 3 | mixed | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 3,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "damage",
+    "label": "Damage d3",
+    "dice": [
+     3
+    ],
+    "kept": [
+     2
+    ],
+    "total": 5,
+    "text": "d3 (3→2) = 2 +3 = 5"
+   },
+   "line": "Damage d3: d3 (3→2) = 2 +3 = 5"
+  },
+  "damage d3, modifier 3 | pairs | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 3,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "damage",
+    "label": "Damage d3",
+    "dice": [
+     5
+    ],
+    "kept": [
+     3
+    ],
+    "total": 6,
+    "text": "d3 (5→3) = 3 +3 = 6"
+   },
+   "line": "Damage d3: d3 (5→3) = 3 +3 = 6"
+  },
+  "damage d3, modifier -2 | high | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": -2,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "damage",
+    "label": "Damage d3",
+    "dice": [
+     6
+    ],
+    "kept": [
+     3
+    ],
+    "total": 1,
+    "text": "d3 (6→3) = 3 -2 = 1"
+   },
+   "line": "Damage d3: d3 (6→3) = 3 -2 = 1"
+  },
+  "damage d3, modifier -2 | low | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": -2,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "damage",
+    "label": "Damage d3",
+    "dice": [
+     1
+    ],
+    "kept": [
+     1
+    ],
+    "total": -1,
+    "text": "d3 (1→1) = 1 -2 = -1"
+   },
+   "line": "Damage d3: d3 (1→1) = 1 -2 = -1"
+  },
+  "damage d3, modifier -2 | mixed | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": -2,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "damage",
+    "label": "Damage d3",
+    "dice": [
+     3
+    ],
+    "kept": [
+     2
+    ],
+    "total": 0,
+    "text": "d3 (3→2) = 2 -2 = 0"
+   },
+   "line": "Damage d3: d3 (3→2) = 2 -2 = 0"
+  },
+  "damage d3, modifier -2 | pairs | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": -2,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "damage",
+    "label": "Damage d3",
+    "dice": [
+     5
+    ],
+    "kept": [
+     3
+    ],
+    "total": 1,
+    "text": "d3 (5→3) = 3 -2 = 1"
+   },
+   "line": "Damage d3: d3 (5→3) = 3 -2 = 1"
+  },
+  "damage d6, modifier 0 | high | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 0,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "damage",
+    "label": "Damage d6",
+    "dice": [
+     6
+    ],
+    "kept": [
+     6
+    ],
+    "total": 6,
+    "text": "1d6 (6) = 6"
+   },
+   "line": "Damage d6: 1d6 (6) = 6"
+  },
+  "damage d6, modifier 0 | low | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 0,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "damage",
+    "label": "Damage d6",
+    "dice": [
+     1
+    ],
+    "kept": [
+     1
+    ],
+    "total": 1,
+    "text": "1d6 (1) = 1"
+   },
+   "line": "Damage d6: 1d6 (1) = 1"
+  },
+  "damage d6, modifier 0 | mixed | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 0,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "damage",
+    "label": "Damage d6",
+    "dice": [
+     3
+    ],
+    "kept": [
+     3
+    ],
+    "total": 3,
+    "text": "1d6 (3) = 3"
+   },
+   "line": "Damage d6: 1d6 (3) = 3"
+  },
+  "damage d6, modifier 0 | pairs | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 0,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "damage",
+    "label": "Damage d6",
+    "dice": [
+     5
+    ],
+    "kept": [
+     5
+    ],
+    "total": 5,
+    "text": "1d6 (5) = 5"
+   },
+   "line": "Damage d6: 1d6 (5) = 5"
+  },
+  "damage d6, modifier 3 | high | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 3,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "damage",
+    "label": "Damage d6",
+    "dice": [
+     6
+    ],
+    "kept": [
+     6
+    ],
+    "total": 9,
+    "text": "1d6 (6) = 6 +3 = 9"
+   },
+   "line": "Damage d6: 1d6 (6) = 6 +3 = 9"
+  },
+  "damage d6, modifier 3 | low | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 3,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "damage",
+    "label": "Damage d6",
+    "dice": [
+     1
+    ],
+    "kept": [
+     1
+    ],
+    "total": 4,
+    "text": "1d6 (1) = 1 +3 = 4"
+   },
+   "line": "Damage d6: 1d6 (1) = 1 +3 = 4"
+  },
+  "damage d6, modifier 3 | mixed | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 3,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "damage",
+    "label": "Damage d6",
+    "dice": [
+     3
+    ],
+    "kept": [
+     3
+    ],
+    "total": 6,
+    "text": "1d6 (3) = 3 +3 = 6"
+   },
+   "line": "Damage d6: 1d6 (3) = 3 +3 = 6"
+  },
+  "damage d6, modifier 3 | pairs | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 3,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "damage",
+    "label": "Damage d6",
+    "dice": [
+     5
+    ],
+    "kept": [
+     5
+    ],
+    "total": 8,
+    "text": "1d6 (5) = 5 +3 = 8"
+   },
+   "line": "Damage d6: 1d6 (5) = 5 +3 = 8"
+  },
+  "damage d6, modifier -2 | high | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": -2,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "damage",
+    "label": "Damage d6",
+    "dice": [
+     6
+    ],
+    "kept": [
+     6
+    ],
+    "total": 4,
+    "text": "1d6 (6) = 6 -2 = 4"
+   },
+   "line": "Damage d6: 1d6 (6) = 6 -2 = 4"
+  },
+  "damage d6, modifier -2 | low | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": -2,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "damage",
+    "label": "Damage d6",
+    "dice": [
+     1
+    ],
+    "kept": [
+     1
+    ],
+    "total": -1,
+    "text": "1d6 (1) = 1 -2 = -1"
+   },
+   "line": "Damage d6: 1d6 (1) = 1 -2 = -1"
+  },
+  "damage d6, modifier -2 | mixed | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": -2,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "damage",
+    "label": "Damage d6",
+    "dice": [
+     3
+    ],
+    "kept": [
+     3
+    ],
+    "total": 1,
+    "text": "1d6 (3) = 3 -2 = 1"
+   },
+   "line": "Damage d6: 1d6 (3) = 3 -2 = 1"
+  },
+  "damage d6, modifier -2 | pairs | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": -2,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "damage",
+    "label": "Damage d6",
+    "dice": [
+     5
+    ],
+    "kept": [
+     5
+    ],
+    "total": 3,
+    "text": "1d6 (5) = 5 -2 = 3"
+   },
+   "line": "Damage d6: 1d6 (5) = 5 -2 = 3"
+  },
+  "damage d6H, modifier 0 | high | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 0,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "damage",
+    "label": "Damage d6H",
+    "dice": [
+     6,
+     6
+    ],
+    "kept": [
+     6
+    ],
+    "total": 6,
+    "text": "2d6 (6,6) keep highest 1 = 6"
+   },
+   "line": "Damage d6H: 2d6 (6,6) keep highest 1 = 6"
+  },
+  "damage d6H, modifier 0 | low | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 0,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "damage",
+    "label": "Damage d6H",
+    "dice": [
+     1,
+     1
+    ],
+    "kept": [
+     1
+    ],
+    "total": 1,
+    "text": "2d6 (1,1) keep highest 1 = 1"
+   },
+   "line": "Damage d6H: 2d6 (1,1) keep highest 1 = 1"
+  },
+  "damage d6H, modifier 0 | mixed | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 0,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "damage",
+    "label": "Damage d6H",
+    "dice": [
+     3,
+     5
+    ],
+    "kept": [
+     5
+    ],
+    "total": 5,
+    "text": "2d6 (3,5) keep highest 1 = 5"
+   },
+   "line": "Damage d6H: 2d6 (3,5) keep highest 1 = 5"
+  },
+  "damage d6H, modifier 0 | pairs | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 0,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "damage",
+    "label": "Damage d6H",
+    "dice": [
+     5,
+     5
+    ],
+    "kept": [
+     5
+    ],
+    "total": 5,
+    "text": "2d6 (5,5) keep highest 1 = 5"
+   },
+   "line": "Damage d6H: 2d6 (5,5) keep highest 1 = 5"
+  },
+  "damage d6H, modifier 3 | high | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 3,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "damage",
+    "label": "Damage d6H",
+    "dice": [
+     6,
+     6
+    ],
+    "kept": [
+     6
+    ],
+    "total": 9,
+    "text": "2d6 (6,6) keep highest 1 = 6 +3 = 9"
+   },
+   "line": "Damage d6H: 2d6 (6,6) keep highest 1 = 6 +3 = 9"
+  },
+  "damage d6H, modifier 3 | low | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 3,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "damage",
+    "label": "Damage d6H",
+    "dice": [
+     1,
+     1
+    ],
+    "kept": [
+     1
+    ],
+    "total": 4,
+    "text": "2d6 (1,1) keep highest 1 = 1 +3 = 4"
+   },
+   "line": "Damage d6H: 2d6 (1,1) keep highest 1 = 1 +3 = 4"
+  },
+  "damage d6H, modifier 3 | mixed | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 3,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "damage",
+    "label": "Damage d6H",
+    "dice": [
+     3,
+     5
+    ],
+    "kept": [
+     5
+    ],
+    "total": 8,
+    "text": "2d6 (3,5) keep highest 1 = 5 +3 = 8"
+   },
+   "line": "Damage d6H: 2d6 (3,5) keep highest 1 = 5 +3 = 8"
+  },
+  "damage d6H, modifier 3 | pairs | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 3,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "damage",
+    "label": "Damage d6H",
+    "dice": [
+     5,
+     5
+    ],
+    "kept": [
+     5
+    ],
+    "total": 8,
+    "text": "2d6 (5,5) keep highest 1 = 5 +3 = 8"
+   },
+   "line": "Damage d6H: 2d6 (5,5) keep highest 1 = 5 +3 = 8"
+  },
+  "damage d6H, modifier -2 | high | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": -2,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "damage",
+    "label": "Damage d6H",
+    "dice": [
+     6,
+     6
+    ],
+    "kept": [
+     6
+    ],
+    "total": 4,
+    "text": "2d6 (6,6) keep highest 1 = 6 -2 = 4"
+   },
+   "line": "Damage d6H: 2d6 (6,6) keep highest 1 = 6 -2 = 4"
+  },
+  "damage d6H, modifier -2 | low | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": -2,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "damage",
+    "label": "Damage d6H",
+    "dice": [
+     1,
+     1
+    ],
+    "kept": [
+     1
+    ],
+    "total": -1,
+    "text": "2d6 (1,1) keep highest 1 = 1 -2 = -1"
+   },
+   "line": "Damage d6H: 2d6 (1,1) keep highest 1 = 1 -2 = -1"
+  },
+  "damage d6H, modifier -2 | mixed | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": -2,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "damage",
+    "label": "Damage d6H",
+    "dice": [
+     3,
+     5
+    ],
+    "kept": [
+     5
+    ],
+    "total": 3,
+    "text": "2d6 (3,5) keep highest 1 = 5 -2 = 3"
+   },
+   "line": "Damage d6H: 2d6 (3,5) keep highest 1 = 5 -2 = 3"
+  },
+  "damage d6H, modifier -2 | pairs | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": -2,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "damage",
+    "label": "Damage d6H",
+    "dice": [
+     5,
+     5
+    ],
+    "kept": [
+     5
+    ],
+    "total": 3,
+    "text": "2d6 (5,5) keep highest 1 = 5 -2 = 3"
+   },
+   "line": "Damage d6H: 2d6 (5,5) keep highest 1 = 5 -2 = 3"
+  },
+  "damage d6L, modifier 0 | high | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 0,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "damage",
+    "label": "Damage d6L",
+    "dice": [
+     6,
+     6
+    ],
+    "kept": [
+     6
+    ],
+    "total": 6,
+    "text": "2d6 (6,6) keep lowest 1 = 6"
+   },
+   "line": "Damage d6L: 2d6 (6,6) keep lowest 1 = 6"
+  },
+  "damage d6L, modifier 0 | low | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 0,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "damage",
+    "label": "Damage d6L",
+    "dice": [
+     1,
+     1
+    ],
+    "kept": [
+     1
+    ],
+    "total": 1,
+    "text": "2d6 (1,1) keep lowest 1 = 1"
+   },
+   "line": "Damage d6L: 2d6 (1,1) keep lowest 1 = 1"
+  },
+  "damage d6L, modifier 0 | mixed | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 0,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "damage",
+    "label": "Damage d6L",
+    "dice": [
+     3,
+     5
+    ],
+    "kept": [
+     3
+    ],
+    "total": 3,
+    "text": "2d6 (3,5) keep lowest 1 = 3"
+   },
+   "line": "Damage d6L: 2d6 (3,5) keep lowest 1 = 3"
+  },
+  "damage d6L, modifier 0 | pairs | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 0,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "damage",
+    "label": "Damage d6L",
+    "dice": [
+     5,
+     5
+    ],
+    "kept": [
+     5
+    ],
+    "total": 5,
+    "text": "2d6 (5,5) keep lowest 1 = 5"
+   },
+   "line": "Damage d6L: 2d6 (5,5) keep lowest 1 = 5"
+  },
+  "damage d6L, modifier 3 | high | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 3,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "damage",
+    "label": "Damage d6L",
+    "dice": [
+     6,
+     6
+    ],
+    "kept": [
+     6
+    ],
+    "total": 9,
+    "text": "2d6 (6,6) keep lowest 1 = 6 +3 = 9"
+   },
+   "line": "Damage d6L: 2d6 (6,6) keep lowest 1 = 6 +3 = 9"
+  },
+  "damage d6L, modifier 3 | low | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 3,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "damage",
+    "label": "Damage d6L",
+    "dice": [
+     1,
+     1
+    ],
+    "kept": [
+     1
+    ],
+    "total": 4,
+    "text": "2d6 (1,1) keep lowest 1 = 1 +3 = 4"
+   },
+   "line": "Damage d6L: 2d6 (1,1) keep lowest 1 = 1 +3 = 4"
+  },
+  "damage d6L, modifier 3 | mixed | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 3,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "damage",
+    "label": "Damage d6L",
+    "dice": [
+     3,
+     5
+    ],
+    "kept": [
+     3
+    ],
+    "total": 6,
+    "text": "2d6 (3,5) keep lowest 1 = 3 +3 = 6"
+   },
+   "line": "Damage d6L: 2d6 (3,5) keep lowest 1 = 3 +3 = 6"
+  },
+  "damage d6L, modifier 3 | pairs | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": 3,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "damage",
+    "label": "Damage d6L",
+    "dice": [
+     5,
+     5
+    ],
+    "kept": [
+     5
+    ],
+    "total": 8,
+    "text": "2d6 (5,5) keep lowest 1 = 5 +3 = 8"
+   },
+   "line": "Damage d6L: 2d6 (5,5) keep lowest 1 = 5 +3 = 8"
+  },
+  "damage d6L, modifier -2 | high | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": -2,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "damage",
+    "label": "Damage d6L",
+    "dice": [
+     6,
+     6
+    ],
+    "kept": [
+     6
+    ],
+    "total": 4,
+    "text": "2d6 (6,6) keep lowest 1 = 6 -2 = 4"
+   },
+   "line": "Damage d6L: 2d6 (6,6) keep lowest 1 = 6 -2 = 4"
+  },
+  "damage d6L, modifier -2 | low | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": -2,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "damage",
+    "label": "Damage d6L",
+    "dice": [
+     1,
+     1
+    ],
+    "kept": [
+     1
+    ],
+    "total": -1,
+    "text": "2d6 (1,1) keep lowest 1 = 1 -2 = -1"
+   },
+   "line": "Damage d6L: 2d6 (1,1) keep lowest 1 = 1 -2 = -1"
+  },
+  "damage d6L, modifier -2 | mixed | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": -2,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "damage",
+    "label": "Damage d6L",
+    "dice": [
+     3,
+     5
+    ],
+    "kept": [
+     3
+    ],
+    "total": 1,
+    "text": "2d6 (3,5) keep lowest 1 = 3 -2 = 1"
+   },
+   "line": "Damage d6L: 2d6 (3,5) keep lowest 1 = 3 -2 = 1"
+  },
+  "damage d6L, modifier -2 | pairs | Bear's sheet": {
+   "roll": {
+    "id": "(id)",
+    "laneId": 1,
+    "who": "Bear",
+    "modifier": -2,
+    "at": "2026-12-06T20:00:00.000Z",
+    "kind": "damage",
+    "label": "Damage d6L",
+    "dice": [
+     5,
+     5
+    ],
+    "kept": [
+     5
+    ],
+    "total": 3,
+    "text": "2d6 (5,5) keep lowest 1 = 5 -2 = 3"
+   },
+   "line": "Damage d6L: 2d6 (5,5) keep lowest 1 = 5 -2 = 3"
+  },
+  "damage d8 | high | Bear's sheet": "refused: unknown damage die",
+  "damage d8 | low | Bear's sheet": "refused: unknown damage die",
+  "damage d8 | mixed | Bear's sheet": "refused: unknown damage die",
+  "damage d8 | pairs | Bear's sheet": "refused: unknown damage die",
+  "damage, no die | high | Bear's sheet": "refused: unknown damage die",
+  "damage, no die | low | Bear's sheet": "refused: unknown damage die",
+  "damage, no die | mixed | Bear's sheet": "refused: unknown damage die",
+  "damage, no die | pairs | Bear's sheet": "refused: unknown damage die",
+  "damage, modifier 16 | high | Bear's sheet": "refused: modifier must be a whole number from -10 to 15",
+  "damage, modifier 16 | low | Bear's sheet": "refused: modifier must be a whole number from -10 to 15",
+  "damage, modifier 16 | mixed | Bear's sheet": "refused: modifier must be a whole number from -10 to 15",
+  "damage, modifier 16 | pairs | Bear's sheet": "refused: modifier must be a whole number from -10 to 15",
+  "another kind | high | Bear's sheet": "refused: not a roll",
+  "another kind | low | Bear's sheet": "refused: not a roll",
+  "another kind | mixed | Bear's sheet": "refused: not a roll",
+  "another kind | pairs | Bear's sheet": "refused: not a roll",
+  "no kind | high | Bear's sheet": "refused: not a roll",
+  "no kind | low | Bear's sheet": "refused: not a roll",
+  "no kind | mixed | Bear's sheet": "refused: not a roll",
+  "no kind | pairs | Bear's sheet": "refused: not a roll",
+  "nothing | high | Bear's sheet": "refused: not a roll",
+  "nothing | low | Bear's sheet": "refused: not a roll",
+  "nothing | mixed | Bear's sheet": "refused: not a roll",
+  "nothing | pairs | Bear's sheet": "refused: not a roll",
+  "a text | high | Bear's sheet": "refused: not a roll",
+  "a text | low | Bear's sheet": "refused: not a roll",
+  "a text | mixed | Bear's sheet": "refused: not a roll",
+  "a text | pairs | Bear's sheet": "refused: not a roll"
+ },
+ "gm": {
+  "2d6 | high": {
+   "result": {
+    "dice": [
+     6,
+     6
+    ],
+    "kept": [
+     6,
+     6
+    ],
+    "total": 12,
+    "text": "2d6 (6,6) = 12"
+   },
+   "roll": {
+    "id": "(id)",
+    "laneId": null,
+    "who": "GM",
+    "kind": "gm",
+    "label": "",
+    "dice": [
+     6,
+     6
+    ],
+    "kept": [
+     6,
+     6
+    ],
+    "modifier": 0,
+    "total": 12,
+    "text": "2d6 (6,6) = 12",
+    "at": "2026-12-06T20:00:00.000Z"
+   },
+   "line": "2d6 (6,6) = 12"
+  },
+  "2d6 | low": {
+   "result": {
+    "dice": [
+     1,
+     1
+    ],
+    "kept": [
+     1,
+     1
+    ],
+    "total": 2,
+    "text": "2d6 (1,1) = 2"
+   },
+   "roll": {
+    "id": "(id)",
+    "laneId": null,
+    "who": "GM",
+    "kind": "gm",
+    "label": "",
+    "dice": [
+     1,
+     1
+    ],
+    "kept": [
+     1,
+     1
+    ],
+    "modifier": 0,
+    "total": 2,
+    "text": "2d6 (1,1) = 2",
+    "at": "2026-12-06T20:00:00.000Z"
+   },
+   "line": "2d6 (1,1) = 2"
+  },
+  "2d6 | mixed": {
+   "result": {
+    "dice": [
+     3,
+     5
+    ],
+    "kept": [
+     3,
+     5
+    ],
+    "total": 8,
+    "text": "2d6 (3,5) = 8"
+   },
+   "roll": {
+    "id": "(id)",
+    "laneId": null,
+    "who": "GM",
+    "kind": "gm",
+    "label": "",
+    "dice": [
+     3,
+     5
+    ],
+    "kept": [
+     3,
+     5
+    ],
+    "modifier": 0,
+    "total": 8,
+    "text": "2d6 (3,5) = 8",
+    "at": "2026-12-06T20:00:00.000Z"
+   },
+   "line": "2d6 (3,5) = 8"
+  },
+  "2d6 | pairs": {
+   "result": {
+    "dice": [
+     5,
+     5
+    ],
+    "kept": [
+     5,
+     5
+    ],
+    "total": 10,
+    "text": "2d6 (5,5) = 10"
+   },
+   "roll": {
+    "id": "(id)",
+    "laneId": null,
+    "who": "GM",
+    "kind": "gm",
+    "label": "",
+    "dice": [
+     5,
+     5
+    ],
+    "kept": [
+     5,
+     5
+    ],
+    "modifier": 0,
+    "total": 10,
+    "text": "2d6 (5,5) = 10",
+    "at": "2026-12-06T20:00:00.000Z"
+   },
+   "line": "2d6 (5,5) = 10"
+  },
+  "2d6 as a Task Roll | high": {
+   "result": {
+    "dice": [
+     6,
+     6
+    ],
+    "kept": [
+     6,
+     6
+    ],
+    "total": 12,
+    "text": "2d6 (6,6) = 12"
+   },
+   "roll": {
+    "id": "(id)",
+    "laneId": null,
+    "who": "GM",
+    "kind": "gm",
+    "label": "Chief attacks Bear",
+    "dice": [
+     6,
+     6
+    ],
+    "kept": [
+     6,
+     6
+    ],
+    "modifier": 0,
+    "total": 12,
+    "natural": 12,
+    "text": "2d6 (6,6) = 12",
+    "at": "2026-12-06T20:00:00.000Z"
+   },
+   "line": "Chief attacks Bear: 2d6 (6,6) = 12, natural 12"
+  },
+  "2d6 as a Task Roll | low": {
+   "result": {
+    "dice": [
+     1,
+     1
+    ],
+    "kept": [
+     1,
+     1
+    ],
+    "total": 2,
+    "text": "2d6 (1,1) = 2"
+   },
+   "roll": {
+    "id": "(id)",
+    "laneId": null,
+    "who": "GM",
+    "kind": "gm",
+    "label": "Chief attacks Bear",
+    "dice": [
+     1,
+     1
+    ],
+    "kept": [
+     1,
+     1
+    ],
+    "modifier": 0,
+    "total": 2,
+    "natural": 2,
+    "text": "2d6 (1,1) = 2",
+    "at": "2026-12-06T20:00:00.000Z"
+   },
+   "line": "Chief attacks Bear: 2d6 (1,1) = 2, natural 2"
+  },
+  "2d6 as a Task Roll | mixed": {
+   "result": {
+    "dice": [
+     3,
+     5
+    ],
+    "kept": [
+     3,
+     5
+    ],
+    "total": 8,
+    "text": "2d6 (3,5) = 8"
+   },
+   "roll": {
+    "id": "(id)",
+    "laneId": null,
+    "who": "GM",
+    "kind": "gm",
+    "label": "Chief attacks Bear",
+    "dice": [
+     3,
+     5
+    ],
+    "kept": [
+     3,
+     5
+    ],
+    "modifier": 0,
+    "total": 8,
+    "text": "2d6 (3,5) = 8",
+    "at": "2026-12-06T20:00:00.000Z"
+   },
+   "line": "Chief attacks Bear: 2d6 (3,5) = 8"
+  },
+  "2d6 as a Task Roll | pairs": {
+   "result": {
+    "dice": [
+     5,
+     5
+    ],
+    "kept": [
+     5,
+     5
+    ],
+    "total": 10,
+    "text": "2d6 (5,5) = 10"
+   },
+   "roll": {
+    "id": "(id)",
+    "laneId": null,
+    "who": "GM",
+    "kind": "gm",
+    "label": "Chief attacks Bear",
+    "dice": [
+     5,
+     5
+    ],
+    "kept": [
+     5,
+     5
+    ],
+    "modifier": 0,
+    "total": 10,
+    "text": "2d6 (5,5) = 10",
+    "at": "2026-12-06T20:00:00.000Z"
+   },
+   "line": "Chief attacks Bear: 2d6 (5,5) = 10"
+  },
+  "2d6 with a modifier, a Task Roll | high": {
+   "result": {
+    "dice": [
+     6,
+     6
+    ],
+    "kept": [
+     6,
+     6
+    ],
+    "total": 15,
+    "text": "2d6 (6,6) = 12 +3 = 15"
+   },
+   "roll": {
+    "id": "(id)",
+    "laneId": null,
+    "who": "GM",
+    "kind": "gm",
+    "label": "Guard spots Wolf",
+    "dice": [
+     6,
+     6
+    ],
+    "kept": [
+     6,
+     6
+    ],
+    "modifier": 3,
+    "total": 15,
+    "natural": 12,
+    "text": "2d6 (6,6) = 12 +3 = 15",
+    "at": "2026-12-06T20:00:00.000Z"
+   },
+   "line": "Guard spots Wolf: 2d6 (6,6) = 12 +3 = 15, natural 12"
+  },
+  "2d6 with a modifier, a Task Roll | low": {
+   "result": {
+    "dice": [
+     1,
+     1
+    ],
+    "kept": [
+     1,
+     1
+    ],
+    "total": 5,
+    "text": "2d6 (1,1) = 2 +3 = 5"
+   },
+   "roll": {
+    "id": "(id)",
+    "laneId": null,
+    "who": "GM",
+    "kind": "gm",
+    "label": "Guard spots Wolf",
+    "dice": [
+     1,
+     1
+    ],
+    "kept": [
+     1,
+     1
+    ],
+    "modifier": 3,
+    "total": 5,
+    "natural": 2,
+    "text": "2d6 (1,1) = 2 +3 = 5",
+    "at": "2026-12-06T20:00:00.000Z"
+   },
+   "line": "Guard spots Wolf: 2d6 (1,1) = 2 +3 = 5, natural 2"
+  },
+  "2d6 with a modifier, a Task Roll | mixed": {
+   "result": {
+    "dice": [
+     3,
+     5
+    ],
+    "kept": [
+     3,
+     5
+    ],
+    "total": 11,
+    "text": "2d6 (3,5) = 8 +3 = 11"
+   },
+   "roll": {
+    "id": "(id)",
+    "laneId": null,
+    "who": "GM",
+    "kind": "gm",
+    "label": "Guard spots Wolf",
+    "dice": [
+     3,
+     5
+    ],
+    "kept": [
+     3,
+     5
+    ],
+    "modifier": 3,
+    "total": 11,
+    "text": "2d6 (3,5) = 8 +3 = 11",
+    "at": "2026-12-06T20:00:00.000Z"
+   },
+   "line": "Guard spots Wolf: 2d6 (3,5) = 8 +3 = 11"
+  },
+  "2d6 with a modifier, a Task Roll | pairs": {
+   "result": {
+    "dice": [
+     5,
+     5
+    ],
+    "kept": [
+     5,
+     5
+    ],
+    "total": 13,
+    "text": "2d6 (5,5) = 10 +3 = 13"
+   },
+   "roll": {
+    "id": "(id)",
+    "laneId": null,
+    "who": "GM",
+    "kind": "gm",
+    "label": "Guard spots Wolf",
+    "dice": [
+     5,
+     5
+    ],
+    "kept": [
+     5,
+     5
+    ],
+    "modifier": 3,
+    "total": 13,
+    "text": "2d6 (5,5) = 10 +3 = 13",
+    "at": "2026-12-06T20:00:00.000Z"
+   },
+   "line": "Guard spots Wolf: 2d6 (5,5) = 10 +3 = 13"
+  },
+  "2d6 minus 2 | high": {
+   "result": {
+    "dice": [
+     6,
+     6
+    ],
+    "kept": [
+     6,
+     6
+    ],
+    "total": 10,
+    "text": "2d6 (6,6) = 12 -2 = 10"
+   },
+   "roll": {
+    "id": "(id)",
+    "laneId": null,
+    "who": "GM",
+    "kind": "gm",
+    "label": "Reaction",
+    "dice": [
+     6,
+     6
+    ],
+    "kept": [
+     6,
+     6
+    ],
+    "modifier": -2,
+    "total": 10,
+    "text": "2d6 (6,6) = 12 -2 = 10",
+    "at": "2026-12-06T20:00:00.000Z"
+   },
+   "line": "Reaction: 2d6 (6,6) = 12 -2 = 10"
+  },
+  "2d6 minus 2 | low": {
+   "result": {
+    "dice": [
+     1,
+     1
+    ],
+    "kept": [
+     1,
+     1
+    ],
+    "total": 0,
+    "text": "2d6 (1,1) = 2 -2 = 0"
+   },
+   "roll": {
+    "id": "(id)",
+    "laneId": null,
+    "who": "GM",
+    "kind": "gm",
+    "label": "Reaction",
+    "dice": [
+     1,
+     1
+    ],
+    "kept": [
+     1,
+     1
+    ],
+    "modifier": -2,
+    "total": 0,
+    "text": "2d6 (1,1) = 2 -2 = 0",
+    "at": "2026-12-06T20:00:00.000Z"
+   },
+   "line": "Reaction: 2d6 (1,1) = 2 -2 = 0"
+  },
+  "2d6 minus 2 | mixed": {
+   "result": {
+    "dice": [
+     3,
+     5
+    ],
+    "kept": [
+     3,
+     5
+    ],
+    "total": 6,
+    "text": "2d6 (3,5) = 8 -2 = 6"
+   },
+   "roll": {
+    "id": "(id)",
+    "laneId": null,
+    "who": "GM",
+    "kind": "gm",
+    "label": "Reaction",
+    "dice": [
+     3,
+     5
+    ],
+    "kept": [
+     3,
+     5
+    ],
+    "modifier": -2,
+    "total": 6,
+    "text": "2d6 (3,5) = 8 -2 = 6",
+    "at": "2026-12-06T20:00:00.000Z"
+   },
+   "line": "Reaction: 2d6 (3,5) = 8 -2 = 6"
+  },
+  "2d6 minus 2 | pairs": {
+   "result": {
+    "dice": [
+     5,
+     5
+    ],
+    "kept": [
+     5,
+     5
+    ],
+    "total": 8,
+    "text": "2d6 (5,5) = 10 -2 = 8"
+   },
+   "roll": {
+    "id": "(id)",
+    "laneId": null,
+    "who": "GM",
+    "kind": "gm",
+    "label": "Reaction",
+    "dice": [
+     5,
+     5
+    ],
+    "kept": [
+     5,
+     5
+    ],
+    "modifier": -2,
+    "total": 8,
+    "text": "2d6 (5,5) = 10 -2 = 8",
+    "at": "2026-12-06T20:00:00.000Z"
+   },
+   "line": "Reaction: 2d6 (5,5) = 10 -2 = 8"
+  },
+  "bonus die, a Task Roll | high": {
+   "result": {
+    "dice": [
+     6,
+     6,
+     6
+    ],
+    "kept": [
+     6,
+     6
+    ],
+    "total": 12,
+    "text": "3d6 (6,6,6) keep highest 2 = 12"
+   },
+   "roll": {
+    "id": "(id)",
+    "laneId": null,
+    "who": "GM",
+    "kind": "gm",
+    "label": "",
+    "dice": [
+     6,
+     6,
+     6
+    ],
+    "kept": [
+     6,
+     6
+    ],
+    "modifier": 0,
+    "total": 12,
+    "natural": 12,
+    "text": "3d6 (6,6,6) keep highest 2 = 12",
+    "at": "2026-12-06T20:00:00.000Z"
+   },
+   "line": "3d6 (6,6,6) keep highest 2 = 12, natural 12"
+  },
+  "bonus die, a Task Roll | low": {
+   "result": {
+    "dice": [
+     1,
+     1,
+     1
+    ],
+    "kept": [
+     1,
+     1
+    ],
+    "total": 2,
+    "text": "3d6 (1,1,1) keep highest 2 = 2"
+   },
+   "roll": {
+    "id": "(id)",
+    "laneId": null,
+    "who": "GM",
+    "kind": "gm",
+    "label": "",
+    "dice": [
+     1,
+     1,
+     1
+    ],
+    "kept": [
+     1,
+     1
+    ],
+    "modifier": 0,
+    "total": 2,
+    "natural": 2,
+    "text": "3d6 (1,1,1) keep highest 2 = 2",
+    "at": "2026-12-06T20:00:00.000Z"
+   },
+   "line": "3d6 (1,1,1) keep highest 2 = 2, natural 2"
+  },
+  "bonus die, a Task Roll | mixed": {
+   "result": {
+    "dice": [
+     3,
+     5,
+     2
+    ],
+    "kept": [
+     3,
+     5
+    ],
+    "total": 8,
+    "text": "3d6 (3,5,2) keep highest 2 = 8"
+   },
+   "roll": {
+    "id": "(id)",
+    "laneId": null,
+    "who": "GM",
+    "kind": "gm",
+    "label": "",
+    "dice": [
+     3,
+     5,
+     2
+    ],
+    "kept": [
+     3,
+     5
+    ],
+    "modifier": 0,
+    "total": 8,
+    "text": "3d6 (3,5,2) keep highest 2 = 8",
+    "at": "2026-12-06T20:00:00.000Z"
+   },
+   "line": "3d6 (3,5,2) keep highest 2 = 8"
+  },
+  "bonus die, a Task Roll | pairs": {
+   "result": {
+    "dice": [
+     5,
+     5,
+     2
+    ],
+    "kept": [
+     5,
+     5
+    ],
+    "total": 10,
+    "text": "3d6 (5,5,2) keep highest 2 = 10"
+   },
+   "roll": {
+    "id": "(id)",
+    "laneId": null,
+    "who": "GM",
+    "kind": "gm",
+    "label": "",
+    "dice": [
+     5,
+     5,
+     2
+    ],
+    "kept": [
+     5,
+     5
+    ],
+    "modifier": 0,
+    "total": 10,
+    "text": "3d6 (5,5,2) keep highest 2 = 10",
+    "at": "2026-12-06T20:00:00.000Z"
+   },
+   "line": "3d6 (5,5,2) keep highest 2 = 10"
+  },
+  "penalty die, a Task Roll | high": {
+   "result": {
+    "dice": [
+     6,
+     6,
+     6
+    ],
+    "kept": [
+     6,
+     6
+    ],
+    "total": 13,
+    "text": "3d6 (6,6,6) keep lowest 2 = 12 +1 = 13"
+   },
+   "roll": {
+    "id": "(id)",
+    "laneId": null,
+    "who": "GM",
+    "kind": "gm",
+    "label": "",
+    "dice": [
+     6,
+     6,
+     6
+    ],
+    "kept": [
+     6,
+     6
+    ],
+    "modifier": 1,
+    "total": 13,
+    "natural": 12,
+    "text": "3d6 (6,6,6) keep lowest 2 = 12 +1 = 13",
+    "at": "2026-12-06T20:00:00.000Z"
+   },
+   "line": "3d6 (6,6,6) keep lowest 2 = 12 +1 = 13, natural 12"
+  },
+  "penalty die, a Task Roll | low": {
+   "result": {
+    "dice": [
+     1,
+     1,
+     1
+    ],
+    "kept": [
+     1,
+     1
+    ],
+    "total": 3,
+    "text": "3d6 (1,1,1) keep lowest 2 = 2 +1 = 3"
+   },
+   "roll": {
+    "id": "(id)",
+    "laneId": null,
+    "who": "GM",
+    "kind": "gm",
+    "label": "",
+    "dice": [
+     1,
+     1,
+     1
+    ],
+    "kept": [
+     1,
+     1
+    ],
+    "modifier": 1,
+    "total": 3,
+    "natural": 2,
+    "text": "3d6 (1,1,1) keep lowest 2 = 2 +1 = 3",
+    "at": "2026-12-06T20:00:00.000Z"
+   },
+   "line": "3d6 (1,1,1) keep lowest 2 = 2 +1 = 3, natural 2"
+  },
+  "penalty die, a Task Roll | mixed": {
+   "result": {
+    "dice": [
+     3,
+     5,
+     2
+    ],
+    "kept": [
+     2,
+     3
+    ],
+    "total": 6,
+    "text": "3d6 (3,5,2) keep lowest 2 = 5 +1 = 6"
+   },
+   "roll": {
+    "id": "(id)",
+    "laneId": null,
+    "who": "GM",
+    "kind": "gm",
+    "label": "",
+    "dice": [
+     3,
+     5,
+     2
+    ],
+    "kept": [
+     2,
+     3
+    ],
+    "modifier": 1,
+    "total": 6,
+    "text": "3d6 (3,5,2) keep lowest 2 = 5 +1 = 6",
+    "at": "2026-12-06T20:00:00.000Z"
+   },
+   "line": "3d6 (3,5,2) keep lowest 2 = 5 +1 = 6"
+  },
+  "penalty die, a Task Roll | pairs": {
+   "result": {
+    "dice": [
+     5,
+     5,
+     2
+    ],
+    "kept": [
+     2,
+     5
+    ],
+    "total": 8,
+    "text": "3d6 (5,5,2) keep lowest 2 = 7 +1 = 8"
+   },
+   "roll": {
+    "id": "(id)",
+    "laneId": null,
+    "who": "GM",
+    "kind": "gm",
+    "label": "",
+    "dice": [
+     5,
+     5,
+     2
+    ],
+    "kept": [
+     2,
+     5
+    ],
+    "modifier": 1,
+    "total": 8,
+    "text": "3d6 (5,5,2) keep lowest 2 = 7 +1 = 8",
+    "at": "2026-12-06T20:00:00.000Z"
+   },
+   "line": "3d6 (5,5,2) keep lowest 2 = 7 +1 = 8"
+  },
+  "d6H | high": {
+   "result": {
+    "dice": [
+     6,
+     6
+    ],
+    "kept": [
+     6
+    ],
+    "total": 6,
+    "text": "2d6 (6,6) keep highest 1 = 6"
+   },
+   "roll": {
+    "id": "(id)",
+    "laneId": null,
+    "who": "GM",
+    "kind": "gm",
+    "label": "Axe damage",
+    "dice": [
+     6,
+     6
+    ],
+    "kept": [
+     6
+    ],
+    "modifier": 0,
+    "total": 6,
+    "text": "2d6 (6,6) keep highest 1 = 6",
+    "at": "2026-12-06T20:00:00.000Z"
+   },
+   "line": "Axe damage: 2d6 (6,6) keep highest 1 = 6"
+  },
+  "d6H | low": {
+   "result": {
+    "dice": [
+     1,
+     1
+    ],
+    "kept": [
+     1
+    ],
+    "total": 1,
+    "text": "2d6 (1,1) keep highest 1 = 1"
+   },
+   "roll": {
+    "id": "(id)",
+    "laneId": null,
+    "who": "GM",
+    "kind": "gm",
+    "label": "Axe damage",
+    "dice": [
+     1,
+     1
+    ],
+    "kept": [
+     1
+    ],
+    "modifier": 0,
+    "total": 1,
+    "text": "2d6 (1,1) keep highest 1 = 1",
+    "at": "2026-12-06T20:00:00.000Z"
+   },
+   "line": "Axe damage: 2d6 (1,1) keep highest 1 = 1"
+  },
+  "d6H | mixed": {
+   "result": {
+    "dice": [
+     3,
+     5
+    ],
+    "kept": [
+     5
+    ],
+    "total": 5,
+    "text": "2d6 (3,5) keep highest 1 = 5"
+   },
+   "roll": {
+    "id": "(id)",
+    "laneId": null,
+    "who": "GM",
+    "kind": "gm",
+    "label": "Axe damage",
+    "dice": [
+     3,
+     5
+    ],
+    "kept": [
+     5
+    ],
+    "modifier": 0,
+    "total": 5,
+    "text": "2d6 (3,5) keep highest 1 = 5",
+    "at": "2026-12-06T20:00:00.000Z"
+   },
+   "line": "Axe damage: 2d6 (3,5) keep highest 1 = 5"
+  },
+  "d6H | pairs": {
+   "result": {
+    "dice": [
+     5,
+     5
+    ],
+    "kept": [
+     5
+    ],
+    "total": 5,
+    "text": "2d6 (5,5) keep highest 1 = 5"
+   },
+   "roll": {
+    "id": "(id)",
+    "laneId": null,
+    "who": "GM",
+    "kind": "gm",
+    "label": "Axe damage",
+    "dice": [
+     5,
+     5
+    ],
+    "kept": [
+     5
+    ],
+    "modifier": 0,
+    "total": 5,
+    "text": "2d6 (5,5) keep highest 1 = 5",
+    "at": "2026-12-06T20:00:00.000Z"
+   },
+   "line": "Axe damage: 2d6 (5,5) keep highest 1 = 5"
+  },
+  "d6L plus 1 | high": {
+   "result": {
+    "dice": [
+     6,
+     6
+    ],
+    "kept": [
+     6
+    ],
+    "total": 7,
+    "text": "2d6 (6,6) keep lowest 1 = 6 +1 = 7"
+   },
+   "roll": {
+    "id": "(id)",
+    "laneId": null,
+    "who": "GM",
+    "kind": "gm",
+    "label": "",
+    "dice": [
+     6,
+     6
+    ],
+    "kept": [
+     6
+    ],
+    "modifier": 1,
+    "total": 7,
+    "text": "2d6 (6,6) keep lowest 1 = 6 +1 = 7",
+    "at": "2026-12-06T20:00:00.000Z"
+   },
+   "line": "2d6 (6,6) keep lowest 1 = 6 +1 = 7"
+  },
+  "d6L plus 1 | low": {
+   "result": {
+    "dice": [
+     1,
+     1
+    ],
+    "kept": [
+     1
+    ],
+    "total": 2,
+    "text": "2d6 (1,1) keep lowest 1 = 1 +1 = 2"
+   },
+   "roll": {
+    "id": "(id)",
+    "laneId": null,
+    "who": "GM",
+    "kind": "gm",
+    "label": "",
+    "dice": [
+     1,
+     1
+    ],
+    "kept": [
+     1
+    ],
+    "modifier": 1,
+    "total": 2,
+    "text": "2d6 (1,1) keep lowest 1 = 1 +1 = 2",
+    "at": "2026-12-06T20:00:00.000Z"
+   },
+   "line": "2d6 (1,1) keep lowest 1 = 1 +1 = 2"
+  },
+  "d6L plus 1 | mixed": {
+   "result": {
+    "dice": [
+     3,
+     5
+    ],
+    "kept": [
+     3
+    ],
+    "total": 4,
+    "text": "2d6 (3,5) keep lowest 1 = 3 +1 = 4"
+   },
+   "roll": {
+    "id": "(id)",
+    "laneId": null,
+    "who": "GM",
+    "kind": "gm",
+    "label": "",
+    "dice": [
+     3,
+     5
+    ],
+    "kept": [
+     3
+    ],
+    "modifier": 1,
+    "total": 4,
+    "text": "2d6 (3,5) keep lowest 1 = 3 +1 = 4",
+    "at": "2026-12-06T20:00:00.000Z"
+   },
+   "line": "2d6 (3,5) keep lowest 1 = 3 +1 = 4"
+  },
+  "d6L plus 1 | pairs": {
+   "result": {
+    "dice": [
+     5,
+     5
+    ],
+    "kept": [
+     5
+    ],
+    "total": 6,
+    "text": "2d6 (5,5) keep lowest 1 = 5 +1 = 6"
+   },
+   "roll": {
+    "id": "(id)",
+    "laneId": null,
+    "who": "GM",
+    "kind": "gm",
+    "label": "",
+    "dice": [
+     5,
+     5
+    ],
+    "kept": [
+     5
+    ],
+    "modifier": 1,
+    "total": 6,
+    "text": "2d6 (5,5) keep lowest 1 = 5 +1 = 6",
+    "at": "2026-12-06T20:00:00.000Z"
+   },
+   "line": "2d6 (5,5) keep lowest 1 = 5 +1 = 6"
+  },
+  "one d6 | high": {
+   "result": {
+    "dice": [
+     6
+    ],
+    "kept": [
+     6
+    ],
+    "total": 6,
+    "text": "1d6 (6) = 6"
+   },
+   "roll": {
+    "id": "(id)",
+    "laneId": null,
+    "who": "GM",
+    "kind": "gm",
+    "label": "",
+    "dice": [
+     6
+    ],
+    "kept": [
+     6
+    ],
+    "modifier": 0,
+    "total": 6,
+    "text": "1d6 (6) = 6",
+    "at": "2026-12-06T20:00:00.000Z"
+   },
+   "line": "1d6 (6) = 6"
+  },
+  "one d6 | low": {
+   "result": {
+    "dice": [
+     1
+    ],
+    "kept": [
+     1
+    ],
+    "total": 1,
+    "text": "1d6 (1) = 1"
+   },
+   "roll": {
+    "id": "(id)",
+    "laneId": null,
+    "who": "GM",
+    "kind": "gm",
+    "label": "",
+    "dice": [
+     1
+    ],
+    "kept": [
+     1
+    ],
+    "modifier": 0,
+    "total": 1,
+    "text": "1d6 (1) = 1",
+    "at": "2026-12-06T20:00:00.000Z"
+   },
+   "line": "1d6 (1) = 1"
+  },
+  "one d6 | mixed": {
+   "result": {
+    "dice": [
+     3
+    ],
+    "kept": [
+     3
+    ],
+    "total": 3,
+    "text": "1d6 (3) = 3"
+   },
+   "roll": {
+    "id": "(id)",
+    "laneId": null,
+    "who": "GM",
+    "kind": "gm",
+    "label": "",
+    "dice": [
+     3
+    ],
+    "kept": [
+     3
+    ],
+    "modifier": 0,
+    "total": 3,
+    "text": "1d6 (3) = 3",
+    "at": "2026-12-06T20:00:00.000Z"
+   },
+   "line": "1d6 (3) = 3"
+  },
+  "one d6 | pairs": {
+   "result": {
+    "dice": [
+     5
+    ],
+    "kept": [
+     5
+    ],
+    "total": 5,
+    "text": "1d6 (5) = 5"
+   },
+   "roll": {
+    "id": "(id)",
+    "laneId": null,
+    "who": "GM",
+    "kind": "gm",
+    "label": "",
+    "dice": [
+     5
+    ],
+    "kept": [
+     5
+    ],
+    "modifier": 0,
+    "total": 5,
+    "text": "1d6 (5) = 5",
+    "at": "2026-12-06T20:00:00.000Z"
+   },
+   "line": "1d6 (5) = 5"
+  },
+  "one d6 as a Task Roll | high": {
+   "result": {
+    "dice": [
+     6
+    ],
+    "kept": [
+     6
+    ],
+    "total": 6,
+    "text": "1d6 (6) = 6"
+   },
+   "roll": {
+    "id": "(id)",
+    "laneId": null,
+    "who": "GM",
+    "kind": "gm",
+    "label": "",
+    "dice": [
+     6
+    ],
+    "kept": [
+     6
+    ],
+    "modifier": 0,
+    "total": 6,
+    "text": "1d6 (6) = 6",
+    "at": "2026-12-06T20:00:00.000Z"
+   },
+   "line": "1d6 (6) = 6"
+  },
+  "one d6 as a Task Roll | low": {
+   "result": {
+    "dice": [
+     1
+    ],
+    "kept": [
+     1
+    ],
+    "total": 1,
+    "text": "1d6 (1) = 1"
+   },
+   "roll": {
+    "id": "(id)",
+    "laneId": null,
+    "who": "GM",
+    "kind": "gm",
+    "label": "",
+    "dice": [
+     1
+    ],
+    "kept": [
+     1
+    ],
+    "modifier": 0,
+    "total": 1,
+    "text": "1d6 (1) = 1",
+    "at": "2026-12-06T20:00:00.000Z"
+   },
+   "line": "1d6 (1) = 1"
+  },
+  "one d6 as a Task Roll | mixed": {
+   "result": {
+    "dice": [
+     3
+    ],
+    "kept": [
+     3
+    ],
+    "total": 3,
+    "text": "1d6 (3) = 3"
+   },
+   "roll": {
+    "id": "(id)",
+    "laneId": null,
+    "who": "GM",
+    "kind": "gm",
+    "label": "",
+    "dice": [
+     3
+    ],
+    "kept": [
+     3
+    ],
+    "modifier": 0,
+    "total": 3,
+    "text": "1d6 (3) = 3",
+    "at": "2026-12-06T20:00:00.000Z"
+   },
+   "line": "1d6 (3) = 3"
+  },
+  "one d6 as a Task Roll | pairs": {
+   "result": {
+    "dice": [
+     5
+    ],
+    "kept": [
+     5
+    ],
+    "total": 5,
+    "text": "1d6 (5) = 5"
+   },
+   "roll": {
+    "id": "(id)",
+    "laneId": null,
+    "who": "GM",
+    "kind": "gm",
+    "label": "",
+    "dice": [
+     5
+    ],
+    "kept": [
+     5
+    ],
+    "modifier": 0,
+    "total": 5,
+    "text": "1d6 (5) = 5",
+    "at": "2026-12-06T20:00:00.000Z"
+   },
+   "line": "1d6 (5) = 5"
+  },
+  "d3 | high": {
+   "result": {
+    "dice": [
+     3
+    ],
+    "kept": [
+     3
+    ],
+    "total": 3,
+    "text": "1d3 (3) = 3"
+   },
+   "roll": {
+    "id": "(id)",
+    "laneId": null,
+    "who": "GM",
+    "kind": "gm",
+    "label": "",
+    "dice": [
+     3
+    ],
+    "kept": [
+     3
+    ],
+    "modifier": 0,
+    "total": 3,
+    "text": "1d3 (3) = 3",
+    "at": "2026-12-06T20:00:00.000Z"
+   },
+   "line": "1d3 (3) = 3"
+  },
+  "d3 | low": {
+   "result": {
+    "dice": [
+     1
+    ],
+    "kept": [
+     1
+    ],
+    "total": 1,
+    "text": "1d3 (1) = 1"
+   },
+   "roll": {
+    "id": "(id)",
+    "laneId": null,
+    "who": "GM",
+    "kind": "gm",
+    "label": "",
+    "dice": [
+     1
+    ],
+    "kept": [
+     1
+    ],
+    "modifier": 0,
+    "total": 1,
+    "text": "1d3 (1) = 1",
+    "at": "2026-12-06T20:00:00.000Z"
+   },
+   "line": "1d3 (1) = 1"
+  },
+  "d3 | mixed": {
+   "result": {
+    "dice": [
+     3
+    ],
+    "kept": [
+     3
+    ],
+    "total": 3,
+    "text": "1d3 (3) = 3"
+   },
+   "roll": {
+    "id": "(id)",
+    "laneId": null,
+    "who": "GM",
+    "kind": "gm",
+    "label": "",
+    "dice": [
+     3
+    ],
+    "kept": [
+     3
+    ],
+    "modifier": 0,
+    "total": 3,
+    "text": "1d3 (3) = 3",
+    "at": "2026-12-06T20:00:00.000Z"
+   },
+   "line": "1d3 (3) = 3"
+  },
+  "d3 | pairs": {
+   "result": {
+    "dice": [
+     2
+    ],
+    "kept": [
+     2
+    ],
+    "total": 2,
+    "text": "1d3 (2) = 2"
+   },
+   "roll": {
+    "id": "(id)",
+    "laneId": null,
+    "who": "GM",
+    "kind": "gm",
+    "label": "",
+    "dice": [
+     2
+    ],
+    "kept": [
+     2
+    ],
+    "modifier": 0,
+    "total": 2,
+    "text": "1d3 (2) = 2",
+    "at": "2026-12-06T20:00:00.000Z"
+   },
+   "line": "1d3 (2) = 2"
+  },
+  "d100 | high": {
+   "result": {
+    "dice": [
+     6
+    ],
+    "kept": [
+     6
+    ],
+    "total": 6,
+    "text": "1d100 (6) = 6"
+   },
+   "roll": {
+    "id": "(id)",
+    "laneId": null,
+    "who": "GM",
+    "kind": "gm",
+    "label": "Random table",
+    "dice": [
+     6
+    ],
+    "kept": [
+     6
+    ],
+    "modifier": 0,
+    "total": 6,
+    "text": "1d100 (6) = 6",
+    "at": "2026-12-06T20:00:00.000Z"
+   },
+   "line": "Random table: 1d100 (6) = 6"
+  },
+  "d100 | low": {
+   "result": {
+    "dice": [
+     1
+    ],
+    "kept": [
+     1
+    ],
+    "total": 1,
+    "text": "1d100 (1) = 1"
+   },
+   "roll": {
+    "id": "(id)",
+    "laneId": null,
+    "who": "GM",
+    "kind": "gm",
+    "label": "Random table",
+    "dice": [
+     1
+    ],
+    "kept": [
+     1
+    ],
+    "modifier": 0,
+    "total": 1,
+    "text": "1d100 (1) = 1",
+    "at": "2026-12-06T20:00:00.000Z"
+   },
+   "line": "Random table: 1d100 (1) = 1"
+  },
+  "d100 | mixed": {
+   "result": {
+    "dice": [
+     3
+    ],
+    "kept": [
+     3
+    ],
+    "total": 3,
+    "text": "1d100 (3) = 3"
+   },
+   "roll": {
+    "id": "(id)",
+    "laneId": null,
+    "who": "GM",
+    "kind": "gm",
+    "label": "Random table",
+    "dice": [
+     3
+    ],
+    "kept": [
+     3
+    ],
+    "modifier": 0,
+    "total": 3,
+    "text": "1d100 (3) = 3",
+    "at": "2026-12-06T20:00:00.000Z"
+   },
+   "line": "Random table: 1d100 (3) = 3"
+  },
+  "d100 | pairs": {
+   "result": {
+    "dice": [
+     5
+    ],
+    "kept": [
+     5
+    ],
+    "total": 5,
+    "text": "1d100 (5) = 5"
+   },
+   "roll": {
+    "id": "(id)",
+    "laneId": null,
+    "who": "GM",
+    "kind": "gm",
+    "label": "Random table",
+    "dice": [
+     5
+    ],
+    "kept": [
+     5
+    ],
+    "modifier": 0,
+    "total": 5,
+    "text": "1d100 (5) = 5",
+    "at": "2026-12-06T20:00:00.000Z"
+   },
+   "line": "Random table: 1d100 (5) = 5"
+  },
+  "ten d6 | high": {
+   "result": {
+    "dice": [
+     6,
+     6,
+     6,
+     6,
+     6,
+     6,
+     6,
+     6,
+     6,
+     6
+    ],
+    "kept": [
+     6,
+     6,
+     6,
+     6,
+     6,
+     6,
+     6,
+     6,
+     6,
+     6
+    ],
+    "total": 60,
+    "text": "10d6 (6,6,6,6,6,6,6,6,6,6) = 60"
+   },
+   "roll": {
+    "id": "(id)",
+    "laneId": null,
+    "who": "GM",
+    "kind": "gm",
+    "label": "",
+    "dice": [
+     6,
+     6,
+     6,
+     6,
+     6,
+     6,
+     6,
+     6,
+     6,
+     6
+    ],
+    "kept": [
+     6,
+     6,
+     6,
+     6,
+     6,
+     6,
+     6,
+     6,
+     6,
+     6
+    ],
+    "modifier": 0,
+    "total": 60,
+    "text": "10d6 (6,6,6,6,6,6,6,6,6,6) = 60",
+    "at": "2026-12-06T20:00:00.000Z"
+   },
+   "line": "10d6 (6,6,6,6,6,6,6,6,6,6) = 60"
+  },
+  "ten d6 | low": {
+   "result": {
+    "dice": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "kept": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "total": 10,
+    "text": "10d6 (1,1,1,1,1,1,1,1,1,1) = 10"
+   },
+   "roll": {
+    "id": "(id)",
+    "laneId": null,
+    "who": "GM",
+    "kind": "gm",
+    "label": "",
+    "dice": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "kept": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "modifier": 0,
+    "total": 10,
+    "text": "10d6 (1,1,1,1,1,1,1,1,1,1) = 10",
+    "at": "2026-12-06T20:00:00.000Z"
+   },
+   "line": "10d6 (1,1,1,1,1,1,1,1,1,1) = 10"
+  },
+  "ten d6 | mixed": {
+   "result": {
+    "dice": [
+     3,
+     5,
+     2,
+     6,
+     1,
+     4,
+     3,
+     5,
+     2,
+     6
+    ],
+    "kept": [
+     3,
+     5,
+     2,
+     6,
+     1,
+     4,
+     3,
+     5,
+     2,
+     6
+    ],
+    "total": 37,
+    "text": "10d6 (3,5,2,6,1,4,3,5,2,6) = 37"
+   },
+   "roll": {
+    "id": "(id)",
+    "laneId": null,
+    "who": "GM",
+    "kind": "gm",
+    "label": "",
+    "dice": [
+     3,
+     5,
+     2,
+     6,
+     1,
+     4,
+     3,
+     5,
+     2,
+     6
+    ],
+    "kept": [
+     3,
+     5,
+     2,
+     6,
+     1,
+     4,
+     3,
+     5,
+     2,
+     6
+    ],
+    "modifier": 0,
+    "total": 37,
+    "text": "10d6 (3,5,2,6,1,4,3,5,2,6) = 37",
+    "at": "2026-12-06T20:00:00.000Z"
+   },
+   "line": "10d6 (3,5,2,6,1,4,3,5,2,6) = 37"
+  },
+  "ten d6 | pairs": {
+   "result": {
+    "dice": [
+     5,
+     5,
+     2,
+     4,
+     4,
+     1,
+     5,
+     5,
+     2,
+     4
+    ],
+    "kept": [
+     5,
+     5,
+     2,
+     4,
+     4,
+     1,
+     5,
+     5,
+     2,
+     4
+    ],
+    "total": 37,
+    "text": "10d6 (5,5,2,4,4,1,5,5,2,4) = 37"
+   },
+   "roll": {
+    "id": "(id)",
+    "laneId": null,
+    "who": "GM",
+    "kind": "gm",
+    "label": "",
+    "dice": [
+     5,
+     5,
+     2,
+     4,
+     4,
+     1,
+     5,
+     5,
+     2,
+     4
+    ],
+    "kept": [
+     5,
+     5,
+     2,
+     4,
+     4,
+     1,
+     5,
+     5,
+     2,
+     4
+    ],
+    "modifier": 0,
+    "total": 37,
+    "text": "10d6 (5,5,2,4,4,1,5,5,2,4) = 37",
+    "at": "2026-12-06T20:00:00.000Z"
+   },
+   "line": "10d6 (5,5,2,4,4,1,5,5,2,4) = 37"
+  },
+  "2d8 as a Task Roll | high": {
+   "result": {
+    "dice": [
+     6,
+     6
+    ],
+    "kept": [
+     6,
+     6
+    ],
+    "total": 12,
+    "text": "2d8 (6,6) = 12"
+   },
+   "roll": {
+    "id": "(id)",
+    "laneId": null,
+    "who": "GM",
+    "kind": "gm",
+    "label": "",
+    "dice": [
+     6,
+     6
+    ],
+    "kept": [
+     6,
+     6
+    ],
+    "modifier": 0,
+    "total": 12,
+    "text": "2d8 (6,6) = 12",
+    "at": "2026-12-06T20:00:00.000Z"
+   },
+   "line": "2d8 (6,6) = 12"
+  },
+  "2d8 as a Task Roll | low": {
+   "result": {
+    "dice": [
+     1,
+     1
+    ],
+    "kept": [
+     1,
+     1
+    ],
+    "total": 2,
+    "text": "2d8 (1,1) = 2"
+   },
+   "roll": {
+    "id": "(id)",
+    "laneId": null,
+    "who": "GM",
+    "kind": "gm",
+    "label": "",
+    "dice": [
+     1,
+     1
+    ],
+    "kept": [
+     1,
+     1
+    ],
+    "modifier": 0,
+    "total": 2,
+    "text": "2d8 (1,1) = 2",
+    "at": "2026-12-06T20:00:00.000Z"
+   },
+   "line": "2d8 (1,1) = 2"
+  },
+  "2d8 as a Task Roll | mixed": {
+   "result": {
+    "dice": [
+     3,
+     5
+    ],
+    "kept": [
+     3,
+     5
+    ],
+    "total": 8,
+    "text": "2d8 (3,5) = 8"
+   },
+   "roll": {
+    "id": "(id)",
+    "laneId": null,
+    "who": "GM",
+    "kind": "gm",
+    "label": "",
+    "dice": [
+     3,
+     5
+    ],
+    "kept": [
+     3,
+     5
+    ],
+    "modifier": 0,
+    "total": 8,
+    "text": "2d8 (3,5) = 8",
+    "at": "2026-12-06T20:00:00.000Z"
+   },
+   "line": "2d8 (3,5) = 8"
+  },
+  "2d8 as a Task Roll | pairs": {
+   "result": {
+    "dice": [
+     5,
+     5
+    ],
+    "kept": [
+     5,
+     5
+    ],
+    "total": 10,
+    "text": "2d8 (5,5) = 10"
+   },
+   "roll": {
+    "id": "(id)",
+    "laneId": null,
+    "who": "GM",
+    "kind": "gm",
+    "label": "",
+    "dice": [
+     5,
+     5
+    ],
+    "kept": [
+     5,
+     5
+    ],
+    "modifier": 0,
+    "total": 10,
+    "text": "2d8 (5,5) = 10",
+    "at": "2026-12-06T20:00:00.000Z"
+   },
+   "line": "2d8 (5,5) = 10"
+  },
+  "a secret roll | high": {
+   "result": {
+    "dice": [
+     6,
+     6
+    ],
+    "kept": [
+     6,
+     6
+    ],
+    "total": 14,
+    "text": "2d6 (6,6) = 12 +2 = 14"
+   },
+   "roll": {
+    "id": "(id)",
+    "laneId": null,
+    "who": "GM",
+    "kind": "gm",
+    "label": "",
+    "dice": [],
+    "kept": [],
+    "modifier": 0,
+    "total": 0,
+    "text": "",
+    "at": "2026-12-06T20:00:00.000Z",
+    "secret": true
+   },
+   "line": ""
+  },
+  "a secret roll | low": {
+   "result": {
+    "dice": [
+     1,
+     1
+    ],
+    "kept": [
+     1,
+     1
+    ],
+    "total": 4,
+    "text": "2d6 (1,1) = 2 +2 = 4"
+   },
+   "roll": {
+    "id": "(id)",
+    "laneId": null,
+    "who": "GM",
+    "kind": "gm",
+    "label": "",
+    "dice": [],
+    "kept": [],
+    "modifier": 0,
+    "total": 0,
+    "text": "",
+    "at": "2026-12-06T20:00:00.000Z",
+    "secret": true
+   },
+   "line": ""
+  },
+  "a secret roll | mixed": {
+   "result": {
+    "dice": [
+     3,
+     5
+    ],
+    "kept": [
+     3,
+     5
+    ],
+    "total": 10,
+    "text": "2d6 (3,5) = 8 +2 = 10"
+   },
+   "roll": {
+    "id": "(id)",
+    "laneId": null,
+    "who": "GM",
+    "kind": "gm",
+    "label": "",
+    "dice": [],
+    "kept": [],
+    "modifier": 0,
+    "total": 0,
+    "text": "",
+    "at": "2026-12-06T20:00:00.000Z",
+    "secret": true
+   },
+   "line": ""
+  },
+  "a secret roll | pairs": {
+   "result": {
+    "dice": [
+     5,
+     5
+    ],
+    "kept": [
+     5,
+     5
+    ],
+    "total": 12,
+    "text": "2d6 (5,5) = 10 +2 = 12"
+   },
+   "roll": {
+    "id": "(id)",
+    "laneId": null,
+    "who": "GM",
+    "kind": "gm",
+    "label": "",
+    "dice": [],
+    "kept": [],
+    "modifier": 0,
+    "total": 0,
+    "text": "",
+    "at": "2026-12-06T20:00:00.000Z",
+    "secret": true
+   },
+   "line": ""
+  },
+  "eleven dice | high": "refused: count must be a whole number from 1 to 10",
+  "eleven dice | low": "refused: count must be a whole number from 1 to 10",
+  "eleven dice | mixed": "refused: count must be a whole number from 1 to 10",
+  "eleven dice | pairs": "refused: count must be a whole number from 1 to 10",
+  "no dice | high": "refused: count must be a whole number from 1 to 10",
+  "no dice | low": "refused: count must be a whole number from 1 to 10",
+  "no dice | mixed": "refused: count must be a whole number from 1 to 10",
+  "no dice | pairs": "refused: count must be a whole number from 1 to 10",
+  "one side | high": "refused: sides must be a whole number from 2 to 100",
+  "one side | low": "refused: sides must be a whole number from 2 to 100",
+  "one side | mixed": "refused: sides must be a whole number from 2 to 100",
+  "one side | pairs": "refused: sides must be a whole number from 2 to 100",
+  "keep more than rolled | high": "refused: keepCount must be a whole number from 1 to count",
+  "keep more than rolled | low": "refused: keepCount must be a whole number from 1 to count",
+  "keep more than rolled | mixed": "refused: keepCount must be a whole number from 1 to count",
+  "keep more than rolled | pairs": "refused: keepCount must be a whole number from 1 to count",
+  "half a modifier | high": "refused: modifier must be a whole number",
+  "half a modifier | low": "refused: modifier must be a whole number",
+  "half a modifier | mixed": "refused: modifier must be a whole number",
+  "half a modifier | pairs": "refused: modifier must be a whole number"
+ },
+ "tool": {
+  "name": "roll_dice",
+  "description": "The Game Master's dice. Use it for every roll you make yourself: NPC and creature attacks, damage, random tables. Gives genuinely random results. Examples: Task Roll 2d6 -> {count:2,sides:6,task:true}; bonus die -> {count:3,sides:6,keep:'highest',keepCount:2,task:true}; penalty die -> {count:3,sides:6,keep:'lowest',keepCount:2,task:true}; d6H -> {count:2,sides:6,keep:'highest'}; d6L -> {count:2,sides:6,keep:'lowest'}. The players see every roll you make on their screen, with your `for` text. For a roll they must not see (a hidden trap check, a lie noticed or not), add secret: true: you still get the whole result, they see only that you rolled. Never write a secret roll's dice, result or purpose in your reply.",
+  "entries": {
+   "count": "How many dice to roll",
+   "sides": "Sides per die, 6 for a d6",
+   "keep": "Keep only the highest or lowest dice",
+   "keepCount": "How many dice to keep (default 1 when keep is set)",
+   "modifier": "Flat number added to the kept dice",
+   "for": "What the roll is for, shown to the players with the dice, e.g. 'Chief attacks Bear'.",
+   "task": "true when this is a Task Roll",
+   "secret": "true for a roll the players must not see, e.g. a hidden trap check"
+  },
+  "probes": [
+   "count = 0: refused",
+   "count = 1: taken",
+   "count = 10: taken",
+   "count = 11: refused",
+   "count = 2.5: refused",
+   "sides = 1: refused",
+   "sides = 2: taken",
+   "sides = 100: taken",
+   "sides = 101: refused",
+   "keep = \"highest\": taken",
+   "keep = \"middle\": refused",
+   "keep = nothing: taken",
+   "keepCount = 0: refused",
+   "keepCount = 10: taken",
+   "keepCount = 11: refused",
+   "modifier = -50: taken",
+   "modifier = 1.5: refused",
+   "for = \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\": taken",
+   "for = \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\": refused",
+   "task = true: taken",
+   "task = \"yes\": refused",
+   "secret = nothing: taken",
+   "secret = 1: refused"
+  ],
+  "aBadCall": {
+   "content": [
+    {
+     "type": "text",
+     "text": "Could not roll: keepCount must be a whole number from 1 to count"
+    }
+   ],
+   "isError": true
+  },
+  "aGoodCall": {
+   "isError": null,
+   "text": "NdN (N,N) = N +N = N",
+   "told": [
+    {
+     "args": {
+      "count": 2,
+      "sides": 6,
+      "modifier": 1,
+      "for": "Goblin stabs Wolf",
+      "task": true
+     },
+     "kept": 2
+    }
+   ]
+  }
+ },
+ "rounds": {
+  "one roll": "[Table dice: Task Roll, 1 bonus die: Strength + Melee, +6: 3d6 (6,6,6) keep highest 2 = 12 +6 = 18, natural 12]",
+  "two rolls": "[Table dice: Task Roll, 1 bonus die: Strength + Melee, +6: 3d6 (6,6,6) keep highest 2 = 12 +6 = 18, natural 12; Damage d6H: 2d6 (3,5) keep highest 1 = 5 +3 = 8]",
+  "a round": "Bear: I swing my axe. [Table dice: Task Roll, 1 bonus die: Strength + Melee, +6: 3d6 (6,6,6) keep highest 2 = 12 +6 = 18, natural 12; Damage d6H: 2d6 (3,5) keep highest 1 = 5 +3 = 8]\nWolf: [Table dice: Task Roll: 2d6 (1,1) = 2, natural 2]\nCara: I watch."
+ },
+ "evening": {
+  "waiting": [
+   "Bear: Task Roll, 1 bonus die: Strength + Melee, +6: 3d6 (6,6,2) keep highest 2 = 12 +6 = 18, natural 12",
+   "Bear: Damage d6H: 2d6 (5,1) keep highest 1 = 5 +3 = 8",
+   "Wolf: Task Roll: Agility + Ranged, +3: 2d6 (1,4) = 5 +3 = 8",
+   "Cara: Task Roll: 2d6 (4,3) = 7 +2 = 9",
+   "Cara: Damage d3: d3 (6→3) = 3"
+  ],
+  "afterOneWasTakenBack": [
+   "Bear: Task Roll, 1 bonus die: Strength + Melee, +6: 3d6 (6,6,2) keep highest 2 = 12 +6 = 18, natural 12",
+   "Bear: Damage d6H: 2d6 (5,1) keep highest 1 = 5 +3 = 8",
+   "Wolf: Task Roll: Agility + Ranged, +3: 2d6 (1,4) = 5 +3 = 8",
+   "Cara: Task Roll: 2d6 (4,3) = 7 +2 = 9"
+  ],
+  "notices": [
+   "That roll could not be made.",
+   "That roll could not be made."
+  ],
+  "theRoundAsTheGmGetsIt": "Bear: I swing my axe. [Table dice: Task Roll, 1 bonus die: Strength + Melee, +6: 3d6 (6,6,2) keep highest 2 = 12 +6 = 18, natural 12; Damage d6H: 2d6 (5,1) keep highest 1 = 5 +3 = 8]\nWolf: [Table dice: Task Roll: Agility + Ranged, +3: 2d6 (1,4) = 5 +3 = 8]\nCara: I hide. [Table dice: Task Roll: 2d6 (4,3) = 7 +2 = 9]",
+  "stillWaiting": [],
+  "theGmsRollsInTheChat": [
+   {
+    "id": "(id)",
+    "laneId": null,
+    "who": "GM",
+    "kind": "gm",
+    "label": "Chief attacks Bear",
+    "dice": [
+     6,
+     6
+    ],
+    "kept": [
+     6,
+     6
+    ],
+    "modifier": 2,
+    "total": 14,
+    "natural": 12,
+    "text": "2d6 (6,6) = 12 +2 = 14",
+    "at": "(time)"
+   },
+   {
+    "id": "(id)",
+    "laneId": null,
+    "who": "GM",
+    "kind": "gm",
+    "label": "",
+    "dice": [],
+    "kept": [],
+    "modifier": 0,
+    "total": 0,
+    "text": "",
+    "at": "(time)",
+    "secret": true
+   }
+  ]
+ }
+}

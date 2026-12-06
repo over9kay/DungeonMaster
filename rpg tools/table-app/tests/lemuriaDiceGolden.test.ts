@@ -1,0 +1,18 @@
+// What the Table's dice did for Lemuria before dice became general was written down from the code as it was
+// (fixtures\lemuria-dice.golden.json; a fixed record). The dice are held to it: the same rolls, the same refusals,
+// the same lines for the Game Master and the same roll_dice tool, to the letter.
+import fs from "node:fs";
+import path from "node:path";
+import { expect, test } from "vitest";
+import { recordLemuriaDice } from "./lemuriaDice.ts";
+
+const file = path.join(import.meta.dirname, "fixtures", "lemuria-dice.golden.json");
+
+test("Lemuria's dice are as they were", async () => {
+  const now = await recordLemuriaDice();
+  // (Only ever set by hand, once, on the code as it was: WRITE_DICE_RECORD=1.)
+  if (process.env.WRITE_DICE_RECORD === "1" && !fs.existsSync(file)) fs.writeFileSync(file, JSON.stringify(now, null, 1) + "\n");
+  const golden = JSON.parse(fs.readFileSync(file, "utf8"));
+  for (const part of Object.keys(golden)) expect(now[part], part).toEqual(golden[part]);
+  expect(Object.keys(now)).toEqual(Object.keys(golden));
+});
