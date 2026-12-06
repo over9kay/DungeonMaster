@@ -34,3 +34,29 @@ ship.ogg      "LargeWoodenShip.mp3" by PimFeijen
               https://freesound.org/people/PimFeijen/sounds/195193/
 battle.ogg    "SwordBattle2.wav" by freefire66
               https://freesound.org/people/freefire66/sounds/175951/
+street.ogg    "citystreet3.wav" by moxobna
+              https://freesound.org/people/moxobna/sounds/36734/
+citynight.ogg "Night city atmosphere" by Soundkrampf
+              https://freesound.org/people/Soundkrampf/sounds/237329/
+cityrain.ogg  "Semi-quiet street in city, cars passing by, Light rain and raindrops from trees, Distant traffic noise" by Pfannkuchn
+              https://freesound.org/people/Pfannkuchn/sounds/258165/
+bar.ogg       "General Chatter In Bar" by squareal
+              https://freesound.org/people/squareal/sounds/237398/
+club.ogg      "NightclubEntrance_quiet" by LampEight
+              https://freesound.org/people/LampEight/sounds/178016/
+industrial.ogg "Industrial ambience" by Lewente
+              https://freesound.org/people/Lewente/sounds/393398/
+abandoned.ogg "abandoned warehouse" by Kostrava
+              https://freesound.org/people/Kostrava/sounds/240895/
+office.ogg    "Office ambience.wav" by Chelly01
+              https://freesound.org/people/Chelly01/sounds/541117/
+serverroom.ogg "server room emissions.wav" by aerror
+              https://freesound.org/people/aerror/sounds/329907/
+garage.ogg    "Room_Tone_Ambience_Large_Parking Garage_Car_Passbys.wav" by gchase
+              https://freesound.org/people/gchase/sounds/144043/
+subway.ogg    "city ambience, pedestrian subway, inside, 20m from entrance, night, distant traffic, trains and railway station announcements, distant pedestrian crossing beeps - Stereo preview.wav" by be_a_hero_not_a_patriot
+              https://freesound.org/people/be_a_hero_not_a_patriot/sounds/332784/
+sirens.ogg    "Sirens, fire, police, close pass, distant, urban, CALGARY, 2011.wav" by TRP
+              https://freesound.org/people/TRP/sounds/577312/
+gunfight.ogg  "Gunfire" by qubodup
+              https://freesound.org/people/qubodup/sounds/205588/

@@ -19,7 +19,20 @@ cave 177958 2 110
 crypt 657538 0 120
 castle 571360 5 120
 ship 195193 30 120
-battle 175951 0 120"
+battle 175951 0 120
+street 36734 2 120
+citynight 237329 0 120
+cityrain 258165 5 120
+bar 237398 2 120
+club 178016 0 110
+industrial 393398 0 90
+abandoned 240895 2 120
+office 541117 2 120
+serverroom 329907 2 120
+garage 144043 0 110
+subway 332784 5 120
+sirens 577312 0 104
+gunfight 205588 0 73"
 while read -r scene id off maxlen; do
   in="$SRC/$id.ogg"
   [ -f "$in" ] || { echo "MISSING $scene ($id)"; continue; }

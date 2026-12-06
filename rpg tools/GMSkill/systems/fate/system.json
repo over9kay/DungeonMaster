@@ -1,9 +1,9 @@
 {
-  "format": 7,
+  "format": 8,
   "id": "fate",
   "name": "Fate Core",
   "edition": "Fate Core System (2013), with the German Fate Core, 2nd printing (2015)",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "words": {
     "campaign": "campaign",
     "character": "character",

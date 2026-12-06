@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { addGroups, diceSchema, limitGroups, maxTrackers, payTags, payTrackers, penaltyNames, rollPayTrackers } from "./dice.ts";
+import { SCENE_IDS } from "./ambience.ts";
 import { LOOK_IDS } from "./looks.ts";
 import { sceneSchema } from "./scene.ts";
 import { sheetSchema } from "./sheet.ts";
@@ -14,7 +15,7 @@ import { sheetSchema } from "./sheet.ts";
 export const SYSTEM_ID = /^[a-z][a-z0-9-]{0,30}$/;
 
 /** The format of system.json this Table reads. */
-export const SYSTEM_FORMAT = 7;
+export const SYSTEM_FORMAT = 8;
 
 const word = z.string().regex(/^[\p{L}][\p{L} '-]{0,30}$/u, "must be a plain word");
 /** One line of plain text that can stand in the middle of a sentence of the Game Master's notes. */
@@ -54,6 +55,16 @@ export const systemSchema = z
   dice: diceSchema,
   /** The game's fights and scenes: kinds of opponents, the order of action, tags and counters (scene.ts). Without it the game has no fight on screen. */
   scene: sceneSchema.optional(),
+  /**
+   * The background sounds this game offers (shared/ambience.ts), for the Game Master and the players' Scene list.
+   * Without it: the fourteen sounds of the old world (tavern to battle).
+   */
+  sounds: z
+    .array(z.enum(SCENE_IDS))
+    .min(1)
+    .max(40)
+    .refine((ids) => new Set(ids).size === ids.length, "names a sound twice")
+    .optional(),
   /** How the game shows itself on the Table's pages. Without it: the torchlit look, and a card that only names the game. */
   look: z
     .strictObject({

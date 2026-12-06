@@ -1,15 +1,16 @@
 {
-  "format": 7,
+  "format": 8,
   "id": "shadowrun-5",
   "name": "Shadowrun",
   "edition": "Fifth Edition",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "words": {
     "campaign": "campaign",
     "character": "runner",
     "characters": "runners",
     "liveNumbers": "Edge, Physical and Stun"
   },
+  "sounds": ["street", "citynight", "cityrain", "bar", "club", "industrial", "abandoned", "office", "serverroom", "garage", "subway", "sirens", "gunfight", "rain", "storm", "night", "forest", "desert", "cave", "crypt", "campfire"],
   "look": {
     "theme": "neon",
     "badge": "Shadowrun",

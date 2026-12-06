@@ -85,6 +85,8 @@ export interface GameNow {
   /** The game in a sentence, and its dice in a few words; absent when its pack does not say. */
   about?: string;
   dice?: string;
+  /** The background sounds the game offers, for the Scene list. Absent (an older server): the old world's. */
+  sounds?: string[];
 }
 
 export type SystemInfo =

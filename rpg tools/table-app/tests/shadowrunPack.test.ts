@@ -10,6 +10,8 @@ import { parseParty } from "../server/party.ts";
 import { packFor } from "../server/systems/registry.ts";
 import { AFTER_FAILED } from "../server/table/dice.ts";
 import { rollForGm } from "../server/tools/dice.ts";
+import { SET_SOUND_DESCRIPTION, setSoundDescription } from "../server/tools/tableTools.ts";
+import type { SceneId } from "../shared/ambience.ts";
 import { Table } from "../server/table.ts";
 import { mainRoll } from "../shared/dice.ts";
 import type { ClientMsg, Hero, TableRoll } from "../shared/protocol.ts";
@@ -63,14 +65,17 @@ const heroOf = (table: Table) => (table.snapshot() as any).party.heroes[0] as He
 const begin = async (table: Table) => table.handle(start({ heroes: ["Juno Vex"] }));
 const edge = (h: Hero) => h.trackers.find((t) => t.id === "edge") as any;
 
-test("the pack loads from the registry: format 7, its books, its Table passages and its start files", () => {
+test("the pack loads from the registry: format 8, its books, its Table passages and its start files", () => {
   const raw = JSON.parse(fs.readFileSync(path.join(SR_PACK, "system.json"), "utf8"));
-  expect(raw.format).toBe(7);
+  expect(raw.format).toBe(8);
   expect(systemSchema.safeParse(raw).success).toBe(true);
   expect(SR.system).toMatchObject({ id: "shadowrun-5", name: "Shadowrun", edition: "Fifth Edition", look: { theme: "neon", badge: "Shadowrun" } });
   expect(SR.system.words).toMatchObject({ campaign: "campaign", character: "runner", characters: "runners" });
   expect(SR.system.prose.start).toEqual(["rules.md", "combat.md", "characters.md", "adventures.md", "world.md"]);
   for (const file of SR.system.prose.start) expect(fs.existsSync(path.join(SR_PACK, file)), file).toBe(true);
+  // The city's sounds, and the weather and wild places it shares with the old world; no tavern, castle or sword fight.
+  expect(SR.system.sounds).toEqual(expect.arrayContaining(["street", "citynight", "bar", "club", "serverroom", "gunfight", "rain", "storm"]));
+  for (const old of ["tavern", "village", "castle", "ship", "battle"]) expect(SR.system.sounds).not.toContain(old);
   expect(SR.books?.map((b) => [b.id, b.filePages])).toEqual([["rots", 91], ["core", 490]]);
   expect(SR.table.gmRolls).toContain("{mode:'pool', count: <dice>, limit: <limit>}");
   expect(SR.table.playerRolls).toContain("Test: Agility + Pistols, wounds -1, limit Physical 7");
@@ -254,4 +259,23 @@ test("the GM's own rolls in the pack's examples can be rolled: a pool with a lim
   expect(rollForGm({ mode: "pool", count: 3, explode: true } as any, DICE, faces([6, 2, 2, 5])).total).toBe(2);
   expect(rollForGm({ count: 1, sides: 6, modifier: 8 } as any, DICE, faces([4])).total).toBe(12);
   expect(DICE.gm.examples).toContain("{mode:'pool',count:11,explode:true}");
+});
+
+test("the city's sounds: a saved sound Shadowrun does not offer is not played on, and set_sound names the city", async () => {
+  const table = srTable();
+  await begin(table);
+  const stateFile = path.join(root, SAGA, "table-state.json");
+  const state = JSON.parse(fs.readFileSync(stateFile, "utf8"));
+  fs.writeFileSync(stateFile, JSON.stringify({ ...state, scene: "street" }));
+  await srTable().handle(start({ resume: true }));
+  expect((sent.filter((m) => m.type === "evening").at(-1) as any).scene).toBe("street");
+  fs.writeFileSync(stateFile, JSON.stringify({ ...JSON.parse(fs.readFileSync(stateFile, "utf8")), scene: "battle" }));
+  sent.length = 0;
+  await srTable().handle(start({ resume: true }));
+  expect((sent.filter((m) => m.type === "evening").at(-1) as any).scene).toBeNull();
+  expect(JSON.parse(fs.readFileSync(stateFile, "utf8")).scene).toBeNull();
+  const description = setSoundDescription(SR.system.sounds as SceneId[]);
+  expect(description).toContain("(city street, city at night, rain on a city street, a change of mood)");
+  expect(description).not.toContain("tavern");
+  expect(setSoundDescription()).toBe(SET_SOUND_DESCRIPTION);
 });

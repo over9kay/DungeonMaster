@@ -5,7 +5,7 @@ import { beforeEach, expect, test } from "vitest";
 import { EveningStore } from "../server/eveningStore.ts";
 import { buildTableNote, soundRule } from "../server/round.ts";
 import { makeTableToolServer } from "../server/tools/tableTools.ts";
-import { SCENES, type SceneId } from "../shared/ambience.ts";
+import { DEFAULT_SOUNDS, gameSounds, SCENES, sceneLabel, type SceneId } from "../shared/ambience.ts";
 import { gms, last, makeTable, resetTable, root, SAGA, sent, start, bolGame } from "./tableHelpers.ts";
 
 // The background sound on the server: kept with the evening, set by the GM's set_sound or the players' Sound panel.
@@ -81,7 +81,8 @@ test("an unknown sound from the browser, or one without an evening, is ignored",
   await table.handle(start());
   await table.handle({ type: "setScene", scene: "storm" });
   sent.length = 0;
-  for (const scene of ["jungle", "", 3, { id: "rain" }, undefined] as unknown[]) await table.handle({ type: "setScene", scene } as any);
+  // "street" is a sound of the Table, but not one Barbarians of Lemuria offers.
+  for (const scene of ["jungle", "", 3, { id: "rain" }, undefined, "street"] as unknown[]) await table.handle({ type: "setScene", scene } as any);
   expect(sent).toEqual([]);
   expect(readState().scene).toBe("storm");
 });
@@ -118,7 +119,7 @@ test("a GM of an evening that has ended no longer changes the sound", async () =
 
 // ---------- the GM's tool ----------
 
-test("set_sound is always offered, takes every scene or none, and answers in a few words", async () => {
+test("set_sound is always offered, takes the old world's scenes or none, and answers in a few words", async () => {
   const heard: (SceneId | null)[] = [];
   const server: any = makeTableToolServer({ scene: (s) => heard.push(s) });
   const tools = server.instance._registeredTools;
@@ -128,21 +129,22 @@ test("set_sound is always offered, takes every scene or none, and answers in a f
   expect(await run({ scene: "none" })).toEqual({ content: [{ type: "text", text: "Background sound off." }] });
   expect(heard).toEqual(["tavern", null]);
   const options = tools.set_sound.inputSchema.shape.scene.options;
-  expect(options).toEqual([...SCENES.map((s) => s.id), "none"]);
+  expect(options).toEqual([...DEFAULT_SOUNDS, "none"]);
   // Without a hook it is still there (like roll_dice).
   expect(Object.keys((makeTableToolServer({}) as any).instance._registeredTools)).toContain("set_sound");
 });
 
 // ---------- the table note ----------
 
-test("the sound rule is the note's last rule (14, or 16 with pictures) and names every sound", () => {
+test("the sound rule is the note's last rule (14, or 16 with pictures) and names every sound of the game", () => {
   for (const pictures of [false, true]) {
     const note = buildTableNote({ game: bolGame, campaignFolder: "Saga", lanes: [], pictures });
     const n = pictures ? 16 : 14;
     expect(note.endsWith(`\n${n}. ${soundRule()}`)).toBe(true);
     expect(note.indexOf(`\n${n - 1}. Your replies are read aloud`)).toBeGreaterThan(0);
     expect(note).not.toContain(`\n${n + 1}. `);
-    for (const s of SCENES) expect(soundRule()).toContain(`\`${s.id}\` (${s.label.toLowerCase()})`);
+    for (const id of DEFAULT_SOUNDS) expect(soundRule()).toContain(`\`${id}\` (${sceneLabel(id).toLowerCase()})`);
+    expect(soundRule()).not.toContain("`street`");
     expect(soundRule()).toContain("`none` for silence");
     expect(soundRule()).toContain("Start each evening's first scene with one. Never mention the sound in your reply.");
   }
@@ -153,4 +155,28 @@ test("with the skill's backup copy, the sound rule still comes before the Game M
   expect(note.indexOf("14. Set the background sound")).toBeGreaterThan(0);
   expect(note.indexOf("14. Set the background sound")).toBeLessThan(note.indexOf("# Game Master instructions"));
   expect(note.endsWith("SKILL TEXT")).toBe(true);
+});
+
+// ---------- a game's own sounds ----------
+
+test("a game that names its sounds offers only those: set_sound, the sound rule and the players' choice", async () => {
+  const server: any = makeTableToolServer({ sounds: ["street", "rain", "gunfight"] });
+  expect(server.instance._registeredTools.set_sound.inputSchema.shape.scene.options).toEqual(["street", "rain", "gunfight", "none"]);
+  const rule = soundRule(["street", "rain", "gunfight"]);
+  expect(rule).toContain("The sounds are: `street` (city street), `rain` (rain), `gunfight` (gunfight), and `none` for silence.");
+  expect(rule).not.toContain("`tavern`");
+  const note = buildTableNote({ game: { ...bolGame, sounds: ["street", "rain"] }, campaignFolder: "Saga", lanes: [], pictures: false });
+  expect(note.endsWith(`\n14. ${soundRule(["street", "rain"])}`)).toBe(true);
+});
+
+test("every sound of the Table has its loop and its maker named in the credits, and the old world keeps its fourteen", () => {
+  const dir = path.join(import.meta.dirname, "..", "web", "public", "ambience");
+  const credits = fs.readFileSync(path.join(dir, "CREDITS.txt"), "utf8");
+  for (const s of SCENES) {
+    expect(fs.existsSync(path.join(dir, `${s.id}.ogg`)), s.id).toBe(true);
+    expect(credits).toMatch(new RegExp(`^${s.id}\\.ogg +"`, "m"));
+  }
+  expect(DEFAULT_SOUNDS).toEqual(["tavern", "village", "forest", "swamp", "desert", "night", "campfire", "rain", "storm", "cave", "crypt", "castle", "ship", "battle"]);
+  expect(gameSounds(undefined)).toEqual(DEFAULT_SOUNDS);
+  expect(gameSounds(["rain", "street"])).toEqual(["rain", "street"]);
 });
