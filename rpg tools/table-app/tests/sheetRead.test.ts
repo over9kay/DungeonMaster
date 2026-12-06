@@ -1228,6 +1228,10 @@ describe("found by the review of the whole change", () => {
       { name: "Soldier of Fortune", value: 2 },
       { name: "Thief", value: 1 },
     ]);
+    expect(readRatings("thief 2 sailor 1", list)).toStrictEqual([
+      { name: "thief", value: 2 },
+      { name: "sailor", value: 1 },
+    ]);
     // With a comma, what follows a number in a part is still a note.
     expect(readRatings("Barbarian 2 Hunter 1, Sailor 0", list)).toStrictEqual([
       { name: "Barbarian", value: 2 },

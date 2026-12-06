@@ -148,8 +148,10 @@ export function readRatings(value: string, def: Pick<RatingDef, "split" | "decim
   if (def.split !== "list") return all.map((m) => ({ name: nameOf(m[1]), value: sheetNumber(m[2]) }));
   // In such a list, words in small letters before a later name are a note ("Barbarian 2 and Hunter 1"), and a
   // name of nothing else is no name ("Barbarian 2 see page 30").
+  // (Not on a sheet that writes its names in small letters: "thief 2 sailor 1".)
+  const small = all.length > 0 && /^\p{Ll}/u.test(nameOf(all[0][1]));
   return all.flatMap((m, i) => {
-    const name = i === 0 ? nameOf(m[1]) : nameOf(m[1]).replace(/^(?:\p{Ll}\S*(?:\s+|$))+/u, "");
+    const name = i === 0 || small ? nameOf(m[1]) : nameOf(m[1]).replace(/^(?:\p{Ll}\S*(?:\s+|$))+/u, "");
     return name ? [{ name, value: sheetNumber(m[2]) }] : [];
   });
 }

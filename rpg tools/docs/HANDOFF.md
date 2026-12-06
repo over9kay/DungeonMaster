@@ -389,7 +389,7 @@ may read), so it listed no sagas any more, and its backups were empty.
 ## Things to know before going on
 
 - **`Start the Table.cmd` builds and runs the checked-out code; the shortcut runs the last build** (`build\`,
-  `dist\`). The stage-2a branch is checked out and was built on 2026-12-06, so both run stage 2a (stage 6 plus sheets read
+  `dist\`). The stage-2b branch (stage 2a plus work in progress) is checked out; the last build was made on the stage-2a branch on 2026-12-06, so the shortcut runs stage 2a (stage 6 plus sheets read
   from the pack; Lemuria looks and plays as before), and that is what the owner plays on until another branch is checked out and built. Since the switch that means the core and the Lemuria pack: the same rules as before, cut into two
   texts, and the Table's notes word for word what they were. After changing code, run `npm run build`, or the shortcut still runs the older build. `main`
   has the sagas in `Campaigns\` since stage 0 was merged (2026-12-06); never check out a commit from before that
