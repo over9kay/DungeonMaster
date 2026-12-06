@@ -322,7 +322,7 @@ with; an evening saved before that is still read.
 Limits: a roll never has more than 100 dice on the table (`MAX_DICE`), a pool's rerolled dice counted; a pack has at
 most 12 rolls. A roll takes only the settings its kind has (a Fate roll with bonus dice is refused, not rolled).
 
-**Follow-ups** (`dice.after`; `followUp` in `server	ools\dice.ts`, `onRollAfter` in `server	able\dice.ts`):
+**Follow-ups** (`dice.after`; `followUp` in `server\tools\dice.ts`, `onRollAfter` in `server\table\dice.ts`):
 what a player may do to a roll after seeing it, while it still waits in their box. Each has an `id`, a `name` (on
 its button and in what the GM reads), the rolls it may follow (`on`), and what it `does`:
 
