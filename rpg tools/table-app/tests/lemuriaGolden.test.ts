@@ -125,6 +125,8 @@ test("Lemuria's sheets: the meant differences outside the record", () => {
   expect(pool(hero(`Lifeblood: ${String.fromCharCode(0x2212)}3/12`), "lifeblood")).toMatchObject({ kind: "pool", current: -3, max: 12 });
   // A Lifeblood line that is no number pair: the open sheet showed a dash; now it shows what is written (the closed box still shows a dash).
   expect(pool(hero("Lifeblood: 12"), "lifeblood")).toMatchObject({ kind: "none", written: "12" });
+  // A maximum that goes on as a decimal or a group of digits was cut short ("13/15,5" was 13/15); now the line is left to the GM.
+  expect(pool(hero("Lifeblood: 13/15,5"), "lifeblood")).toMatchObject({ kind: "none", written: "13/15,5" });
   // A byte order mark right before the first character's heading hid that character; now it is read.
   expect(parseParty(`${String.fromCharCode(0xfeff)}## Bear of Valgard (player: Anna)\nLifeblood: 3/5\n`, LEMURIA_SHEET).heroes.map((h) => h.name)).toEqual(["Bear"]);
   // Words after the player note were part of the name ("Krongar , slayer"); now they are a description.

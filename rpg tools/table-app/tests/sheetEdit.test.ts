@@ -1035,3 +1035,18 @@ test("what a click tells is in the told form, however the line is written, and m
   expect([ticked.from, ticked.to]).toEqual(["[x][ ][x]", "[x][x][x]"]);
   expect(shownAs(ticked.text, "Mirela", GAME, "strain")).toBe(ticked.to);
 });
+
+// Found by the review of the whole change: a second number that goes on as a group of digits or a decimal is no
+// pair, so a click leaves the line alone instead of counting against the wrong maximum.
+test("a pool or a counted track whose second number goes on as another number is not clicked", () => {
+  for (const line of ["Vigor: 950/1,500", "Vigor: 7/9.5", "Vigor: 2/1'000"]) {
+    expect(step(`## Mirela of Tarn\n${line}\n`, "vigor", -1).ok, line).toBe(false);
+    expect(step(`## Mirela of Tarn\n${line}\n`, "vigor", 1).ok, line).toBe(false);
+  }
+  expectChanged(step("## Mirela of Tarn\nVigor: 13/15 100 gold\n", "vigor", -1), "## Mirela of Tarn\nVigor: 12/15 100 gold\n", "13/15", "12/15");
+});
+
+test("a counter that goes on as another number after a space is not clicked", () => {
+  for (const line of ["Coins: 3 - 4", "Coins: 3 +1"]) expect(step(`## Mirela of Tarn\n${line}\n`, "coins", 1).ok, line).toBe(false);
+  expectChanged(step("## Mirela of Tarn\nCoins: 3 - spent some\n", "coins", 1), "## Mirela of Tarn\nCoins: 4 - spent some\n", "3", "4");
+});

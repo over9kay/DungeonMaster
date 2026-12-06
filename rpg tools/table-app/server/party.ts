@@ -124,7 +124,9 @@ export function matchLanes(lanes: Lane[], party: Party): Lane[] {
   return lanes.map((lane) => {
     if (!lane.playerName || (lane.heroName && party.heroes.some((h) => h.name === lane.heroName))) return lane;
     const wanted = lane.playerName.trim().toLowerCase();
-    const hero = party.heroes.find((h) => h.player?.trim().toLowerCase() === wanted);
+    // (A lane that lost its hero only takes one that no other lane has.)
+    const taken = (name: string) => lane.heroName !== null && lanes.some((other) => other !== lane && other.heroName === name);
+    const hero = party.heroes.find((h) => h.player?.trim().toLowerCase() === wanted && !taken(h.name));
     return hero ? { ...lane, heroName: hero.name, label: hero.name } : lane;
   });
 }

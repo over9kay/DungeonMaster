@@ -352,3 +352,16 @@ test("matchLanes links a lane again whose hero is no longer in party.md under th
   ];
   expect(matchLanes(lanes, party)).toEqual([{ id: 1, label: "Krongar", heroName: "Krongar", playerName: "Tom" }, lanes[1], lanes[2], lanes[3]]);
 });
+
+test("matchLanes gives a lane that lost its hero only a hero no other lane has", () => {
+  const party = parseParty("## Bear of Valgard (player: Anna)\n\n## Wolf of Tyrus (player: Anna)\n", LEMURIA_SHEET);
+  // Anna plays two characters; one block was renamed. The lane takes the one that is free, not the one already at the table.
+  const lanes = [
+    { id: 1, label: "Bear", heroName: "Bear", playerName: "Anna" },
+    { id: 2, label: "Fox", heroName: "Fox", playerName: "Anna" },
+  ];
+  expect(matchLanes(lanes, party)).toEqual([lanes[0], { id: 2, label: "Wolf", heroName: "Wolf", playerName: "Anna" }]);
+  // With no free character of that player, the lane stays as it is.
+  const one = parseParty("## Bear of Valgard (player: Anna)\n", LEMURIA_SHEET);
+  expect(matchLanes(lanes, one)).toEqual(lanes);
+});

@@ -112,7 +112,7 @@ stage by stage, each on its own branch and pull request, merged only on the owne
   a choice, an answer that arrives while the page is closed, taking the book away), and the GM's searches were
   checked on a throwaway git repository that ignores `Rules`, like the owner's. Not tried: the Rulebooks page on the owner's real Table (choosing the book is theirs to do),
   a book other than Lemuria's, and a new Setup with the PDF reader in it.
-- **Stage 2a of the overhaul (2026-12-06):** type check, 1606 tests and `npm run build` passed on branch
+- **Stage 2a of the overhaul (2026-12-06):** type check, 1610 tests and `npm run build` passed on branch
   `claude/stage-2a-sheets`. Tried in the browser on throwaway folders with a pretend Game Master that uses no
   Claude (the built server with `server\gm.ts` swapped out): a Lemuria evening (the closed boxes, clicks on
   Lifeblood and Hero Points, the open sheet, a player without a character, what the GM is told with the next
@@ -125,7 +125,7 @@ stage by stage, each on its own branch and pull request, merged only on the owne
   Not tried: the review's last fixes on screen (tests only), a real GM turn on this branch, one of the owner's
   saved evenings resumed on it, and the window version. Seen and left for the new look (stage 3): on Lemuria's
   closed box the hidden −/+ of the last number reach 8px past the box, which gives the players' column a sideways
-  scrollbar (the same on `main`).
+  scrollbar (not measured on `main`, but the box's markup and style rules are the same there).
 - **Character voices (2026-11-29):** in a throwaway saga the GM marked its characters' lines and voice hints unasked;
   a German test scene was listened to as a file.
 - **Background sound (2026-11-29):** in a throwaway saga (at 1 % volume) the GM set the campfire sound for its

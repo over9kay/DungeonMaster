@@ -1186,7 +1186,7 @@ describe("the made-up party", () => {
 
 describe("found by the review of the whole change", () => {
   test("a pair whose second number goes on as a group of digits or a decimal is no pair", () => {
-    for (const value of ["950/1,500", "950/1 500", "950/1.500", "7/9.5", "2/1'000"]) expect(readPairValue(value), value).toBeNull();
+    for (const value of ["950/1,500", "950/1.500", "7/9.5", "2/1'000"]) expect(readPairValue(value), value).toBeNull();
     expect(tracker("Grit: 950/1,500", "grit")).toMatchObject({ kind: "none", written: "950/1,500" });
     expect(tracker("Wounds: 2/1,000", "wounds")).toMatchObject({ kind: "none", written: "2/1,000" });
   });
@@ -1194,6 +1194,7 @@ describe("found by the review of the whole change", () => {
   test("words, a bracket or another small number after a pair stay free text", () => {
     expect(readPairValue("9/15 (winded)")).toMatchObject({ first: 9, second: 15 });
     expect(readPairValue("13/15 2 temp")).toMatchObject({ first: 13, second: 15 });
+    expect(readPairValue("13/15 100 gold")).toMatchObject({ first: 13, second: 15 });
     expect(readPairValue("13/15, winded")).toMatchObject({ first: 13, second: 15 });
     expect(readPairValue("13/15.")).toMatchObject({ first: 13, second: 15 });
   });

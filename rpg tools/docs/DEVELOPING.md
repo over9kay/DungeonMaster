@@ -230,7 +230,7 @@ a line the pack names does. For a pool, a counter, boxes and ratings the last li
 tags and lists gather every line. **Limits bind clicks only, never reading:** a number written above its limit is
 shown as written, and a click neither pushes it further nor pulls it back. A line that is not in its kind's form
 is shown as written and left to the GM: a counter that goes on as another number (`Nuyen: 12,500¥`, `12'500`,
-`3-4`, `3 - 4`, `1.5`), a pair whose second number does (`950/1,500`, `7/9.5`), or a number of more than twelve
+`3-4`, `3 - 4`, `1.5`), a pair whose second number does without a space (`950/1,500`, `7/9.5`), or a number of more than twelve
 digits (it could not be counted exactly). Every line the pack does not name is shown, as often as it is written. A pool's first number may
 have a minus, also the real minus sign. A byte order mark at the start of the file is no part of its first line.
 A click changes only the characters

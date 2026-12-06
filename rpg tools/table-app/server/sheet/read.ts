@@ -9,9 +9,10 @@ import type { Pair } from "./lines.ts";
 /**
  * A number pair at the start of a value: "13/15", "-2 / 15" (the minus may be the real minus sign). Group 1 is the
  * first number, group 2 the second. A number of more than twelve digits is none: it could not be counted exactly.
- * Nor is a second number that goes on as a group of digits or a decimal ("950/1,500", "950/1 500", "7/9.5").
+ * Nor is a second number that goes on as a group of digits or a decimal ("950/1,500", "7/9.5"). (After a space
+ * anything is free text, also a number: "13/15 100 gold".)
  */
-export const PAIR_VALUE = /^([-−]?\d{1,12})\s*\/\s*(\d{1,12})(?!\d|[.,'’]\d| \d{3}(?!\d))/;
+export const PAIR_VALUE = /^([-−]?\d{1,12})\s*\/\s*(\d{1,12})(?!\d|[.,'’]\d)/;
 
 /** "13/15" (a pool's current and maximum, or a track's filled boxes and size). */
 export function readPairValue(value: string): { first: number; second: number; firstLength: number } | null {

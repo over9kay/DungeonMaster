@@ -80,10 +80,12 @@ the last line); another line written twice is shown twice (before: once, with th
 without commas are all known to the dice and the sheet (before: the dice knew only the first); a tab between two
 pairs, or a `Key:` with nothing after it at a line's end, starts a pair of its own; a line whose name has letters
 outside a to z is shown; Lifeblood written with the real minus sign is read; a Lifeblood or Hero Points line that
-is no number pair shows what is written on the open sheet (before: a dash; the closed box still shows a dash); a
+is no number pair shows what is written on the open sheet (before: a dash; the closed box still shows a dash); a maximum that goes on as a decimal or a group of digits
+(`13/15,5`) makes the line one the GM keeps (before: read as 13/15); a
 byte order mark right before the first character's heading no longer hides that character; words after the player
 note are a description, no longer part of the name. For that last one, an evening saved before 2a finds its
-character again by the player's name (`matchLanes`).
+character again by the player's name (`matchLanes`: a lane whose character is no longer in `party.md` under its
+name takes the character of its player that no other lane has; `tests\tableFolders.test.ts`).
 
 **Decided in 2a, to know for later:**
 
