@@ -1,0 +1,21 @@
+{
+  "format": 1,
+  "books": [
+    {
+      "id": "rots",
+      "title": "Shadowrun: Alphaware, Rules of the Street",
+      "edition": "Shadowrun Fifth Edition starter box Alphaware (Catalyst Game Labs)",
+      "printing": "The rules booklet of the Alphaware box as a PDF of 91 pages (the last numbered page is 88).",
+      "filePages": 91,
+      "pages": [{ "file": 3, "printed": 2 }, { "file": 90, "printed": null }]
+    },
+    {
+      "id": "core",
+      "title": "Shadowrun Fifth Edition Core Rulebook",
+      "edition": "Fifth Edition (Catalyst Game Labs), 2nd printing with errata",
+      "printing": "Pick the 2nd printing PDF (490 pages; its Introduction is on pp. 8-9, before the opening fiction); the 1st printing has the same page count but differs in places.",
+      "filePages": 490,
+      "pages": [{ "file": 4, "printed": 2 }, { "file": 480, "printed": null }]
+    }
+  ]
+}
