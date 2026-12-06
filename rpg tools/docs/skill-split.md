@@ -4,7 +4,7 @@ This list is made by `table-app\scripts\check-skill-split.mjs --notes`. Do not e
 
 The single skill has 490 sentences, bullets, table rows and code lines. Every one of them is in exactly one file of the new skill, word for word, except the 31 passages below. In the core (the part for every game) "Hero" reads "character"; nothing else was changed without being listed here.
 
-The new files: the core (`SKILL.new.md`, later `SKILL.md`), `systems\index.md`, `systems\bol\adventures.md`, `systems\bol\characters.md`, `systems\bol\magic.md`, `systems\bol\opposition.md`, `systems\bol\rules.md`, `systems\bol\world.md`.
+The new files: the core (`SKILL.md`), `systems\index.md`, `systems\bol\adventures.md`, `systems\bol\characters.md`, `systems\bol\magic.md`, `systems\bol\opposition.md`, `systems\bol\rules.md`, `systems\bol\world.md`.
 
 ## Passages that were split or reworded
 

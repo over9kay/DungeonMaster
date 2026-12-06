@@ -39,7 +39,7 @@ stage by stage, each on its own branch and pull request, merged only on the owne
 | 2026-11-29 | Background sound: 14 looping scenes (Freesound CC0), set by the GM with `set_sound` or by the players, crossfaded, quieter while the GM speaks or a player talks; own on/off and volume per window (branch `background-sound`) |
 | 2026-12-01 | Compact player boxes: LB and HP beside the name (−/+ show on mouse-over), dice, conditions and waiting rolls on one line ("+N" unfolds earlier rolls), the name opens the sheet (no Sheet button), a one-line text box that grows while typed in, the box of a player who holds their talk key scrolls into view. About 105 px per box, five players fit at 850 px window height (branch `compact-player-lanes`, merged into `main` 2026-12-05) |
 | 2026-12-06 | Overhaul stage 0 (branch `claude\stage-0-find-sagas`): the sagas live in `Campaigns\` and the rulebooks in `Rules\` inside the working folder; the GM reads and writes only the saga being played and reads the rulebooks; a saved evening whose Claude memory is gone opens with a recap instead of failing; backups read the new place, hold the whole project's history and are not made when no sagas are found; a saga left outside `Campaigns\` is named on the start page; Claude's automatic notes and git view are off for the GM |
-| 2026-12-06 | Overhaul stage 1 (branch `claude/stage-1-rule-packs`): each game is a pack (`GMSkill\systems\<game>`); Lemuria is the first, `bol`. A campaign says which game it is in `campaign.json` (none: Lemuria; unreadable: not played). The Table's notes for the GM take the game's words and its dice and fight passages from the pack. The GM skill is split into a core for every game and the Lemuria pack, proved by a program to have lost nothing; the core waits as `SKILL.new.md` for the owner's go-ahead, and until then Lemuria is played on today's skill exactly as before. The start page shows a campaign or a pack that cannot be used, with the reason. Backups and the Setup take the whole skill folder |
+| 2026-12-06 | Overhaul stage 1 (branch `claude/stage-1-rule-packs`): each game is a pack (`GMSkill\systems\<game>`); Lemuria is the first, `bol`. A campaign says which game it is in `campaign.json` (none: Lemuria; unreadable: not played). The Table's notes for the GM take the game's words and its dice and fight passages from the pack. The GM skill is split into a core for every game and the Lemuria pack, proved by a program to have lost nothing; the core replaced the single skill on 2026-12-06, on the owner's word (`SKILL.md` is the core now; it is installed for ordinary chats as `tabletop-game-master`, and the old installed skill was removed). The start page shows a campaign or a pack that cannot be used, with the reason. Backups and the Setup take the whole skill folder |
 
 ## Decisions in force
 
@@ -56,9 +56,10 @@ stage by stage, each on its own branch and pull request, merged only on the owne
 - **Seven extra Piper voices removed from this PC** on 2026-11-29. Only the two standard voices stay.
 - **The ChatGPT painter (Codex) stays** in the dev tree. The installed copy does not include it.
 - **The GM skill is never edited without the owner's go-ahead.** Since stage 1 that covers the whole folder
-  `rpg tools\GMSkill`: the skill, the new core waiting as `SKILL.new.md`, and the games' packs.
-- **The Table plays on today's single Lemuria skill until the owner approves the new core and pack** (asked
-  2026-12-06, Claude Doc https://claude.ai/artifact/BjAgAc6NrwiHfUSCXHUZpa). What the switch then is: `HANDOFF.md`.
+  `rpg tools\GMSkill`: the core (`SKILL.md`) and the games' packs.
+- **The Table plays on the core and the game's pack since 2026-12-06.** The owner had been shown both (Claude Doc
+  https://claude.ai/artifact/BjAgAc6NrwiHfUSCXHUZpa) and said "replace the old skill". The single Lemuria skill's
+  text stays in git (commit `b4a397b`). What was done: `HANDOFF.md`, "The switch".
 - **A campaign's game is never guessed.** No `campaign.json` means Barbarians of Lemuria (every saga from before the
   packs); a `campaign.json` that cannot be read means the campaign is not played until it is put right.
 - **The German narrator is Grant** (`de-DE-Grant:MAI-Voice-2.1-Flash`, chosen 2026-11-29). He is a Microsoft *preview*
@@ -91,11 +92,13 @@ stage by stage, each on its own branch and pull request, merged only on the owne
 - **Stage 1 of the overhaul (2026-12-06):** type check, 1147 tests and `npm run build` passed on branch
   `claude/stage-1-rule-packs`. A program proves the skill was split without loss (490 passages, 31 listed
   rewordings). Tried live on throwaway folders with the real Claude: a new evening on the new core and Lemuria pack,
-  and an evening begun on today's skill and resumed on the new one (see `HANDOFF.md`). The Lemuria rules quiz
+  and an evening begun on the single skill and resumed on the new one (see `HANDOFF.md`). The Lemuria rules quiz
   (`GMSkill\quizzes\bol.md`, 16 questions checked against the rulebook) was answered 16 of 16 from the pack alone,
   with no rulebook in reach. Gone over twice by independent reviewers whose findings were each checked by a
-  skeptic; what they found is fixed and listed in `HANDOFF.md`. Not tried: the switch itself on the owner's real
-  folders (it waits for their go-ahead), and a new Setup.
+  skeptic; what they found is fixed and listed in `HANDOFF.md`. The switch was made on 2026-12-06: after it the
+  split check, the type check, 1147 tests and the build passed, and one throwaway evening was played on the real
+  skill folder (the opening and one round of a fight with a roll from the Table's dice). Not tried: one of the
+  owner's own saved evenings resumed after the switch (a throwaway one was, before the switch), and a new Setup.
 - **Character voices (2026-11-29):** in a throwaway saga the GM marked its characters' lines and voice hints unasked;
   a German test scene was listened to as a file.
 - **Background sound (2026-11-29):** in a throwaway saga (at 1 % volume) the GM set the campfire sound for its
@@ -105,10 +108,10 @@ stage by stage, each on its own branch and pull request, merged only on the owne
 
 ## Open items
 
-- **Overhaul, waiting for the owner (2026-12-06):** (1) their go-ahead for the new core skill and the Lemuria pack
-  to replace today's skill (Claude Doc https://claude.ai/artifact/BjAgAc6NrwiHfUSCXHUZpa; the steps are in
-  `HANDOFF.md`, "The switch"); (2) signing in to GitHub in the app's browser pane, so that the pull requests for
-  stages 0 and 1 can be opened (both branches are pushed); (3) merging them.
+- **Overhaul, waiting for the owner (2026-12-06):** (1) merging the pull requests, stage 0 first
+  (https://github.com/over9kay/DungeonMaster/pull/2), then stage 1 (https://github.com/over9kay/DungeonMaster/pull/3);
+  (2) removing the plugin copy of the old Lemuria skill in the Claude app, which ordinary chats would otherwise
+  still offer beside the new skill (the Table is not touched by it).
 - **Overhaul, left for later stages on purpose:** a saga file that says its game and pack version, and a new
   format number for sagas of other games (stage 4 or 7); the program's and the packs' versions on the start page
   and in Help (stage 3 or 7); `books.json` and a page lookup for the rulebooks (stage 6); general table manners

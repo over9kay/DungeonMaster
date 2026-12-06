@@ -12,9 +12,9 @@ Old plans and records: `archive\` (history only).
 | The sagas (the campaigns place) | `C:\AIProjects\BarbariansOfLemuria\Campaigns\<saga>`. On a PC without a `Campaigns` folder (every installed copy so far) the sagas are subfolders of the working folder itself. |
 | The owner's rulebooks | `C:\AIProjects\BarbariansOfLemuria\Rules\<game>` (PDFs, copyrighted, not in git). The GM may read them, never write. |
 | The program (dev tree) | `rpg tools\table-app` (TypeScript: `server\`, `web\`, `shared\`, `electron\`, `tests\`, `scripts\`) |
-| The GM skill folder, source | `rpg tools\GMSkill`: `SKILL.md` (the skill), `SKILL.new.md` (the core for every game, waiting for the owner's go-ahead) and `systems\<game>` (one pack per game; `systems\bol` is Lemuria) |
+| The GM skill folder, source | `rpg tools\GMSkill`: `SKILL.md` (the core for every game, named `tabletop-game-master`) and `systems\<game>` (one pack per game; `systems\bol` is Lemuria) |
 | The GM skill folder, build copy | `rpg tools\table-app\gm-skill` (`SKILL.md` and `systems\`; git-ignored, made by `npm run dist`) |
-| The installed skill Claude normally uses | `%USERPROFILE%\.claude\skills\barbarians-of-lemuria-dungeon-master\SKILL.md` (after the switch: `tabletop-game-master`, for ordinary chats only) |
+| The skill installed for ordinary chats | `%USERPROFILE%\.claude\skills\tabletop-game-master` (a copy of `GMSkill`'s `SKILL.md` and `systems\`; the Table never uses it. Make the copy again with `copySkill` from `scripts\skillCopy.mjs` when a merged stage has changed the skill folder) |
 | Data folder (config, settings, keys, Azure usage, logs, window state, undo copies, deleted campaigns) | `%APPDATA%\Lemuria Table` |
 | Which folder is the working folder | `%APPDATA%\Lemuria Table\config.json`, field `campaignsFolder` (on a new PC: `Documents\Lemuria Table`). The name is historic: it is the working folder, and the sagas are in its `Campaigns` folder when it has one. |
 | The window's log | `%APPDATA%\Lemuria Table\logs\table.log` |
@@ -159,26 +159,31 @@ the saga in exports and backups.
 
 **Where the GM's instructions come from** (`server\skill.ts`, `findGmSkill`) depends on what `GMSkill\SKILL.md` is:
 
-- **The single Lemuria skill** (its first lines name it `barbarians-of-lemuria-dungeon-master`): as it always was.
-  The GM loads the skill installed for Claude; when that is not installed, the Table hands it the text of its own
-  copy. The Table's notes for the GM are word for word what they were before the packs
+- **The core for every game** (named `tabletop-game-master`), which it is since the switch on 2026-12-06: the Table
+  hands the GM the core and the pack's start files as text, at the end of its notes. Claude's installed skills are
+  switched off for the GM (`skills: []`, no Skill tool), so the GM and the screen always go by the same pack, and
+  the read-only folder the GM gets besides the saga is that one pack.
+- **The single Lemuria skill** (its first lines name it `barbarians-of-lemuria-dungeon-master`): how it was until
+  the switch, and how a skill folder from before it is still played (an old backup, or `LEMURIA_SKILL` pointing at
+  one). The GM loads the skill installed for Claude; when that is not installed, the Table hands it the text of the
+  folder's own copy. The Table's notes for the GM are then word for word what they were before the packs
   (`tests\tableNoteGolden.test.ts` holds them), only that their Lemuria words now come from the pack.
-- **The core for every game** (named `tabletop-game-master`): the Table hands the GM the core and the pack's start
-  files as text, at the end of its notes. Claude's installed skills are switched off for the GM (`skills: []`, no
-  Skill tool), so the GM and the screen always go by the same pack, and the read-only folder the GM gets besides
-  the saga is that one pack.
 
-**The switch from the first to the second needs the owner's go-ahead**, after they have read the new core
-(`GMSkill\SKILL.new.md`), the Lemuria pack and `docs\skill-split.md` (every passage that was reworded, before and
-after). The switch is then: `SKILL.new.md` replaces `SKILL.md`; the folder is installed for ordinary chats as
-`%USERPROFILE%\.claude\skills\tabletop-game-master`; the old installed skill (and its synced or plugin copy) is
-removed. Run `node scripts\check-skill-split.mjs` once more right after it: it then reads the old skill from git.
+**The switch from the single skill to the core was made on 2026-12-06, on the owner's word**, after they had been
+shown the core, the Lemuria pack and `docs\skill-split.md` (every passage that was reworded, before and after).
+`SKILL.new.md` replaced `SKILL.md` (the single skill's text stays in git, commit `b4a397b`); the folder was
+installed for ordinary chats as `%USERPROFILE%\.claude\skills\tabletop-game-master`; the old installed skill was
+removed (it was the same text as that commit, byte for byte). The plugin copy of the old skill in the Claude app is
+the owner's to remove.
 
-**The split is checked by a program** (`scripts\check-skill-split.mjs`, also a test while `SKILL.new.md` exists):
+**The split is checked by a program** (`scripts\check-skill-split.mjs`, also a test; it reads the single skill from
+git, and the test is skipped only where git cannot give that text):
 every sentence, bullet, table row and code line of the single skill is in exactly one new file, word for word
 (in the core "Hero" reads "character"), except the passages listed with their reason in
 `scripts\skill-split-exceptions.json`. A passage is looked for among the new files' own passages, never as a piece
-of a longer one. `--notes` writes `docs\skill-split.md` from that list, and only when nothing is wrong.
+of a longer one. `--notes` writes `docs\skill-split.md` from that list, and only when nothing is wrong. The check
+stays in force after the switch, so a later edit cannot quietly drop a rule: a passage that is reworded on purpose is
+added to the exceptions with its reason, and `--notes` is run again.
 
 **Each pack has a rules quiz** (`GMSkill\quizzes\<name>.md`): questions with answers checked against the rulebook,
 in our own words, with printed page numbers and a pass mark. It is not part of the pack: the GM is never handed it
