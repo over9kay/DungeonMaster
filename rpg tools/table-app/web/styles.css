@@ -76,6 +76,9 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .saga-list { display: grid; gap: 0.5rem; }
 .saga { display: grid; grid-template-columns: auto 1fr; column-gap: 0.7rem; align-items: baseline; padding: 0.6rem 0.8rem; border: 1px solid transparent; border-radius: 4px; background: var(--stone-2); cursor: pointer; }
 .saga.is-picked { border-color: var(--bronze); }
+/* A campaign that cannot be played now: its one line says why. */
+.saga.is-unplayable .saga-name { color: var(--parchment-dim); }
+.saga.is-unplayable .saga-meta { color: var(--parchment); }
 .saga-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.5rem; align-items: center; }
 .saga-row.is-deleting { grid-template-columns: minmax(0, 1fr); }
 .saga-delete { color: var(--parchment-dim); background: none; }
@@ -397,6 +400,7 @@ a.btn { text-decoration: none; display: inline-block; }
 .signin-box { display: grid; gap: 0.6rem; }
 .signin-box a:not(.btn) { color: var(--bronze-bright); }
 .signin-code { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.5rem; align-items: end; }
+.setup-again { font-family: var(--sans); font-size: 0.85rem; color: var(--parchment-dim); margin: -0.5rem 0 1.25rem; }
 .setup-warning { font-family: var(--sans); font-size: 0.85rem; padding: 0.5em 0.8em; margin-bottom: 1.25rem; border-radius: 4px; background: #3a1712; border: 1px solid var(--blood); color: #ffc9bd; }
 .link-button { background: none; border: none; padding: 0; color: var(--bronze-bright); text-decoration: underline; cursor: pointer; }
 @media (max-width: 30rem) {

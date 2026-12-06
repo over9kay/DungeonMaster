@@ -1,9 +1,11 @@
 import { isSceneId, type SceneId } from "../shared/ambience.ts";
-import { GROUP_LANE, type CampaignInfo, type ChatItem, type Lane, type Party, type RoundEntry, type PicturesInfo, type ServerMsg, type SpeechInfo, type VoicesInfo, type GmModelInfo, type AccountsInfo, type GalleryItem, type AddonInfo, type WelcomeInfo, type SignInInfo, type BackupInfo, type Board, type TableRoll, type StraySagas } from "../shared/protocol.ts";
+import { GROUP_LANE, type CampaignInfo, type ChatItem, type Lane, type Party, type RoundEntry, type PicturesInfo, type ServerMsg, type SpeechInfo, type VoicesInfo, type GmModelInfo, type AccountsInfo, type GalleryItem, type AddonInfo, type WelcomeInfo, type SignInInfo, type BackupInfo, type Board, type TableRoll, type StraySagas, type SystemInfo } from "../shared/protocol.ts";
 
 export interface UiState {
   screen: "connecting" | "setup" | "table" | "closed";
   campaigns: CampaignInfo[];
+  /** The games' packs on this PC; one with a `problem` cannot be played until it is put right. */
+  systems: SystemInfo[];
   sendImmediately: boolean;
   setupError: string | null;
   /** Changes with every refusal, even when the text is the same. */
@@ -65,6 +67,7 @@ export interface UiState {
 export const initialState: UiState = {
   screen: "connecting",
   campaigns: [],
+  systems: [],
   sendImmediately: false,
   setupError: null,
   setupErrorId: null,
@@ -110,11 +113,15 @@ function upsertGm(chat: ChatItem[], id: string, change: (old: string) => string,
 
 export function applyServer(state: UiState, msg: ServerMsg): UiState {
   switch (msg.type) {
-    case "campaigns":
+    case "campaigns": {
+      // The snapshot also answers "Look again" and a return to the window. While it shows the same campaigns and
+      // packs as before, what the start page was saying still holds; once they differ, it may have been put right.
+      const unchanged = state.screen === "setup" && JSON.stringify([state.campaigns, state.systems]) === JSON.stringify([msg.campaigns, msg.systems]);
       return {
         ...initialState,
         screen: "setup",
         campaigns: msg.campaigns,
+        systems: msg.systems,
         strays: msg.strays && msg.strays.sagas.length ? msg.strays : null,
         sendImmediately: msg.settings.sendImmediately,
         speech: msg.speech,
@@ -126,7 +133,13 @@ export function applyServer(state: UiState, msg: ServerMsg): UiState {
         // The snapshot follows the welcome on connect and after every folder choice: the welcome stays.
         welcome: state.welcome,
         signIn: state.signIn,
+        // What the Accounts panel was told is not the snapshot's to forget.
+        backups: state.backups,
+        backupNote: state.backupNote,
+        logNote: state.logNote,
+        ...(unchanged ? { setupError: state.setupError, setupErrorId: state.setupErrorId, setupNote: state.setupNote } : {}),
       };
+    }
     case "evening":
       return {
         ...state,

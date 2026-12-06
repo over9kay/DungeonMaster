@@ -32,7 +32,7 @@ export interface AppPaths {
   quitFlag: string;
   undoHistory: string;
   deletedCampaigns: string;
-  /** The folder holding the GM skill's backup SKILL.md. */
+  /** The Table's own skill folder: SKILL.md, and the games' packs in its "systems" folder. */
   skillBackup: string;
   /** Folders the GM may never touch, even when they lie inside the campaign it plays. */
   privateDirs: string[];
@@ -192,8 +192,9 @@ export function resolvePaths(opts: { program: string; env: Record<string, string
     check(opts.env.LEMURIA_CAMPAIGNS) ?? check(fromConfig) ?? check(legacyCampaignsFolder(program) ?? undefined) ?? win.join(opts.home, "Documents", APP_NAME);
 
   // The source the owner edits (rpg tools\GMSkill, beside this checkout) wins; the copy bundled into the installer is the fallback.
+  // LEMURIA_SKILL names another skill folder, for trying out a changed skill on throwaway folders.
   const sourceSkill = win.join(win.dirname(program), "GMSkill");
-  const skillBackup = exists(win.join(sourceSkill, "SKILL.md")) ? sourceSkill : win.join(program, "gm-skill");
+  const skillBackup = opts.env.LEMURIA_SKILL ? win.resolve(opts.env.LEMURIA_SKILL) : exists(win.join(sourceSkill, "SKILL.md")) ? sourceSkill : win.join(program, "gm-skill");
 
   return {
     program,

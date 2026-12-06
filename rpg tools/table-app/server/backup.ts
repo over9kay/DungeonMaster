@@ -23,8 +23,10 @@ export const KEEP_NEWEST = 20;
 export const SHUTDOWN_LIMIT_MS = 30_000;
 const DEFAULT_FOLDER = "Lemuria Table Backups";
 
-/** Files beside the program in a dev checkout ("rpg tools"), backed up as they are. docs is taken whole. */
-const TOOLS_FILES = ["GMSkill/SKILL.md", "CLAUDE.md", "Playing at a friend's place.md", "Start the Table.cmd"];
+/** Files beside the program in a dev checkout ("rpg tools"), backed up as they are. */
+const TOOLS_FILES = ["CLAUDE.md", "Playing at a friend's place.md", "Start the Table.cmd"];
+/** Folders beside the program that are taken whole: the Game Master's skill with the games' packs, and the docs. */
+const TOOLS_FOLDERS = ["GMSkill", "docs"];
 /** The only files taken from the data folder. Never the keys (*.env), the log or the window's state. */
 const DATA_FILES = ["config.json", "settings.json"];
 
@@ -198,7 +200,7 @@ function readme(o: { when: Date; sagas: string[]; strays: string[]; skipped: str
   );
   lines.push(
     o.tools
-      ? "rpg-tools\\  The GM skill's backup copy, the docs, CLAUDE.md, \"Playing at a friend's place.md\" and \"Start the Table.cmd\"."
+      ? "rpg-tools\\  The Game Master's skill with the games' rule packs (GMSkill), the docs, CLAUDE.md, \"Playing at a friend's place.md\" and \"Start the Table.cmd\"."
       : "rpg-tools\\  Not included: this is an installed copy of the Table, not the working copy in \"rpg tools\".",
   );
   lines.push(
@@ -342,7 +344,7 @@ export async function makeBackup(o: BackupOptions): Promise<BackupResult> {
     const tools = win.dirname(win.resolve(o.program));
     const isDevCopy = win.basename(tools).toLowerCase() === "rpg tools";
     if (isDevCopy) {
-      const wanted = [...TOOLS_FILES, ...filesUnder(win.join(tools, "docs")).map((f) => `docs/${f}`)];
+      const wanted = [...TOOLS_FILES, ...TOOLS_FOLDERS.flatMap((folder) => filesUnder(win.join(tools, folder)).map((f) => `${folder}/${f}`))];
       for (const rel of wanted) {
         if (neverTaken(rel) || !zipNameOk(`rpg-tools/${rel}`)) continue;
         const abs = win.join(tools, ...rel.split("/"));

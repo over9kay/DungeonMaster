@@ -5,7 +5,7 @@ import { beforeEach, expect, test } from "vitest";
 import type { GmSession } from "../server/gm.ts";
 import { Table } from "../server/table.ts";
 import type { ClientMsg, ServerMsg } from "../shared/protocol.ts";
-import { FakeGm, fixture, gms, last, makeTable as makeTableWith, noFakes, resetTable, root, SAGA, sent, start } from "./tableHelpers.ts";
+import { FakeGm, fixture, gms, last, makeTable as makeTableWith, noFakes, resetTable, root, SAGA, sent, start, SYSTEMS_DIR } from "./tableHelpers.ts";
 
 // The evening itself: starting, rounds, the GM's words and voice, models, voices, accounts, deleting a campaign, quitting.
 // Pictures and maps are in tablePictures.test.ts, going back in tableGoBack.test.ts.
@@ -25,6 +25,7 @@ test("accounts and keys go through the table to every window", async () => {
     undoDir: path.join(root, "rpg tools", "undo-history"),
     deletedDir: path.join(root, "rpg tools", "deleted campaigns"),
     skillsDir: "C:\\skills",
+    systemsDir: SYSTEMS_DIR,
     settings: { model: null, sendImmediately: false },
     makeGm: (opts) => new FakeGm(opts) as unknown as GmSession,
     broadcast: (msg) => sent.push(structuredClone(msg)),
@@ -60,6 +61,7 @@ test("the window is told which voices exist and which are chosen, and can change
     undoDir: path.join(root, "rpg tools", "undo-history"),
     deletedDir: path.join(root, "rpg tools", "deleted campaigns"),
     skillsDir: "C:\\skills",
+    systemsDir: SYSTEMS_DIR,
     settings: { model: null, sendImmediately: false },
     makeGm: (opts) => new FakeGm(opts) as unknown as GmSession,
     broadcast: (msg) => sent.push(structuredClone(msg)),
@@ -122,6 +124,7 @@ test("without a special delete routine the campaign is moved into the deleted ca
     undoDir: path.join(root, "rpg tools", "undo-history"),
     deletedDir: path.join(root, "rpg tools", "deleted campaigns"),
     skillsDir: "C:\\skills",
+    systemsDir: SYSTEMS_DIR,
     settings: { model: null, sendImmediately: false },
     makeGm: (opts) => new FakeGm(opts) as unknown as GmSession,
     broadcast: (msg) => sent.push(structuredClone(msg)),
@@ -187,7 +190,7 @@ test("hello with no evening lists campaigns", async () => {
   const table = makeTable({ model: null, sendImmediately: true });
   await table.handle({ type: "hello" });
   const msg = last("campaigns")!;
-  expect(msg.campaigns).toEqual([{ folder: SAGA, saga: SAGA, heroes: ["Bear", "Wolf"], hasSavedEvening: false }]);
+  expect(msg.campaigns).toEqual([{ folder: SAGA, saga: SAGA, heroes: ["Bear", "Wolf"], hasSavedEvening: false, system: "bol", systemName: "Barbarians of Lemuria" }]);
   expect(msg.settings).toEqual({ sendImmediately: true });
 });
 
@@ -414,6 +417,7 @@ test("a start that fails is refused plainly and leaves no half-started evening",
     undoDir: path.join(root, "rpg tools", "undo-history"),
     deletedDir: path.join(root, "rpg tools", "deleted campaigns"),
     skillsDir: "C:\\skills",
+    systemsDir: SYSTEMS_DIR,
     settings: { model: null, sendImmediately: false },
     makeGm: () => {
       throw new Error("engine missing");
@@ -474,6 +478,7 @@ function tableWithOnlineVoices(switchState?: { on: boolean }) {
     undoDir: path.join(root, "rpg tools", "undo-history"),
     deletedDir: path.join(root, "rpg tools", "deleted campaigns"),
     skillsDir: "C:\\skills",
+    systemsDir: SYSTEMS_DIR,
     settings: { model: null, sendImmediately: false },
     makeGm: (opts) => {
       const gm = new FakeGm(opts);
@@ -673,6 +678,7 @@ test("the window is told which Claude models can play the GM, and can change it 
     undoDir: path.join(root, "rpg tools", "undo-history"),
     deletedDir: path.join(root, "rpg tools", "deleted campaigns"),
     skillsDir: "C:\\skills",
+    systemsDir: SYSTEMS_DIR,
     settings: { model: "ignored-when-there-is-a-menu", sendImmediately: false },
     makeGm: (opts) => {
       const gm = new FakeGm(opts);
@@ -728,6 +734,7 @@ test("Quit saves the evening, says goodbye to every window and ends the program"
     undoDir: path.join(root, "rpg tools", "undo-history"),
     deletedDir: path.join(root, "rpg tools", "deleted campaigns"),
     skillsDir: "C:\\skills",
+    systemsDir: SYSTEMS_DIR,
     settings: { model: null, sendImmediately: false },
     makeGm: (opts) => {
       const gm = new FakeGm(opts);

@@ -5,16 +5,18 @@ import type { Speech } from "../useSpeech.ts";
 import { AccountsPanel } from "./AccountsPanel.tsx";
 import { OptionsBar } from "./OptionsBar.tsx";
 import { exportSagaFile, importSagaFile, saveFile, type ImportMode } from "../sagaTransfer.ts";
+import { campaignReason, firstCampaign, MAX_LANES, setupOffer, somethingToPutRight } from "../setupRules.ts";
 
-const MAX_LANES = 6;
 const NEW = "\u0000new";
 
 export function SetupScreen({ state, send, speech }: { state: UiState; send: (msg: ClientMsg) => boolean; speech: Speech }) {
   const { campaigns } = state;
   const [accountsOpen, setAccountsOpen] = useState(false);
   const [quitting, setQuitting] = useState(false);
-  const [choice, setChoice] = useState<string>(campaigns[0]?.folder ?? NEW);
-  const [heroes, setHeroes] = useState<string[]>(campaigns[0]?.heroes ?? []);
+  /** The campaign picked at first: the one played last that can be played now. */
+  const first = () => firstCampaign(campaigns);
+  const [choice, setChoice] = useState<string>(first()?.folder ?? NEW);
+  const [heroes, setHeroes] = useState<string[]>(first()?.heroes ?? []);
   const [players, setPlayers] = useState<string[]>([]);
   const [playerDraft, setPlayerDraft] = useState("");
   const [sagaName, setSagaName] = useState("");
@@ -40,8 +42,8 @@ export function SetupScreen({ state, send, speech }: { state: UiState; send: (ms
   // When the chosen campaign is gone (it was just deleted), choose again from what is left.
   useEffect(() => {
     if (choice === NEW || campaigns.some((c) => c.folder === choice)) return;
-    setChoice(campaigns[0]?.folder ?? NEW);
-    setHeroes(campaigns[0]?.heroes ?? []);
+    setChoice(first()?.folder ?? NEW);
+    setHeroes(first()?.heroes ?? []);
   }, [campaigns]);
   useEffect(() => {
     if (pickAfterImport && campaigns.some((c) => c.folder === pickAfterImport)) {
@@ -58,14 +60,18 @@ export function SetupScreen({ state, send, speech }: { state: UiState; send: (ms
   const available = current?.heroes ?? [];
   const picked = heroes.filter((h) => available.includes(h));
   const total = picked.length + players.length;
-  const tooMany = total > MAX_LANES;
-  const problem = tooMany
-    ? `The table seats at most ${MAX_LANES} players.`
-    : total === 0
-      ? "Pick at least one hero or add a player."
-      : isNew && !sagaName.trim()
-        ? "Give the new saga a name."
-        : null;
+  // A campaign whose game cannot be told, or whose rules pack cannot be used, can be exported or deleted, not played.
+  const offer = setupOffer({ campaigns, systems: state.systems, choice: isNew ? null : choice, seats: total, newName: sagaName });
+  const { problem } = offer;
+  // What was wrong may have been put right in the meantime (a pack's file, a campaign.json): the page asks again
+  // whenever the window is come back to, and on the "Look again" button.
+  const lookAgain = somethingToPutRight(campaigns, state.systems);
+  useEffect(() => {
+    if (!lookAgain) return;
+    const again = () => send({ type: "hello" });
+    window.addEventListener("focus", again);
+    return () => window.removeEventListener("focus", again);
+  }, [lookAgain]);
 
   const pick = (folder: string) => {
     setChoice(folder);
@@ -176,15 +182,30 @@ export function SetupScreen({ state, send, speech }: { state: UiState; send: (ms
         </p>
       )}
 
+      {state.systems.filter((s) => s.problem).map((s) => (
+        <p class="setup-warning" role="status" key={s.id}>
+          {s.problem}
+        </p>
+      ))}
+
+      {lookAgain && (
+        <p class="setup-again">
+          <button type="button" class="btn btn-small" onClick={() => send({ type: "hello" })}>
+            Look again
+          </button>{" "}
+          once you have put it right. Nothing needs to be restarted.
+        </p>
+      )}
+
       <section class="panel">
         <h2>Saga</h2>
         <div class="saga-list">
           {campaigns.map((c) => (
             <div class={`saga-row ${deleting === c.folder ? "is-deleting" : ""}`} key={c.folder}>
-              <label class={`saga ${choice === c.folder ? "is-picked" : ""}`}>
+              <label class={`saga ${choice === c.folder ? "is-picked" : ""} ${c.problem ? "is-unplayable" : ""}`}>
                 <input type="radio" name="saga" checked={choice === c.folder} onChange={() => pick(c.folder)} />
                 <span class="saga-name">{c.saga}</span>
-                <span class="saga-meta">{c.heroes.length ? c.heroes.join(", ") : "no heroes yet"}</span>
+                <span class="saga-meta">{campaignReason(c, state.systems) ?? (c.heroes.length ? c.heroes.join(", ") : "no heroes yet")}</span>
               </label>
               {deleting === c.folder ? (
                 <div class="saga-confirm" role="alertdialog" aria-label={`Delete ${c.saga}?`}>
@@ -303,7 +324,7 @@ export function SetupScreen({ state, send, speech }: { state: UiState; send: (ms
                   }}
                 >
                   <option value="">nobody, new heroes</option>
-                  {campaigns.map((c) => (
+                  {offer.bringFrom.map((c) => (
                     <option value={c.folder} key={c.folder}>
                       {c.saga}
                     </option>
@@ -364,7 +385,7 @@ export function SetupScreen({ state, send, speech }: { state: UiState; send: (ms
       {(state.setupError || problem) && <p class={`setup-problem ${state.setupError ? "is-error" : ""}`}>{state.setupError ?? problem}</p>}
 
       <div class="setup-actions">
-        {!isNew && campaigns.find((c) => c.folder === choice)?.hasSavedEvening && (
+        {offer.canResume && (
           <button type="button" class="btn" disabled={starting} onClick={() => start(true)}>
             Resume last evening
           </button>

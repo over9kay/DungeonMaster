@@ -3,6 +3,7 @@ import path from "node:path";
 import type { CampaignInfo } from "../shared/protocol.ts";
 import { INSTALLER_FOLDER, TOOLS_FOLDER } from "./config.ts";
 import { parseParty } from "./party.ts";
+import { DEFAULT_SYSTEM, readCampaignFile, writeCampaignFile } from "./systems/campaignFile.ts";
 
 const STATE_FILE = "table-state.json";
 
@@ -74,8 +75,16 @@ export function listCampaigns(root: string): CampaignInfo[] {
         // that file does not exist in this campaign
       }
     }
+    // Which game it is played with. A campaign.json that cannot be read is said so: it never counts as any game.
+    const game = readCampaignFile(dir);
     out.push({
-      info: { folder: entry.name, saga: entry.name, heroes, hasSavedEvening: fs.existsSync(path.join(dir, STATE_FILE)) },
+      info: {
+        folder: entry.name,
+        saga: entry.name,
+        heroes,
+        hasSavedEvening: fs.existsSync(path.join(dir, STATE_FILE)),
+        ...(game.ok ? { system: game.file.system } : { problem: game.problem }),
+      },
       played,
     });
   }
@@ -83,12 +92,29 @@ export function listCampaigns(root: string): CampaignInfo[] {
   return out.sort((a, b) => b.played - a.played || a.info.saga.localeCompare(b.info.saga)).map((c) => c.info);
 }
 
-/** Creates a new campaign folder and returns its name. Never touches an existing folder. */
-export function createCampaign(root: string, saga: string, copyHeroesFrom: string | null): string {
+/** Creates a new campaign folder for the game `system` (a pack's name) and returns its name. Never touches an existing folder. */
+export function createCampaign(root: string, saga: string, copyHeroesFrom: string | null, system: string = DEFAULT_SYSTEM): string {
   const folder = uniqueFolderName(root, saga);
   const dir = path.join(root, folder);
-  fs.mkdirSync(path.join(dir, "pictures"), { recursive: true });
-  fs.mkdirSync(path.join(dir, "transcripts"), { recursive: true });
+  fs.mkdirSync(root, { recursive: true });
+  // Made here and nowhere else: if a folder of that name appeared meanwhile this fails, and nothing of it is touched.
+  fs.mkdirSync(dir);
+  try {
+    fs.mkdirSync(path.join(dir, "pictures"), { recursive: true });
+    fs.mkdirSync(path.join(dir, "transcripts"), { recursive: true });
+    // The campaign says itself which game it is: set once, here, and never changed. Written before party.md, which
+    // is what makes a folder a campaign: a campaign is never listed without it.
+    writeCampaignFile(dir, { system });
+    fillCampaign(root, dir, copyHeroesFrom);
+  } catch (err) {
+    // The folder is new and holds nothing of anyone's yet: a campaign that could not be made leaves nothing behind.
+    fs.rmSync(dir, { recursive: true, force: true });
+    throw err;
+  }
+  return folder;
+}
+
+function fillCampaign(root: string, dir: string, copyHeroesFrom: string | null): void {
   let party = "# Party\n";
   if (copyHeroesFrom) {
     const source = path.join(root, copyHeroesFrom, "party.md");
@@ -100,7 +126,6 @@ export function createCampaign(root: string, saga: string, copyHeroesFrom: strin
     if (fs.existsSync(portraits)) fs.cpSync(portraits, path.join(dir, "pictures", "heroes"), { recursive: true });
   }
   fs.writeFileSync(path.join(dir, "party.md"), party);
-  return folder;
 }
 
 const pad = (n: number) => String(n).padStart(2, "0");

@@ -7,9 +7,13 @@ import fs from "node:fs";
 import path from "node:path";
 import type { ChatItem } from "../shared/protocol.ts";
 import { isCastFile } from "./cast.ts";
+import { isCampaignFile } from "./systems/campaignFile.ts";
 
-/** Not part of the story's record: the voice cast, and damaged files set aside (fight.broken-<time>.json and the like). */
-const notRecord = (name: string) => isCastFile(name) || /\.broken-[^\/]*\.json$/i.test(name);
+/**
+ * Not part of the story's record: the voice cast, the file that says which game the campaign is played with, and
+ * damaged files set aside (fight.broken-<time>.json and the like).
+ */
+const notRecord = (name: string) => isCastFile(name) || isCampaignFile(name) || /\.broken-[^\/]*\.json$/i.test(name);
 import { gmRollText } from "./eveningStore.ts";
 import { rollsText } from "./round.ts";
 
@@ -21,7 +25,8 @@ const pad = (n: number) => String(n).padStart(2, "0");
 
 /**
  * The campaign's written record: the text and data files directly in its folder. Not the Table's
- * own state, not the undo log, and not the cast: the voices the players picked outlast going back.
+ * own state, not the undo log, and not the cast or campaign.json: the voices the players picked and the game the
+ * campaign is played with outlast going back.
  */
 function recordFiles(campaignDir: string): string[] {
   let names: fs.Dirent[];

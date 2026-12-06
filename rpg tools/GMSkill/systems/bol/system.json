@@ -1,0 +1,16 @@
+{
+  "format": 1,
+  "id": "bol",
+  "name": "Barbarians of Lemuria",
+  "edition": "Mythic+ Edition",
+  "version": "1.0.0",
+  "words": {
+    "campaign": "saga",
+    "character": "hero",
+    "characters": "heroes",
+    "liveNumbers": "Lifeblood and Hero Point"
+  },
+  "prose": {
+    "start": ["rules.md", "opposition.md", "magic.md", "characters.md", "adventures.md", "world.md"]
+  }
+}

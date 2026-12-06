@@ -1,4 +1,4 @@
-# Handoff: the overhaul to several games, stage 0 (2026-12-06)
+# Handoff: the overhaul to several games, stages 0 and 1 (2026-12-06)
 
 For the next Claude session. Read `rpg tools\CLAUDE.md` first (rules, and the git rules are new), then this, then
 `STATUS.md` (what is built, what is open) and `DEVELOPING.md` (where things are, how to build and test). The owner is
@@ -16,18 +16,70 @@ before it, and **merged only when the owner says so**:
 
 | Stage | What | State |
 |---|---|---|
-| 0 | The Table finds the sagas again, backups hold them, lost memory is recovered | built and pushed; open its pull request if there is none yet |
-| 1 | Rule systems as packs; Lemuria is the first pack; the skill is split into a core and a Lemuria pack | next |
-| 6 | Rulebooks screen, a text copy of the books, lookups | |
+| 0 | The Table finds the sagas again, backups hold them, lost memory is recovered | merged into `main` on 2026-12-06 on the owner's word (pull request https://github.com/over9kay/DungeonMaster/pull/2) |
+| 1 | Rule systems as packs; Lemuria is the first pack; the skill is split into a core and a Lemuria pack | built, **the switch to the new skill made** (see below), and merged into `main` on 2026-12-06 on the owner's word (pull request https://github.com/over9kay/DungeonMaster/pull/3) |
+| 6 | Rulebooks screen, a text copy of the books, lookups | next |
 | 2 | General sheets, dice and scenes (three pull requests) | |
 | 3 | The screen follows the game: colours, looks, the system step, a neutral name | |
 | 4 | Fate Core pack | |
 | 5 | Shadowrun 5 pack at starter depth | |
 | 7 | Setup and second PC | |
 
-What still needs the owner's word before it happens: merging any pull request; the new core skill and the Lemuria
-pack replacing the current skill (show them first, stage 1); downloading new background sounds (stage 5); the 110 MB
-Electron download for a new Setup (stage 7).
+What still needs the owner's word before it happens: merging any pull request; a changed wording in the core or in
+a pack that is already played (show it first, and list it in the pull request; this matters in stage 4, which moves
+text between the Lemuria pack and the core); downloading new background sounds (stage 5); the 110 MB Electron
+download for a new Setup (stage 7).
+
+Pull requests are opened in the app's browser pane, where the owner is signed in to GitHub (there is no `gh` on this
+PC): `https://github.com/over9kay/DungeonMaster/compare/<base>...<branch>?expand=1`. The app cannot bind them to the
+session without `gh`, so their state is read in the browser.
+
+## Stage 1: what changed
+
+Branch `claude/stage-1-rule-packs`, started from the stage-0 branch. How packs, `campaign.json` and the GM's
+instructions work is written up in `DEVELOPING.md`, "The GM skill and the games' packs". In short:
+
+- **The skill is split.** The single Lemuria skill became the core for every game (`GMSkill\SKILL.md` since the
+  switch, `SKILL.new.md` before it) and the Lemuria pack (`GMSkill\systems\bol`). Text was moved, not rewritten:
+  a program proves that each of the 490 passages of the old skill is in exactly one new file, word for word, except
+  31 listed ones (`docs\skill-split.md`, made by `table-app\scripts\check-skill-split.mjs --notes`).
+- **The Table reads the pack.** Its notes for the GM take the game's words and three passages (the GM's rolls, the
+  players' rolls, fights) from the pack. For Lemuria the notes are byte for byte what they were
+  (`tests\tableNoteGolden.test.ts`, made from the program before the change).
+- **A campaign says which game it is** in `campaign.json`. No file means Lemuria; an unreadable file never means
+  any game. New campaigns get the file; nothing is written into the owner's existing sagas.
+- **Two ways the GM gets its instructions**, decided by what `GMSkill\SKILL.md` is (`server\skill.ts`). The old
+  single skill: exactly as before. The core: core and pack handed over as text, Claude's skills off for the GM.
+- **Backups and the Setup** take the whole skill folder (`server\backup.ts`, `scripts\skillCopy.mjs`).
+- **The start page** shows a campaign that cannot be played with the reason, and a pack with a mistake.
+
+### The switch (made 2026-12-06, on the owner's word)
+
+The owner was shown the new core, the pack and the 31 passages (a Claude Doc:
+https://claude.ai/artifact/BjAgAc6NrwiHfUSCXHUZpa) and said "replace the old skill". What was done, as the last
+commit of the stage-1 branch:
+
+1. `GMSkill\SKILL.new.md` replaced `GMSkill\SKILL.md` (the old text stays in git, commit `b4a397b`). There is no
+   `SKILL.new.md` any more.
+2. The folder (`SKILL.md` and `systems\`) was copied to `%USERPROFILE%\.claude\skills\tabletop-game-master`, for
+   ordinary chats, and to the git-ignored build copy `table-app\gm-skill`. The old installed skill
+   (`%USERPROFILE%\.claude\skills\barbarians-of-lemuria-dungeon-master`) was removed, after a comparison showed it
+   was byte for byte the text of commit `b4a397b`. **Still the owner's to do:** remove the plugin of the same name
+   in the Claude app (a second copy of the old skill, which ordinary chats still offer beside the new one).
+3. The split check stays a test: it reads the single skill from git now, so a later edit cannot quietly drop one of
+   its rules (`tests\skillFolder.test.ts`; a passage reworded on purpose goes into
+   `scripts\skill-split-exceptions.json`).
+4. Checked after the switch: the split check (490 passages, 31 exceptions, 0 problems), the type check, 1147 tests,
+   `npm run build`, and one throwaway evening on the real skill folder with the real Claude (the opening, then one
+   round of a fight with a roll from the Table's dice: the fight came up on screen with the rabble as one group).
+
+The copy for ordinary chats is not kept current by anything: when a merged stage has changed the skill folder (a new
+pack, a list of books), copy it again (`copySkill` in `table-app\scripts\skillCopy.mjs`).
+
+Saved evenings of the owner's sagas were begun with the old skill. Resumed after the switch, the GM still remembers
+the old skill's text from that conversation and gets the new one as well. Tried live on a throwaway evening before
+the switch: it carried on without trouble (see below). The two texts say the same things, since one was cut from
+the other.
 
 ## Stage 0: what changed
 
@@ -56,7 +108,81 @@ may read), so it listed no sagas any more, and its backups were empty.
 - **Git:** the saga move is its own commit (148 files renamed, none changed). `.claude\launch.json` is no longer in
   git (it stays on this PC; a copy is beside Claude's memory files).
 
-## How it was checked
+## How stage 1 was checked
+
+- Type check clean, all tests pass (see `STATUS.md` for the count), `npm run build` passes.
+- **Three live evenings on throwaway folders, with the real Claude**, all on the same small test saga
+  (two heroes, a fight against six rabble and a villain):
+  - *Before:* the stage-0 program with the single skill that was installed then. The reference.
+  - *New evening on the core and pack* (a copy of the skill folder in which the core is `SKILL.md`, reached with
+    `LEMURIA_SKILL`): recap, sound, a map, the fight on screen with the rabble as a group and the villain's
+    Lifeblood, every roll on its own code-style line with its sum, the GM's rolls shown with what they were for,
+    a hero's Lifeblood changed on the sheet, going back with the numbers restored, voice hints for the people of
+    the story. Asked out of character, the GM said it has no Skill tool, is shown no skills, and has its
+    instructions as text; it answered four Lemuria rules questions correctly from the pack.
+  - *The "before" evening resumed on the core and pack* (the state the owner's saved evenings are in after the
+    switch): it carried on in the middle of the fight, remembered its first scene, answered the same rules
+    questions correctly, and going back to a point from before the switch put the numbers and the fight back and
+    was replayed without trouble. Asked, the GM said it goes by the instructions written into its notes and
+    still has the old skill's text in its memory of that evening, "mostly the same rules in an older layout".
+- With `LEMURIA_TRACE=1` the black window shows what the GM is offered. In the new way `Skill` is not among its
+  tools. (The list of skills in that line still names every skill on the PC, whatever is passed: it is the
+  list of what was found, not of what the GM is shown.)
+- **The rules quiz** (`GMSkill\quizzes\bol.md`): 16 questions on Lemuria's rules, each answer checked against the
+  rulebook and written in our own words with its printed page. Run in a new evening on the core and pack, on
+  throwaway folders with an empty `Rules` folder, the GM asked to use no tools: 16 of 16 (pass mark 14). The
+  book that matches the pack's page index is the Mythic+ PDF whose file name starts with `ilide.info`; the other
+  PDF in `Rules\BarbariansOfLemuria` is another edition with other page numbers.
+- An independent review by five reviewers, each finding checked by a skeptic. Nothing serious; what it found is
+  fixed, with a test each (next section). A second pass of three reviewers then went over the fixes.
+
+## What the stage-1 review changed
+
+- **A game without a pack is never taken for Lemuria.** The core lets the GM run such a game in an ordinary chat.
+  It now also tells it to write a `campaign.json` with a short name of its own for that game, and never to start a
+  campaign without the file. The Table then says that it has no pack for that campaign, instead of listing it as
+  a Lemuria saga (a folder without the file is Lemuria, because that is what every old saga is).
+- **The GM cannot make a folder where one of the Table's files belongs** (`server\permissions.ts`): a path that
+  runs through `campaign.json`, `fight.json`, `cast.json` or `undone.md` inside the saga is refused. A folder
+  called `campaign.json` would have locked a saga until the owner removed it by hand.
+- **The start page can look again.** When a pack or a `campaign.json` was wrong and has been put right, the page
+  asks the Table again on its **Look again** button and whenever its window is come back to. Before, only a
+  reload did. Its rules (Start off, no Resume, whose heroes may come along, which campaign is picked first) are
+  now in `web\setupRules.ts`, with tests; a pack's mistake stands once at the top and its campaigns point to it.
+- **A Setup is not built with a pack the Table would refuse** (`scripts\packCheck.mjs`, in prepare-dist before
+  the long build and in check-dist on what was packed).
+- **Making a campaign** (`server\campaigns.ts`): `campaign.json` is written before `party.md`, and a campaign that
+  could not be made leaves no folder behind. The pack's text is read before the folder is made.
+- **Smaller things:** the core is known by its name also when the line is written in quotes or with a comment
+  (`server\skill.ts`); a pack's name and its words for the notes must be one line, and no file may be named
+  twice (`shared\system.ts`); a pack file is not named twice to the GM when its name on disk has capitals; in
+  the new way the notes tell the GM that the pack is written out and not to be opened, and no longer offer a
+  "skill's folder" to search; "A stretch costs" in the pack reads like the old skill again (a stretch that is
+  still plausible costs a Hero Point; it does not buy the implausible).
+- **The split checker is stricter** (`scripts\check-skill-split.mjs`): a passage is looked for among the new
+  files' own passages, exactly as often as it was there, and `--notes` writes the list only when nothing is wrong.
+- **The second pass** (three reviewers, three skeptics, over these fixes) found nothing serious. What it led to:
+  looking again no longer makes the start page and the Accounts panel forget what they were just told (a refused
+  start, "Backing up…"), unless the campaigns or packs have changed meanwhile (`web\store.ts`); the **Look again**
+  line is not shown for a campaign whose game simply has no pack on this PC; the core says which form the name of
+  a game without a pack must have (the Table accepts no other), speaks of a campaign *folder* without a
+  `campaign.json` (a game played with no folder at all is not a Lemuria game), and has the record that is posted
+  when no folder is reachable name its game on its first line; a new campaign's folder is made by one plain step
+  that fails if a folder of that name appeared meanwhile, so that clearing up can never touch another's folder;
+  the refusal that tells the GM how to search no longer names a "skill's folder" in the new way.
+- **Looked at and left as it is:** question 10 of the quiz rests on a rounding the pack states only for brawling
+  (the pack's wording there is the old skill's); the pack's lookup row "Secret rolls: nothing in the rules calls for one" (it is
+  about the rulebook; the Table's notes say when to hide a roll); the same true sentence shown for several sagas.
+- **Left for the stage that writes the second pack (stage 4):** general table manners that stand only in the
+  Lemuria pack today (a default for sex and gore when the table names none, ending a session on a cliffhanger or
+  a rest, hooks from the characters' own back-stories, letting a villain escape once) get a general form in the
+  core, so another game does not lose them; the notes write "a hero", and a game whose word is "investigator"
+  needs "an".
+- **Left for later stages, as planned:** an exported saga saying its game and pack version, with a new format
+  number for other games (stage 4 or 7); the program's and packs' versions on the start page and in Help (stage 3
+  or 7); `books.json` for the page index (stage 6).
+
+## How stage 0 was checked
 
 - Type check clean, all tests pass (see `STATUS.md` for the count), `npm run build` passes.
 - Live, on throwaway folders, with the real Claude: a new evening in a `Campaigns` layout; an evening whose memory
@@ -98,10 +224,11 @@ may read), so it listed no sagas any more, and its backups were empty.
 ## Things to know before going on
 
 - **`Start the Table.cmd` builds and runs the checked-out code; the shortcut runs the last build** (`build\`,
-  `dist\`). The stage branch is checked out and was built on 2026-12-06, so both run stage 0, and that is what the
-  owner plays on. After changing code, run `npm run build`, or the shortcut still runs the older build. Do not
-  check out `main` until the stage-0 pull request is merged: `main` still has the sagas beside `rpg tools`, and
-  a checkout would move them back out of `Campaigns\`.
+  `dist\`). The stage-1 branch is checked out and was built on 2026-12-06, so both run stage 1, and that is what the
+  owner plays on. Since the switch that means the core and the Lemuria pack: the same rules as before, cut into two
+  texts, and the Table's notes word for word what they were. After changing code, run `npm run build`, or the shortcut still runs the older build. `main`
+  has the sagas in `Campaigns\` since stage 0 was merged (2026-12-06); never check out a commit from before that
+  (`b4a397b` or older), which would move them back out of `Campaigns\`.
 - **Never judge the Table's real settings from inside a Claude session in the desktop app.** The session sees a
   private, stale copy of `%APPDATA%\Lemuria Table`. The owner's real backups are in
   `Documents\Lemuria Table Backups`.

@@ -66,7 +66,18 @@ export interface CampaignInfo {
   saga: string;
   heroes: string[];
   hasSavedEvening: boolean;
+  /** The pack of the game it is played with: "bol". Absent when the campaign's own file cannot be read. */
+  system?: string;
+  /** That game's name: "Barbarians of Lemuria". Absent when its pack cannot be used. */
+  systemName?: string;
+  /** Why this campaign cannot be played now, in one plain sentence; absent when it can. */
+  problem?: string;
 }
+
+/** One game the Table has a pack for, or a pack with a mistake (`problem` then says what is wrong, in one sentence). */
+export type SystemInfo =
+  | { id: string; name: string; /** What this game calls a campaign: "saga". */ campaign: string; problem?: undefined }
+  | { id: string; problem: string };
 
 export interface RoundEntry {
   laneId: number;
@@ -349,6 +360,8 @@ export type ServerMsg =
   | {
       type: "campaigns";
       campaigns: CampaignInfo[];
+      /** The games' packs on this PC. */
+      systems: SystemInfo[];
       settings: { sendImmediately: boolean };
       speech: SpeechInfo;
       pictures: PicturesInfo | null;

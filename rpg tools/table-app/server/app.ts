@@ -195,6 +195,7 @@ export async function startTable(opts: StartOptions): Promise<RunningTable> {
     deletedDir: paths.deletedCampaigns,
     privateDirs: paths.privateDirs,
     skillsDir: SKILLS_DIR,
+    systemsDir: path.join(paths.skillBackup, "systems"),
     settings,
     makeGm: (opts) => new GmSession(opts),
     painter,
@@ -209,7 +210,7 @@ export async function startTable(opts: StartOptions): Promise<RunningTable> {
     },
     models: gmModels,
     accounts,
-    // The installed GM skill, or the Table's backup copy of it.
+    // The Table's own skill folder: the core for every game, or still the single Lemuria skill (then the installed one is preferred).
     gmSkill: () => findGmSkill(SKILLS_DIR, paths.skillBackup),
     quit: () => {
       console.log("Quit was pressed. Goodbye.");

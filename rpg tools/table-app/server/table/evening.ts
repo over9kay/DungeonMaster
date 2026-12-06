@@ -6,6 +6,7 @@ import type { SpeechStream } from "../speechStream.ts";
 import type { EveningStore } from "../eveningStore.ts";
 import type { GmSession } from "../gm.ts";
 import type { TableDeps } from "../table.ts";
+import type { NoteGame } from "../round.ts";
 
 /** The one running evening the Table keeps. */
 export interface Evening {
@@ -13,6 +14,8 @@ export interface Evening {
   dir: string;
   /** The campaign folder's path from the GM's working folder, as the GM is told it. */
   campaignPath: string;
+  /** The game being played, as the Table's notes and prompts name it. */
+  game: NoteGame;
   lanes: Lane[];
   party: Party;
   store: EveningStore;
