@@ -8,7 +8,7 @@ const APP = path.resolve(import.meta.dirname, "..");
 const BUILD = path.join(APP, "dist-installer");
 const INSTALLER = path.resolve(APP, "..", "..", "Installer");
 const { version } = JSON.parse(fs.readFileSync(path.join(APP, "package.json"), "utf8"));
-const name = `The Lemuria Table Setup ${version}.exe`;
+const name = `The Table Setup ${version}.exe`;
 
 const source = path.join(BUILD, name);
 if (!fs.existsSync(source)) throw new Error(`The new Setup is missing: ${source}`);
@@ -19,7 +19,8 @@ if (fs.statSync(target).size !== fs.statSync(source).size) throw new Error("The 
 
 // Only the newest Setup is kept, so nobody installs an old one by mistake.
 for (const old of fs.readdirSync(INSTALLER)) {
-  if (old !== name && /^The Lemuria Table Setup .+\.exe$/i.test(old)) fs.rmSync(path.join(INSTALLER, old), { force: true });
+  // Older Setups had the old name, "The Lemuria Table Setup".
+  if (old !== name && /^The (Lemuria )?Table Setup .+\.exe$/i.test(old)) fs.rmSync(path.join(INSTALLER, old), { force: true });
 }
 fs.rmSync(BUILD, { recursive: true, force: true });
 console.log(`The current Setup is in ${target}; build leftovers removed.`);

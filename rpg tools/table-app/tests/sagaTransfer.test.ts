@@ -4,7 +4,8 @@ import path from "node:path";
 import { beforeEach, expect, test, vi } from "vitest";
 import { listCampaigns } from "../server/campaigns.ts";
 import { readZip, writeZip, ZipError, type ZipEntry } from "../server/sagaZip.ts";
-import { SAGA_EXT, exportSaga, importSaga } from "../server/sagaTransfer.ts";
+import { SAGA_EXT, exportSaga, importSaga, newerVersion } from "../server/sagaTransfer.ts";
+import { SYSTEMS_DIR } from "./tableHelpers.ts";
 
 // The real codec, with readZip watched so a test can hand the import entries no honest file would hold.
 vi.mock("../server/sagaZip.ts", async (original) => {
@@ -103,7 +104,8 @@ test("export packs every file of the saga plus a note saying what it is", () => 
     format: 1,
     saga: SAGA,
     exported: NOW.toISOString(),
-    app: "The Lemuria Table",
+    app: "The Table",
+    system: "bol",
   });
   expect(entries.find((e) => e.name === "pictures/heroes/Bear.jpg")!.data).toEqual(Buffer.from([0xff, 0xd8, 0xff, 0x00, 0x01]));
 });
@@ -157,7 +159,7 @@ test("a file that is not a saga is refused with a plain reason, and nothing is w
   const cases: ZipEntry[][] = [
     [entry("party.md")],
     [{ name: "lemuria-saga.json", data: Buffer.from("{oops") }, entry("party.md")],
-    [{ name: "lemuria-saga.json", data: Buffer.from(JSON.stringify({ format: 2, saga: SAGA })) }, entry("party.md")],
+    [{ name: "lemuria-saga.json", data: Buffer.from(JSON.stringify({ format: 3, saga: SAGA })) }, entry("party.md")],
     [{ name: "lemuria-saga.json", data: Buffer.from(JSON.stringify({ format: 1, saga: 7 })) }, entry("party.md")],
     [{ name: "lemuria-saga.json", data: Buffer.from(JSON.stringify({ format: 1, saga: "   " })) }, entry("party.md")],
   ];
@@ -382,4 +384,53 @@ test("a saga carried to another PC still says which game it is played with", () 
   expect(old.status).toBe("done");
   expect(fs.existsSync(path.join(away, SAGA, "campaign.json"))).toBe(false);
   expect(listCampaigns(away)[0]).toMatchObject({ folder: SAGA, system: "bol" });
+});
+
+// ---------- the game travels with the campaign ----------
+
+const fateVersion = () => JSON.parse(fs.readFileSync(path.join(SYSTEMS_DIR, "fate", "system.json"), "utf8")).version as string;
+const manifestOf = (data: Buffer) => JSON.parse(readZip(data, { maxEntries: 100, maxTotalBytes: 1e8 }).find((e) => e.name === "lemuria-saga.json")!.data.toString());
+
+test("a campaign of another game is packed as format 2 with its game and pack version; a Lemuria one stays format 1", () => {
+  expect(manifestOf(exportSaga(home, SAGA, NOW, SYSTEMS_DIR).data)).toMatchObject({ format: 1, system: "bol", game: "Barbarians of Lemuria" });
+  fs.writeFileSync(path.join(home, SAGA, "campaign.json"), '{ "system": "fate" }');
+  expect(manifestOf(exportSaga(home, SAGA, NOW, SYSTEMS_DIR).data)).toEqual({ format: 2, saga: SAGA, exported: NOW.toISOString(), app: "The Table", system: "fate", game: "Fate Core", pack: fateVersion() });
+  // Without the packs at hand (a backup), the game is still named.
+  expect(manifestOf(exportSaga(home, SAGA, NOW).data)).toMatchObject({ format: 2, system: "fate" });
+});
+
+test("a campaign comes in only where its game is: missing or older rules are refused in plain words, and nothing is written", () => {
+  fs.writeFileSync(path.join(home, SAGA, "campaign.json"), '{ "system": "fate" }');
+  const { data } = exportSaga(home, SAGA, NOW, SYSTEMS_DIR);
+  const noFate = fs.mkdtempSync(path.join(os.tmpdir(), "no-fate-"));
+  fs.cpSync(path.join(SYSTEMS_DIR, "bol"), path.join(noFate, "bol"), { recursive: true });
+  const refused = importSaga({ root: away, deletedDir: bin, data, mode: "ask", playing: null, systemsDir: noFate });
+  expect(refused).toEqual({ status: "refused", reason: "This campaign is played with Fate Core, and the Table on this PC does not have that game. Install the newest Setup of the Table on this PC first, then bring the file in again." });
+  expect(fs.readdirSync(away)).toEqual([]);
+  // Older rules on this PC.
+  const oldFate = fs.mkdtempSync(path.join(os.tmpdir(), "old-fate-"));
+  fs.cpSync(path.join(SYSTEMS_DIR, "fate"), path.join(oldFate, "fate"), { recursive: true });
+  const sys = JSON.parse(fs.readFileSync(path.join(oldFate, "fate", "system.json"), "utf8"));
+  fs.writeFileSync(path.join(oldFate, "fate", "system.json"), JSON.stringify({ ...sys, version: "1.0.0" }));
+  expect(importSaga({ root: away, deletedDir: bin, data, mode: "ask", playing: null, systemsDir: oldFate })).toEqual({
+    status: "refused",
+    reason: `This campaign was played with newer Fate Core rules (version ${fateVersion()}) than the Table on this PC has (version 1.0.0). Install the newest Setup of the Table on this PC first, then bring the file in again.`,
+  });
+  expect(fs.readdirSync(away)).toEqual([]);
+  // The same rules: it comes in, campaign.json and all.
+  expect(importSaga({ root: away, deletedDir: bin, data, mode: "ask", playing: null, systemsDir: SYSTEMS_DIR })).toEqual({ status: "done", folder: SAGA });
+  expect(JSON.parse(fs.readFileSync(path.join(away, SAGA, "campaign.json"), "utf8"))).toEqual({ system: "fate" });
+});
+
+test("an old Lemuria saga file (format 1, no game named, no campaign.json) still comes in; the campaign's own campaign.json wins over the note", () => {
+  const old = writeZip([manifest("Old Saga"), { name: "party.md", data: Buffer.from("# Party\n") }]);
+  expect(importSaga({ root: away, deletedDir: bin, data: old, mode: "ask", playing: null, systemsDir: SYSTEMS_DIR })).toEqual({ status: "done", folder: "Old Saga" });
+  const odd = writeZip([
+    { name: "lemuria-saga.json", data: Buffer.from(JSON.stringify({ format: 1, saga: "Odd", system: "bol" })) },
+    { name: "campaign.json", data: Buffer.from('{ "system": "no-such-game" }') },
+    { name: "party.md", data: Buffer.from("# Party\n") },
+  ]);
+  expect(importSaga({ root: away, deletedDir: bin, data: odd, mode: "ask", playing: null, systemsDir: SYSTEMS_DIR })).toMatchObject({ status: "refused", reason: expect.stringContaining("played with no-such-game") });
+  expect(newerVersion("1.10.0", "1.9.2")).toBe(true);
+  expect(newerVersion("1.2.0", "1.2.0")).toBe(false);
 });

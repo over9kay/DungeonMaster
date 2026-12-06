@@ -3,6 +3,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { listCampaigns, safeFolderName, setAsideCampaign, uniqueFolderName } from "./campaigns.ts";
 import { readZip, writeZip, ZipError, type ZipEntry } from "./sagaZip.ts";
+import { DEFAULT_SYSTEM, isCampaignFile, readCampaignFile } from "./systems/campaignFile.ts";
+import { packFor } from "./systems/registry.ts";
 
 /** The ending of a saga carried to another PC as one file. */
 export const SAGA_EXT = ".lemuria";
@@ -44,18 +46,79 @@ const ODD_INSIDE = "This file has something odd inside it, so nothing was brough
 const NO_HEROES = "This file has no characters in it, so it is not a campaign.";
 const PLAYING = "You are playing this campaign right now. Leave the table first, then bring the file in again.";
 
+/** "1.10.0" is newer than "1.9.2": each part compared as a number. */
+export function newerVersion(a: string, b: string): boolean {
+  const pa = a.split(".").map(Number);
+  const pb = b.split(".").map(Number);
+  for (let i = 0; i < 3; i++) {
+    const x = pa[i] ?? 0;
+    const y = pb[i] ?? 0;
+    if (x !== y) return x > y;
+  }
+  return false;
+}
+
+/**
+ * Whether this PC's Table can play a campaign of that game: its pack is here, sound, and not older than the one it
+ * was packed with. Null when it can; otherwise the plain sentence that says why not and what to do.
+ */
+function gameMissing(systemsDir: string, game: SagaGame): string | null {
+  const state = packFor(systemsDir, game.system);
+  const name = state.ok ? state.pack.system.name : (game.game ?? game.system);
+  const fix = "Install the newest Setup of the Table on this PC first, then bring the file in again.";
+  if (!state.ok) return `This campaign is played with ${name}, and the Table on this PC does not have that game. ${fix}`;
+  if (game.pack && newerVersion(game.pack, state.pack.system.version)) {
+    return `This campaign was played with newer ${name} rules (version ${game.pack}) than the Table on this PC has (version ${state.pack.system.version}). ${fix}`;
+  }
+  return null;
+}
+
+/** The game named by a campaign.json inside the file, when it names one. */
+function campaignGame(data: Buffer): string | null {
+  try {
+    const file = JSON.parse(data.toString("utf8").replace(/^﻿/, ""));
+    return file && typeof file === "object" && typeof file.system === "string" ? file.system : null;
+  } catch {
+    return null;
+  }
+}
+
 export type ImportResult = { status: "done"; folder: string; replaced?: string } | { status: "exists"; saga: string } | { status: "refused"; reason: string };
 
+/**
+ * What the manifest says of the game. A Lemuria campaign keeps format 1, which every Table reads; any other game is
+ * format 2, so that a Table from before the rules packs refuses it instead of taking it for a Lemuria saga.
+ */
+export interface SagaGame {
+  /** The pack's id: "shadowrun-5". */
+  system: string;
+  /** The game's name, for a refusal on the other PC: "Shadowrun". */
+  game?: string;
+  /** The pack's version on the PC that packed it. */
+  pack?: string;
+}
+
+/** The game of a campaign folder, as its campaign.json says (none: Lemuria), with the pack's name and version when known. */
+function gameOf(dir: string, systemsDir?: string): SagaGame {
+  const read = readCampaignFile(dir);
+  const system = read.ok ? read.file.system : DEFAULT_SYSTEM;
+  if (!systemsDir) return { system };
+  const state = packFor(systemsDir, system);
+  return state.ok ? { system, game: state.pack.system.name, pack: state.pack.system.version } : { system };
+}
+
 /** Every file of a saga, packed into one file to carry to another PC. */
-export function exportSaga(root: string, folder: string, now: Date = new Date()): { fileName: string; data: Buffer } {
+export function exportSaga(root: string, folder: string, now: Date = new Date(), systemsDir?: string): { fileName: string; data: Buffer } {
   // Only a folder the Table itself lists as a saga, named exactly, never a path.
   if (typeof folder !== "string" || /[\\/]/.test(folder) || !listCampaigns(root).some((c) => c.folder === folder)) {
     throw new Error("not a saga folder");
   }
   const dir = path.join(root, folder);
   const realDir = fs.realpathSync(dir);
+  const game = gameOf(dir, systemsDir);
+  const format = game.system === DEFAULT_SYSTEM ? 1 : 2;
   const entries: ZipEntry[] = [
-    { name: MANIFEST, data: Buffer.from(JSON.stringify({ format: 1, saga: folder, exported: now.toISOString(), app: "The Lemuria Table" }, null, 2)) },
+    { name: MANIFEST, data: Buffer.from(JSON.stringify({ format, saga: folder, exported: now.toISOString(), app: "The Table", ...game }, null, 2)) },
   ];
   const walk = (abs: string, rel: string) => {
     for (const item of fs.readdirSync(abs, { withFileTypes: true })) {
@@ -123,6 +186,8 @@ export function importSaga(o: {
   mode: "ask" | "replace" | "keepBoth";
   playing: string | null;
   now?: Date;
+  /** The packs of this PC: a campaign of a game this Table does not have (or has older rules for) is refused. */
+  systemsDir?: string;
 }): ImportResult {
   let entries: ZipEntry[];
   try {
@@ -149,9 +214,14 @@ export function importSaga(o: {
   }
   if (folders.size > MAX_FOLDERS) return { status: "refused", reason: ODD_INSIDE };
   let saga: unknown = null;
+  let game: SagaGame = { system: DEFAULT_SYSTEM };
   try {
     const manifest = manifestEntry ? JSON.parse(manifestEntry.data.toString("utf8")) : null;
-    if (manifest && manifest.format === 1) saga = manifest.saga;
+    if (manifest && (manifest.format === 1 || manifest.format === 2)) {
+      saga = manifest.saga;
+      const str = (x: unknown) => (typeof x === "string" && x.length <= 200 ? x : undefined);
+      game = { system: str(manifest.system) ?? DEFAULT_SYSTEM, game: str(manifest.game), pack: str(manifest.pack) };
+    }
   } catch {
     saga = null;
   }
@@ -181,6 +251,14 @@ export function importSaga(o: {
   }
   const party = files.find((f) => f.name.toLowerCase() === "party.md");
   if (!party) return { status: "refused", reason: NO_HEROES };
+  // The campaign's own campaign.json says which game it is; the manifest only stands in when it has none.
+  const own = files.find((f) => isCampaignFile(f.name));
+  const system = own ? campaignGame(own.data) : null;
+  if (system && system !== game.system) game = { system };
+  if (o.systemsDir) {
+    const missing = gameMissing(o.systemsDir, game);
+    if (missing) return { status: "refused", reason: missing };
+  }
 
   // Which folder the saga goes into.
   const wanted = safeFolderName(saga);

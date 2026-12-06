@@ -7,7 +7,7 @@ import { WebSocket } from "ws";
 import type { ServerMsg } from "../shared/protocol.ts";
 import { sweepUnfinishedImports } from "./sagaTransfer.ts";
 import os from "node:os";
-import { LOCAL_PICTURES_DIR, LOCAL_PICTURES_PORT, PORT, PROGRAM, SKILLS_DIR, SPEECH_DIR, SPEECH_PORT, loadSettings, saveSettings, type Settings } from "./config.ts";
+import { LOCAL_PICTURES_DIR, LOCAL_PICTURES_PORT, PORT, PROGRAM, SKILLS_DIR, SPEECH_DIR, SPEECH_PORT, VERSION, loadSettings, saveSettings, type Settings } from "./config.ts";
 import { placesOf, resolvePaths } from "./paths.ts";
 import { LocalPainter } from "./pictures/localPainter.ts";
 import { SwitchingPainter } from "./pictures/switchingPainter.ts";
@@ -206,6 +206,7 @@ export async function startTable(opts: StartOptions): Promise<RunningTable> {
 
   const sockets = new Set<WebSocket>();
   const table = new Table({
+    ...(VERSION ? { version: VERSION } : {}),
     root: paths.campaigns,
     workFolder: paths.workFolder,
     books: (pack) => rulebooks.ready(pack),

@@ -124,7 +124,8 @@ Run these in `rpg tools\table-app`:
    - check-dist refuses the build if anything private got in (keys, settings, sagas), if a needed part is missing,
      or if a pack as it was packed cannot be used.
    - **Each build downloads Electron's packaged program again (about 110 MB).** Ask the owner before building.
-3. electron-builder writes `dist-installer\The Lemuria Table Setup <version>.exe`. The last step,
+3. electron-builder writes `dist-installer\The Table Setup <version>.exe` (before 2.0.0: "The Lemuria Table Setup"; the
+   shortcut is "The Table"; `productName` and `appId` stayed, so a new Setup installs over an old one). The last step,
    `scripts\copy-setup.mjs`, copies it into `C:\AIProjects\BarbariansOfLemuria\Installer\`, removes older Setup
    versions there and clears the build leftovers in `dist-installer\` (about 800 MB). If that step is missing from
    the `dist` script, do the same by hand.

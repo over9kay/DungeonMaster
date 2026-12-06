@@ -25,6 +25,8 @@ export interface Evening {
   gameId: string;
   badge: string;
   gameLook: LookId;
+  /** The version of the game's pack. */
+  gameVersion: string;
   /** The game in a sentence and its dice in a few words, when its pack says. */
   about?: { about: string; dice: string };
   /** The look of this evening: the campaign's own choice, or its game's. */

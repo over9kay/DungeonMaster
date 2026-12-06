@@ -184,7 +184,7 @@ const STRAYS_FOLDER = "outside the campaigns folder";
 
 function readme(o: { when: Date; sagas: string[]; strays: string[]; skipped: string[]; code: string | null; bundle: string; whole: boolean; project: string; tools: boolean; data: string[] }): string {
   const lines = [
-    "The Lemuria Table - backup",
+    "The Table - backup",
     `Made on ${o.when.toLocaleString("en-GB")}.`,
     "",
     "WHAT IS INSIDE",
@@ -212,7 +212,7 @@ function readme(o: { when: Date; sagas: string[]; strays: string[]; skipped: str
     "",
     "HOW TO RESTORE",
     "",
-    "Sagas: open the Table, and on the start page use \"Import a campaign\" with the .lemuria file from the sagas folder.",
+    "Campaigns: open the Table, and on the start page use \"Import a campaign\" with the .lemuria file from the sagas folder. A campaign of a game the Table there does not have (or has older rules for) is refused: install the newest Setup first.",
     ...(o.code !== null
       ? ["Code: not in this backup. Take it from an earlier backup that has a code folder, or install the Table again from its Setup."]
       : o.whole

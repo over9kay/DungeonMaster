@@ -55,7 +55,7 @@ beforeEach(() => {
 
 test("starts with a short plain header", () => {
   const text = buildNotices(app);
-  expect(text.startsWith("THE LEMURIA TABLE")).toBe(true);
+  expect(text.startsWith("THE TABLE - THIRD-PARTY NOTICES")).toBe(true);
   expect(text).toContain("free");
   expect(text).toContain("own licence");
 });

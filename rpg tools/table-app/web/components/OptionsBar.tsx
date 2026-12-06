@@ -9,6 +9,7 @@ import type { UiState } from "../store.ts";
 import type { Speech } from "../useSpeech.ts";
 import { GuidePanel, type GuideGame } from "./GuidePanel.tsx";
 import { WorldPanel } from "./WorldPanel.tsx";
+import { versionsLine } from "../versions.ts";
 import { VoicePanel } from "./VoicePanel.tsx";
 
 interface Props {
@@ -277,6 +278,9 @@ export function OptionsBar({ state, send, speech, ambience, onKeys, children }: 
           <button type="button" class="btn btn-small" title="A short guide for your first evening" onClick={() => (setHelpOpen(false), setReadingGuide(true))}>
             How to play
           </button>
+          {versionsLine(state.version, state.screen === "table" ? (state.game ? [state.game] : []) : state.systems) && (
+            <p class="help-versions">{versionsLine(state.version, state.screen === "table" ? (state.game ? [state.game] : []) : state.systems)}</p>
+          )}
         </div>
       )}
       {choosingVoices && state.voices && <VoicePanel voices={state.voices} send={send} onClose={() => setChoosingVoices(false)} />}

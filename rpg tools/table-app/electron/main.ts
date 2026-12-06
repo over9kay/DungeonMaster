@@ -5,7 +5,7 @@ import { app, BrowserWindow, clipboard, dialog, Menu, session, shell } from "ele
 import { AlreadyRunning, startTable, type RunningTable } from "../server/app.ts";
 import { logToFile } from "./log.ts";
 
-const TITLE = "The Lemuria Table";
+const TITLE = "The Table";
 const dataDir = process.env.LEMURIA_DATA || path.join(app.getPath("appData"), "Lemuria Table");
 // The window's own browser data (zoom, layout, voice choice) goes into a subfolder of the Table's data.
 app.setPath("userData", path.join(dataDir, "window"));

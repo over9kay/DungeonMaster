@@ -1,17 +1,22 @@
-# Playing the Lemuria Table at a friend's place
+# Playing the Table at a friend's place
+
+The Table plays Barbarians of Lemuria, Fate Core and Shadowrun. Each game comes with the Setup, so a friend's PC
+plays the same games, by the same rules, as the PC the Setup was made on.
 
 ## What to put on the USB stick (at home)
 
-1. **The installer:** copy the Setup file (`The Lemuria Table Setup 1.0.0.exe`, about 280 MB) from
-   `C:\AIProjects\BarbariansOfLemuria\Installer\` onto the stick. You only need it the first time.
-2. **The saga:** start the Table at home. On the start page, press **Export** next to the saga and save the
+1. **The installer:** copy the Setup file (`The Table Setup 2.0.0.exe`, about SETUP_SIZE) from
+   `C:\AIProjects\BarbariansOfLemuria\Installer\` onto the stick. You need it the first time, and again whenever the
+   Table at home got a newer Setup (see "When a campaign is refused" below).
+2. **The campaign:** start the Table at home. On the start page, press **Export** on the campaign's card and save the
    `.lemuria` file onto the stick.
 
 ## At your friend's PC, the first time (about 20–30 minutes)
 
 1. **Install:** double-click the Setup file on the stick. Windows may say "Windows protected your PC": click
-   *More info* → *Run anyway*. The Table installs for that Windows user only (no admin needed) and opens.
-2. **Welcome, step 1 (sagas):** take the suggested folder (`Documents\Lemuria Table`). Sagas you import
+   *More info* → *Run anyway*. The Table installs for that Windows user only (no admin needed) and opens. Its
+   shortcut is called **The Table**.
+2. **Welcome, step 1 (campaigns):** take the suggested folder (`Documents\Lemuria Table`). Campaigns you import
    will live there.
 3. **Welcome, step 2 (Claude):** press **Sign in to Claude**. A Claude page opens in the browser: sign in
    with **your own** Claude account and come back. (If your friend uses the Claude app there and is already signed
@@ -24,28 +29,44 @@
 5. **Optional keys:** if you want Cloudflare pictures or the Azure voices there, open **Accounts & keys** and
    enter the same keys as at home. Otherwise pick *GM's own drawings* under Pictures; they need no key.
    The *ChatGPT* pictures choice is not available on the installed copy; it works only at home.
-6. **Bring in the saga:** on the start page, press **Import a saga…** and choose the `.lemuria` file on the stick.
+6. **Bring in the campaign:** on the start page, under **Import a campaign**, choose the `.lemuria` file on the
+   stick. It stays the game it was.
 
 ## Playing there
 
-- Choose the saga and press **Resume last evening** (or **Start a new evening**).
-- The GM's memory of the conversation stays on the PC where it was played. So the first time a saga is resumed on
-  another PC, the GM reads the saga's chronicle and the last evening's transcript and gives a short recap first.
-  Heroes, chronicle, pictures and maps are all there.
-- **How to play** in the top bar explains the keys and buttons.
+- Press **Resume** on the campaign's card (or **New evening**).
+- The GM's memory of the conversation stays on the PC where it was played. So the first time a campaign is resumed
+  on another PC, the GM reads the campaign's chronicle and the last evening's transcript and gives a short recap
+  first. Characters, chronicle, pictures and maps are all there.
+- **The rulebooks stay at home.** The Table there plays from the games' own rules summaries, which are enough to
+  play; the GM just cannot look up a page of the book.
+- **Help** in the top bar has **How to play** (the keys and buttons). At its bottom it shows the Table's version
+  and the version of each game's rules, for example `The Table 2.0.0 · Lemuria 1.8.0 · Fate 1.2.0 · Shadowrun 1.1.0`.
+  When both PCs show the same line, they play by the same rules.
 
-## Bringing the saga home again
+## Bringing the campaign home again
 
-1. At your friend's PC, press **Export** next to the saga and save it onto the stick (replace the old file).
-2. At home, press **Import a saga…** and choose that file. The Table says the saga is already there:
+1. At your friend's PC, press **Export** on the campaign's card and save it onto the stick (replace the old file).
+2. At home, choose that file under **Import a campaign**. The Table says the campaign is already there:
    press **Replace it**. The older copy goes to "deleted campaigns", so nothing is ever lost.
 
-Don't play the same saga in both places without bringing it back and forth in between: the copy you import last
-wins.
+Don't play the same campaign in both places without bringing it back and forth in between: the copy you import
+last wins.
 
 ## The next times at your friend's place
 
-Nothing to install again: bring the newest `.lemuria` file, **Import a saga…**, **Replace it**, play.
+Nothing to install again, unless the Table at home got a newer Setup: bring the newest `.lemuria` file,
+**Import a campaign**, **Replace it**, play.
+
+## When a campaign is refused
+
+A campaign file says which game it is and which version of that game's rules it was played with. The Table on
+the other PC refuses it, in a plain sentence, when it does not have that game, or has older rules for it. Then
+install the newest Setup on that PC (over the old one: the campaigns and settings there stay), and import the
+file again.
+
+A Table from before version 2.0.0 refuses every Fate or Shadowrun campaign file ("not a campaign from the
+Table"), and reads Lemuria ones as before.
 
 ## If something goes wrong
 

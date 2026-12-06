@@ -119,10 +119,10 @@ export function buildNotices(appDir) {
   const parts = [];
   parts.push(
     [
-      "THE LEMURIA TABLE - THIRD-PARTY NOTICES",
+      "THE TABLE - THIRD-PARTY NOTICES",
       "",
-      "The Lemuria Table lets a group play Barbarians of Lemuria at one shared screen, with Claude as the",
-      "Game Master. The Table is free.",
+      "The Table lets a group play tabletop roleplaying games (Barbarians of Lemuria, Fate Core, Shadowrun)",
+      "at one shared screen, with Claude as the Game Master. The Table is free.",
       "",
       "The Table includes parts made by other people and companies.",
       "Each part is included under its own licence, listed below with its full text where the part",

@@ -11,6 +11,8 @@ export interface UiState {
   campaigns: CampaignInfo[];
   /** The games' packs on this PC; one with a `problem` cannot be played until it is put right. */
   systems: SystemInfo[];
+  /** The program's version ("2.0.0"), when the server said it. */
+  version: string | null;
   sendImmediately: boolean;
   setupError: string | null;
   /** Changes with every refusal, even when the text is the same. */
@@ -91,6 +93,7 @@ export const initialState: UiState = {
   screen: "connecting",
   campaigns: [],
   systems: [],
+  version: null,
   sendImmediately: false,
   setupError: null,
   setupErrorId: null,
@@ -157,6 +160,7 @@ export function applyServer(state: UiState, msg: ServerMsg): UiState {
         screen: "setup",
         campaigns: msg.campaigns,
         systems: msg.systems,
+        version: typeof msg.version === "string" ? msg.version : null,
         strays: msg.strays && msg.strays.sagas.length ? msg.strays : null,
         sendImmediately: msg.settings.sendImmediately,
         speech: msg.speech,
@@ -182,6 +186,7 @@ export function applyServer(state: UiState, msg: ServerMsg): UiState {
         ...state,
         screen: "table",
         setupError: null,
+        version: typeof msg.version === "string" ? msg.version : state.version,
         saga: msg.saga,
         game: msg.game && isLook(msg.game.look) ? msg.game : null,
         look: isLook(msg.look) ? msg.look : null,

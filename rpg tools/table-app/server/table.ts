@@ -34,6 +34,8 @@ import { describeHero, drawInventory, drawMap, drawnByGm, drawPicture, NOW_DRAWN
 import { goBack, historyDir, onTurnEnd, points, WENT_BACK, type GoBackHost } from "./table/goBack.ts";
 
 export interface TableDeps {
+  /** The program's version, shown on the start page and under Help. */
+  version?: string;
   /** The campaigns folder: its subfolders are the sagas. */
   root: string;
   /**
@@ -123,6 +125,7 @@ export function gameInfo(pack: Pack): Extract<SystemInfo, { problem?: undefined 
     badge: system.look?.badge ?? shortName(system.name),
     ...(system.look ? { about: system.look.about, dice: system.look.dice } : {}),
     box: system.sheet.trackers.flatMap((t) => ("onBox" in t && t.onBox && t.short ? [t.short] : [])),
+    version: system.version,
   };
 }
 /** Said to the players when Claude no longer has its memory of the saved evening. */
@@ -265,6 +268,7 @@ export class Table {
         type: "campaigns",
         campaigns,
         systems: this.systems(),
+        ...(this.deps.version ? { version: this.deps.version } : {}),
         ...this.strays(campaigns.map((c) => c.folder)),
         settings: { sendImmediately: this.deps.settings.sendImmediately },
         speech: this.speech,
@@ -277,7 +281,8 @@ export class Table {
       type: "evening",
       folder: e.folder,
       saga: e.folder,
-      game: { id: e.gameId, name: e.game.name, badge: e.badge, character: e.game.words.character, characters: e.game.words.characters, campaign: e.game.words.campaign, look: e.gameLook, sounds: [...gameSounds(e.game.sounds)], ...e.about },
+      ...(this.deps.version ? { version: this.deps.version } : {}),
+      game: { id: e.gameId, version: e.gameVersion, name: e.game.name, badge: e.badge, character: e.game.words.character, characters: e.game.words.characters, campaign: e.game.words.campaign, look: e.gameLook, sounds: [...gameSounds(e.game.sounds)], ...e.about },
       look: e.look,
       ownLook: e.ownLook,
       lanes: e.lanes,
@@ -755,7 +760,7 @@ export class Table {
       if (!saved || saved.sessionId === null) store.setCampaignPath(campaignPath);
       // The characters' voices. Read here, not with the other files: going back leaves them as they are.
       const cast = Cast.load(dir);
-      evening = { folder, dir, sheet: pack.system.sheet, dice: pack.system.dice, scene: sceneDef, lanes, party, store, gm, partial: new Map(), streams: new Map(), lang: "en", cast, saySeq: 0, painting: Promise.resolve(), picturesThisTurn: 0, picturesThisEvening: 0, finePicturesThisEvening: 0, map: null, mapVersion: 0, mapsThisTurn: 0, toldDrawn: saved ? null : false, canPaint, board, lostMemory: false, movedOwed: false, recapOwed: false, campaignPath, game, gameId: pack.id, badge: gameInfo(pack).badge, gameLook: gameInfo(pack).look, pictures: { character: pack.system.words.character, ...(pack.system.look?.pictures ? { style: pack.system.look.pictures } : {}) }, ...(pack.system.look ? { about: { about: pack.system.look.about, dice: pack.system.look.dice } } : {}), look: campaignLook(campaignFile.file) ?? gameInfo(pack).look, ownLook: campaignLook(campaignFile.file) !== undefined };
+      evening = { folder, dir, sheet: pack.system.sheet, dice: pack.system.dice, scene: sceneDef, lanes, party, store, gm, partial: new Map(), streams: new Map(), lang: "en", cast, saySeq: 0, painting: Promise.resolve(), picturesThisTurn: 0, picturesThisEvening: 0, finePicturesThisEvening: 0, map: null, mapVersion: 0, mapsThisTurn: 0, toldDrawn: saved ? null : false, canPaint, board, lostMemory: false, movedOwed: false, recapOwed: false, campaignPath, game, gameId: pack.id, gameVersion: pack.system.version, badge: gameInfo(pack).badge, gameLook: gameInfo(pack).look, pictures: { character: pack.system.words.character, ...(pack.system.look?.pictures ? { style: pack.system.look.pictures } : {}) }, ...(pack.system.look ? { about: { about: pack.system.look.about, dice: pack.system.look.dice } } : {}), look: campaignLook(campaignFile.file) ?? gameInfo(pack).look, ownLook: campaignLook(campaignFile.file) !== undefined };
       evening.map = restoreMap(evening);
       holder.evening = evening;
     } catch (err) {

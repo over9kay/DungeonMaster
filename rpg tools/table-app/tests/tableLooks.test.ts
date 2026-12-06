@@ -75,7 +75,7 @@ test("a new campaign is played with the game chosen for it, and its file says so
   expect(lastError()).toBeUndefined();
   expect(JSON.parse(fs.readFileSync(file("Loop Summer"), "utf8"))).toEqual({ system: "tales" });
   const evening = last("evening")!;
-  expect(evening.game).toEqual({ id: "tales", name: "Tales of the Loop Road", badge: "Loop Road", character: "kid", characters: "kids", campaign: "mystery", look: "lantern", sounds: [...DEFAULT_SOUNDS], about: expect.any(String), dice: expect.any(String) });
+  expect(evening.game).toEqual({ id: "tales", version: expect.any(String), name: "Tales of the Loop Road", badge: "Loop Road", character: "kid", characters: "kids", campaign: "mystery", look: "lantern", sounds: [...DEFAULT_SOUNDS], about: expect.any(String), dice: expect.any(String) });
   expect(evening.look).toBe("lantern");
   expect(evening.ownLook).toBe(false);
 });
