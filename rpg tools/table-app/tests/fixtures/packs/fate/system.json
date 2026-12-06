@@ -1,0 +1,104 @@
+{
+  "format": 5,
+  "id": "fate",
+  "name": "Fate Core",
+  "edition": "Fate Core System (2013), with the German Fate Core, 2nd printing (2015)",
+  "version": "1.0.0",
+  "words": {
+    "campaign": "campaign",
+    "character": "character",
+    "characters": "characters",
+    "liveNumbers": "fate point, stress and consequence"
+  },
+  "look": {
+    "theme": "lantern",
+    "badge": "Fate",
+    "about": "Any world you make up together. Characters are made of aspects, skills and stunts, and fate points turn their aspects into luck and trouble.",
+    "dice": "4 Fate dice + skill, against a difficulty or a roll",
+    "pictures": "Painterly storybook illustration in ink and warm watercolour, lantern light, expressive figures, no text."
+  },
+  "prose": {
+    "start": ["rules.md", "opposition.md", "characters.md", "adventures.md", "world.md"]
+  },
+  "sheet": {
+    "trackers": [
+      { "id": "fate", "line": "Fate Points", "kind": "counter", "short": "FP", "onBox": true, "bracket": "refresh" },
+      { "id": "physical", "line": "Physical Stress", "kind": "boxes", "mode": "ticked", "short": "P", "onBox": true, "values": "position" },
+      { "id": "mental", "line": "Mental Stress", "kind": "boxes", "mode": "ticked", "short": "M", "onBox": true, "values": "position" },
+      { "id": "consequences", "line": "Consequences", "kind": "slots", "mark": "recovering" },
+      { "id": "aspects", "line": "Aspects", "kind": "tags" }
+    ],
+    "ratings": [
+      { "id": "skills", "line": "Skills", "show": "signed", "split": "list" }
+    ],
+    "lists": ["Stunts", "Extras"]
+  },
+  "dice": {
+    "rolls": [
+      {
+        "id": "skill", "name": "Skill Roll", "engine": "fate",
+        "dice": { "count": 4 },
+        "modifier": { "min": -6, "max": 14 },
+        "adds": [{ "from": ["skills"], "names": ["Skill"] }]
+      }
+    ],
+    "after": [
+      { "id": "invoke", "name": "Invoke +2", "on": ["skill"], "does": "add", "amount": 2, "times": 6, "pays": { "tracker": "fate" }, "late": true },
+      { "id": "reroll", "name": "Invoke to reroll", "on": ["skill"], "does": "reroll", "times": 6, "pays": { "tracker": "fate" }, "late": true },
+      { "id": "free", "name": "Free invoke +2", "on": ["skill"], "does": "add", "amount": 2, "times": 6, "pays": { "tag": "aspect" }, "late": true },
+      { "id": "freeReroll", "name": "Free invoke to reroll", "on": ["skill"], "does": "reroll", "times": 6, "pays": { "tag": "aspect" }, "late": true },
+      { "id": "boost", "name": "Boost +2", "on": ["skill"], "does": "add", "amount": 2, "times": 6, "pays": { "tag": "boost" }, "late": true },
+      { "id": "boostReroll", "name": "Boost to reroll", "on": ["skill"], "does": "reroll", "times": 6, "pays": { "tag": "boost" }, "late": true }
+    ],
+    "ladder": [
+      { "value": -2, "name": "Terrible" }, { "value": -1, "name": "Poor" }, { "value": 0, "name": "Mediocre" },
+      { "value": 1, "name": "Average" }, { "value": 2, "name": "Fair" }, { "value": 3, "name": "Good" },
+      { "value": 4, "name": "Great" }, { "value": 5, "name": "Superb" }, { "value": 6, "name": "Fantastic" },
+      { "value": 7, "name": "Epic" }, { "value": 8, "name": "Legendary" }
+    ],
+    "gm": {
+      "examples": "Examples: four Fate dice plus a Good (+3) skill -> {mode:'fate',modifier:3}; a nameless mob of three with an Average (+1) skill, +2 for the two helpers -> {mode:'fate',modifier:3}; four Fate dice alone -> {mode:'fate'}."
+    }
+  },
+  "scene": {
+    "words": {"title": "Conflict", "one": "opponent", "many": "opponents"},
+    "tracks": [
+      {"id": "heads", "name": "Heads", "kind": "count", "max": 30, "says": "A mob: how many nameless characters it has", "changes": [{"arg": "taken_out", "by": -1, "says": "Of a mob, those taken out"}, {"arg": "joined", "by": 1, "says": "Nameless characters who joined a mob"}]},
+      {"id": "stress", "name": "Stress", "short": "S", "kind": "ticked", "max": 2, "says": "A nameless character, or each member of a mob: how many stress boxes (Fair 1, Good 2), for physical and mental hits alike", "changes": [{"arg": "stress_on", "by": 1, "says": "A stress box ticked, by its number"}, {"arg": "stress_off", "by": -1, "says": "A stress box cleared"}]},
+      {"id": "physical", "name": "Physical stress", "short": "P", "kind": "ticked", "max": 4, "says": "A supporting or main character: how many physical stress boxes (2, 3 with Average or Fair Physique, 4 with Good or better)", "changes": [{"arg": "physical_on", "by": 1, "says": "A physical stress box ticked, by its number"}, {"arg": "physical_off", "by": -1, "says": "A physical stress box cleared"}]},
+      {"id": "mental", "name": "Mental stress", "short": "M", "kind": "ticked", "max": 4, "says": "A supporting or main character: how many mental stress boxes (2, 3 with Average or Fair Will, 4 with Good or better)", "changes": [{"arg": "mental_on", "by": 1, "says": "A mental stress box ticked, by its number"}, {"arg": "mental_off", "by": -1, "says": "A mental stress box cleared"}]},
+      {"id": "consequences", "name": "Consequences", "short": "C", "kind": "ticked", "max": 4, "values": [2, 4, 6, 2], "says": "Supporting and main characters: how many consequence slots, in the order mild, moderate, severe, second mild (supporting 1 or 2, main 3, or 4 with Superb Physique or Will)", "changes": [{"arg": "consequence_on", "by": 1, "says": "A consequence slot filled, by its place (1 mild, 2 moderate, 3 severe, 4 second mild); also put the consequence on them as an aspect with one free invoke"}, {"arg": "consequence_off", "by": -1, "says": "A consequence slot freed"}]}
+    ],
+    "kinds": [
+      {"id": "nameless", "name": "nameless", "tracks": []},
+      {"id": "trained", "name": "nameless", "tracks": ["stress"]},
+      {"id": "mob", "name": "mob", "tracks": ["heads"]},
+      {"id": "toughMob", "name": "mob", "tracks": ["heads", "stress"]},
+      {"id": "supporting", "name": "supporting", "tracks": ["physical", "mental", "consequences"]},
+      {"id": "main", "name": "main", "tracks": ["physical", "mental", "consequences"]},
+      {"id": "hazard", "name": "hazard", "tracks": []}
+    ],
+    "order": {"kind": "list"},
+    "tags": [
+      {"id": "aspect", "name": "Aspect", "plural": "aspects", "short": "Aspect", "length": 60, "per": 8, "owners": ["scene", "zone", "fighter"], "on": "aspects_on", "off": "aspects_off", "text": "aspect", "start": "aspects", "counts": {"name": "free invokes", "arg": "free_invokes", "max": 9}, "hide": true, "onBox": true},
+      {"id": "boost", "name": "Boost", "plural": "boosts", "short": "Boost", "length": 60, "per": 4, "owners": ["scene", "fighter"], "on": "boosts_on", "off": "boosts_off", "text": "boost", "counts": {"name": "uses", "arg": "boost_uses", "max": 2, "start": 1, "gone": true}, "gmGives": true, "onBox": true}
+    ],
+    "counters": [
+      {"id": "gmFate", "name": "GM fate points", "max": 99},
+      {"id": "victoriesPlayers", "name": "Contest - the characters", "max": 3},
+      {"id": "victoriesOpposition", "name": "Contest - the opposition", "max": 3}
+    ],
+    "zones": true,
+    "sides": true,
+    "sceneFirst": true,
+    "gm": {
+      "start": "Puts a conflict on the players' screen, replacing any earlier one: the opponents and allies, their stress boxes and consequence slots, the zones, the turn order and whose turn it is. Call it when a conflict begins, after you have set the scene's aspects with update_fight. List only those the characters can see. Kinds: nameless (Average, no boxes), trained (Fair or Good nameless, stress 1 or 2), mob (heads only), toughMob (heads, and the stress boxes of each member), supporting and main (physical, mental, consequences), hazard (nothing counted). The characters' own stress, consequences and fate points are not set here; they stay in party.md.",
+      "update": "Changes what is on screen. Send only what changed. A stress box or consequence slot is ticked or cleared by its number, counted from 1; heads are changes, never new totals. Use it as hits land, mob members drop, opponents join or leave, zones change, the turn passes, and whenever an aspect or boost is made, used up or removed: aspects lie on the scene, a zone or anyone by name, with their free invokes as a count. Without a conflict on screen, aspects, boosts, their counts and the counters still work, so a scene's aspects and a contest's victories can be shown at any time. The answer shows everything as it now stands, including the players' own clicks; trust it.",
+      "end": "Takes the conflict off the screen when it is over. Aspects and boosts stay until you take them off or clear them; clear a scene's aspects when the scene ends.",
+      "name": "As the players call them, e.g. 'Dock Thugs', 'Barathar'",
+      "order": "Who acts in what order, characters and opponents by name",
+      "who": "An opponent or ally, or a character by name",
+      "clear": "clear_scene_aspects"
+    }
+  }
+}

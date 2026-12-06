@@ -1,0 +1,21 @@
+{
+  "format": 1,
+  "books": [
+    {
+      "id": "core",
+      "title": "Fate Core System",
+      "edition": "First edition (Evil Hat Productions, 2013)",
+      "printing": "The English electronic edition as a PDF of 310 pages (the last numbered page is 302, the index).",
+      "filePages": 310,
+      "pages": [{ "file": 9, "printed": 1 }]
+    },
+    {
+      "id": "core-de",
+      "title": "Fate Core (deutsche Ausgabe)",
+      "edition": "2. deutsche Auflage (Uhrwerk Verlag, 2015)",
+      "printing": "The German book as a PDF of 322 pages; its imprint page says 2. deutsche Auflage.",
+      "filePages": 322,
+      "pages": [{ "file": 2, "printed": 1 }]
+    }
+  ]
+}
