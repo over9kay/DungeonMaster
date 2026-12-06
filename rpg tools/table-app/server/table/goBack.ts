@@ -106,6 +106,10 @@ export async function goBack(host: GoBackHost, e: Evening | null, itemId: unknow
     const again = (rolls: typeof state.pendingRolls) => rolls.map((r) => unpaidAgain(r, pointsBefore, point.id));
     if (e.store.state && e.store.state.pendingRolls.some((r) => r.after)) e.store.setPendingRolls(again(e.store.state.pendingRolls));
     if (e.store.state) {
+      // A roll the GM had read and that still stood open: with the round that carried it undone, it was never read.
+      // It comes back below as it was before it was sent.
+      const unread = new Set(undone.flatMap((c) => (c.kind === "players" ? c.entries.flatMap((en) => (en.rolls ?? []).filter((r) => r.sent === undefined).map((r) => r.id)) : [])));
+      if (e.store.state.pendingRolls.some((r) => r.sent !== undefined && unread.has(r.id))) e.store.setPendingRolls(e.store.state.pendingRolls.filter((r) => !(r.sent !== undefined && unread.has(r.id))));
       const pending = e.store.state.pendingRolls;
       const laneHere = (id: number) => e.lanes.some((l) => l.id === id);
       // Gone back to before a players' message: their dice come back too, unless a player has rolled anew since.

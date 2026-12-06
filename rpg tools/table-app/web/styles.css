@@ -496,6 +496,10 @@ a.btn { text-decoration: none; display: inline-block; }
 .roll-chip.has-after { flex-wrap: wrap; border-radius: 12px; row-gap: 0.1rem; padding-top: 0.15rem; padding-bottom: 0.15rem; max-width: 100%; }
 .roll-waiting:has(.roll-afters), .roll-waiting:has(.has-after) { flex-wrap: wrap; max-width: 100%; min-width: 0; }
 .roll-afters { display: flex; flex-wrap: wrap; gap: 0.25rem; flex-basis: 100%; }
+.roll-after-from { display: flex; flex-wrap: wrap; gap: 0.25rem; flex-basis: 100%; padding-left: 0.6rem; }
+.roll-after-btn.is-on { background: var(--ground-0); border-color: var(--accent-bright); }
+/* A roll the GM has read, still open for what the game lets come late. */
+.roll-waiting.is-sent .roll-chip { border-style: dashed; opacity: 0.85; }
 .roll-after-btn { flex: none; font-family: var(--font-ui); font-size: 0.7rem; padding: 0.15em 0.55em; border: 1px solid var(--accent); border-radius: 999px; background: var(--ground-3); color: var(--accent-bright); cursor: pointer; white-space: nowrap; }
 .roll-after-btn:hover { background: var(--ground-0); border-color: var(--accent-bright); }
 .roll-dice.is-fate .roll-die { min-width: 1.5em; font-weight: 700; }

@@ -16,7 +16,7 @@ const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 /** One roll for the GM: "Task Roll, 1 bonus die: 3d6 (2,5,6) keep highest 2 = 11 +2 = 13, natural 12". */
 export function rollLine(r: TableRoll): string {
-  return `${r.label ? `${r.label}: ` : ""}${r.text}${r.natural ? `, natural ${r.natural}` : ""}`;
+  return `${r.sent !== undefined ? "changed since you read it: " : ""}${r.label ? `${r.label}: ` : ""}${r.text}${r.natural ? `, natural ${r.natural}` : ""}`;
 }
 
 /** A player's rolls of this round: "[Table dice: <roll>; <roll>]". */

@@ -23,9 +23,10 @@ import { laterProse, loadPacks, packFor, startProse, type Pack, type PackState }
 import { notAtHandNote, type EveningBook } from "./rulebooks.ts";
 import { describeBoard, describeStaying, forPlayers, hasAnything, loadBoard, saveBoard, withoutFight } from "./fightBoard.ts";
 import { scenePage } from "../shared/scene.ts";
-import type { Rng } from "./tools/dice.ts";
+import { stepsOf, type Rng } from "./tools/dice.ts";
+import { afterFor } from "../shared/dice.ts";
 import { untoldLine } from "./untold.ts";
-import { gmRolled, onDropRoll, onRoll, onRollAfter } from "./table/dice.ts";
+import { gmRolled, isNews, onDropRoll, onRoll, onRollAfter } from "./table/dice.ts";
 import { gmFight, onFightClick, onTracker } from "./table/fight.ts";
 import type { Evening } from "./table/evening.ts";
 import { describeHero, drawInventory, drawMap, drawnByGm, drawPicture, NOW_DRAWN, NOW_PAINTED, paint, PAINT_FAILED, restoreMap, updateMap } from "./table/pictures.ts";
@@ -322,7 +323,7 @@ export class Table {
         if (this.evening) onDropRoll(this.host, this.evening, msg.laneId, msg.rollId);
         return;
       case "rollAfter":
-        if (this.evening) onRollAfter(this.host, this.evening, msg.laneId, msg.rollId, msg.after);
+        if (this.evening) onRollAfter(this.host, this.evening, msg.laneId, msg.rollId, msg.after, msg.tag);
         return;
       case "tracker":
         if (this.evening) onTracker(this.host, this.evening, msg);
@@ -904,7 +905,8 @@ export class Table {
       const lane = entry?.laneId === GROUP_LANE.id ? GROUP_LANE : e.lanes.find((l) => l.id === entry?.laneId);
       if (!lane) return [];
       const text = typeof entry?.text === "string" ? entry.text.trim() : "";
-      const rolls = lane.id !== GROUP_LANE.id && !withRolls.has(lane.id) ? pending.filter((r) => r.laneId === lane.id) : [];
+      // (A roll the GM has read and that still stands open goes again only when something was done to it since.)
+      const rolls = lane.id !== GROUP_LANE.id && !withRolls.has(lane.id) ? pending.filter((r) => r.laneId === lane.id && isNews(r)) : [];
       if (rolls.length) withRolls.add(lane.id);
       if (!text && !rolls.length) return [];
       return [{ laneId: lane.id, label: lane.label, text, ...(rolls.length ? { rolls } : {}) }];
@@ -921,8 +923,16 @@ export class Table {
       return;
     }
     this.appendItem(e, { kind: "players", id: randomUUID(), entries: clean });
-    if (withRolls.size) {
-      e.store.setPendingRolls(pending.filter((r) => r.laneId === null || !withRolls.has(r.laneId)));
+    // What stays in the boxes: rolls of players who sent nothing, and, where the game lets something be done to a roll
+    // late (an invoke once the GM has named the opposition), the rolls just sent, marked as read. A roll that was read
+    // before is gone with this round, changed (it went again) or not.
+    const left = pending.flatMap((r) => {
+      if (r.laneId === null || !withRolls.has(r.laneId)) return r.sent !== undefined && !isNews(r) ? [] : [r];
+      if (r.sent !== undefined) return [];
+      return afterFor(e.dice, r.roll).some((a) => a.late) ? [{ ...r, sent: stepsOf(r).length }] : [];
+    });
+    if (left.length !== pending.length || left.some((r, i) => r !== pending[i])) {
+      e.store.setPendingRolls(left);
       this.deps.broadcast({ type: "pendingRolls", rolls: e.store.state?.pendingRolls ?? [] });
     }
     // Changes made with the buttons since the GM's last reply.

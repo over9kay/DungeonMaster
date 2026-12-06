@@ -1,7 +1,7 @@
 // The players' dice buttons: settings, requests and how a roll is shown. Pure logic, driven by the game's pack.
 // The dice themselves are rolled by the Table (server), never in the window.
 import { afterFor, extraWords, mainRoll, rollById, MAX_AFTER, type AddDef, type AfterDef, type DiceDef, type RollDef } from "../shared/dice.ts";
-import type { Hero, RollRequest, SheetValue, TableRoll } from "../shared/protocol.ts";
+import type { Board, Hero, RollRequest, SheetValue, TableRoll, Tag } from "../shared/protocol.ts";
 import { ratingValues } from "../shared/sheet.ts";
 
 /**
@@ -185,18 +185,31 @@ export function firstTotal(r: TableRoll): string | null {
 export function afterChoices(r: TableRoll, dice: DiceDef | null | undefined): AfterDef[] {
   const had = rollSteps(r);
   if (had.length >= MAX_AFTER) return [];
-  return afterFor(dice, r.roll).filter((a) => had.filter((s) => s.id === a.id).length < (a.times ?? 1));
+  // A roll the GM has read takes only what the pack lets come late.
+  return afterFor(dice, r.roll).filter((a) => (r.sent === undefined || a.late) && had.filter((s) => s.id === a.id).length < (a.times ?? 1));
+}
+
+/** A roll the GM has not read as it now stands: never sent, or changed since it was. Such a roll goes with the next round. */
+export function isNews(r: Pick<TableRoll, "after" | "sent">): boolean {
+  return r.sent === undefined || rollSteps(r).length > r.sent;
+}
+
+/** The tags on the scene that can pay for a follow-up paid from a tag's count: the ones of that kind the players see, with something left. */
+export function payingTags(a: AfterDef, board: Board | null | undefined): Tag[] {
+  const kind = a.pays?.tag;
+  return kind === undefined ? [] : (board?.tags ?? []).filter((t) => t.kind === kind && (t.count ?? 0) > 0);
 }
 
 /** "Invoke +2: costs 1 Luck" */
 export function afterTitle(a: AfterDef, trackerName: (id: string) => string | undefined): string {
   const what = a.does === "add" ? `${a.name} ${signed(a.amount ?? 0)}` : a.does === "reroll" ? `${a.name}: roll these dice again` : `${a.name}: roll the dice again that are no hits`;
-  return a.pays ? `${what} (costs ${a.pays.amount ?? 1} ${trackerName(a.pays.tracker) ?? "from the sheet"})` : what;
+  if (a.pays?.tag !== undefined) return `${what} (uses up one from something on the scene)`;
+  return a.pays?.tracker !== undefined ? `${what} (costs ${a.pays.amount ?? 1} ${trackerName(a.pays.tracker) ?? "from the sheet"})` : what;
 }
 
 /** A waiting roll can be taken back unless the game's pack says rolls stand, or something was paid for it. */
-export function canTakeBack(r: Pick<TableRoll, "after">, dice: DiceDef | null | undefined): boolean {
-  return dice?.takeBack !== false && !rollSteps(r).some((s) => s.paid !== undefined);
+export function canTakeBack(r: Pick<TableRoll, "after" | "sent">, dice: DiceDef | null | undefined): boolean {
+  return dice?.takeBack !== false && r.sent === undefined && !rollSteps(r).some((s) => s.paid !== undefined);
 }
 
 /** What a pool's number is counted from: "of 9", and "of 9, limit 2" when the limit took hits away. */

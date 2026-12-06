@@ -107,7 +107,9 @@ function cleanRoll(r: any): TableRoll | null {
     ...(Number.isInteger(r.limit) && r.limit >= 0 && r.limit <= 999 ? { limit: r.limit } : {}),
     ...(r.glitch === "glitch" || r.glitch === "critical" ? { glitch: r.glitch } : {}),
     ...(typeof r.ladder === "string" && r.ladder.length <= 40 ? { ladder: r.ladder } : {}),
-    text: r.text, ...(face.after ? { after: face.after } : {}), at: r.at,
+    text: r.text, ...(face.after ? { after: face.after } : {}),
+    ...(Number.isInteger(r.sent) && r.sent >= 0 && r.sent <= 6 ? { sent: r.sent } : {}),
+    at: r.at,
   };
 }
 

@@ -180,10 +180,27 @@ const afterRoll = z
     amount: z.int().min(1).max(20).optional(),
     /** How often one roll can have it (1 when left out). */
     times: z.int().min(1).max(MAX_AFTER).optional(),
-    /** What it costs: points of one of the sheet's trackers (a counter or a pool), 1 when no amount is given. */
-    pays: z.strictObject({ tracker: groupId.describe("the id of a tracker of the sheet"), amount: z.int().min(1).max(3).optional() }).optional(),
+    /**
+     * What it costs. Either points of one of the sheet's trackers (a counter or a pool), 1 when no amount is given;
+     * or one of the count of a tag that lies on the scene (`tag`: a kind of tag of the pack's scene that carries a
+     * count): the player says which tag, and anyone's tag will do (Fate's free invokes).
+     */
+    pays: z
+      .strictObject({
+        tracker: groupId.describe("the id of a tracker of the sheet").optional(),
+        amount: z.int().min(1).max(3).optional(),
+        tag: groupId.describe("the id of a kind of tag of the scene that carries a count").optional(),
+      })
+      .optional(),
+    /**
+     * true: it can still be done once the Game Master has read the roll, until the next round is sent (Fate: the
+     * Game Master names the opposition, then the players invoke). The changed roll goes to the Game Master again.
+     */
+    late: z.literal(true).optional(),
   })
   .superRefine((a, ctx) => {
+    if (a.pays && (a.pays.tracker === undefined) === (a.pays.tag === undefined)) ctx.addIssue({ code: "custom", message: "is paid from one thing: a tracker of the sheet, or a kind of tag", path: ["pays"] });
+    if (a.pays?.tag !== undefined && a.pays.amount !== undefined) ctx.addIssue({ code: "custom", message: "is paid from a tag's count, which is always one", path: ["pays", "amount"] });
     if ((a.does === "add") !== (a.amount !== undefined)) ctx.addIssue({ code: "custom", message: a.does === "add" ? "adds a number but has no amount" : "has an amount but does not add a number", path: ["amount"] });
   });
 
@@ -287,7 +304,12 @@ export function afterFor(dice: DiceDef | null | undefined, rollId: string | unde
 
 /** The trackers of the sheet a pack's follow-ups are paid from; the pack's sheet must have each of them. */
 export function payTrackers(dice: DiceDef): string[] {
-  return [...new Set((dice.after ?? []).flatMap((a) => (a.pays ? [a.pays.tracker] : [])))];
+  return [...new Set((dice.after ?? []).flatMap((a) => (a.pays?.tracker !== undefined ? [a.pays.tracker] : [])))];
+}
+
+/** The kinds of scene tags a pack's follow-ups are paid from; the pack's scene must have each, with a count. */
+export function payTags(dice: DiceDef): string[] {
+  return [...new Set((dice.after ?? []).flatMap((a) => (a.pays?.tag !== undefined ? [a.pays.tag] : [])))];
 }
 
 /** The word of the ladder for a total; a total past either end has none. */

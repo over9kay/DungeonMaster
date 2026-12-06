@@ -2,7 +2,7 @@
 import type { SceneId } from "./ambience.ts";
 import type { DiceDef } from "./dice.ts";
 import type { LookId } from "./looks.ts";
-import type { Board, FightClick, ScenePage } from "./scene.ts";
+import type { Board, FightClick, ScenePage, TagTarget } from "./scene.ts";
 import type { RatingGroup, SheetPenalty, SheetValue, Tracker, TrackerChange } from "./sheet.ts";
 
 export type { RatingGroup, SheetPenalty, SheetValue, Tracker, TrackerChange };
@@ -205,6 +205,12 @@ export interface TableRoll {
   text: string;
   /** What the player did to the roll after seeing it (an invoke, a reroll): the last such step, with the roll as it stood before. */
   after?: RollStep;
+  /**
+   * The Game Master has read this roll: it went out with a round, with this many steps. It still stands in the box
+   * because something can be done to it late (the pack's `late` follow-ups). With more steps than this it goes to
+   * the Game Master once more, with the next round; then, or unchanged, it is gone.
+   */
+  sent?: number;
   /** ISO time. */
   at: string;
   /**
@@ -335,7 +341,8 @@ export type ClientMsg =
   /** The ✕ on a roll still waiting in a player's box: takes it back. Only that lane's waiting rolls; the GM is never told. */
   | { type: "dropRoll"; laneId: number; rollId: string }
   /** A follow-up on a roll still waiting in a player's box (the pack's `dice.after`: an invoke, a reroll). The server changes that roll and takes what it costs from the character's sheet. */
-  | { type: "rollAfter"; laneId: number; rollId: string; after: string }
+  /** `tag`: for a follow-up paid from a tag's count, the tag that pays (as a click on its count names it). */
+  | { type: "rollAfter"; laneId: number; rollId: string; after: string; tag?: { target: TagTarget; text: string } }
   /** A click on one of a character's live numbers: one step up or down, or one box ticked or cleared. It changes that number in party.md. `tracker` is the id the pack gives it: "lifeblood". */
   | { type: "tracker"; laneId: number; tracker: string; change: TrackerChange }
   /** A click on the fight overview. */
