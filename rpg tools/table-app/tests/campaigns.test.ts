@@ -186,3 +186,14 @@ test("saga folder names never look like Windows short names, never start with a 
   expect(/[\uD800-\uDFFF]/.test(name.replace(/\u{1F600}/u, ""))).toBe(false);
   expect(safeFolderName("Bad \uD83D half")).toBe("Bad half");
 });
+
+test("a saga is never named Campaigns or Rules: those folders hold the sagas and the rulebooks", () => {
+  expect(uniqueFolderName(root, "Campaigns")).toBe("Campaigns (2)");
+  expect(uniqueFolderName(root, "campaigns")).toBe("campaigns (2)");
+  expect(uniqueFolderName(root, "Rules")).toBe("Rules (2)");
+  expect(createCampaign(root, "Rules", null)).toBe("Rules (2)");
+  // An older saga that already has such a name is still listed and played.
+  fs.mkdirSync(path.join(root, "Rules"));
+  fs.writeFileSync(path.join(root, "Rules", "party.md"), "# Party\n");
+  expect(listCampaigns(root).map((c) => c.folder).sort()).toEqual(["Rules", "Rules (2)"]);
+});

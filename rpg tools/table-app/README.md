@@ -32,7 +32,7 @@ Start menu or the desktop icon. It is the same window. How to install it there:
 0. To remove a campaign you no longer want, press **Delete** next to it on the start page and
    confirm. Its folder is moved to `%APPDATA%\Lemuria Table\deleted campaigns`, so nothing is
    lost: to get a campaign back, move its folder from there into the campaigns folder again (on
-   this PC `BarbariansOfLemuria`, on a new PC usually `Documents\Lemuria Table`) and remove the
+   this PC `BarbariansOfLemuria\Campaigns`, on a new PC usually `Documents\Lemuria Table`) and remove the
    "(deleted …)" part of its name. To free the space for good, delete it from there.
 1. A new saga starts in English without the GM asking; write in German (or anything
    else) and the GM carries on in your language.
@@ -368,7 +368,8 @@ English) shows up in the *Voices* menu after a restart.
 
 | What | Where |
 |---|---|
-| A campaign's heroes, chronicle and GM notes | its own folder in the campaigns folder (on this PC `BarbariansOfLemuria`), e.g. `The Dreamwine of Urceb` |
+| A campaign's heroes, chronicle and GM notes | its own folder in the campaigns folder (on this PC `BarbariansOfLemuria\Campaigns`), e.g. `The Dreamwine of Urceb` |
+| Your rulebooks | `Rules` beside `Campaigns` (on this PC `BarbariansOfLemuria\Rules`); the GM may read them |
 | Transcript of each evening | `<campaign>\transcripts\` (one file per evening) |
 | Pictures, maps and drawings | `<campaign>\pictures\` |
 | Saved state of the last evening | `<campaign>\table-state.json` |
@@ -397,8 +398,11 @@ Restart the Table after changing settings.
 
 - The GM runs on the Claude login of this PC and counts against that subscription's usage
   limits. If the limit is reached, the Table says so; continue when the limit resets.
-- The GM can only read and write inside the campaigns folder (not `rpg tools`, nor the Table's data folder),
-  can read its own skill, and has no other access to the PC.
+- The GM can only read and write inside the saga being played (no other saga, not `rpg tools`, nor the Table's
+  data folder), can read its own skill and your rulebooks, and has no other access to the PC.
+- Claude keeps its memory of an evening for a limited time (about a month) and only on the PC where it was
+  played. When you resume an older evening and that memory is gone, the Table says so in one line and the GM
+  opens with a short recap from the saga's chronicle and the last transcript. Nothing of the saga is lost.
 - Only this PC can open the Table; it is not reachable from other devices.
 
 ## Uninstalling an installed copy

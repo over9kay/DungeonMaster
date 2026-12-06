@@ -2,7 +2,8 @@ import fs from "node:fs";
 import path from "node:path";
 import type { ClientMsg, ServerMsg, WelcomeInfo } from "../shared/protocol.ts";
 import { listCampaigns } from "./campaigns.ts";
-import { readConfig, readConfigStatus, validateCampaignsFolder, writeConfig, type TableConfig } from "./paths.ts";
+import { TOOLS_FOLDER } from "./config.ts";
+import { CAMPAIGNS_FOLDER, RULEBOOKS_FOLDER, campaignsPlace, readConfig, readConfigStatus, validateCampaignsFolder, writeConfig, type TableConfig } from "./paths.ts";
 
 // The welcome on a new PC: where the sagas are kept, signing in to Claude, and the add-ons.
 // Nothing here ever moves, renames or deletes a player's file; only the pointer in config.json changes.
@@ -93,6 +94,32 @@ export function prepareCampaignsFolder(
   const refused = validateCampaignsFolder(cleaned, o);
   if (refused) return { problem: refused };
   const dir = win.resolve(cleaned);
+  // The sagas' own folder inside a project was chosen (Campaigns, beside the rulebooks or the Table's tools): the
+  // folder around it is the one meant. Taking Campaigns itself would cut the Game Master off from the rulebooks
+  // and from its memory of every evening played so far.
+  // Only when a folder is being chosen: "the folder is back" (create: false) keeps the folder the Table was already
+  // playing from, whatever it is called, since Claude's memory of those evenings is filed under it.
+  const around = win.dirname(dir);
+  const insideProject =
+    o.create !== false &&
+    win.basename(dir).toLowerCase() === CAMPAIGNS_FOLDER.toLowerCase() &&
+    // Also when it does not exist yet: it is made inside the project, the outcome must not depend on that.
+    (isFolder(dir) || !fs.existsSync(dir)) &&
+    !fs.existsSync(win.join(dir, "party.md")) &&
+    [RULEBOOKS_FOLDER, TOOLS_FOLDER].some((name) => isFolder(win.join(around, name)));
+  if (insideProject && validateCampaignsFolder(around, o) === null) {
+    const project = prepareCampaignsFolder(around, o);
+    // A project folder that cannot be used after all (not writable, say): the choice stands as it was made.
+    if (!("problem" in project)) {
+      try {
+        // The sagas' folder that was asked for exists from now on, so new sagas go into it.
+        if (!fs.existsSync(dir)) fs.mkdirSync(dir);
+        return { dir: project.dir, sagas: sagasIn(project.dir) };
+      } catch {
+        return { problem: CANNOT_WRITE };
+      }
+    }
+  }
 
   if (!fs.existsSync(dir)) {
     if (o.create === false) return { problem: STILL_MISSING };
@@ -121,7 +148,7 @@ export function prepareCampaignsFolder(
   if (fs.existsSync(win.join(dir, "party.md"))) return { problem: SAGA_FOLDER };
   try {
     probe(dir);
-    return { dir, sagas: listCampaigns(dir).map((c) => c.saga) };
+    return { dir, sagas: sagasIn(dir) };
   } catch {
     // Also a file chosen instead of a folder: it cannot hold sagas either.
     return { problem: CANNOT_WRITE };
@@ -135,13 +162,13 @@ export interface WelcomeDeps {
   appData: string;
   /** The folder offered: Documents\Lemuria Table. */
   suggested: string;
-  /** The campaigns folder in use now (in repair: the one that cannot be found). */
+  /** The GM's working folder in use now, as config.json names it (in repair: the one that cannot be found). */
   campaigns: string;
   /** From welcomeStart; null when no welcome is pending. */
   start: WelcomeStart | null;
   /** Opens a folder dialog; resolves to null when cancelled. Absent in the browser, where the path is typed. */
   pickFolder?: (start: string) => Promise<string | null>;
-  /** Points the Table (and paths.campaigns) at the new folder; false while an evening runs. */
+  /** Makes the new folder the GM's working folder (the sagas' and rulebooks' places follow from it); false while an evening runs. */
   setRoot: (dir: string) => boolean;
   broadcast: (msg: ServerMsg) => void;
   /** Sends every window the Table's snapshot, so the new folder's sagas show. */
@@ -299,10 +326,26 @@ function save(file: string, change: TableConfig): boolean {
   }
 }
 
-/** The sagas in a folder; none when it cannot be read. */
+function isFolder(p: string): boolean {
+  try {
+    return fs.statSync(p).isDirectory();
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * The sagas of a chosen folder: those in its Campaigns folder when it has one, and any still lying directly in
+ * it (the start page says where those belong). None when it cannot be read.
+ */
 function sagasIn(dir: string): string[] {
   try {
-    return listCampaigns(dir).map((c) => c.saga);
+    const place = campaignsPlace(dir);
+    const inPlace = listCampaigns(place).map((c) => c.saga);
+    if (place === dir) return inPlace;
+    // A stray with the name of a saga in the campaigns folder is a second folder, not the same saga twice.
+    const taken = new Set(inPlace.map((name) => name.toLowerCase()));
+    return [...inPlace, ...listCampaigns(dir).map((c) => (taken.has(c.saga.toLowerCase()) ? `${c.saga} (a second folder, outside ${CAMPAIGNS_FOLDER})` : c.saga))];
   } catch {
     return [];
   }

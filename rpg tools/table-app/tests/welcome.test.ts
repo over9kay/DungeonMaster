@@ -395,3 +395,118 @@ test("repair: choosing another folder ends the welcome without a marker", async 
   expect(s.welcome.info()).toBeNull();
   expect(readConfig(s.configFile)).toEqual({ campaignsFolder: win.resolve(path.join(tmp, "Lemuria Table")) });
 });
+
+// ---- a chosen folder that keeps its sagas in a Campaigns folder ----
+
+test("a folder with a Campaigns folder lists the sagas in it, not the folders beside it", () => {
+  saga(path.join(tmp, "Campaigns"), "Ice and Iron");
+  saga(path.join(tmp, "Campaigns"), "The Dreamwine of Urceb");
+  fs.mkdirSync(path.join(tmp, "Rules", "Fate"), { recursive: true });
+  fs.mkdirSync(path.join(tmp, "rpg tools", "table-app"), { recursive: true });
+  const before = tree(tmp);
+  const result = prepareCampaignsFolder(tmp, where);
+  // The folder chosen stays the GM's working folder; only the list of sagas comes from inside it.
+  expect(result).toEqual({ dir: win.resolve(tmp), sagas: expect.any(Array) });
+  expect("sagas" in result && [...result.sagas].sort()).toEqual(["Ice and Iron", "The Dreamwine of Urceb"]);
+  expect(tree(tmp)).toEqual(before);
+});
+
+test("a saga that happens to be called Campaigns is a saga, and its neighbours are still listed", () => {
+  saga(tmp, "Campaigns");
+  saga(tmp, "Ice and Iron");
+  const result = prepareCampaignsFolder(tmp, where);
+  expect("sagas" in result && [...result.sagas].sort()).toEqual(["Campaigns", "Ice and Iron"]);
+});
+
+test("the welcome shows the sagas of a typed folder that keeps them in Campaigns", async () => {
+  saga(path.join(tmp, "Campaigns"), "Ice and Iron");
+  const s = setup();
+  await s.welcome.handle({ type: "welcomeFolder", choice: "typed", folder: tmp });
+  expect(s.welcome.info()).toMatchObject({ chosen: win.resolve(tmp), sagas: ["Ice and Iron"], problem: null });
+  expect(s.setRoot).toHaveBeenCalledWith(win.resolve(tmp));
+  expect(readConfig(s.configFile).campaignsFolder).toBe(win.resolve(tmp));
+});
+
+// ---- the sagas' own folder chosen instead of the folder around it ----
+
+test("choosing the Campaigns folder of a project takes the project folder, so the rulebooks and Claude's memory stay in reach", () => {
+  saga(path.join(tmp, "Campaigns"), "Ice and Iron");
+  fs.mkdirSync(path.join(tmp, "Rules", "Fate"), { recursive: true });
+  const before = tree(tmp);
+  expect(prepareCampaignsFolder(path.join(tmp, "Campaigns"), where)).toEqual({ dir: win.resolve(tmp), sagas: ["Ice and Iron"] });
+  // Whatever its case, and with the Table's tools beside it instead of rulebooks.
+  expect(prepareCampaignsFolder(path.join(tmp, "campaigns"), where)).toEqual({ dir: win.resolve(tmp), sagas: ["Ice and Iron"] });
+  expect(tree(tmp)).toEqual(before);
+  const other = fs.mkdtempSync(path.join(os.tmpdir(), "lemuria-welcome-"));
+  saga(path.join(other, "Campaigns"), "Ice and Iron");
+  fs.mkdirSync(path.join(other, "rpg tools"));
+  expect(prepareCampaignsFolder(path.join(other, "Campaigns"), where)).toEqual({ dir: win.resolve(other), sagas: ["Ice and Iron"] });
+});
+
+test("a folder that is only called Campaigns, with no project around it, is taken as it is", () => {
+  const dir = path.join(tmp, "Campaigns");
+  saga(dir, "Ice and Iron");
+  expect(prepareCampaignsFolder(dir, where)).toEqual({ dir: win.resolve(dir), sagas: ["Ice and Iron"] });
+  // A saga of that name, beside rulebooks: still one saga's folder, never the place for sagas.
+  const other = fs.mkdtempSync(path.join(os.tmpdir(), "lemuria-welcome-"));
+  saga(other, "Campaigns");
+  fs.mkdirSync(path.join(other, "Rules"));
+  expect(prepareCampaignsFolder(path.join(other, "Campaigns"), where)).toEqual({ problem: "This is one saga's folder. Choose the folder that holds your sagas." });
+});
+
+test("a Campaigns folder whose surrounding folder may not be used is not swapped for it", () => {
+  // The folder around it is refused (here: it is the home folder), so the choice stands as made.
+  const home = path.join(tmp, "home");
+  const dir = path.join(home, "Campaigns");
+  saga(dir, "Ice and Iron");
+  fs.mkdirSync(path.join(home, "Rules"));
+  expect(prepareCampaignsFolder(dir, { ...where, home })).toEqual({ dir: win.resolve(dir), sagas: ["Ice and Iron"] });
+});
+
+test("sagas left beside the Campaigns folder are counted with the ones in it", () => {
+  saga(path.join(tmp, "Campaigns"), "Ice and Iron");
+  saga(tmp, "Left Behind");
+  const result = prepareCampaignsFolder(tmp, where);
+  expect("sagas" in result && [...result.sagas].sort()).toEqual(["Ice and Iron", "Left Behind"]);
+});
+
+test("the welcome, given a project's Campaigns folder, saves and plays from the project folder", async () => {
+  saga(path.join(tmp, "Campaigns"), "Ice and Iron");
+  fs.mkdirSync(path.join(tmp, "Rules"));
+  const s = setup();
+  await s.welcome.handle({ type: "welcomeFolder", choice: "typed", folder: path.join(tmp, "Campaigns") });
+  expect(s.welcome.info()).toMatchObject({ chosen: win.resolve(tmp), sagas: ["Ice and Iron"], problem: null });
+  expect(s.setRoot).toHaveBeenCalledWith(win.resolve(tmp));
+  expect(readConfig(s.configFile).campaignsFolder).toBe(win.resolve(tmp));
+});
+
+test("a Campaigns folder that does not exist yet, typed inside a project, is made there and the project folder is taken", () => {
+  fs.mkdirSync(path.join(tmp, "Rules"));
+  const dir = path.join(tmp, "Campaigns");
+  expect(prepareCampaignsFolder(dir, where)).toEqual({ dir: win.resolve(tmp), sagas: [] });
+  // The folder asked for exists, so new sagas go into it and not beside the rulebooks.
+  expect(fs.statSync(dir).isDirectory()).toBe(true);
+  // The same answer once it exists: the outcome does not depend on that.
+  expect(prepareCampaignsFolder(dir, where)).toEqual({ dir: win.resolve(tmp), sagas: [] });
+});
+
+test("the folder is back: a working folder called Campaigns stays the working folder, whatever lies beside it", async () => {
+  // Evenings were played with <X>\Campaigns as the GM's working folder; Claude's memory of them is filed under it.
+  const work = path.join(tmp, "Campaigns");
+  fs.mkdirSync(path.join(tmp, "Rules"));
+  const s = setup({ start: { step: "folder", repair: true }, campaigns: work });
+  writeConfig(s.configFile, { campaignsFolder: work });
+  saga(work, "Ice and Iron");
+  await s.welcome.handle({ type: "welcomeFolder", choice: "retry" });
+  expect(s.setRoot).toHaveBeenCalledWith(win.resolve(work));
+  expect(readConfig(s.configFile).campaignsFolder).toBe(win.resolve(work));
+  expect(prepareCampaignsFolder(work, { ...where, create: false })).toEqual({ dir: win.resolve(work), sagas: ["Ice and Iron"] });
+});
+
+test("a second folder with the name of a saga in the campaigns folder is named as that, not as the same saga twice", () => {
+  saga(path.join(tmp, "Campaigns"), "Ice and Iron");
+  saga(tmp, "Ice and Iron");
+  saga(tmp, "Left Behind");
+  const result = prepareCampaignsFolder(tmp, where);
+  expect("sagas" in result && result.sagas).toEqual(["Ice and Iron", "Left Behind", "Ice and Iron (a second folder, outside Campaigns)"]);
+});

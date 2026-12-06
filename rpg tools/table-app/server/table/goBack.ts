@@ -78,6 +78,8 @@ export async function goBack(host: GoBackHost, e: Evening | null, itemId: unknow
     e.board = loadBoard(e.dir);
     e.gm.rewindTo(point.sessionAt);
     const { undone, dropped } = e.store.rewind(point);
+    // The GM's memory now ends at the point. Where the saga's folder is may have been told only after it: owed again.
+    e.movedOwed = (e.store.state?.campaignPath ?? e.folder) !== e.campaignPath;
     for (const d of dropped) fs.rmSync(path.join(history, d.snapshot), { recursive: true, force: true });
     try {
       logUndone(e.dir, { at, backTo: state.chat.at(-1), kept: state.chat.length, undone, filesAside: path.join(history, aside) });

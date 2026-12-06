@@ -12,8 +12,15 @@ export interface AppPaths {
   program: string;
   /** Settings, keys, undo copies and deleted campaigns: %APPDATA%\Lemuria Table. */
   appData: string;
-  /** The folder whose subfolders are the campaigns; the GM's world. */
+  /**
+   * The GM's working folder: the folder chosen in the welcome (config.json's campaignsFolder). Claude keeps its
+   * memory of every evening under this folder's name, so it must not change when the sagas move inside it.
+   */
+  workFolder: string;
+  /** The folder whose subfolders are the campaigns: `Campaigns` inside the working folder when that exists, otherwise the working folder itself. */
   campaigns: string;
+  /** The owner's rulebooks (`Rules` inside the working folder), which the GM may read and never write; null when there are none. */
+  rulebooks: string | null;
   /** Speech and pictures on this PC, installed from the window: %LOCALAPPDATA%\Lemuria Table\addons. */
   addons: string;
   configFile: string;
@@ -27,7 +34,7 @@ export interface AppPaths {
   deletedCampaigns: string;
   /** The folder holding the GM skill's backup SKILL.md. */
   skillBackup: string;
-  /** Folders the GM may never touch, even when they lie inside the campaigns folder. */
+  /** Folders the GM may never touch, even when they lie inside the campaign it plays. */
   privateDirs: string[];
 }
 
@@ -129,9 +136,48 @@ export function validateCampaignsFolder(
   return null;
 }
 
-/** Decides every folder the Table uses. Pure apart from reading config.json. */
-export function resolvePaths(opts: { program: string; env: Record<string, string | undefined>; home: string; exists?: (p: string) => boolean }): AppPaths {
+/** The folder inside the working folder that holds the sagas since the project was tidied up. */
+export const CAMPAIGNS_FOLDER = "Campaigns";
+/** The folder inside the working folder that holds the owner's rulebooks. */
+export const RULEBOOKS_FOLDER = "Rules";
+
+function isDir(p: string): boolean {
+  try {
+    return fs.statSync(p).isDirectory();
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Where the sagas of a working folder are: its `Campaigns` folder when there is one, otherwise the working
+ * folder itself (every PC set up before the sagas got a folder of their own). A folder called Campaigns that
+ * is itself a saga (it holds party.md) is a saga, not the campaigns place.
+ */
+export function campaignsPlace(workFolder: string, probe: { isDir: (p: string) => boolean; exists: (p: string) => boolean } = { isDir, exists: fs.existsSync }): string {
+  const inside = win.join(workFolder, CAMPAIGNS_FOLDER);
+  return probe.isDir(inside) && !probe.exists(win.join(inside, "party.md")) ? inside : workFolder;
+}
+
+/**
+ * The rulebooks of a working folder: its `Rules` folder, or null when there is none. A folder called Rules that is
+ * itself a saga (it holds party.md) is a saga and never the rulebooks: the GM of another saga must not read it.
+ */
+export function rulebooksPlace(workFolder: string, probe: { isDir: (p: string) => boolean; exists: (p: string) => boolean } = { isDir, exists: fs.existsSync }): string | null {
+  const inside = win.join(workFolder, RULEBOOKS_FOLDER);
+  return probe.isDir(inside) && !probe.exists(win.join(inside, "party.md")) ? inside : null;
+}
+
+/** The three places of a working folder: itself, where its sagas are, and its rulebooks. */
+export function placesOf(workFolder: string, probe: { isDir: (p: string) => boolean; exists: (p: string) => boolean } = { isDir, exists: fs.existsSync }): Pick<AppPaths, "workFolder" | "campaigns" | "rulebooks"> {
+  return { workFolder, campaigns: campaignsPlace(workFolder, probe), rulebooks: rulebooksPlace(workFolder, probe) };
+}
+
+/** Decides every folder the Table uses. Pure apart from reading config.json and looking for the two folders above. */
+export function resolvePaths(opts: { program: string; env: Record<string, string | undefined>; home: string; exists?: (p: string) => boolean; isDir?: (p: string) => boolean }): AppPaths {
   const exists = opts.exists ?? fs.existsSync;
+  // A caller that says what exists (the tests) is asked about folders too.
+  const probe = { isDir: opts.isDir ?? (opts.exists ? opts.exists : isDir), exists };
   const program = win.resolve(opts.program);
   const appData = win.resolve(opts.env.LEMURIA_DATA || win.join(opts.env.APPDATA || win.join(opts.home, "AppData", "Roaming"), APP_NAME));
   const configFile = win.join(appData, "config.json");
@@ -142,7 +188,7 @@ export function resolvePaths(opts: { program: string; env: Record<string, string
   if (fromConfig !== undefined && check(fromConfig) === null) {
     console.error(`The campaigns folder in ${configFile} cannot be used: ${validateCampaignsFolder(fromConfig, { home: opts.home, program, appData })}`);
   }
-  const campaigns =
+  const workFolder =
     check(opts.env.LEMURIA_CAMPAIGNS) ?? check(fromConfig) ?? check(legacyCampaignsFolder(program) ?? undefined) ?? win.join(opts.home, "Documents", APP_NAME);
 
   // The source the owner edits (rpg tools\GMSkill, beside this checkout) wins; the copy bundled into the installer is the fallback.
@@ -152,7 +198,7 @@ export function resolvePaths(opts: { program: string; env: Record<string, string
   return {
     program,
     appData,
-    campaigns,
+    ...placesOf(workFolder, probe),
     addons,
     configFile,
     settingsFile: win.join(appData, "settings.json"),

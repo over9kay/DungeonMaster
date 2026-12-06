@@ -144,7 +144,7 @@ function FolderStep({ w, send }: { w: WelcomeInfo; send: Send }) {
   return (
     <>
       <h2>Where should your sagas be kept?</h2>
-      <p>This is your campaigns folder: each saga gets its own folder inside it. The Game Master can only read and write inside this folder.</p>
+      <p>This is your campaigns folder: each saga gets its own folder inside it (or inside its Campaigns folder, when it has one). The Game Master can only read and write in the saga being played.</p>
       {w.chosen === null ? (
         <>
           <p class="welcome-path">{w.suggested}</p>

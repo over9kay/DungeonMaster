@@ -335,8 +335,28 @@ export interface SpeechInfo {
   reason: string;
 }
 
+/** Sagas found directly in the working folder although the sagas have a folder of their own: not listed, not playable there. */
+export interface StraySagas {
+  /** Their folder names. */
+  sagas: string[];
+  /** The campaigns folder they belong in (a full path). */
+  moveTo: string;
+  /** Those of them whose name a saga in the campaigns folder already has: a second folder, never to be moved over that saga. */
+  taken?: string[];
+}
+
 export type ServerMsg =
-  | { type: "campaigns"; campaigns: CampaignInfo[]; settings: { sendImmediately: boolean }; speech: SpeechInfo; pictures: PicturesInfo | null; voices: VoicesInfo | null; model: GmModelInfo | null }
+  | {
+      type: "campaigns";
+      campaigns: CampaignInfo[];
+      settings: { sendImmediately: boolean };
+      speech: SpeechInfo;
+      pictures: PicturesInfo | null;
+      voices: VoicesInfo | null;
+      model: GmModelInfo | null;
+      /** Sagas lying outside the campaigns folder, which are therefore not in the list; absent when there are none. */
+      strays?: StraySagas;
+    }
   | {
       type: "evening";
       folder: string;

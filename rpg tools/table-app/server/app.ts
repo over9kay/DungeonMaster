@@ -7,7 +7,7 @@ import type { ServerMsg } from "../shared/protocol.ts";
 import { sweepUnfinishedImports } from "./sagaTransfer.ts";
 import os from "node:os";
 import { LOCAL_PICTURES_DIR, LOCAL_PICTURES_PORT, PORT, PROGRAM, SKILLS_DIR, SPEECH_DIR, SPEECH_PORT, loadSettings, saveSettings, type Settings } from "./config.ts";
-import { resolvePaths } from "./paths.ts";
+import { placesOf, resolvePaths } from "./paths.ts";
 import { LocalPainter } from "./pictures/localPainter.ts";
 import { SwitchingPainter } from "./pictures/switchingPainter.ts";
 import { CodexPainter } from "./pictures/codexPainter.ts";
@@ -88,10 +88,13 @@ export async function startTable(opts: StartOptions): Promise<RunningTable> {
   });
   const plan = startupFolderPlan(start);
   console.log(`Campaigns: ${paths.campaigns}${start ? ` (welcome: ${start.repair ? "the folder cannot be found" : start.step})` : ""}`);
+  // The GM's working folder is where Claude files its memory of each evening; the sagas may lie in a folder inside it.
+  if (paths.workFolder !== paths.campaigns) console.log(`The GM works in: ${paths.workFolder}`);
+  if (paths.rulebooks) console.log(`Rulebooks: ${paths.rulebooks}`);
   console.log(`The Table's own data: ${paths.appData}`);
   if (plan.mkdir) {
     try {
-      fs.mkdirSync(paths.campaigns, { recursive: true });
+      fs.mkdirSync(paths.workFolder, { recursive: true });
     } catch (e) {
       console.error("Could not make the campaigns folder:", e);
     }
@@ -116,7 +119,7 @@ export async function startTable(opts: StartOptions): Promise<RunningTable> {
   let backupRunning: Promise<BackupResult> | null = null;
   function runBackup(force: boolean, timeLimitMs?: number): Promise<BackupResult> {
     if (backupRunning) return backupRunning;
-    const run = makeBackup({ folder: backupFolder, campaigns: paths.campaigns, appData: paths.appData, program: PROGRAM, force, timeLimitMs })
+    const run = makeBackup({ folder: backupFolder, campaigns: paths.campaigns, workFolder: paths.workFolder, appData: paths.appData, program: PROGRAM, force, timeLimitMs })
       .catch((e): BackupResult => {
         console.error("The backup failed:", e);
         return { status: "failed", text: "The backup could not be made. The Table's log says why." };
@@ -186,6 +189,8 @@ export async function startTable(opts: StartOptions): Promise<RunningTable> {
   const sockets = new Set<WebSocket>();
   const table = new Table({
     root: paths.campaigns,
+    workFolder: paths.workFolder,
+    rulebooks: paths.rulebooks,
     undoDir: paths.undoHistory,
     deletedDir: paths.deletedCampaigns,
     privateDirs: paths.privateDirs,
@@ -234,13 +239,17 @@ export async function startTable(opts: StartOptions): Promise<RunningTable> {
     program: PROGRAM,
     appData: paths.appData,
     suggested: path.join(opts.documentsDir ?? path.join(os.homedir(), "Documents"), "Lemuria Table"),
-    campaigns: paths.campaigns,
+    campaigns: paths.workFolder,
     start,
     pickFolder: opts.pickFolder,
     setRoot: (dir) => {
-      if (!table.setRoot(dir)) return false;
-      paths.campaigns = dir;
-      console.log(`Campaigns: ${dir}`);
+      // The folder chosen is the GM's working folder; the sagas are in its Campaigns folder when it has one.
+      const { campaigns, rulebooks } = placesOf(dir);
+      if (!table.setRoot(campaigns, dir, rulebooks)) return false;
+      paths.workFolder = dir;
+      paths.campaigns = campaigns;
+      paths.rulebooks = rulebooks;
+      console.log(`Campaigns: ${campaigns}`);
       return true;
     },
     broadcast,
@@ -373,9 +382,18 @@ export async function startTable(opts: StartOptions): Promise<RunningTable> {
           const deadline = Date.now() + SHUTDOWN_LIMIT_MS;
           const wait = (ms: number) => new Promise<void>((r) => void setTimeout(r, Math.max(0, ms)).unref());
           // "Back up now" still running: that one is waited for (within the same limit).
+          const alreadyRunning = backupRunning !== null;
           if (backupRunning) await Promise.race([backupRunning, wait(deadline - Date.now())]);
           // The Table quits at the deadline at the latest, even if a slow drive is still being written to.
           if (!backupRunning && Date.now() < deadline) await Promise.race([runBackup(false, deadline - Date.now()), wait(deadline - Date.now())]);
+          // Said in the log, so a backup that never finished at closing is not mistaken for one that did.
+          if (backupRunning) {
+            console.error(
+              alreadyRunning
+                ? "The backup that was still running when the Table closed did not finish in time: no backup was saved. Let it finish before closing the Table next time."
+                : "The backup at closing was not finished in time and was left behind. Press \"Back up now\" while the Table is open to make one.",
+            );
+          }
         } catch (e) {
           console.error("The backup at closing failed:", e);
         }

@@ -13,6 +13,7 @@ import {
   roundEntries,
   setRoundText,
   sagasFoundText,
+  straysText,
   type UiState,
 } from "../web/store.ts";
 
@@ -350,4 +351,36 @@ test("clearSent copes with a rolls-only entry and keeps text typed since", () =>
   expect(clearSent(s, [{ laneId: 1, label: "Bear", text: "" }]).round).toEqual({ 1: "", 2: "I duck" });
   s = setRoundText(s, 1, "new words");
   expect(clearSent(s, [{ laneId: 1, label: "Bear", text: "" }]).round[1]).toBe("new words");
+});
+
+test("sagas outside the campaigns folder are kept for the start page as long as the server names them", () => {
+  const strays = { sagas: ["Left Behind"], moveTo: "C:\\Project\\Campaigns" };
+  let s = applyServer(initialState, { ...campaignsMsg, strays });
+  expect(s.strays).toEqual(strays);
+  // The next list without them (the folder was moved): the line goes.
+  s = applyServer(s, campaignsMsg);
+  expect(s.strays).toBeNull();
+});
+
+test("the line about stray sagas says which, where to move them, and that backups still hold them", () => {
+  const one = straysText({ sagas: ["Left Behind"], moveTo: "C:\\Project\\Campaigns" });
+  expect(one).toContain("A saga lies outside the campaigns folder and is not shown here: Left Behind.");
+  expect(one).toContain("move that folder into C:\\Project\\Campaigns");
+  expect(one).toContain("it is still part of every backup");
+  const two = straysText({ sagas: ["Left Behind", "Ice and Iron"], moveTo: "C:\\Project\\Campaigns" });
+  expect(two).toContain("Sagas lie outside the campaigns folder and are not shown here: Left Behind, Ice and Iron.");
+  expect(two).toContain("move those folders into");
+});
+
+test("a stray folder with the name of a saga in the campaigns folder is never advised to be moved in on top", () => {
+  const moveTo = "C:\\Project\\Campaigns";
+  const copy = straysText({ sagas: ["Ice and Iron"], moveTo, taken: ["ice and iron"] });
+  expect(copy).toContain("A second folder named Ice and Iron lies outside the campaigns folder");
+  expect(copy).toContain("Do not move the other folder in on top");
+  expect(copy).not.toContain("To play it");
+  // One of each: the saga that can simply be moved, and the second folder that must not be.
+  const both = straysText({ sagas: ["Ice and Iron", "Left Behind"], moveTo, taken: ["Ice and Iron"] });
+  expect(both).toContain("A saga lies outside the campaigns folder and is not shown here: Left Behind.");
+  expect(both).toContain("A second folder named Ice and Iron lies");
+  expect(both.indexOf("Left Behind")).toBeLessThan(both.indexOf("A second folder"));
 });

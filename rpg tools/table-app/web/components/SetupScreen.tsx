@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "preact/hooks";
 import type { ClientMsg } from "../../shared/protocol.ts";
-import type { UiState } from "../store.ts";
+import { straysText, type UiState } from "../store.ts";
 import type { Speech } from "../useSpeech.ts";
 import { AccountsPanel } from "./AccountsPanel.tsx";
 import { OptionsBar } from "./OptionsBar.tsx";
@@ -167,6 +167,12 @@ export function SetupScreen({ state, send, speech }: { state: UiState; send: (ms
             Accounts &amp; keys
           </button>
           .
+        </p>
+      )}
+
+      {state.strays && (
+        <p class="setup-warning" role="status">
+          {straysText(state.strays)}
         </p>
       )}
 

@@ -1,5 +1,5 @@
 import { isSceneId, type SceneId } from "../shared/ambience.ts";
-import { GROUP_LANE, type CampaignInfo, type ChatItem, type Lane, type Party, type RoundEntry, type PicturesInfo, type ServerMsg, type SpeechInfo, type VoicesInfo, type GmModelInfo, type AccountsInfo, type GalleryItem, type AddonInfo, type WelcomeInfo, type SignInInfo, type BackupInfo, type Board, type TableRoll } from "../shared/protocol.ts";
+import { GROUP_LANE, type CampaignInfo, type ChatItem, type Lane, type Party, type RoundEntry, type PicturesInfo, type ServerMsg, type SpeechInfo, type VoicesInfo, type GmModelInfo, type AccountsInfo, type GalleryItem, type AddonInfo, type WelcomeInfo, type SignInInfo, type BackupInfo, type Board, type TableRoll, type StraySagas } from "../shared/protocol.ts";
 
 export interface UiState {
   screen: "connecting" | "setup" | "table" | "closed";
@@ -10,6 +10,8 @@ export interface UiState {
   setupErrorId: string | null;
   /** Something worth knowing on the start page that is not a refusal (a voice that fell back). */
   setupNote: string | null;
+  /** Sagas lying outside the campaigns folder (so not in the list), or null. Said on the start page for as long as it is so. */
+  strays: StraySagas | null;
   /** The accounts and keys, once asked for. */
   accounts: AccountsInfo | null;
   /** Speech and pictures on this PC: installed or not, and an install under way. */
@@ -67,6 +69,7 @@ export const initialState: UiState = {
   setupError: null,
   setupErrorId: null,
   setupNote: null,
+  strays: null,
   accounts: null,
   addons: null,
   logNote: null,
@@ -112,6 +115,7 @@ export function applyServer(state: UiState, msg: ServerMsg): UiState {
         ...initialState,
         screen: "setup",
         campaigns: msg.campaigns,
+        strays: msg.strays && msg.strays.sagas.length ? msg.strays : null,
         sendImmediately: msg.settings.sendImmediately,
         speech: msg.speech,
         pictures: msg.pictures,
@@ -227,6 +231,28 @@ export function applyServer(state: UiState, msg: ServerMsg): UiState {
       };
     }
   }
+}
+
+/** What the start page says about sagas that lie outside the campaigns folder. */
+export function straysText(strays: StraySagas): string {
+  const taken = new Set((strays.taken ?? []).map((name) => name.toLowerCase()));
+  const free = strays.sagas.filter((name) => !taken.has(name.toLowerCase()));
+  const copies = strays.sagas.filter((name) => taken.has(name.toLowerCase()));
+  const parts: string[] = [];
+  if (free.length) {
+    const one = free.length === 1;
+    parts.push(
+      `${one ? "A saga lies" : "Sagas lie"} outside the campaigns folder and ${one ? "is" : "are"} not shown here: ${free.join(", ")}. To play ${one ? "it" : "them"}, close the Table and move ${one ? "that folder" : "those folders"} into ${strays.moveTo}. Until then ${one ? "it is" : "they are"} still part of every backup.`,
+    );
+  }
+  if (copies.length) {
+    // A folder of that name is already in the campaigns folder: moving this one there would mix the two.
+    const one = copies.length === 1;
+    parts.push(
+      `${one ? "A second folder" : "Second folders"} named ${copies.join(", ")} ${one ? "lies" : "lie"} outside the campaigns folder (${strays.moveTo}). The ${one ? "saga" : "sagas"} shown here ${one ? "is the one" : "are the ones"} inside it. Do not move the other ${one ? "folder" : "folders"} in on top: rename or remove ${one ? "it" : "them"} when you are sure which is which. ${one ? "It is" : "They are"} still part of every backup.`,
+    );
+  }
+  return parts.join(" ");
 }
 
 /** What the welcome says about the sagas found in the chosen folder. */

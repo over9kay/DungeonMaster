@@ -2,7 +2,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { beforeEach, expect, test } from "vitest";
-import { legacyCampaignsFolder, readConfig, readConfigStatus, resolvePaths, validateCampaignsFolder, writeConfig } from "../server/paths.ts";
+import { campaignsPlace, legacyCampaignsFolder, placesOf, readConfig, readConfigStatus, resolvePaths, rulebooksPlace, validateCampaignsFolder, writeConfig } from "../server/paths.ts";
 
 const HOME = "C:\\Users\\Kay";
 const PROGRAM = "C:\\AIProjects\\BarbariansOfLemuria\\rpg tools\\table-app";
@@ -180,3 +180,76 @@ test("a network path that leads back to this PC is refused, so it cannot sneak p
   expect(validateCampaignsFolder("\\\\nas\\games\\Sagas", opts, true)).toBeNull();
 });
 
+
+// ---------- the three places: where the GM works, where the sagas are, where the rulebooks are ----------
+
+test("the sagas are in the working folder's Campaigns folder when it has one, otherwise in the working folder itself", () => {
+  const WORK = "C:\\AIProjects\\BarbariansOfLemuria";
+  const env = { LEMURIA_DATA: tmp };
+  const flat = resolvePaths({ program: PROGRAM, env, home: HOME, exists: none });
+  expect(flat.workFolder).toBe(WORK);
+  expect(flat.campaigns).toBe(WORK);
+  expect(flat.rulebooks).toBeNull();
+
+  const dirs = (list: string[]) => (p: string) => list.includes(p);
+  const tidy = resolvePaths({ program: PROGRAM, env, home: HOME, exists: none, isDir: dirs([`${WORK}\\Campaigns`, `${WORK}\\Rules`]) });
+  // The working folder stays what it was: Claude keeps its memory of every evening under its name.
+  expect(tidy.workFolder).toBe(WORK);
+  expect(tidy.campaigns).toBe(`${WORK}\\Campaigns`);
+  expect(tidy.rulebooks).toBe(`${WORK}\\Rules`);
+  // The GM's closed folders are unchanged by it.
+  expect(tidy.privateDirs).toEqual(flat.privateDirs);
+});
+
+test("a folder called Campaigns that is itself a saga is a saga, not the place for sagas", () => {
+  const WORK = "D:\\Sagas";
+  writeConfig(path.join(tmp, "config.json"), { campaignsFolder: WORK });
+  const p = resolvePaths({
+    program: INSTALLED,
+    env: { LEMURIA_DATA: tmp },
+    home: HOME,
+    exists: (f) => f === `${WORK}\\Campaigns\\party.md`,
+    isDir: (f) => f === `${WORK}\\Campaigns`,
+  });
+  expect(p.workFolder).toBe(WORK);
+  expect(p.campaigns).toBe(WORK);
+});
+
+test("campaignsPlace and rulebooksPlace look on the disk", () => {
+  expect(campaignsPlace(tmp)).toBe(tmp);
+  expect(rulebooksPlace(tmp)).toBeNull();
+  fs.mkdirSync(path.join(tmp, "Campaigns"));
+  fs.mkdirSync(path.join(tmp, "Rules"));
+  expect(campaignsPlace(tmp)).toBe(path.win32.join(tmp, "Campaigns"));
+  expect(rulebooksPlace(tmp)).toBe(path.win32.join(tmp, "Rules"));
+  // A file of that name is not a folder.
+  const other = fs.mkdtempSync(path.join(os.tmpdir(), "lemuria-paths-"));
+  fs.writeFileSync(path.join(other, "Campaigns"), "");
+  fs.writeFileSync(path.join(other, "Rules"), "");
+  expect(campaignsPlace(other)).toBe(other);
+  expect(rulebooksPlace(other)).toBeNull();
+  // A saga that happens to be called Campaigns.
+  fs.writeFileSync(path.join(tmp, "Campaigns", "party.md"), "# Party\n");
+  expect(campaignsPlace(tmp)).toBe(tmp);
+});
+
+test("a folder called Rules that is itself a saga is a saga, not the rulebooks", () => {
+  fs.mkdirSync(path.join(tmp, "Rules"));
+  expect(rulebooksPlace(tmp)).toBe(path.win32.join(tmp, "Rules"));
+  fs.writeFileSync(path.join(tmp, "Rules", "party.md"), "# Party\n");
+  // Else every saga's GM could read this one, notes and all.
+  expect(rulebooksPlace(tmp)).toBeNull();
+  const WORK = "D:\\Sagas";
+  expect(rulebooksPlace(WORK, { isDir: (f) => f === `${WORK}\\Rules`, exists: (f) => f === `${WORK}\\Rules\\party.md` })).toBeNull();
+  expect(rulebooksPlace(WORK, { isDir: (f) => f === `${WORK}\\Rules`, exists: none })).toBe(`${WORK}\\Rules`);
+});
+
+test("placesOf gives the three places of a working folder in one go, as the start and the welcome both use them", () => {
+  expect(placesOf(tmp)).toEqual({ workFolder: tmp, campaigns: tmp, rulebooks: null });
+  fs.mkdirSync(path.join(tmp, "Campaigns"));
+  fs.mkdirSync(path.join(tmp, "Rules"));
+  expect(placesOf(tmp)).toEqual({ workFolder: tmp, campaigns: path.win32.join(tmp, "Campaigns"), rulebooks: path.win32.join(tmp, "Rules") });
+  const WORK = "C:\\AIProjects\\BarbariansOfLemuria";
+  const tidy = resolvePaths({ program: PROGRAM, env: { LEMURIA_DATA: tmp }, home: HOME, exists: none, isDir: (p) => [`${WORK}\\Campaigns`, `${WORK}\\Rules`].includes(p) });
+  expect({ workFolder: tidy.workFolder, campaigns: tidy.campaigns, rulebooks: tidy.rulebooks }).toEqual(placesOf(WORK, { isDir: (p) => [`${WORK}\\Campaigns`, `${WORK}\\Rules`].includes(p), exists: none }));
+});

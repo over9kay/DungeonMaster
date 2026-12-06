@@ -8,13 +8,15 @@ Old plans and records: `archive\` (history only).
 
 | What | Where |
 |---|---|
-| Project root (on this PC also the campaigns folder) | `C:\AIProjects\BarbariansOfLemuria`. The sagas are its subfolders; the GM works in this folder. |
-| The program (dev tree, a git repo) | `rpg tools\table-app` (TypeScript: `server\`, `web\`, `shared\`, `electron\`, `tests\`, `scripts\`) |
-| The GM skill, source copy | `rpg tools\GMSkill\SKILL.md` (not in git) |
+| Project root, the GM's working folder (and the git repository) | `C:\AIProjects\BarbariansOfLemuria`. The GM's conversations are started here, so Claude files its memory of every evening under this folder's name. It must not change. |
+| The sagas (the campaigns place) | `C:\AIProjects\BarbariansOfLemuria\Campaigns\<saga>`. On a PC without a `Campaigns` folder (every installed copy so far) the sagas are subfolders of the working folder itself. |
+| The owner's rulebooks | `C:\AIProjects\BarbariansOfLemuria\Rules\<game>` (PDFs, copyrighted, not in git). The GM may read them, never write. |
+| The program (dev tree) | `rpg tools\table-app` (TypeScript: `server\`, `web\`, `shared\`, `electron\`, `tests\`, `scripts\`) |
+| The GM skill, source copy | `rpg tools\GMSkill\SKILL.md` |
 | The GM skill, build copy | `rpg tools\table-app\gm-skill\SKILL.md` (git-ignored, made by `npm run dist`) |
 | The installed skill Claude normally uses | `%USERPROFILE%\.claude\skills\barbarians-of-lemuria-dungeon-master\SKILL.md` |
 | Data folder (config, settings, keys, Azure usage, logs, window state, undo copies, deleted campaigns) | `%APPDATA%\Lemuria Table` |
-| Which folder holds the campaigns | `%APPDATA%\Lemuria Table\config.json`, field `campaignsFolder` (on a new PC: `Documents\Lemuria Table`) |
+| Which folder is the working folder | `%APPDATA%\Lemuria Table\config.json`, field `campaignsFolder` (on a new PC: `Documents\Lemuria Table`). The name is historic: it is the working folder, and the sagas are in its `Campaigns` folder when it has one. |
 | The window's log | `%APPDATA%\Lemuria Table\logs\table.log` |
 | Add-ons installed from the window (speech, local pictures, their models) | `%LOCALAPPDATA%\Lemuria Table\addons\<speech or pictures>` (does not exist on this PC) |
 | The installed program (after Setup.exe) | `%LOCALAPPDATA%\Programs\` (the Setup is not installed on this PC) |
@@ -24,19 +26,56 @@ Old plans and records: `archive\` (history only).
 | Background sounds (looped, in the program) | `rpg tools\table-app\web\public\ambience\<scene>.ogg`, makers in `CREDITS.txt` there; the scene list is `shared\ambience.ts` |
 | Background sound originals (Freesound CC0 previews, not in git) | `rpg tools\ambience-downloads\<freesound id>.ogg`; loops remade with `table-app\scripts\make-ambience-loops.sh <downloads> <out>` (Git Bash, ffmpeg) |
 | A saga's character voices | `cast.json` in the saga folder (never in go-back copies; the GM may not touch it) |
-| Dev server config for Claude's preview | `C:\AIProjects\BarbariansOfLemuria\.claude\launch.json` (absolute paths) |
+| Dev server config for Claude's preview | `C:\AIProjects\BarbariansOfLemuria\.claude\launch.json` (absolute paths; only on this PC, no longer in git) |
 
 **Which speech and pictures setup is used:** `server\addons\locate.ts` looks first for an add-on in
 `%LOCALAPPDATA%\Lemuria Table\addons\<id>\installed.json`. If there is none, it falls back to the hand-made `.venv`
 in the program folder. This PC has no add-ons, so it runs speech from `table-app\speech\.venv`. The local pictures
 `.venv` was removed on 2026-11-29, so local pictures are not installed on this PC.
 
-**Kept private from the GM:** the `rpg tools`, `Installer` and `.claude` folders under the campaigns folder, the program folder,
-the data folder, the add-ons folder and Claude's own config folder (`server\permissions.ts`, `server\paths.ts`).
-Renaming or moving `rpg tools` would open it to the GM.
+**The three places** (`server\paths.ts`: `workFolder`, `campaigns`, `rulebooks`; decided once at start):
+
+- The **working folder** is the GM's current folder. It is never changed by the Table.
+- The **campaigns place** is `Campaigns` inside it when that is a folder (and not itself a saga), otherwise the
+  working folder. A saga lying directly in the working folder while a `Campaigns` folder exists is not listed; the
+  start page says so and where to move it (it travels with the list of sagas, `strays` in the `campaigns`
+  message), and backups pack it all the same.
+- The **rulebooks** are `Rules` inside the working folder, or nothing (also nothing when `Rules` is itself a saga).
+- `placesOf(workFolder)` gives all three; the start and the welcome both use it. In the welcome, choosing a
+  project's `Campaigns` folder takes the folder around it (`server\welcome.ts`), so the rulebooks and Claude's
+  memory of the evenings stay in reach.
+
+**What the GM may touch** (`server\permissions.ts`, `GmAccess`): it reads and writes only inside the one saga being
+played, and reads its skill and the rulebooks. Everything else is closed: other sagas, the working folder itself,
+`rpg tools`, `.git`, `.claude`, the data folder, the backups. The GM is told the saga's folder as a path from the
+working folder (`Campaigns\<saga>`). Claude's automatic notes and its view of git are switched off for the GM
+(`server\gm.ts`); without that it would be shown the branch and the names of changed files, which are saga files.
+
+How folder names are compared there: Windows and JavaScript do not fold letters alike (JavaScript's lower case
+takes the Kelvin sign for a k; Windows keeps the two apart as different folders). So what **opens** something
+(`isInside`) compares only a-z without their case and every other letter exactly, and what **closes** something
+(`mayBeInside`, `mayBeNamed`) counts any folding that makes two names equal. A path with a name ending in a dot
+or a space, or with a `:` after the drive, is refused outright (Windows opens those as another name). The GM can
+never write `CLAUDE.md`, `.claude` or `.mcp.json` anywhere in its saga.
+
+**A saved evening whose memory is gone:** Claude keeps a conversation for a limited time (30 days unless its
+settings say otherwise) and only on the PC and under the working folder where it was played. When a resume finds
+it gone, the Table clears the link, tells the players once, and the GM opens with a recap from the saga's record
+(`server\gm.ts` `lostMemory`, `server\table.ts` `sendToGm`). Points to go back to start again from that reply.
+Two things are **owed** to the GM until they have got through, and are sent again with the next prompt otherwise
+(`movedOwed`, `recapOwed` in `server\table\evening.ts`): the line saying where the saga's folder is now (until a
+whole reply; only then is `campaignPath` saved), and the request for a recap (until the GM has written anything).
+A reply that fails before the GM did anything never changes which conversation the evening resumes.
+The saved evening also keeps **which transcript a recap is to be made from** (`recapFrom` in `table-state.json`):
+the last sitting in which something was played. A sitting that ended before the GM wrote a word does not count,
+and the note is cleared once the GM has written in the new sitting. And each point to go back to keeps **the path
+the GM knew then** (`campaignPath` on the checkpoint): going back to a point from before the move makes the line
+about the move owed again, because the GM's memory then ends before it was told.
 
 **Names that must not change:** `rpg tools`, `table-app`, `GMSkill`, `speech`, `pictures-local`. The shortcut,
-`Start the Table.cmd`, `launch.json` and the `.venv` all hold absolute paths.
+`Start the Table.cmd`, `launch.json` and the `.venv` all hold absolute paths. The project folder itself must keep
+its name and place (Claude finds the saved evenings by it), and the Table looks for the sagas in `Campaigns` and
+the rulebooks in `Rules` by exactly those names.
 
 ## Set up a dev machine
 
@@ -99,7 +138,7 @@ Uninstalling keeps sagas, settings and keys, and asks whether to remove speech a
 | Variable | What it does |
 |---|---|
 | `LEMURIA_DATA` | Use another data folder instead of `%APPDATA%\Lemuria Table` |
-| `LEMURIA_CAMPAIGNS` | Use another campaigns folder (the welcome screen is then skipped) |
+| `LEMURIA_CAMPAIGNS` | Use another working folder, with the sagas in it or in its `Campaigns` folder (the welcome screen is then skipped) |
 | `LEMURIA_ADDONS` | Use another add-ons folder instead of `%LOCALAPPDATA%\Lemuria Table\addons` |
 | `LEMURIA_WELCOME=1` | Show the welcome screen on this PC, for testing (only when `LEMURIA_CAMPAIGNS` is not set) |
 
@@ -107,6 +146,11 @@ See `server\paths.ts` and `server\welcome.ts`.
 
 ## Testing safely
 
+- **Give the throwaway data folder its own backup folder first:** write `{"backupFolder": "<throwaway>\\backups"}`
+  into `<LEMURIA_DATA>\config.json`. Otherwise the test Table saves a backup of the throwaway saga into the owner's
+  real `Documents\Lemuria Table Backups` when it closes.
+- `LEMURIA_CAMPAIGNS` names the working folder. To test the layout of this PC, make `Campaigns\<saga>\party.md`
+  (and `Rules\`) inside it; without a `Campaigns` folder the sagas are its own subfolders.
 - Never test in a real saga, and never open the saga folders' contents. Use throwaway folders:
 
   ```
@@ -147,5 +191,11 @@ See `server\paths.ts` and `server\welcome.ts`.
 
 ## Git
 
-Only `table-app` is in git, and it has no remote (see `STATUS.md`). Work on a branch; merge into `main` only when the
-owner says so. `rpg tools\docs`, `GMSkill` and the launchers are not in git.
+The whole project folder is one repository (remote: the owner's private GitHub repository). It holds the program,
+the docs, the GM skill and the sagas in `Campaigns\`; the rulebooks, the installer, keys and build output are
+ignored (`.gitignore` in the project root). Work on a branch; merge into `main` only when the owner says so. The
+handling rules (what never to run in this folder, and why) are in `rpg tools\CLAUDE.md`.
+
+The Table's backups add the repository's whole history as `code\project.bundle` (about 90 MB on this PC, since the
+sagas' pictures are in the history). The sagas go in as saga files from the campaigns place, and from the working
+folder too when sagas still lie there (`workFolder` in `makeBackup`).
