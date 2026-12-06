@@ -243,3 +243,48 @@ test("a click that cannot be done is explained in the players' words", () => {
   const noOrder = gm(emptyBoard(), { op: "start", args: { foes: [{ name: "Rat", kind: "tough", lifeblood: 3 }] } });
   expect(applyClick(noOrder, { op: "nextTurn" }, names)).toEqual({ ok: false, error: "The GM has not set an order of action yet." });
 });
+
+test("a fight.json written before fights became scenes is read as it is, and saved in today's shape", async () => {
+  const real = await import("../server/fightBoard.ts");
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "fight-old-"));
+  const old = {
+    fight: {
+      round: 3,
+      turn: "Chief",
+      order: ["Bear", "Chief", "Goblins"],
+      foes: [
+        { id: "goblins", name: "Goblins", kind: "rabble", count: 4, start: 6, conditions: ["Frightened"] },
+        { id: "chief", name: "Chief", kind: "tough", lifeblood: { current: 7, max: 10 }, conditions: [] },
+      ],
+    },
+    heroConditions: { Bear: ["Prone", "Poisoned"], Izzara: ["Stunned"] },
+  };
+  fs.writeFileSync(path.join(dir, FIGHT_FILE), JSON.stringify(old, null, 2));
+  const board = real.loadBoard(dir, LEMURIA_SCENE);
+  expect(board).toEqual({
+    format: 2,
+    fight: {
+      round: 3,
+      turn: "Chief",
+      order: ["Bear", "Chief", "Goblins"],
+      who: [
+        { id: "goblins", name: "Goblins", kind: "rabble", tracks: { count: { current: 4, max: 6 } } },
+        { id: "chief", name: "Chief", kind: "tough", tracks: { lifeblood: { current: 7, max: 10 } } },
+      ],
+    },
+    tags: [
+      { kind: "condition", text: "Frightened", on: { fighter: "goblins" } },
+      { kind: "condition", text: "Prone", on: { hero: "Bear" } },
+      { kind: "condition", text: "Poisoned", on: { hero: "Bear" } },
+      { kind: "condition", text: "Stunned", on: { hero: "Izzara" } },
+    ],
+    counters: {},
+  });
+  // Nothing was set aside, and the old words are the same fight.
+  expect(fs.readdirSync(dir)).toEqual([FIGHT_FILE]);
+  expect(loadBoard(dir)).toEqual(old);
+  expect(describeBoard(old)).toBe(real.describeBoard(LEMURIA_SCENE, board));
+  real.saveBoard(dir, board);
+  expect(JSON.parse(fs.readFileSync(path.join(dir, FIGHT_FILE), "utf8")).format).toBe(2);
+  expect(real.loadBoard(dir, LEMURIA_SCENE)).toEqual(board);
+});
