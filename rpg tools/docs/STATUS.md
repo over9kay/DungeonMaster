@@ -108,10 +108,9 @@ stage by stage, each on its own branch and pull request, merged only on the owne
 
 ## Open items
 
-- **Overhaul, waiting for the owner (2026-12-06):** (1) merging the pull requests, stage 0 first
-  (https://github.com/over9kay/DungeonMaster/pull/2), then stage 1 (https://github.com/over9kay/DungeonMaster/pull/3);
-  (2) removing the plugin copy of the old Lemuria skill in the Claude app, which ordinary chats would otherwise
-  still offer beside the new skill (the Table is not touched by it).
+- **Overhaul, waiting for the owner (2026-12-06):** removing the plugin copy of the old Lemuria skill in the Claude
+  app, which ordinary chats would otherwise still offer beside the new skill (the Table is not touched by it).
+  Stages 0 and 1 are merged into `main` (pull requests 2 and 3 of https://github.com/over9kay/DungeonMaster).
 - **Overhaul, left for later stages on purpose:** a saga file that says its game and pack version, and a new
   format number for sagas of other games (stage 4 or 7); the program's and the packs' versions on the start page
   and in Help (stage 3 or 7); `books.json` and a page lookup for the rulebooks (stage 6); general table manners

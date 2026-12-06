@@ -27,8 +27,8 @@ the root is the GM's working folder, and a CLAUDE.md there would become the GM's
     evening the owner has played since the last commit.
   - When printing a diff or a status, name the path (`-- "rpg tools"`), so no saga file names or contents scroll by.
 - **`Start the Table.cmd` builds and runs the code as it is checked out; the shortcut runs the last build.** While
-  a work branch is checked out (and built), the owner plays on that branch. Say so plainly when handing work over. (`main` itself still has the sagas beside
-  `rpg tools` until the branch that moved them is merged: until then, stay on a branch that has `Campaigns\`.)
+  a work branch is checked out (and built), the owner plays on that branch. Say so plainly when handing work over. (`main` has the sagas in
+  `Campaigns\` since 2026-12-06; a commit from before that, `b4a397b` or older, still has them beside `rpg tools`.)
 - **Where things are and how to build and test:** `docs\DEVELOPING.md`.
 - **What is built, decided and still open:** `docs\STATUS.md`. Old plans are in `docs\archive\` (history only).
 - **Latest handoff from the last session:** `docs\HANDOFF.md` (read it before continuing that work).

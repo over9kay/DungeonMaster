@@ -16,8 +16,8 @@ before it, and **merged only when the owner says so**:
 
 | Stage | What | State |
 |---|---|---|
-| 0 | The Table finds the sagas again, backups hold them, lost memory is recovered | built and pushed; pull request https://github.com/over9kay/DungeonMaster/pull/2 (onto `main`), waiting for the owner to merge |
-| 1 | Rule systems as packs; Lemuria is the first pack; the skill is split into a core and a Lemuria pack | built and pushed, **the switch to the new skill made** (see below); pull request https://github.com/over9kay/DungeonMaster/pull/3 (onto the stage-0 branch), waiting for the owner to merge |
+| 0 | The Table finds the sagas again, backups hold them, lost memory is recovered | merged into `main` on 2026-12-06 on the owner's word (pull request https://github.com/over9kay/DungeonMaster/pull/2) |
+| 1 | Rule systems as packs; Lemuria is the first pack; the skill is split into a core and a Lemuria pack | built, **the switch to the new skill made** (see below), and merged into `main` on 2026-12-06 on the owner's word (pull request https://github.com/over9kay/DungeonMaster/pull/3) |
 | 6 | Rulebooks screen, a text copy of the books, lookups | next |
 | 2 | General sheets, dice and scenes (three pull requests) | |
 | 3 | The screen follows the game: colours, looks, the system step, a neutral name | |
@@ -25,8 +25,10 @@ before it, and **merged only when the owner says so**:
 | 5 | Shadowrun 5 pack at starter depth | |
 | 7 | Setup and second PC | |
 
-What still needs the owner's word before it happens: merging any pull request; downloading new background sounds
-(stage 5); the 110 MB Electron download for a new Setup (stage 7).
+What still needs the owner's word before it happens: merging any pull request; a changed wording in the core or in
+a pack that is already played (show it first, and list it in the pull request; this matters in stage 4, which moves
+text between the Lemuria pack and the core); downloading new background sounds (stage 5); the 110 MB Electron
+download for a new Setup (stage 7).
 
 Pull requests are opened in the app's browser pane, where the owner is signed in to GitHub (there is no `gh` on this
 PC): `https://github.com/over9kay/DungeonMaster/compare/<base>...<branch>?expand=1`. The app cannot bind them to the
@@ -224,9 +226,9 @@ may read), so it listed no sagas any more, and its backups were empty.
 - **`Start the Table.cmd` builds and runs the checked-out code; the shortcut runs the last build** (`build\`,
   `dist\`). The stage-1 branch is checked out and was built on 2026-12-06, so both run stage 1, and that is what the
   owner plays on. Since the switch that means the core and the Lemuria pack: the same rules as before, cut into two
-  texts, and the Table's notes word for word what they were. After changing code, run `npm run build`, or the shortcut still runs the older build. Do not
-  check out `main` until the stage-0 pull request is merged: `main` still has the sagas beside `rpg tools`, and
-  a checkout would move them back out of `Campaigns\`.
+  texts, and the Table's notes word for word what they were. After changing code, run `npm run build`, or the shortcut still runs the older build. `main`
+  has the sagas in `Campaigns\` since stage 0 was merged (2026-12-06); never check out a commit from before that
+  (`b4a397b` or older), which would move them back out of `Campaigns\`.
 - **Never judge the Table's real settings from inside a Claude session in the desktop app.** The session sees a
   private, stale copy of `%APPDATA%\Lemuria Table`. The owner's real backups are in
   `Documents\Lemuria Table Backups`.
