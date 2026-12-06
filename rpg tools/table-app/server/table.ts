@@ -23,7 +23,7 @@ import { notAtHandNote, type EveningBook } from "./rulebooks.ts";
 import { describeBoard, describeHeroConditions, loadBoard, saveBoard } from "./fightBoard.ts";
 import type { Rng } from "./tools/dice.ts";
 import { untoldLine } from "./untold.ts";
-import { gmRolled, onDropRoll, onRoll } from "./table/dice.ts";
+import { gmRolled, onDropRoll, onRoll, onRollAfter } from "./table/dice.ts";
 import { gmFight, onFightClick, onTracker } from "./table/fight.ts";
 import type { Evening } from "./table/evening.ts";
 import { describeHero, drawInventory, drawMap, drawnByGm, drawPicture, NOW_DRAWN, NOW_PAINTED, paint, PAINT_FAILED, restoreMap, updateMap } from "./table/pictures.ts";
@@ -287,6 +287,9 @@ export class Table {
         return;
       case "dropRoll":
         if (this.evening) onDropRoll(this.host, this.evening, msg.laneId, msg.rollId);
+        return;
+      case "rollAfter":
+        if (this.evening) onRollAfter(this.host, this.evening, msg.laneId, msg.rollId, msg.after);
         return;
       case "tracker":
         if (this.evening) onTracker(this.host, this.evening, msg);

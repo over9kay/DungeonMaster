@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { addGroups, diceSchema } from "./dice.ts";
+import { addGroups, diceSchema, payTrackers } from "./dice.ts";
 import { sheetSchema } from "./sheet.ts";
 
 // One game's pack: a folder in "rpg tools\GMSkill\systems" that holds everything about that game. system.json is its
@@ -59,6 +59,13 @@ export const systemSchema = z
       if (!group) ctx.addIssue({ code: "custom", message: `a roll adds numbers from "${g}", but the sheet has no ratings with that id`, path: ["dice", "rolls"] });
       // Dice only take whole numbers.
       else if ((group as { decimals?: boolean }).decimals) ctx.addIssue({ code: "custom", message: `a roll adds numbers from "${g}", but those may have decimals and dice only take whole numbers`, path: ["dice", "rolls"] });
+    }
+    // A follow-up is paid from a number of the sheet the Table can count down.
+    for (const id of payTrackers(system.dice)) {
+      const tracker = system.sheet.trackers.find((t) => t.id === id);
+      if (!tracker) ctx.addIssue({ code: "custom", message: `a follow-up is paid from "${id}", but the sheet has no tracker with that id`, path: ["dice", "after"] });
+      else if ((tracker as { gmKept?: true }).gmKept) ctx.addIssue({ code: "custom", message: `a follow-up is paid from "${id}", but the Game Master keeps that number`, path: ["dice", "after"] });
+      else if (tracker.kind !== "counter" && tracker.kind !== "pool") ctx.addIssue({ code: "custom", message: `a follow-up is paid from "${id}", but only a counter or a pool can pay`, path: ["dice", "after"] });
     }
   });
 

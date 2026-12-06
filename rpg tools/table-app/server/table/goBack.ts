@@ -10,7 +10,7 @@ import type { TableDeps } from "../table.ts";
 import type { Evening, TableHost } from "./evening.ts";
 import { restoreMap } from "./pictures.ts";
 import { loadBoard } from "../fightBoard.ts";
-import { MAX_ROLLS_PER_LANE } from "./dice.ts";
+import { MAX_ROLLS_PER_LANE, unpaidAgain } from "./dice.ts";
 
 // Going back: every finished GM turn becomes a point (a copy of the campaign files), and the table can return to one.
 
@@ -77,6 +77,7 @@ export async function goBack(host: GoBackHost, e: Evening | null, itemId: unknow
     // The fight on screen is the one of that point again (fight.json is part of the copy).
     e.board = loadBoard(e.dir);
     e.gm.rewindTo(point.sessionAt);
+    const pointsBefore = state.checkpoints.map((c: Checkpoint) => c.id);
     const { undone, dropped } = e.store.rewind(point);
     // The GM's memory now ends at the point. Where the saga's folder is may have been told only after it: owed again.
     e.movedOwed = (e.store.state?.campaignPath ?? e.folder) !== e.campaignPath;
@@ -102,10 +103,13 @@ export async function goBack(host: GoBackHost, e: Evening | null, itemId: unknow
       e.store.setLanes(lanes);
     }
     // Gone back to before a players' message: their dice come back too, unless a player has rolled anew since.
+    // What a waiting roll was paid for since that point is back on the sheet: the roll is as it stood before it.
+    const again = (rolls: typeof state.pendingRolls) => rolls.map((r) => unpaidAgain(r, pointsBefore, point.id));
+    if (e.store.state && e.store.state.pendingRolls.some((r) => r.after)) e.store.setPendingRolls(again(e.store.state.pendingRolls));
     if (item.kind === "players" && e.store.state) {
       const pending = e.store.state.pendingRolls;
       const back = item.entries.flatMap((en) =>
-        en.rolls?.length && e.lanes.some((l) => l.id === en.laneId) && !pending.some((r) => r.laneId === en.laneId) ? en.rolls.slice(0, MAX_ROLLS_PER_LANE) : [],
+        en.rolls?.length && e.lanes.some((l) => l.id === en.laneId) && !pending.some((r) => r.laneId === en.laneId) ? again(en.rolls.slice(0, MAX_ROLLS_PER_LANE)) : [],
       );
       if (back.length) e.store.setPendingRolls([...pending, ...back]);
     }

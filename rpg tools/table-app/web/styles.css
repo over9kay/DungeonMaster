@@ -507,6 +507,10 @@ a.btn { text-decoration: none; display: inline-block; }
 /* Other games' dice: what a pool's number counts ("of 9") and a fate total's word; fate faces; a pool's many dice. */
 .roll-unit { font-size: 0.8rem; font-weight: 700; color: var(--parchment-dim); margin-left: -0.35rem; }
 .roll-chip-unit { color: var(--parchment-dim); font-size: 0.7rem; }
+/* What was done to a roll after it was made (an invoke, a reroll), and the buttons that do it. */
+.roll-after, .roll-chip-after { color: var(--bronze-bright); font-size: 0.7rem; font-style: italic; }
+.roll-after-btn { flex: none; font-family: var(--sans); font-size: 0.7rem; padding: 0.15em 0.55em; border: 1px solid var(--bronze); border-radius: 999px; background: var(--stone-3); color: var(--bronze-bright); cursor: pointer; white-space: nowrap; }
+.roll-after-btn:hover { background: var(--stone-0); border-color: var(--bronze-bright); }
 .roll-dice.is-fate .roll-die { min-width: 1.5em; font-weight: 700; }
 .roll-dice.is-pool { gap: 0.15rem; }
 .roll-dice.is-pool .roll-die.is-dropped { text-decoration: none; }

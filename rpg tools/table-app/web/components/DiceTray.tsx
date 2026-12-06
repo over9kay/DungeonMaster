@@ -19,6 +19,9 @@ import {
   roundTookRolls,
   samePick,
   setText,
+  afterChoices,
+  afterTitle,
+  canTakeBack,
   sideModifier,
   sideRequest,
   sideRolls,
@@ -310,7 +313,15 @@ export function LaneRolls({ lane, state, send, dropped }: { lane: Lane; state: U
   const plain = (r: (typeof rolls)[number]) => (r.label === mainName ? { ...r, label: "" } : r);
   const newest = rolls[rolls.length - 1];
   const earlier = rolls.slice(0, -1).reverse();
-  const takeBack = (r: (typeof rolls)[number]) => (
+  const trackerName = (id: string) => state.blankTrackers.find((t) => t.id === id)?.name;
+  /** What can still be done to a roll (an invoke, a reroll), as small buttons beside it. */
+  const after = (r: (typeof rolls)[number]) =>
+    afterChoices(r, state.dice).map((a) => (
+      <button type="button" class="roll-after-btn" key={a.id} title={afterTitle(a, trackerName)} onClick={blurred(() => send({ type: "rollAfter", laneId: lane.id, rollId: r.id, after: a.id }))}>
+        {a.name}
+      </button>
+    ));
+  const takeBack = (r: (typeof rolls)[number]) => !canTakeBack(r, state.dice) ? null : (
     <button
       type="button"
       class="roll-drop"
@@ -328,6 +339,7 @@ export function LaneRolls({ lane, state, send, dropped }: { lane: Lane; state: U
       <div class="lane-rolls-line">
         <span class="roll-waiting is-newest" key={newest.id}>
           <RollCard roll={plain(newest)} size="chip" dice={state.dice ?? undefined} />
+          {after(newest)}
           {takeBack(newest)}
         </span>
         {earlier.length > 0 && (
@@ -348,6 +360,7 @@ export function LaneRolls({ lane, state, send, dropped }: { lane: Lane; state: U
           {earlier.map((r) => (
             <span class="roll-waiting" key={r.id}>
               <RollCard roll={plain(r)} size="chip" dice={state.dice ?? undefined} />
+              {after(r)}
               {takeBack(r)}
             </span>
           ))}

@@ -156,6 +156,37 @@ export const rollSchema = z
   }
 });
 
+/** The longest text a roll can have: enough for the largest pool written out, and for its follow-ups. */
+export const ROLL_TEXT_MAX = 700;
+
+/** How many follow-ups one roll can have, all kinds together. */
+export const MAX_AFTER = 6;
+
+/**
+ * Something a player may do to a roll after seeing it, while it still waits in their box: add a number (an invoke),
+ * roll it again, or roll again the dice of a pool that are no hits. It may cost a point of one of the sheet's live
+ * numbers; the Table takes that from the sheet when the button is pressed.
+ */
+const afterRoll = z
+  .strictObject({
+    id: rollId,
+    /** On the button and in what the Game Master reads: "Invoke", "Second Chance". */
+    name,
+    /** The rolls it may follow, by id. */
+    on: z.array(rollId).min(1).max(12),
+    /** "add": the amount is added to the total. "reroll": fate dice are all rolled again. "rerollMisses": a pool's dice that are no hits are rolled again, once. */
+    does: z.enum(["add", "reroll", "rerollMisses"]),
+    /** For "add": the number added (2). */
+    amount: z.int().min(1).max(20).optional(),
+    /** How often one roll can have it (1 when left out). */
+    times: z.int().min(1).max(MAX_AFTER).optional(),
+    /** What it costs: points of one of the sheet's trackers (a counter or a pool), 1 when no amount is given. */
+    pays: z.strictObject({ tracker: groupId.describe("the id of a tracker of the sheet"), amount: z.int().min(1).max(3).optional() }).optional(),
+  })
+  .superRefine((a, ctx) => {
+    if ((a.does === "add") !== (a.amount !== undefined)) ctx.addIssue({ code: "custom", message: a.does === "add" ? "adds a number but has no amount" : "has an amount but does not add a number", path: ["amount"] });
+  });
+
 export const diceSchema = z
   .strictObject({
     /**
@@ -169,6 +200,10 @@ export const diceSchema = z
       .max(40)
       .refine((l) => new Set(l.map((s) => s.value)).size === l.length, "names a value twice")
       .optional(),
+    /** What a player may do to a roll after seeing it (an invoke, a reroll). */
+    after: z.array(afterRoll).min(1).max(MAX_AFTER).optional(),
+    /** False: a roll that waits in a player's box cannot be taken back with its ✕. Without it, any waiting roll can (one that was paid for never can). */
+    takeBack: z.literal(false, { error: "can only be false: leave the entry out otherwise" }).optional(),
     /** For the Game Master's own dice tool. */
     gm: z.strictObject(
       {
@@ -194,6 +229,15 @@ export const diceSchema = z
     d.rolls.forEach((r, i) => {
       if (i !== main && r.adds) ctx.addIssue({ code: "custom", message: `gives the roll "${r.id}" numbers of the sheet to add, but only the main roll (the first one without a group) can have them`, path: ["rolls", i, "adds"] });
     });
+    const FITS = { add: ["sum", "fate"], reroll: ["fate"], rerollMisses: ["pool"] } as const;
+    (d.after ?? []).forEach((a, i) => {
+      if ((d.after ?? []).findIndex((x) => x.id === a.id) !== i) ctx.addIssue({ code: "custom", message: `names the follow-up "${a.id}" twice`, path: ["after", i, "id"] });
+      for (const id of a.on) {
+        const roll = d.rolls.find((r) => r.id === id);
+        if (!roll) ctx.addIssue({ code: "custom", message: `follows the roll "${id}", but there is no roll with that id`, path: ["after", i, "on"] });
+        else if (!(FITS[a.does] as readonly string[]).includes(roll.engine)) ctx.addIssue({ code: "custom", message: `cannot follow the roll "${id}": "${a.does}" is for ${a.does === "add" ? "sum and fate dice" : a.does === "reroll" ? "fate dice" : "a pool"}`, path: ["after", i, "on"] });
+      }
+    });
     if (d.gm.task && !mainOf(d.rolls)?.marksOrNothing) ctx.addIssue({ code: "custom", message: "describes a task switch, but the main roll has no special results to show", path: ["gm", "task"] });
   });
 
@@ -208,6 +252,7 @@ export type RollDef = z.infer<typeof rollSchema>;
 export type SumRollDef = Extract<RollDef, { engine: "sum" }>;
 export type FateRollDef = Extract<RollDef, { engine: "fate" }>;
 export type PoolRollDef = Extract<RollDef, { engine: "pool" }>;
+export type AfterDef = NonNullable<DiceDef["after"]>[number];
 export type AddDef = NonNullable<RollDef["adds"]>[number];
 
 /** The roll the Roll button makes: the first one that is in no group. */
@@ -233,6 +278,16 @@ export function addGroups(dice: DiceDef): string[] {
 export function extraWords(extra: number, def: { bonus: string; penalty: string }): string {
   const n = Math.abs(extra);
   return `${n} ${extra > 0 ? def.bonus : def.penalty} ${n === 1 ? "die" : "dice"}`;
+}
+
+/** The follow-ups a roll of this id can have. */
+export function afterFor(dice: DiceDef | null | undefined, rollId: string | undefined): AfterDef[] {
+  return rollId === undefined ? [] : (dice?.after ?? []).filter((a) => a.on.includes(rollId));
+}
+
+/** The trackers of the sheet a pack's follow-ups are paid from; the pack's sheet must have each of them. */
+export function payTrackers(dice: DiceDef): string[] {
+  return [...new Set((dice.after ?? []).flatMap((a) => (a.pays ? [a.pays.tracker] : [])))];
 }
 
 /** The word of the ladder for a total; a total past either end has none. */

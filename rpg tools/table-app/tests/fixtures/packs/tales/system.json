@@ -50,6 +50,12 @@
       { "id": "d6", "name": "Harm d6", "kind": "harm", "group": "Harm", "button": "d6", "engine": "sum", "dice": { "count": 1, "sides": 6 }, "modifier": { "min": -4, "max": 8 } },
       { "id": "worst", "name": "Harm 2d6L", "kind": "harm", "group": "Harm", "button": "2d6L", "engine": "sum", "dice": { "count": 2, "sides": 6, "keep": "lowest" } }
     ],
+    "after": [
+      { "id": "push", "name": "Push", "on": ["nerve"], "does": "add", "amount": 2, "times": 2, "pays": { "tracker": "luck" } },
+      { "id": "again", "name": "Try Again", "on": ["nerve"], "does": "reroll", "pays": { "tracker": "luck" } },
+      { "id": "wind", "name": "Second Wind", "on": ["trouble"], "does": "rerollMisses", "pays": { "tracker": "luck", "amount": 2 } },
+      { "id": "hand", "name": "Helping Hand", "on": ["nerve", "d6"], "does": "add", "amount": 1 }
+    ],
     "ladder": [
       { "value": -2, "name": "Hopeless" }, { "value": -1, "name": "Shaky" }, { "value": 0, "name": "So-so" },
       { "value": 1, "name": "Fair" }, { "value": 2, "name": "Good" }, { "value": 3, "name": "Great" }, { "value": 4, "name": "Amazing" }

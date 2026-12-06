@@ -1,6 +1,12 @@
 import { randomUUID } from "node:crypto";
-import { gmRoll, playerRoll, type GmRollArgs, type RollResult } from "../tools/dice.ts";
+import fs from "node:fs";
+import path from "node:path";
+import { afterFor } from "../../shared/dice.ts";
+import type { TableRoll } from "../../shared/protocol.ts";
+import { changeTracker, writePartyFile } from "../sheet/edit.ts";
+import { before, followUp, gmRoll, playerRoll, stepsOf, type GmRollArgs, type RollResult } from "../tools/dice.ts";
 import type { Evening, TableHost } from "./evening.ts";
+import { WAIT_FOR_GM } from "./fight.ts";
 
 // The Table's dice: the players' dice buttons, and the GM's rolls shown to everyone.
 
@@ -8,6 +14,11 @@ import type { Evening, TableHost } from "./evening.ts";
 export const MAX_ROLLS_PER_LANE = 6;
 export const TOO_MANY_ROLLS = `Send the round first: at most ${MAX_ROLLS_PER_LANE} rolls wait for each player.`;
 export const ROLL_FAILED = "That roll could not be made.";
+export const AFTER_FAILED = "That could not be done with this roll.";
+export const CANNOT_PAY = "That could not be paid from the character sheet, so the roll stays as it is.";
+
+/** True for a roll the Table took something from the sheet for: it cannot be taken back. */
+export const wasPaid = (r: TableRoll) => stepsOf(r).some((s) => s.paid !== undefined);
 
 /**
  * A player's dice button. The roll waits in their box and goes to the GM with the round.
@@ -41,8 +52,87 @@ export function onDropRoll(host: TableHost, e: Evening, laneId: unknown, rollId:
   if (!e.lanes.some((l) => l.id === laneId)) return;
   const rest = state.pendingRolls.filter((r) => !(r.laneId === laneId && r.id === rollId));
   if (rest.length === state.pendingRolls.length) return;
+  // Not where the game's pack says a roll stands, and never a roll that was paid for.
+  const gone = state.pendingRolls.find((r) => r.laneId === laneId && r.id === rollId)!;
+  if (e.dice.takeBack === false || wasPaid(gone)) return;
   e.store.setPendingRolls(rest);
   host.deps.broadcast({ type: "pendingRolls", rolls: e.store.state!.pendingRolls });
+}
+
+/**
+ * A follow-up on a roll that waits in a player's box (an invoke, a reroll). What it costs is taken from the
+ * character's sheet first; if that cannot be done, nothing is rolled. The GM reads the whole roll with the round,
+ * and of the payment with the other changes made on screen.
+ */
+export function onRollAfter(host: TableHost, e: Evening, laneId: unknown, rollId: unknown, afterId: unknown): void {
+  const state = e.store.state;
+  if (!state || typeof rollId !== "string") return;
+  const lane = typeof laneId === "number" ? e.lanes.find((l) => l.id === laneId) : undefined;
+  const roll = lane ? state.pendingRolls.find((r) => r.laneId === lane.id && r.id === rollId) : undefined;
+  if (!lane || !roll) return host.refuse(AFTER_FAILED);
+  const def = typeof afterId === "string" ? afterFor(e.dice, roll.roll).find((a) => a.id === afterId) : undefined;
+  if (!def) return host.refuse(AFTER_FAILED);
+  let next: TableRoll;
+  if (!def.pays) {
+    try {
+      next = followUp(e.dice, roll, def.id, host.deps.rng);
+    } catch {
+      return host.refuse(AFTER_FAILED);
+    }
+  } else {
+    // As with a click on a number: only between the GM's turns, so the payment never crosses an edit of the GM's.
+    if (e.gm.busy) return host.refuse(WAIT_FOR_GM);
+    if (!lane.heroName) return host.refuse(CANNOT_PAY);
+    let text: string;
+    try {
+      const bytes = fs.readFileSync(path.join(e.dir, "party.md"));
+      text = bytes.toString("utf8");
+      if (!Buffer.from(text, "utf8").equals(bytes)) return host.refuse(CANNOT_PAY);
+    } catch {
+      return host.refuse(CANNOT_PAY);
+    }
+    const amount = def.pays.amount ?? 1;
+    let from: string | undefined;
+    let to = "";
+    let name = "";
+    for (let i = 0; i < amount; i++) {
+      const r = changeTracker(text, lane.heroName, e.sheet, def.pays.tracker, { step: -1 });
+      // A number that is not there, or that is at its lowest: it cannot pay.
+      if (!r.ok || r.from === r.to) return host.refuse(CANNOT_PAY);
+      from ??= r.from;
+      to = r.to;
+      name = r.name;
+      text = r.text;
+    }
+    try {
+      next = followUp(e.dice, roll, def.id, host.deps.rng, { text: `${amount} ${name}`, since: state.checkpoints.at(-1)?.id ?? null });
+    } catch {
+      return host.refuse(AFTER_FAILED);
+    }
+    try {
+      writePartyFile(e.dir, text);
+    } catch (err) {
+      console.error("Could not save party.md:", err);
+      return host.refuse(CANNOT_PAY);
+    }
+    host.partyChanged(e);
+    e.store.addUntold([{ key: `hero:${lane.heroName}:${def.pays.tracker}`, label: `${lane.heroName} ${name}`, from: from!, to, kind: "change" }]);
+  }
+  e.store.setPendingRolls(state.pendingRolls.map((r) => (r === roll ? next : r)));
+  host.deps.broadcast({ type: "pendingRolls", rolls: e.store.state!.pendingRolls });
+}
+
+/**
+ * The table goes back to a point: the campaign's files are as they were then, so what was paid from a sheet after
+ * that point is back on it. A roll's steps that were paid for since then are taken away again with it.
+ * `points`: the ids of the points as they were before going back, oldest first; `to`: the one gone back to.
+ */
+export function unpaidAgain(roll: TableRoll, points: string[], to: string): TableRoll {
+  const at = points.indexOf(to);
+  const undone = (r: TableRoll) => stepsOf(r).some((s) => s.paid !== undefined && typeof s.since === "string" && points.indexOf(s.since) >= at);
+  let r = roll;
+  while (r.after && at !== -1 && undone(r)) r = before(r);
+  return r;
 }
 
 /** The GM rolled with roll_dice: everyone sees it in the chat. */

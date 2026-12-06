@@ -1,8 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { tool } from "@anthropic-ai/claude-agent-sdk";
 import { z } from "zod";
-import { extraWords, hitWords, kindOf, ladderName, mainRoll, rollById, MAX_DICE, type DiceDef, type RollDef, type SumRollDef } from "../../shared/dice.ts";
-import type { Hero, SheetValue, TableRoll } from "../../shared/protocol.ts";
+import { afterFor, extraWords, hitWords, kindOf, ladderName, mainRoll, rollById, MAX_AFTER, MAX_DICE, ROLL_TEXT_MAX, type DiceDef, type RollDef, type SumRollDef } from "../../shared/dice.ts";
+import type { Hero, RollFace, RollStep, SheetValue, TableRoll } from "../../shared/protocol.ts";
 import { ratingValues } from "../../shared/sheet.ts";
 import { defaultRng, rollFate, rollHalved, rollPool, rollSum, type Rng, type RollResult, type SumSpec } from "./diceEngines.ts";
 
@@ -118,6 +118,79 @@ export function playerRoll(dice: DiceDef, req: unknown, who: string, laneId: num
   const natural = naturalOf(def, res.kept, d.sides);
   const label = named(extra !== 0 ? `${def.name}, ${extraWords(extra, def.extra!)}` : def.name);
   return { ...base, label, dice: res.dice, kept: res.kept, modifier, total: res.total, ...(natural !== undefined ? { natural } : {}), text: res.text };
+}
+
+/** The steps a roll has had, newest first. */
+export function stepsOf(roll: Pick<TableRoll, "after">): RollStep[] {
+  const out: RollStep[] = [];
+  for (let s = roll.after; s && out.length < MAX_AFTER; s = s.before.after) out.push(s);
+  return out;
+}
+
+/** What a roll shows, without what never changes (who rolled, when, its label). */
+function faceOf(r: TableRoll): RollFace {
+  return {
+    dice: r.dice, kept: r.kept, total: r.total,
+    ...(r.natural !== undefined ? { natural: r.natural } : {}), ...(r.limit !== undefined ? { limit: r.limit } : {}), ...(r.glitch ? { glitch: r.glitch } : {}), ...(r.ladder ? { ladder: r.ladder } : {}),
+    text: r.text, ...(r.after ? { after: r.after } : {}),
+  };
+}
+
+/** A roll with one of its steps taken away again: as it stood before that step. */
+export function before(r: TableRoll): TableRoll {
+  if (!r.after) return r;
+  const { natural: _n, limit: _l, glitch: _g, ladder: _d, after, ...rest } = r;
+  return { ...rest, ...after.before };
+}
+
+/**
+ * A follow-up on a roll that waits in a player's box (the pack's `dice.after`). The roll comes back changed, with the
+ * step and how it stood before; nothing is paid here (`paid`, `since`: what the Table took from the sheet for it).
+ * Throws a RangeError when this roll cannot have that follow-up.
+ */
+export function followUp(dice: DiceDef, roll: TableRoll, afterId: unknown, rng: Rng = defaultRng, paid?: { text: string; since: string | null }): TableRoll {
+  const def = rollById(dice, roll.roll);
+  const after = typeof afterId === "string" ? afterFor(dice, def?.id).find((a) => a.id === afterId) : undefined;
+  if (!def || !after) throw new RangeError("not a follow-up of this roll");
+  const steps = stepsOf(roll);
+  if (steps.length >= MAX_AFTER || steps.filter((s) => s.id === after.id).length >= (after.times ?? 1)) throw new RangeError("this roll has had that already");
+  const step: RollStep = { id: after.id, name: after.name, ...(paid ? { paid: paid.text, since: paid.since } : {}), before: faceOf(roll) };
+  const { natural: _n, limit: _l, glitch: _g, ladder: _d, ...base } = roll;
+  const signed = (n: number) => (n < 0 ? `-${-n}` : `+${n}`);
+  let next: TableRoll;
+  if (after.does === "add") {
+    const total = roll.total + after.amount!;
+    const fate = def.engine === "fate";
+    const ladder = fate ? ladderName(dice, total) : undefined;
+    const text = `${roll.text}, ${after.name} ${signed(after.amount!)} = ${fate ? signed(total) : total}${ladder ? ` (${ladder})` : ""}`;
+    next = { ...base, total, ...(roll.natural !== undefined ? { natural: roll.natural } : {}), ...(ladder ? { ladder } : {}), text, after: step };
+  } else if (after.does === "reroll" && def.engine === "fate") {
+    // What was added to the roll before (an invoke) stays added.
+    const added = steps.reduce((sum, s) => sum + (dice.after?.find((a) => a.id === s.id && a.does === "add")?.amount ?? 0), 0);
+    const res = rollFate({ count: def.dice.count, modifier: roll.modifier }, rng);
+    const total = res.total + added;
+    const ladder = ladderName(dice, total);
+    const text = `${roll.text}, ${after.name}: ${res.text}${added ? ` ${signed(added)} = ${signed(total)}` : ""}${ladder ? ` (${ladder})` : ""}`;
+    next = { ...base, dice: res.dice, kept: res.kept, total, ...(ladder ? { ladder } : {}), text, after: step };
+  } else if (after.does === "rerollMisses" && def.engine === "pool") {
+    const hit = def.dice.hit;
+    const misses = roll.dice.filter((d) => d < hit).length;
+    if (misses === 0) throw new RangeError("every die is a hit already");
+    const again = Array.from({ length: misses }, () => rng(def.dice.sides));
+    const diceNow = [...roll.dice.filter((d) => d >= hit), ...again];
+    const kept = diceNow.filter((d) => d >= hit);
+    const total = roll.limit !== undefined ? Math.min(kept.length, roll.limit) : kept.length;
+    const words = hitWords(def);
+    const count = (n: number) => `${n} ${n === 1 ? words[0] : words[1]}`;
+    // A glitch stays a glitch; a critical one is no longer critical once there is a hit.
+    const glitch = roll.glitch === "critical" && kept.length > 0 ? "glitch" : roll.glitch;
+    const text = `${roll.text}, ${after.name}: ${misses}d${def.dice.sides} (${again.join(",")}) = ${count(kept.length)}${roll.limit !== undefined && kept.length > roll.limit ? `, limit ${roll.limit} = ${count(total)}` : ""}`;
+    next = { ...base, dice: diceNow, kept, total, ...(roll.limit !== undefined ? { limit: roll.limit } : {}), ...(glitch ? { glitch } : {}), text, after: step };
+  } else {
+    throw new RangeError("not a follow-up of this roll");
+  }
+  if (next.text.length > ROLL_TEXT_MAX || next.dice.length > MAX_DICE) throw new RangeError("this roll has grown too long");
+  return next;
 }
 
 /** What the GM gave roll_dice. */
