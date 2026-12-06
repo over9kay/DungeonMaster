@@ -6,6 +6,7 @@ import { beforeEach, expect, test } from "vitest";
 import type { GmSession } from "../server/gm.ts";
 import { Table } from "../server/table.ts";
 import { campaignLook, readCampaignFile, setCampaignLook } from "../server/systems/campaignFile.ts";
+import { DEFAULT_SOUNDS } from "../shared/ambience.ts";
 import type { ClientMsg } from "../shared/protocol.ts";
 import { FakeGm, gms, last, makeTable, resetTable, root, SAGA, sent, start, SYSTEMS_DIR } from "./tableHelpers.ts";
 import { TALES_PARTY } from "./talesSheet.ts";
@@ -74,7 +75,7 @@ test("a new campaign is played with the game chosen for it, and its file says so
   expect(lastError()).toBeUndefined();
   expect(JSON.parse(fs.readFileSync(file("Loop Summer"), "utf8"))).toEqual({ system: "tales" });
   const evening = last("evening")!;
-  expect(evening.game).toEqual({ id: "tales", name: "Tales of the Loop Road", badge: "Loop Road", character: "kid", characters: "kids", campaign: "mystery", look: "lantern", about: expect.any(String), dice: expect.any(String) });
+  expect(evening.game).toEqual({ id: "tales", name: "Tales of the Loop Road", badge: "Loop Road", character: "kid", characters: "kids", campaign: "mystery", look: "lantern", sounds: [...DEFAULT_SOUNDS], about: expect.any(String), dice: expect.any(String) });
   expect(evening.look).toBe("lantern");
   expect(evening.ownLook).toBe(false);
 });

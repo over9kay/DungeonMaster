@@ -9,7 +9,7 @@ import { systemSchema } from "../shared/system.ts";
 import { BOL, SYSTEMS_DIR } from "./tableHelpers.ts";
 
 const SYSTEM = {
-  format: 7,
+  format: 8,
   id: "tales",
   name: "Tales of the Loop Road",
   version: "0.1.0",
@@ -101,8 +101,8 @@ test("a pack with a mistake is refused in one plain sentence that names the pack
   const cases: [string, (pack: string) => void, RegExp][] = [
     ["no system.json", (p) => fs.rmSync(path.join(p, "system.json")), /it has no system\.json/],
     ["not JSON", (p) => fs.writeFileSync(path.join(p, "system.json"), "{ nope"), /cannot be read \(it is not valid JSON\)/],
-    ["a newer format", (p) => json(p, (s) => (s.format = 8)), /made for a newer version of the Table/],
-    ["an older format", (p) => json(p, (s) => (s.format = 6)), /made for an older version of the Table/],
+    ["a newer format", (p) => json(p, (s) => (s.format = 9)), /made for a newer version of the Table/],
+    ["an older format", (p) => json(p, (s) => (s.format = 7)), /made for an older version of the Table/],
     ["no sheet", (p) => json(p, (s) => delete s.sheet), /a mistake at "sheet"/],
     ["a mistake in the sheet", (p) => json(p, (s) => delete s.sheet.trackers[1].short), /a mistake at "sheet\.trackers\.1\.short" \("luck" stands on the player box and needs a short label\)/],
     ["an unknown entry in the sheet", (p) => json(p, (s) => (s.sheet.trackers[0].colour = "red")), /does not know \(sheet\.trackers\.0\.colour\)/],
@@ -148,7 +148,8 @@ test("a campaign's pack is looked up by its name, and a name that is no pack's i
 test("system.json is read strictly: nothing more and nothing less than the Table knows", () => {
   expect(systemSchema.safeParse(SYSTEM).success).toBe(true);
   expect(systemSchema.safeParse({ ...SYSTEM, edition: "Second printing" }).success).toBe(true);
-  for (const bad of [{ ...SYSTEM, version: "1.0" }, { ...SYSTEM, id: "Tales" }, { ...SYSTEM, name: " " }, { ...SYSTEM, prose: { start: [] } }, { ...SYSTEM, prose: { start: ["Rules.md"] } }, { ...SYSTEM, words: { ...SYSTEM.words, campaign: "a `code` word" } }]) {
+  expect(systemSchema.safeParse({ ...SYSTEM, sounds: ["street", "rain"] }).success).toBe(true);
+  for (const bad of [{ ...SYSTEM, version: "1.0" }, { ...SYSTEM, id: "Tales" }, { ...SYSTEM, name: " " }, { ...SYSTEM, prose: { start: [] } }, { ...SYSTEM, prose: { start: ["Rules.md"] } }, { ...SYSTEM, words: { ...SYSTEM.words, campaign: "a `code` word" } }, { ...SYSTEM, sounds: ["jungle"] }, { ...SYSTEM, sounds: [] }, { ...SYSTEM, sounds: ["rain", "rain"] }]) {
     expect(systemSchema.safeParse(bad).success, JSON.stringify(bad)).toBe(false);
   }
 });

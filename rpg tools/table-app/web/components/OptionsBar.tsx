@@ -2,7 +2,7 @@ import type { ComponentChildren } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { isLook, LOOK_IDS, lookInfo } from "../../shared/looks.ts";
 import { gameWords } from "../words.ts";
-import { isSceneId, SCENES } from "../../shared/ambience.ts";
+import { gameSounds, isSceneId, sceneLabel } from "../../shared/ambience.ts";
 import type { ClientMsg, PictureSource } from "../../shared/protocol.ts";
 import type { Ambience } from "../useAmbience.ts";
 import type { UiState } from "../store.ts";
@@ -117,9 +117,9 @@ export function OptionsBar({ state, send, speech, ambience, onKeys, children }: 
               }}
             >
               <option value="">None</option>
-              {SCENES.map((s) => (
-                <option value={s.id} key={s.id}>
-                  {s.label}
+              {gameSounds(state.game?.sounds).map((id) => (
+                <option value={id} key={id}>
+                  {sceneLabel(id)}
                 </option>
               ))}
             </select>

@@ -298,6 +298,9 @@ to ask for this game's rolls. In a game that only has `sum` rolls the tool takes
 keep, modifier, and `task` if `gm.task` describes it). A game with Fate dice or a pool gets a `mode` setting
 (`"fate"`, `"pool"`), and for a pool `limit` and `explode`.
 
+Format 8 (city sounds) added `"sounds"`: the background sounds a game offers, ids of `shared\ambience.ts`, in the order the
+GM and the Scene list show them; without it, the old fourteen.
+
 What Shadowrun asked for (stage 5, all optional, format 7; `tests\shadowrunDice.test.ts` tries each with the
 made-up game):
 

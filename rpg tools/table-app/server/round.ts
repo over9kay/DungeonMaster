@@ -1,5 +1,5 @@
 import type { Lane, RoundEntry, TableRoll } from "../shared/protocol.ts";
-import { SCENES } from "../shared/ambience.ts";
+import { DEFAULT_SOUNDS, sceneLabel, type SceneId } from "../shared/ambience.ts";
 import type { SystemWords } from "../shared/system.ts";
 import type { TablePassages } from "./systems/registry.ts";
 import { LEGACY_SKILL } from "./skill.ts";
@@ -10,6 +10,8 @@ export interface NoteGame {
   name: string;
   words: SystemWords;
   table: TablePassages;
+  /** The background sounds the game offers. Absent: the old world's. */
+  sounds?: readonly SceneId[];
 }
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -39,8 +41,8 @@ function laneLine(lane: Lane, words: SystemWords): string {
 }
 
 /** The last rule of the table note: the background sound, with every scene the Table can play in plain words. */
-export function soundRule(): string {
-  const names = SCENES.map((s) => `\`${s.id}\` (${s.label.toLowerCase()})`).join(", ");
+export function soundRule(sounds: readonly SceneId[] = DEFAULT_SOUNDS): string {
+  const names = sounds.map((id) => `\`${id}\` (${sceneLabel(id).toLowerCase()})`).join(", ");
   return `Set the background sound with \`set_sound\` when a scene begins and whenever the place or mood changes. The sounds are: ${names}, and \`none\` for silence. Start each evening's first scene with one. Never mention the sound in your reply.`;
 }
 
@@ -90,7 +92,7 @@ ${args.pictures ? 12 : 10}. Show new things without being asked. Whenever you in
 ${args.pictures ? 13 : 11}. ${args.language ? `This ${campaign} is played in ${args.language}: start in it, without asking.` : `Start a new ${campaign} in English, without asking which language to play in.`} If the players write in another language, simply carry on in theirs, as the skill says.
 ${args.pictures ? 14 : 12}. ${passages.fights}
 ${args.pictures ? 15 : 13}. Your replies are read aloud, and the people of the story (not the ${characters}) can speak in voices of their own. Put a character's spoken words on a line of their own: the name in bold with a colon, then the words in quotes, e.g. \`**Tarsk:** "Turn back, fools!" he snarls.\` Words such as "he snarls" may follow on the same line. Use the same name every time that character speaks. The first time a character speaks, put this line just before it: \`<!-- voice: Tarsk, man, young -->\`, with man, woman or child, and old or young if it matters. The players do not see that line. Quotes without a name in front are read by the narrator. Never read or write \`cast.json\`.
-${args.pictures ? 16 : 14}. ${soundRule()}`;
+${args.pictures ? 16 : 14}. ${soundRule(args.game.sounds)}`;
   const lookUp = args.books?.length
     ? `
 ${args.pictures ? 17 : 15}. ${booksRule(args.books)}`

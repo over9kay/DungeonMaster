@@ -4,7 +4,7 @@ import path from "node:path";
 import type { PictureRequest } from "./pictures/cloudflare.ts";
 import { listGallery } from "./pictures/gallery.ts";
 import type { DescribeHeroArgs, PaintArgs, PictureHooks, PictureOutcome } from "./tools/tableTools.ts";
-import { isSceneId, type SceneId } from "../shared/ambience.ts";
+import { gameSounds, isSceneId, type SceneId } from "../shared/ambience.ts";
 import { GROUP_LANE, type RoundEntry, type CampaignInfo, type ChatItem, type ClientMsg, type Lane, type PictureSource, type PicturesInfo, type ServerMsg, type AccountsInfo, type SpeechInfo, type GmModelInfo, type StraySagas, type SystemInfo, type VoiceLang, type VoicesInfo } from "../shared/protocol.ts";
 import { SpeechStream, type Utterance } from "./speechStream.ts";
 import { Cast, castOptions, normalizeName } from "./cast.ts";
@@ -277,7 +277,7 @@ export class Table {
       type: "evening",
       folder: e.folder,
       saga: e.folder,
-      game: { id: e.gameId, name: e.game.name, badge: e.badge, character: e.game.words.character, characters: e.game.words.characters, campaign: e.game.words.campaign, look: e.gameLook, ...e.about },
+      game: { id: e.gameId, name: e.game.name, badge: e.badge, character: e.game.words.character, characters: e.game.words.characters, campaign: e.game.words.campaign, look: e.gameLook, sounds: [...gameSounds(e.game.sounds)], ...e.about },
       look: e.look,
       ownLook: e.ownLook,
       lanes: e.lanes,
@@ -335,7 +335,7 @@ export class Table {
         return;
       case "setScene":
         // Allowed while the GM is answering: it touches no saga file, and the GM is not told.
-        if (this.evening && (msg.scene === null || isSceneId(msg.scene))) this.setScene(this.evening, msg.scene, "players");
+        if (this.evening && (msg.scene === null || (isSceneId(msg.scene) && gameSounds(this.evening.game.sounds).includes(msg.scene)))) this.setScene(this.evening, msg.scene, "players");
         return;
       case "quit":
         // The evening is saved before anything ends.
@@ -582,7 +582,7 @@ export class Table {
     const packState = packFor(this.deps.systemsDir, campaignFile.file.system);
     if (!packState.ok) return this.refuse(`This campaign cannot be started. ${packState.problem}`);
     const pack = packState.pack;
-    const game: NoteGame = { name: pack.system.name, words: pack.system.words, table: pack.table };
+    const game: NoteGame = { name: pack.system.name, words: pack.system.words, table: pack.table, sounds: gameSounds(pack.system.sounds) };
     // The GM's instructions: the Table's own core and this game's pack; or, while the skill folder still holds the
     // single Lemuria skill, that skill as before (installed, or the Table's copy when it is not).
     const skill: GmSkillSource = this.deps.gmSkill?.() ?? { from: "installed" };
@@ -723,6 +723,7 @@ export class Table {
         // Not through withEvening: rolls and the fight must not wait for a picture being painted.
         dice: pack.system.dice,
         words: pack.system.words,
+        sounds: game.sounds,
         onRoll: (result, args) => {
           const ev = holder.evening;
           if (ev && this.evening === ev) gmRolled(this.host, ev, result, args);

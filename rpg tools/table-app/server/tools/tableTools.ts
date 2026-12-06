@@ -7,7 +7,7 @@ import { makeRollDiceTool, type GmRollArgs, type RollResult } from "./dice.ts";
 import type { GmFightCall } from "../fightBoard.ts";
 import type { SceneDef } from "../../shared/scene.ts";
 import { makeFightTools } from "./fightTools.ts";
-import { SCENE_IDS, sceneLabel, type SceneId } from "../../shared/ambience.ts";
+import { DEFAULT_SOUNDS, sceneLabel, type SceneId } from "../../shared/ambience.ts";
 
 export interface PaintArgs {
   description: string;
@@ -50,6 +50,8 @@ export interface PictureHooks {
   scene?: (scene: SceneId | null) => void;
   /** What the game calls a player's character, one and several: the tools' words for the Game Master. "hero", "heroes" when left out. */
   words?: { character: string; characters: string };
+  /** The background sounds the game offers: the only ones `set_sound` takes. The old world's when left out. */
+  sounds?: readonly SceneId[];
 }
 
 export const SET_SOUND_DESCRIPTION =
@@ -57,13 +59,13 @@ export const SET_SOUND_DESCRIPTION =
   "(a tavern, a forest, a storm, a fight breaking out), and with `none` for silence. One call per change; it is not shown in the story.";
 
 /** set_sound: the background sound for the scene, always offered (it costs nothing). */
-function makeSetSoundTool(onScene?: (scene: SceneId | null) => void) {
+function makeSetSoundTool(onScene?: (scene: SceneId | null) => void, sounds: readonly SceneId[] = DEFAULT_SOUNDS) {
   return tool(
     "set_sound",
     SET_SOUND_DESCRIPTION,
-    { scene: z.enum([...SCENE_IDS, "none"]).describe("The kind of place or mood, or none for silence.") },
+    { scene: z.enum([...sounds, "none"] as unknown as [string, ...string[]]).describe("The kind of place or mood, or none for silence.") },
     async (args) => {
-      const scene = args.scene === "none" ? null : args.scene;
+      const scene = args.scene === "none" ? null : (args.scene as SceneId);
       onScene?.(scene);
       return { content: [{ type: "text" as const, text: scene ? `Background sound: ${sceneLabel(scene)}.` : "Background sound off." }] };
     },
@@ -77,7 +79,7 @@ const answer = (out: PictureOutcome, done: string) => ({
 
 /** The GM's own tools at the Table: dice and the background sound always, pictures when the table offers them. */
 export function makeTableToolServer(hooks: PictureHooks) {
-  const tools: any[] = [makeRollDiceTool(hooks.onRoll, hooks.dice), makeSetSoundTool(hooks.scene)];
+  const tools: any[] = [makeRollDiceTool(hooks.onRoll, hooks.dice), makeSetSoundTool(hooks.scene, hooks.sounds)];
   // The game's word for a player's character (Lemuria: hero), in what the Game Master reads. Tool and argument names stay.
   const one = hooks.words?.character ?? "hero";
   const many = hooks.words?.characters ?? "heroes";

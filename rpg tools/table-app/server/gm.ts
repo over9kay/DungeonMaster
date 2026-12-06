@@ -75,6 +75,8 @@ export interface GmOptions {
   fight?: PictureHooks["fight"];
   /** What the game calls a player's character, for the words of the GM's tools. */
   words?: PictureHooks["words"];
+  /** The background sounds the game offers (set_sound takes only these). */
+  sounds?: PictureHooks["sounds"];
   /** What the game's pack says about its fights; the fight tools are made from it. */
   sceneDef?: PictureHooks["sceneDef"];
   /** Sets the background sound the players hear (set_sound). */
@@ -210,6 +212,7 @@ export class GmSession extends EventEmitter<GmEvents> {
             sceneDef: this.opts.sceneDef,
             scene: this.opts.scene,
             words: this.opts.words,
+            sounds: this.opts.sounds,
           }),
         },
         strictMcpConfig: true,

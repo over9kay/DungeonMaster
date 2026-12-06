@@ -1,4 +1,4 @@
-# Handoff: the overhaul to several games, stages 0, 1, 6, 2, 3 and 4 merged, stage 5 built (2026-12-06)
+# Handoff: the overhaul to several games, stages 0 to 6 merged, city sounds built (2026-12-06)
 
 For the next Claude session. Read `rpg tools\CLAUDE.md` first (rules, and the git rules are new), then this, then
 `STATUS.md` (what is built, what is open) and `DEVELOPING.md` (where things are, how to build and test). The owner is
@@ -23,17 +23,37 @@ before it, and **merged only when the owner says so**:
 | 2c | Fights as scenes of the pack | **merged** into `main` on 2026-12-06 on the owner's word (pull request 9) |
 | 3 | The screen follows the game: colours, looks, the system step, a neutral name | **merged** into `main` on 2026-12-06 on the owner's word (pull request 10, https://github.com/over9kay/DungeonMaster/pull/10) |
 | 4 | Fate Core pack | **merged** into `main` on 2026-12-06 on the owner's word ("continue, i approve"; pull request 11, https://github.com/over9kay/DungeonMaster/pull/11); the skill folder was copied to the installed chat skill. See "Stage 4: what changed" below |
-| 5 | Shadowrun 5 pack at starter depth | **built** on branch `claude/stage-5-shadowrun` (from `main` after stage 4), pull request against `main` open, waiting for the owner's word; the pack's id is `shadowrun-5`. See "Stage 5: what changed" below |
+| 5 | Shadowrun 5 pack at starter depth | **merged** into `main` on 2026-12-06 on the owner's word ("merge."; pull request 12, https://github.com/over9kay/DungeonMaster/pull/12); the skill folder was copied to the installed chat skill; the pack's id is `shadowrun-5`. See "Stage 5: what changed" below. Its city sounds: branch `claude/city-sounds`, see "City sounds" below |
 | 7 | Setup and second PC | |
 
 What still needs the owner's word before it happens: merging any pull request; a changed wording in the core or in
-a pack that is already played (show it first, and list it in the pull request; this matters in stage 4, which moves
-text between the Lemuria pack and the core); downloading new background sounds (stage 5); the 110 MB Electron
-download for a new Setup (stage 7).
+a pack that is already played (show it first, and list it in the pull request); the 110 MB Electron download for a
+new Setup (stage 7). The owner said yes to the city sounds on 2026-12-06 ("download city background sounds").
+
+**The owner's answer on Shadowrun's full depth (2026-12-06): "use shadowrun 5 rules".** Read as: the Fifth Edition
+books count (the core rulebook and the 5th-edition supplements in `Rules\Shadowrun`, such as Run & Gun, Street
+Grimoire and Run Faster); nothing from other editions. Full depth itself is not built yet.
 
 Pull requests are opened in the app's browser pane, where the owner is signed in to GitHub (there is no `gh` on this
 PC): `https://github.com/over9kay/DungeonMaster/compare/<base>...<branch>?expand=1`. The app cannot bind them to the
 session without `gh`, so their state is read in the browser.
+
+## City sounds: what changed
+
+Branch `claude/city-sounds`, from `main` after stage 5 was merged.
+
+- **Thirteen new background sounds**, Freesound CC0 only like the old ones, downloaded with the owner's yes: city
+  street, city at night, rain on a city street, bar, outside a nightclub, factory & machines, abandoned building,
+  office, server room, parking garage, underpass & subway, sirens, gunfight. Loops in
+  `table-app\web\public\ambience`, makers in its `CREDITS.txt`, originals in `rpg tools\ambience-downloads`, the
+  script's table has their offsets.
+- **A game names its own sounds**: `system.json` `"sounds"` (format 8). The GM's sound rule, `set_sound` and the
+  players' Scene list offer only those, in the pack's order; a sound the game does not offer is ignored from the
+  browser. A pack without the list offers the old fourteen (Lemuria and Fate, unchanged: their note and tool are byte
+  for byte as before). Shadowrun 1.1.0 lists the city first, then rain, storm, night, forest, desert, cave, crypt and
+  campfire. `bol` 1.8.0 and `fate` 1.2.0 changed only their format.
+- **Checked**: 1843 tests; on a pretend Table the Shadowrun Scene list showed the city sounds and `citynight.ogg`
+  loaded.
 
 ## Stage 5: what changed
 
@@ -63,7 +83,7 @@ Branch `claude/stage-5-shadowrun`, from `main` after stage 4 was merged.
   the Edge off); full depth (Run & Gun, Street Grimoire, Run Faster) and campaign options to choose it.
 - **The core's table manners** (owed since stage 1: a default for sex and gore, ending on a cliffhanger, hooks from
   back-stories) are still only in the Lemuria pack; moving them is core wording to show the owner first.
-- **After the merge**: copy `GMSkill` to the installed chat skill.
+- **After the merge** (done 2026-12-06): copy `GMSkill` to the installed chat skill.
 
 ## Stage 4: what changed
 
