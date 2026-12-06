@@ -1,4 +1,4 @@
-# Handoff: the overhaul to several games, stages 0, 1, 6, 2 and 3 (2026-12-06)
+# Handoff: the overhaul to several games, stages 0, 1, 6, 2 and 3 merged, stage 4 paused (2026-12-06)
 
 For the next Claude session. Read `rpg tools\CLAUDE.md` first (rules, and the git rules are new), then this, then
 `STATUS.md` (what is built, what is open) and `DEVELOPING.md` (where things are, how to build and test). The owner is
@@ -22,7 +22,7 @@ before it, and **merged only when the owner says so**:
 | 2 | General sheets, dice and scenes (three pull requests) | **2a (sheets and live numbers) merged** on 2026-12-06 on the owner's word (pull request 6, https://github.com/over9kay/DungeonMaster/pull/6), `bol/system.json` copied to the installed chat skill; **2b (dice) built** on branch `claude/stage-2b-dice`, pull request against `main` open, waiting for the owner's word; **follow-up rolls (a reroll, an invoke) built** on branch `claude/stage-2b-followups`, which starts from the 2b branch (its pull request is against `claude/stage-2b-dice` until 2b is merged); then 2c (fights as scenes) |
 | 2c | Fights as scenes of the pack | **built** on branch `claude/stage-2c-scenes`, pull request against `claude/stage-2b-followups` open, waiting for the owner's word (merge 2b, then the follow-up rolls, then this) |
 | 3 | The screen follows the game: colours, looks, the system step, a neutral name | **built** on branch `claude/stage-3-screen`, pull request 10 (https://github.com/over9kay/DungeonMaster/pull/10) against `claude/stage-2c-scenes` open, waiting for the owner's word (merge 2b, the follow-up rolls and 2c first) |
-| 4 | Fate Core pack | |
+| 4 | Fate Core pack | **in work, paused on 2026-12-06 on the owner's word** on branch `claude/stage-4-fate` (pushed, no pull request yet). See "Stage 4: where it stopped" below |
 | 5 | Shadowrun 5 pack at starter depth | |
 | 7 | Setup and second PC | |
 
@@ -34,6 +34,38 @@ download for a new Setup (stage 7).
 Pull requests are opened in the app's browser pane, where the owner is signed in to GitHub (there is no `gh` on this
 PC): `https://github.com/over9kay/DungeonMaster/compare/<base>...<branch>?expand=1`. The app cannot bind them to the
 session without `gh`, so their state is read in the browser.
+
+## Stage 4: where it stopped (paused 2026-12-06)
+
+Pull requests 7, 8, 9 and 10 were merged into `main` on 2026-12-06 on the owner's word ("merge everything and continue
+where you left off"); `bol/system.json` from `main` was copied to the installed chat skill. Then the owner asked to
+pause ("pause at the next convenient point"). Branch `claude/stage-4-fate` starts from stage 3 and is pushed.
+
+**Built and committed on the branch** (type check clean, 1794 tests pass):
+- late follow-ups (`late`), follow-ups paid from a tag's count (`pays.tag`), ticked opponent tracks, tag options
+  `counts.start`, `counts.gone`, `gmGives`, `sceneFirst`, the kind named in what the GM reads, the World button for
+  a campaign's `world.md`, the crowded-box layout fix (`DEVELOPING.md` describes each);
+- the Fate pack, **still in `table-app	estsixtures\packsate`** so it is not on the owner's start page yet,
+  its sheet sample `testsixturesate-party.md`, `testsatePack.test.ts`;
+- the rules quiz `GMSkill\quizzesate.md`: **passed 16 of 16** with the real Game Master from the pack alone.
+
+**Tried with the real Game Master** on throwaway folders (two players, six rounds): an advantage created, a late
+invoke after the GM read the roll, a free invoke used by the other player, a paid reroll, a compel accepted and one
+refused, a consequence on an opponent, the GM's fate points, the books checked out of character. All right. Not
+reached in that run: a concession, a contest, stress clearing, a boost, an invoke by the GM, game creation.
+
+**Still to do for stage 4, in order:**
+1. The owner answered the two Fate questions on 2026-12-06: **yes**, the core skill's description names Fate Core
+   (add "Fate" to its trigger words and a Fate row to `systems/index.md`); **English game terms are the main ones**,
+   German only when the group speaks German, and the GM asks the first time it hears German. Put that into the
+   pack's `rules.md` ("Game terms") before the flip.
+2. The review (the workflow of four readers stopped at a usage limit before any finding; run it again).
+3. A second real-GM evening for what was not reached (above).
+4. The flip, all in one commit with the build: `SYSTEM_FORMAT` 6 (this branch added `late`, `pays.tag`,
+   `ticked`, `counts.start/gone`, `gmGives`, `sceneFirst`), `bol/system.json` to format 6, the Fate pack moved to
+   `GMSkill\systemsate`, tests pointed there, then `npm run build`.
+5. `STATUS.md`, this file, the pull request against `main` (list the tests that changed: `talesScene` names a tag's
+   kind), and after its merge copy the skill folder to the installed chat skill.
 
 ## Stage 3: what changed
 

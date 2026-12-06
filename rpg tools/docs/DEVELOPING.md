@@ -350,10 +350,20 @@ sheet: such steps are taken off the roll again (`unpaidAgain`; each paid step re
 when it was paid). A payment made before that point stays, and so does its step; if the round that carried
 such a roll is undone, the roll waits in its box again.
 
-**Not built yet for dice:** a follow-up on a roll that has already gone to the GM with a round (Fate's order of
-play: the GM names the opposition, then the players invoke; owed before the Fate pack, stage 4), a follow-up on
+**A follow-up that may come late** (`"late": true`, format 6): the roll stays in the player's box after it went to
+the GM with a round (marked `sent`), so the players can answer what the GM said about it (Fate: the GM names the
+opposition, then the players invoke). Only late follow-ups are offered on such a roll and it cannot be taken back.
+If one is taken, the roll goes to the GM again with the next round, marked "changed since you read it"; untouched,
+it is gone with the next round. Going back in time puts it back as it stood at that point.
+
+**A follow-up paid from a tag on the scene** (`"pays": { "tag": "aspect" }`): the kind must carry a count. The
+player picks which tag pays (`rollAfter` carries `tag: { target, text }`), one is taken off its count, and the
+roll says which ("Free invoke +2 ..."), with the change in the GM's line about the screen. A tag the players do
+not see never pays. `tests\lateFollowUps.test.ts` tries both with the made-up game.
+
+**Not built yet for dice:** a follow-up on
 plain dice other than adding a number (a reroll of a `sum`), a follow-up
-the Game Master makes, free invokes paid from a tag's count (the counts are there since scenes came from the pack; the paying is not), dice of several
+the Game Master makes, dice of several
 sizes in one roll, and a pool whose hit number the player sets.
 
 **Scenes from the pack** (`scene` in `system.json`, format 4; `shared\scene.ts` has the schema, the types and the
@@ -366,8 +376,13 @@ has no fight overview and the GM gets no fight tools. The parts:
   `"foes"`). The plural names the list in the GM's tools (`foes`, `add_foes`, `remove_foes`), the single word names
   one entry of an update (`foe`).
 - `tracks`: what can be counted on an opponent. Each has an `id`, a `name`, a `kind` (`count` for a group counted
-  by heads, `pool` for a number that goes down, `boxes` for boxes that fill up), a `max`, and `changes`: the words
+  by heads, `pool` for a number that goes down, `boxes` for boxes that fill up, `ticked` for boxes ticked one by
+  one), a `max`, and `changes`: the words
   the GM uses to change it (`{ "arg": "damage", "by": -1 }`), each with what the GM reads about it (`says`).
+  A `ticked` track (format 6; Fate's stress and consequences) has at most 12 boxes, each its own button with its
+  number on it: its place from 1, or the pack's `values` (`[2, 4, 6]`). The GM ticks one with
+  `{ opponent, box }` (counted from 1), a player with a click on the box; all boxes ticked takes nobody out. The
+  GM reads `Stress [ ][x][ ]` or `Consequences 2[x] 4[ ] 6[ ]` (`tests\tickedTracks.test.ts`).
 - `kinds`: the kinds of opponents, each with the tracks it has (none is allowed: a thing that is only there).
 - `order`: `{ "kind": "list" }` (a list of names, the turn goes down it) or
   `{ "kind": "score", "name": "Tempo", "drop": 10, "max": 40 }`: everyone has a score that can change at any
@@ -377,12 +392,17 @@ has no fight overview and the GM gets no fight tools. The parts:
   at most 60), how many one owner may have (`per`), who can own one (`owners`: `fighter`, `zone`, `scene`), the
   GM's words for putting one on and taking it off (`on`, `off`, `text`, `start`), the ones offered in the player's
   list (`offered`), whether the players' boxes show it (`onBox`), whether it carries a count (`counts`) and
-  whether the GM may hide one from the players (`hide`). Tags on heroes and companions, on zones and on the scene
+  whether the GM may hide one from the players (`hide`). Since format 6 a count may say what a new tag starts with
+  (`start`) and that a tag is taken off when its count is used up (`gone`), and a kind may be one only the GM
+  gives (`gmGives`: no button to add one, nothing shown until one is there; a player can still use it up or take
+  it off). Fate's boosts are all three (`tests\tagOptions.test.ts`). Where several kinds can lie in the same
+  place, the GM reads the kind beside all but the first ("Off Balance [boost] ×1"). Tags on heroes and companions, on zones and on the scene
   belong to the scene, not the fight: they stay when a fight ends, until the GM clears them (`gm.clear`).
 - `counters`: numbers of the scene (`{ "id": "alarm", "name": "Alarm", "max": 6 }`). One marked `gmKept` is shown
   to the players only when the GM reveals it.
 - `zones: true`: each participant can stand in a named zone, shown beside the name. `sides: true`: an opponent
-  entry can be an ally or belong to a player (`side`, `owner`).
+  entry can be an ally or belong to a player (`side`, `owner`). `sceneFirst: true` shows what lies on the scene
+  (its counters and tags) above the opponents instead of below them.
 - `gm`: the words the GM reads on the three tools (`start`, `update`, `end`) and on a few of their entries.
   The tools' names stay `start_fight`, `update_fight` and `end_fight` in every game.
 
@@ -410,8 +430,12 @@ Lemuria's scene is held to a record made with the code before this stage
 as drawn; `tests\lemuriaFightGolden.test.ts`). `tests\lemuriaFight.ts` lets the older fight tests speak the old
 shapes. The made-up game (`tests\fixtures\packs\tales`) uses every part (`tests\talesScene.test.ts`).
 
-**Not built yet for scenes:** paying a follow-up roll from a tag's count (Fate's free invokes; owed before the
-Fate pack, stage 4), a track of a hero shown in the panel (heroes' numbers stay on their sheets and boxes), and
+**The campaign's `world.md`** (`server\worldFile.ts`): a file of that name in the campaign folder is sent to the
+page with the evening and whenever it changes (the same watcher as `party.md`), and the top bar gets a **World**
+button that shows it. It is for what every player may know (Fate: the world the group made, its issues, faces and
+places); a pack's prose tells the GM to write it. At most 60,000 characters are shown.
+
+**Not built yet for scenes:** a track of a hero shown in the panel (heroes' numbers stay on their sheets and boxes), and
 moving between zones by a click (the GM sets zones).
 
 **Not built yet (noted for the packs that need them):** a number that overflows into another track, a character's

@@ -94,3 +94,4 @@ Master is never handed this file, and it is not copied into the Setup.
 
 | Date | Pack | Result | Notes |
 |---|---|---|---|
+| 2026-12-06 | `fate` 1.0.0, with the core for every game | **16 of 16**: passed | New evening of a Fate campaign on throwaway folders, empty `Rules` folder, the Game Master was asked to use no tools. Every bold part was in the answers. Question 4: it also named the extreme consequence as a way to stay in, and said conceding is too late once the dice are rolled; both are right. |
