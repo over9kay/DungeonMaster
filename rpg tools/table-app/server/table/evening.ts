@@ -11,6 +11,8 @@ import type { TableDeps } from "../table.ts";
 export interface Evening {
   folder: string;
   dir: string;
+  /** The campaign folder's path from the GM's working folder, as the GM is told it. */
+  campaignPath: string;
   lanes: Lane[];
   party: Party;
   store: EveningStore;
@@ -41,6 +43,18 @@ export interface Evening {
   canPaint: boolean;
   /** The fight on screen and the heroes' conditions, as in fight.json. */
   board: Board;
+  /** Set when Claude turned out to have lost its memory of this evening, until the Table has asked the GM again. */
+  lostMemory: boolean;
+  /**
+   * The GM's conversation still knows the campaign's folder by an earlier path: every prompt begins with where it
+   * is now, until a reply has gone through whole.
+   */
+  movedOwed: boolean;
+  /**
+   * The memory was lost and the GM has not yet answered the request to read the saga's record: every prompt begins
+   * with that request until it has.
+   */
+  recapOwed: boolean;
 }
 
 /** What the picture and going-back parts need from the Table that runs the evening. */

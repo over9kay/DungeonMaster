@@ -1,67 +1,120 @@
-# Handoff: UI work on the player boxes (2026-12-05)
+# Handoff: the overhaul to several games, stage 0 (2026-12-06)
 
-For the next Claude session. Read `rpg tools\CLAUDE.md` first (rules), then this, then `STATUS.md` (what is built,
-what is open) and `DEVELOPING.md` (where things are, how to build and test). The owner is not a developer: explain in
-plain words.
+For the next Claude session. Read `rpg tools\CLAUDE.md` first (rules, and the git rules are new), then this, then
+`STATUS.md` (what is built, what is open) and `DEVELOPING.md` (where things are, how to build and test). The owner is
+not a developer: explain in plain words.
 
-## Where things stand
+## The big picture
 
-- This work is one commit, `2d18eb6`, made on branch `compact-player-lanes` and **merged into `main`** on
-  2026-12-05 at the owner's word (fast-forward). `main` is checked out.
-- `build\` and `dist\` are rebuilt from `main`, so the shortcut window shows the new layout. The Setup.exe in
-  `Installer\` does **not** have it (a new `npm run dist` downloads about 110 MB: ask first).
-- Checks on `main`, 2026-12-05: `npx tsc -p .` clean, 1007 of 1007 tests pass, `npm run build` passes.
-- `.claude\launch.json` (project root, not in git) has a new preview entry **`lemuria-table-test`** that runs the
-  Table on throwaway folders in `%TEMP%\lemuria-test`. Use it, never `lemuria-table`, for testing. Those folders are
-  deleted after each test, so make a throwaway saga first (a folder with a `party.md`; format in
-  `tests\party.test.ts`). Note: **Start a new evening runs a real GM turn** (uses the owner's Claude plan). Press
-  **Stop** at once if the turn is not needed for the test.
+The owner wants one Game Master for several games: Barbarians of Lemuria, Fate Core and Shadowrun 5. The plan is a
+Claude Doc, https://claude.ai/artifact/Q8fhnZZC6fNSNKWP6kVZVo, with mockups at
+https://claude.ai/artifact/FrgLmVuT768DCMWKKwtvFx. The owner approved all of it on 2026-12-06 ("build the whole
+plan"), which means every stage, with the plan's recommendation for each of its twelve decisions.
 
-## What was done (two rounds the owner asked for)
+It is built in this order, each stage on its own branch with its own pull request, each branch started from the one
+before it, and **merged only when the owner says so**:
 
-1. "The player chat area is too crowded": the big roll card under each player became one slim line.
-2. "LB and HP next to the name; save more height, I don't want to scroll with four or more players".
+| Stage | What | State |
+|---|---|---|
+| 0 | The Table finds the sagas again, backups hold them, lost memory is recovered | built, pull request open |
+| 1 | Rule systems as packs; Lemuria is the first pack; the skill is split into a core and a Lemuria pack | next |
+| 6 | Rulebooks screen, a text copy of the books, lookups | |
+| 2 | General sheets, dice and scenes (three pull requests) | |
+| 3 | The screen follows the game: colours, looks, the system step, a neutral name | |
+| 4 | Fate Core pack | |
+| 5 | Shadowrun 5 pack at starter depth | |
+| 7 | Setup and second PC | |
 
-The player box (`web\components\LaneBox.tsx`) is now three short lines, about 105 px instead of ~250:
+What still needs the owner's word before it happens: merging any pull request; the new core skill and the Lemuria
+pack replacing the current skill (show them first, stage 1); downloading new background sounds (stage 5); the 110 MB
+Electron download for a new Setup (stage 7).
 
-```
-[1] KRONGAR ............ LB 13/15  HP 3/5      <- name opens the sheet; −/+ appear on mouse-over
-[🎲 Roll ▾] (12 ⚅⚅ 12!) ✕  +1   + Cond.        <- dice, newest roll, "+N" unfolds older rolls, conditions
-[ What does Krongar do?                     ]  <- one line, grows while typed in / when it holds text
-```
+## Stage 0: what changed
 
-Five players fit without scrolling at an 850 px high window (measured 529 of 539 px).
+Branch `claude/stage-0-find-sagas`. The owner had moved the sagas into `Campaigns\` and put rulebooks into `Rules\`.
+The Table used one folder for three jobs (the GM's working folder, the place where the sagas are, everything the GM
+may read), so it listed no sagas any more, and its backups were empty.
 
-| File | Change |
-|---|---|
-| `web\components\LaneBox.tsx` | New layout: `lane-head` (key, name button, `lane-stats`), `lane-tools` (dice, conditions, "Your turn", talk note, rolls), one-row textarea. The box scrolls into view when its player holds the talk key. The Sheet button is gone; the name opens the sheet (and blurs itself, since Space is a talk key). |
-| `web\components\LaneStats.tsx` | "Your turn" split out into `LaneTurn`. `ConditionEditor` has a `compact` prop ("+ Cond." in the player boxes, "+ Condition" in the fight panel). |
-| `web\components\DiceTray.tsx` | `LaneRolls`: newest roll as a chip with ✕, "+N" unfolds the earlier ones inline (not a popover, since the list scrolls and would clip it). A plain "Task Roll" chip hides its label; damage rolls keep theirs. The "Goes to the GM with the round" note moved into the tooltip. |
-| `web\styles.css` | Block "compact player boxes" at the end. Scoped to `section.lane` / `.lane-tools` / `.lane-rolls` so the GM's roll cards in the story and the fight panel are unchanged. Removed unused `.roll-note` and `.roll-waiting.is-big`. |
-| `web\guide.ts`, `README.md` | "Sheet" button wording replaced by "click a hero's name"; mouse-over −/+ explained. (`tests\guide.test.ts` checks every button the guide names exists.) |
+- **Three places** (`server\paths.ts`): the working folder stays what it was, so Claude still finds the saved
+  evenings. The sagas are looked for in `Campaigns` inside it when that folder exists, otherwise in the working
+  folder as before (every other PC). The rulebooks are `Rules` inside it.
+- **The GM's reach** (`server\permissions.ts`, `GmAccess`): only the saga being played (read and write), its skill
+  and the rulebooks (read). No other saga, nothing else in the project.
+- **Saved evenings from before the move** are told once where the folder went (`server\table.ts`, `movedLine`);
+  the saved evening remembers the path the GM was last told (`campaignPath` in `table-state.json`).
+- **Lost memory** (`server\gm.ts` `lostMemory`, `server\table.ts` `sendToGm`): when Claude no longer has the
+  conversation of a saved evening, the Table clears the link, shows one notice and has the GM open with a recap.
+  The same happens in the middle of an evening; the players' round is then sent again after the recap.
+- **Backups** (`server\backup.ts`): read the campaigns place; hold the whole project's history as
+  `code\project.bundle`; make no file at all when no sagas are found, so an empty backup can never push a good
+  one out.
+- **Strays:** a saga lying directly in the working folder while `Campaigns` exists is named on the start page with
+  where to move it (`Table.straySagas`, sent as `strays` with every list of sagas), and backups pack it too.
+- **For the GM, Claude's automatic notes and its view of git are off** (`server\gm.ts`, `settings`). Tried live:
+  without this, the GM was shown the branch, the names of changed files (saga files) and the developer sessions'
+  memory index, because the working folder is also the repository.
+- **Git:** the saga move is its own commit (148 files renamed, none changed). `.claude\launch.json` is no longer in
+  git (it stays on this PC; a copy is beside Claude's memory files).
 
-## To do later
+## How it was checked
 
-- [ ] **Rebuild the Setup.exe** so it includes the compact player boxes (the owner asked to keep this for later,
-  2026-12-05). Only matters before installing on the friend's PC. Ask the owner before starting: `npm run dist`
-  downloads Electron again (about 110 MB). Steps are in `DEVELOPING.md` under "Making the Setup" (bump `"version"`
-  in `package.json` first). Afterwards, note the new Setup in `STATUS.md`.
+- Type check clean, all tests pass (see `STATUS.md` for the count), `npm run build` passes.
+- Live, on throwaway folders, with the real Claude: a new evening in a `Campaigns` layout; an evening whose memory
+  was removed (notice, recap, go-back points start again); an evening started with the old program in the old
+  layout, then moved into `Campaigns` and resumed with the new program (it remembered its first scene, used the
+  new path, and was told of the move once).
+- An independent review by five reviewers, each finding checked by a skeptic. It found nothing serious; what it
+  did find was fixed and has a test each (see below). A second pass then checked the fixes themselves.
 
-## Known limits and ideas for next time
+## What the review changed
 
-- The −/+ beside LB and HP show only on mouse-over: not reachable by touch or keyboard. If the owner wants that, one
-  option is click-on-number to open a small stepper.
-- Six players, or several boxes with rolls waiting, still scroll a little. Ideas if it bothers the owner: collapse
-  boxes that are not in use to one line, or two columns of boxes when the players' column is wide.
-- Narrow window (< 60rem): the players' area is capped at 40% of the height (`styles.css`, older choice). Could be
-  raised now that boxes are short.
-- The talk key scrolling a box into view was not tried live (mic was off in the test).
-- Names longer than the space left beside LB/HP are cut with "…" (full name in the tooltip of the name button).
+- **The GM's gate** (`server\permissions.ts`): look-alike letters no longer open a twin folder; names ending in a
+  dot or a space and `name:stream` spellings are refused; the GM cannot write `CLAUDE.md`, `.claude` or
+  `.mcp.json` into its saga. See "How folder names are compared" in `DEVELOPING.md`.
+- **Lost memory and the move** (`server\table.ts`, `server\gm.ts`): the line about the moved folder and the
+  request for a recap are owed until they got through (a limit or a network error in between no longer swallows
+  them); a failed start never replaces the evening's conversation with an empty one; a failure to delete the
+  go-back copies no longer stops the recap.
+- **Strays** are a standing line on the start page (they were a one-time notice) and are in every backup.
+- **The welcome** takes the project folder when its `Campaigns` folder is chosen.
+- **`Rules` that is itself a saga** is never opened as rulebooks.
+- **The second pass** (four reviewers, four skeptics, over the fixes themselves) found nothing serious either.
+  What it led to: a stray saga is packed into its own folder of the backup
+  (`sagas\outside the campaigns folder`), so a stray with the name of a listed saga can never be mixed into it,
+  and the start page says "a second folder" for such a twin instead of advising to move it in on top; the saved
+  evening remembers which transcript a recap is made from (`recapFrom`), so a sitting that broke off before a
+  word does not hide the evening that was played; going back to a point from before the move tells the GM of
+  the move again (`campaignPath` on each point); a reply the players stopped before the GM did anything keeps
+  the evening's conversation; a search that names the working folder or the sagas' folder is told which folder
+  to name; a search can no longer be pointed at `undone.md` itself; the welcome takes the project folder also
+  when its `Campaigns` folder does not exist yet, and leaves a working folder that is itself called `Campaigns`
+  alone when it is only looked for again.
+- **A known limit, accepted:** a search over the whole saga can still show lines of `undone.md` among its
+  results (the table note tells the GM to ignore that file). Closing it would mean filtering search results.
+- **Left for later, on purpose:** telling the GM that rulebooks exist and narrowing them to the game being played
+  (stages 1 and 6; the PDFs cannot be read by the GM on this PC anyway); showing the result of the closing backup
+  at the next start (it is in the log).
 
-## Lessons from this session
+## Things to know before going on
 
-- The preview serves the built `dist\`, not `web\`: run `npx vite build` and reload after each change.
-- Python on this PC writes Windows line endings; the repo uses Unix ones. Edit with the Edit tool, or open files with
-  `newline=''`, or fix with `sed -i 's/\r*$//'`, and check `git diff --stat` for whole-file changes before committing.
-- On 2026-12-01 Claude opened the owner's real saga with "Resume last evening" before reading the testing rules. That
-  ran one real GM turn there. It is noted in `STATUS.md`; do not repeat it.
+- **`Start the Table.cmd` builds and runs the checked-out code; the shortcut runs the last build** (`build\`,
+  `dist\`). The stage branch is checked out and was built on 2026-12-06, so both run stage 0, and that is what the
+  owner plays on. After changing code, run `npm run build`, or the shortcut still runs the older build. Do not
+  check out `main` until the stage-0 pull request is merged: `main` still has the sagas beside `rpg tools`, and
+  a checkout would move them back out of `Campaigns\`.
+- **Never judge the Table's real settings from inside a Claude session in the desktop app.** The session sees a
+  private, stale copy of `%APPDATA%\Lemuria Table`. The owner's real backups are in
+  `Documents\Lemuria Table Backups`.
+- **A test Table needs its own backup folder** (see "Testing safely" in `DEVELOPING.md`).
+- **Backups are about 190 MB each now** (was about 95), because the project's history holds the sagas' pictures.
+- **Claude's 30 days** were left alone; the recap is the way out. Lengthening them would mean changing the owner's
+  own Claude settings.
+- The rulebooks are readable by the GM as a whole folder for now. Narrowing that to the books of the game being
+  played, and telling the GM about them, comes with stages 1 and 6.
+- Heredocs in the Bash tool halve backslashes. Write Windows paths in tests with the Edit tool.
+
+## Still open from before the overhaul
+
+- The Setup.exe in `Installer\` is from 2026-11-29: it has neither the compact player boxes nor anything of the
+  overhaul. A new one is part of stage 7 (ask before the 110 MB download).
+- The older open items are in `STATUS.md`.

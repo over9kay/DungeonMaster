@@ -5,7 +5,7 @@ import type { PictureRequest } from "./pictures/cloudflare.ts";
 import { listGallery } from "./pictures/gallery.ts";
 import type { DescribeHeroArgs, PaintArgs, PictureHooks, PictureOutcome } from "./tools/tableTools.ts";
 import { isSceneId, type SceneId } from "../shared/ambience.ts";
-import { GROUP_LANE, type RoundEntry, type ChatItem, type ClientMsg, type Lane, type PictureSource, type PicturesInfo, type ServerMsg, type AccountsInfo, type SpeechInfo, type GmModelInfo, type VoiceLang, type VoicesInfo } from "../shared/protocol.ts";
+import { GROUP_LANE, type RoundEntry, type ChatItem, type ClientMsg, type Lane, type PictureSource, type PicturesInfo, type ServerMsg, type AccountsInfo, type SpeechInfo, type GmModelInfo, type StraySagas, type VoiceLang, type VoicesInfo } from "../shared/protocol.ts";
 import { SpeechStream, type Utterance } from "./speechStream.ts";
 import { Cast, castOptions, normalizeName } from "./cast.ts";
 import { createCampaign, listCampaigns, setAsideCampaign } from "./campaigns.ts";
@@ -24,13 +24,20 @@ import { describeHero, drawInventory, drawMap, drawnByGm, drawPicture, NOW_DRAWN
 import { goBack, historyDir, onTurnEnd, points, WENT_BACK, type GoBackHost } from "./table/goBack.ts";
 
 export interface TableDeps {
-  /** The campaigns folder. */
+  /** The campaigns folder: its subfolders are the sagas. */
   root: string;
+  /**
+   * The GM's working folder, when it is not the campaigns folder itself (the sagas then lie in a folder inside it).
+   * Claude keeps its memory of an evening under this folder, so it stays the same wherever the sagas are.
+   */
+  workFolder?: string;
+  /** The owner's rulebooks, which the GM may read and never write. */
+  rulebooks?: string | null;
   /** Where the copies for going back are kept, one folder per campaign (in app data, where the GM never looks). */
   undoDir: string;
   /** Where a deleted campaign's folder is moved (in app data). */
   deletedDir: string;
-  /** Folders the GM may never touch even when they lie inside the campaigns folder (the program, the data folder). */
+  /** Folders the GM may never touch even when they lie inside the campaign it plays (the program, the data folder). */
   privateDirs?: string[];
   skillsDir: string;
   settings: { model: string | null; sendImmediately: boolean };
@@ -74,6 +81,12 @@ export interface TableDeps {
 }
 
 type StartMsg = Extract<ClientMsg, { type: "startEvening" }>;
+/** Said to the players when Claude no longer has its memory of the saved evening. */
+export const LOST_MEMORY =
+  "The Game Master's memory of the earlier play is no longer on this PC (Claude keeps it for a limited time). It now reads the saga's record and carries on from there. Nothing of the saga is lost; going back to an earlier point is possible again from its next reply.";
+/** Said to a GM that remembers the campaign's folder at another path. */
+const movedLine = (campaignPath: string) =>
+  `(Table: the saga's folder has moved since we last played. It is now \`${campaignPath}\` inside the working folder, and its old path no longer exists. Use the new path for every file from now on.)`;
 const MAX_LANES = 6;
 /** Labels that are the narrator speaking, never a character of the story. */
 const NARRATOR_LABELS = new Set(["gm", "game master", "narrator", "erzahler", "erzahlerin"]);
@@ -198,9 +211,11 @@ export class Table {
   snapshot(): ServerMsg {
     const e = this.evening;
     if (!e) {
+      const campaigns = this.campaignsOrNone();
       return {
         type: "campaigns",
-        campaigns: this.campaignsOrNone(),
+        campaigns,
+        ...this.strays(campaigns.map((c) => c.folder)),
         settings: { sendImmediately: this.deps.settings.sendImmediately },
         speech: this.speech,
         pictures: this.pictures(),
@@ -392,10 +407,32 @@ export class Table {
    * The campaigns folder chosen in the welcome. Only between evenings: a running GM keeps the
    * folder it started with. Every later evening (and its GM's file access) uses the new one.
    */
-  setRoot(dir: string): boolean {
+  setRoot(dir: string, workFolder: string = dir, rulebooks: string | null = null): boolean {
     if (this.evening) return false;
     this.deps.root = dir;
+    this.deps.workFolder = workFolder;
+    this.deps.rulebooks = rulebooks;
     return true;
+  }
+
+  /** Sagas lying directly in the working folder while the sagas have a folder of their own: the Table does not list them there. */
+  straySagas(): string[] {
+    const work = this.deps.workFolder;
+    if (!work || path.resolve(work) === path.resolve(this.deps.root)) return [];
+    try {
+      return listCampaigns(work).map((c) => c.folder);
+    } catch {
+      return [];
+    }
+  }
+
+  /** The stray sagas as the start page is told of them: nothing when there are none. */
+  private strays(listed: string[]): { strays?: StraySagas } {
+    const sagas = this.straySagas();
+    if (!sagas.length) return {};
+    const names = new Set(listed.map((name) => name.toLowerCase()));
+    const taken = sagas.filter((name) => names.has(name.toLowerCase()));
+    return { strays: { sagas, moveTo: this.deps.root, ...(taken.length ? { taken } : {}) } };
   }
 
   /** The program is closing: the running evening is saved and its GM stopped. */
@@ -451,9 +488,13 @@ export class Table {
 
     let evening: Evening;
     let skillNote: string | null = null;
+    /** How the GM names the campaign's folder: its path from the working folder. */
+    let campaignPath = "";
     try {
       const folder = isNewSaga ? createCampaign(root, msg.newSaga!, msg.copyHeroesFrom) : msg.folder!;
       const dir = path.join(root, folder);
+      const workFolder = this.deps.workFolder ?? root;
+      campaignPath = path.relative(workFolder, dir) || folder;
       const party = readParty(dir);
 
       let lanes: Lane[];
@@ -509,10 +550,12 @@ export class Table {
       // Pictures are offered only when a painter exists and has its key.
       const canPaint = Boolean(this.deps.painter) && this.deps.painter!.available !== false;
       const gm = this.deps.makeGm({
-        projectRoot: root,
+        projectRoot: workFolder,
+        campaignDir: dir,
         skillsDir: this.deps.skillsDir,
+        readOnlyDirs: this.deps.rulebooks ? [this.deps.rulebooks] : [],
         privateDirs: this.deps.privateDirs ?? [],
-        tableNote: buildTableNote({ campaignFolder: folder, lanes, pictures: canPaint, ...(skill.from === "backup" ? { skillText: skill.text } : {}) }),
+        tableNote: buildTableNote({ campaignFolder: campaignPath, lanes, pictures: canPaint, ...(skill.from === "backup" ? { skillText: skill.text } : {}) }),
         useSkill: skill.from === "installed",
         sessionId: saved?.sessionId ?? undefined,
         resumeAt: saved?.resumeAt ?? null,
@@ -545,9 +588,11 @@ export class Table {
       // A new evening starts with nothing to go back to: the copies of the last one are cleared away.
       if (!saved) fs.rmSync(historyDir(this.deps, folder), { recursive: true, force: true });
       store.begin(lanes, saved);
+      // A conversation that starts now is told today's path from its first words.
+      if (!saved || saved.sessionId === null) store.setCampaignPath(campaignPath);
       // The characters' voices. Read here, not with the other files: going back leaves them as they are.
       const cast = Cast.load(dir);
-      evening = { folder, dir, lanes, party, store, gm, partial: new Map(), streams: new Map(), lang: "en", cast, saySeq: 0, painting: Promise.resolve(), picturesThisTurn: 0, picturesThisEvening: 0, finePicturesThisEvening: 0, map: null, mapVersion: 0, mapsThisTurn: 0, toldDrawn: saved ? null : false, canPaint, board };
+      evening = { folder, dir, lanes, party, store, gm, partial: new Map(), streams: new Map(), lang: "en", cast, saySeq: 0, painting: Promise.resolve(), picturesThisTurn: 0, picturesThisEvening: 0, finePicturesThisEvening: 0, map: null, mapVersion: 0, mapsThisTurn: 0, toldDrawn: saved ? null : false, canPaint, board, lostMemory: false, movedOwed: false, recapOwed: false, campaignPath };
       evening.map = restoreMap(evening);
       holder.evening = evening;
     } catch (err) {
@@ -566,13 +611,25 @@ export class Table {
     // Changes made with the buttons after the GM's last reply (before the Table was closed).
     const told = untoldLine(evening.store.takeUntold());
     const noMemory = saved !== null && saved.sessionId === null;
-    // A GM without its memory is told what is on screen; one with its memory still knows.
-    const hasBoard = evening.board.fight !== null || Object.keys(evening.board.heroConditions).length > 0;
-    const board = noMemory && hasBoard ? describeBoard(evening.board) : null;
+    // The sitting being continued, or the one before it when that one never got as far as play (see recapFrom).
+    const lastTranscript = evening.store.state?.recapFrom ?? null;
+    // A GM with its memory remembers the campaign's folder by the path it was last told (an evening saved before the
+    // sagas got a folder of their own: the folder's name alone). When the folder has moved since, it is told where the
+    // folder is now, with every prompt until a reply has gone through whole (see sendToGm).
+    evening.movedOwed = saved !== null && !noMemory && (saved.campaignPath ?? evening.folder) !== evening.campaignPath;
+    const opening = this.openingFor(evening, { resume: saved !== null, noMemory, lastTranscript, isNewSaga });
+    // The memory turns out to be gone (Claude keeps a conversation for a limited time): the same opening, as for an evening without memory.
+    const withoutMemory = () => (told ? `${told}\n` : "") + this.openingFor(evening, { resume: true, noMemory: true, lastTranscript, isNewSaga: false });
+    await this.sendToGm(evening, back + (told ? `${told}\n` : "") + opening, withoutMemory);
+  }
+
+  /** The first words to the GM. One without its memory is also told what is on screen; one with its memory still knows. */
+  private openingFor(e: Evening, o: { resume: boolean; noMemory: boolean; lastTranscript: string | null; isNewSaga: boolean }): string {
+    const hasBoard = e.board.fight !== null || Object.keys(e.board.heroConditions).length > 0;
+    const board = o.noMemory && hasBoard ? describeBoard(e.board) : null;
     // Otherwise only the hero conditions left from before are named (the board text already has them).
-    const conditions = board ? null : describeHeroConditions(evening.board);
-    const opening = openingPrompt({ resume: saved !== null, noMemory, lastTranscript: saved?.transcriptFile || null, lanes, isNewSaga, board, conditions });
-    await this.sendToGm(evening, back + (told ? `${told}\n` : "") + opening);
+    const conditions = board ? null : describeHeroConditions(e.board);
+    return openingPrompt({ resume: o.resume, noMemory: o.noMemory, lastTranscript: o.lastTranscript, lanes: e.lanes, isNewSaga: o.isNewSaga, board, conditions });
   }
 
   private wireGm(e: Evening): void {
@@ -619,7 +676,23 @@ export class Table {
       broadcast({ type: "busy", busy });
     });
     e.gm.on("session", (id) => e.store.setSession(id));
-    e.gm.on("turn", (at, complete) => onTurnEnd(this.host, e, at, complete));
+    // Noted here and acted on in sendToGm, once the failed reply has fully ended.
+    e.gm.on("lostMemory", () => {
+      e.lostMemory = true;
+    });
+    e.gm.on("turn", (at, complete) => {
+      // The GM wrote something: a request for a recap has reached it, and this run's own transcript now holds play.
+      if (at !== null) {
+        e.recapOwed = false;
+        e.store.clearRecapFrom();
+      }
+      // A whole reply to a prompt that said where the campaign's folder is now: it need not be told again.
+      if (complete && e.movedOwed) {
+        e.movedOwed = false;
+        e.store.setCampaignPath(e.campaignPath);
+      }
+      onTurnEnd(this.host, e, at, complete);
+    });
     // With "usual" chosen, the GM itself reveals which model that is; the menu then names it.
     e.gm.on("model", (model) => {
       const models = this.deps.models;
@@ -633,9 +706,37 @@ export class Table {
     this.deps.broadcast({ type: "notice", item });
   }
 
-  private async sendToGm(e: Evening, prompt: string): Promise<void> {
+  /**
+   * Sends the GM its next prompt. When Claude turns out to have lost its memory of the evening, the GM is asked
+   * again at once, this time to read the saga's record first: `withoutMemory` gives the prompt for that.
+   */
+  private async sendToGm(e: Evening, prompt: string, withoutMemory?: () => string): Promise<void> {
+    // What a GM without its memory is sent instead: the request to read the saga's record, then the prompt itself
+    // (an opening has its own words for that). The evening being resumed is named until this run has play of its own.
+    const recap = () =>
+      withoutMemory?.() ??
+      `${this.openingFor(e, { resume: true, noMemory: true, lastTranscript: e.store.state?.recapFrom ?? (e.store.state?.transcriptFile || null), isNewSaga: false })}\n${prompt}`;
     try {
-      await e.gm.send(prompt);
+      await e.gm.send(e.recapOwed ? recap() : (e.movedOwed ? `${movedLine(e.campaignPath)}\n` : "") + prompt);
+      if (!e.lostMemory || this.evening !== e) return;
+      e.lostMemory = false;
+      e.recapOwed = true;
+      // The conversation that starts now is told today's path with its first words.
+      e.movedOwed = false;
+      // The points to go back to belong to the lost memory: none of them can be returned to any more.
+      e.store.forgetSession();
+      e.store.setCampaignPath(e.campaignPath);
+      try {
+        fs.rmSync(historyDir(this.deps, e.folder), { recursive: true, force: true });
+      } catch (err) {
+        // Only tidying: the copies are of no use any more, and the recap must go out whether or not they could be removed.
+        console.error("The copies for going back could not be removed:", err);
+      }
+      this.deps.broadcast({ type: "points", points: points(e) });
+      this.appendItem(e, { kind: "notice", id: randomUUID(), level: "info", text: LOST_MEMORY });
+      await e.gm.send(recap());
+      // Lost twice in a row cannot happen (the second try resumes nothing); never loop on it.
+      e.lostMemory = false;
     } catch (err) {
       if (this.evening !== e) return;
       const reason = err instanceof Error && err.message === "busy" ? "The GM is still answering." : "The GM could not be reached.";

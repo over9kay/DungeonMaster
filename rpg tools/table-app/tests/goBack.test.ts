@@ -259,11 +259,11 @@ test("going back is refused while the GM is answering", async () => {
 
 test("the GM can neither read nor change the record of what was undone, and is told to ignore it", () => {
   const root = "C:\\AIProjects\\BarbariansOfLemuria";
-  const skills = "C:\\Users\\Admin\\.claude\\skills";
+  const access = { workFolder: root, campaignDir: root + "\\Saga", skillsDir: "C:\\Users\\Admin\\.claude\\skills" };
   for (const tool of ["Read", "Write", "Edit"]) {
-    expect(isPathAllowed(tool, "Saga\\undone.md", root, skills)).toBe(false);
-    expect(isPathAllowed(tool, "Saga/UNDONE.MD", root, skills)).toBe(false);
-    expect(isPathAllowed(tool, "Saga\\party.md", root, skills)).toBe(true);
+    expect(isPathAllowed(tool, "Saga\\undone.md", access)).toBe(false);
+    expect(isPathAllowed(tool, "Saga/UNDONE.MD", access)).toBe(false);
+    expect(isPathAllowed(tool, "Saga\\party.md", access)).toBe(true);
   }
   expect(buildTableNote({ campaignFolder: "Saga", lanes: [] })).toMatch(/`undone\.md`.*did not happen\. Never read it/);
 });

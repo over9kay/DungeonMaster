@@ -251,3 +251,128 @@ test("the transcript shows a player's Table dice and the GM's rolls", () => {
   expect(t).toContain("\n> 🎲 GM – Chief attacks Bear: 2d6 (3,5) = 8\n");
   expect(t).toContain("\n> 🎲 GM: 1d20 (7) = 7\n");
 });
+
+test("where the GM was told the saga's folder is survives a restart and a resume", () => {
+  const a = new EveningStore(dir, now);
+  a.begin(lanes, null);
+  expect(a.state!.campaignPath).toBeUndefined();
+  a.setCampaignPath("Campaigns\\The Dreamwine of Urceb");
+  const b = new EveningStore(dir, later);
+  const loaded = b.load()!;
+  expect(loaded.campaignPath).toBe("Campaigns\\The Dreamwine of Urceb");
+  expect(b.begin(lanes, loaded).campaignPath).toBe("Campaigns\\The Dreamwine of Urceb");
+  // A new evening has not told the GM anything yet.
+  expect(new EveningStore(dir, later).begin(lanes, null).campaignPath).toBeUndefined();
+});
+
+test("a saved evening from before the sagas moved has no folder path, and a badly formed one is left out", () => {
+  const a = new EveningStore(dir, now);
+  a.begin(lanes, null);
+  const file = path.join(dir, "table-state.json");
+  const raw = JSON.parse(fs.readFileSync(file, "utf8"));
+  expect("campaignPath" in raw).toBe(false);
+  for (const bad of [7, "", "x".repeat(401), null]) {
+    fs.writeFileSync(file, JSON.stringify({ ...raw, campaignPath: bad }));
+    expect(new EveningStore(dir, now).load()!.campaignPath, String(bad).slice(0, 10)).toBeUndefined();
+  }
+});
+
+test("forgetting the session drops Claude's memory and the points to go back to, and keeps the chat", () => {
+  const a = new EveningStore(dir, now);
+  a.begin(lanes, null);
+  a.setSession("s1");
+  a.append(players);
+  a.upsertGm("g1", "A whole reply.", true);
+  a.forgetSession();
+  const loaded = new EveningStore(dir, now).load()!;
+  expect(loaded.sessionId).toBeNull();
+  expect(loaded.resumeAt).toBeNull();
+  expect(loaded.checkpoints).toEqual([]);
+  expect(loaded.chat).toHaveLength(2);
+  expect(loaded.lanes).toEqual(lanes);
+});
+
+test("forgetting the session also drops a place to cut the memory at, and every point with its place in the lost memory", () => {
+  const a = new EveningStore(dir, now);
+  a.begin(lanes, null);
+  a.setSession("s1");
+  a.setCampaignPath("Campaigns\\The Dreamwine of Urceb");
+  a.append(players);
+  a.upsertGm("g1", "A whole reply.", true);
+  a.addCheckpoint({ id: "c1", chatCount: 2, sessionAt: "aaaaaaaa-1111-2222-3333-444444444444", snapshot: "point-0001-aaaaaaaa" });
+  a.addCheckpoint({ id: "c2", chatCount: 2, sessionAt: "bbbbbbbb-1111-2222-3333-444444444444", snapshot: "point-0002-bbbbbbbb" });
+  a.setResumeAt("aaaaaaaa-1111-2222-3333-444444444444");
+  expect(new EveningStore(dir, now).load()!.checkpoints).toHaveLength(2);
+  a.forgetSession();
+  const loaded = new EveningStore(dir, now).load()!;
+  expect(loaded.sessionId).toBeNull();
+  expect(loaded.resumeAt).toBeNull();
+  expect(loaded.checkpoints).toEqual([]);
+  expect(loaded.chat).toHaveLength(2);
+  // Where the saga's folder is has nothing to do with Claude's memory: it stays.
+  expect(loaded.campaignPath).toBe("Campaigns\\The Dreamwine of Urceb");
+  // The conversation that follows is saved like any other.
+  a.setSession("s2");
+  expect(new EveningStore(dir, now).load()!.sessionId).toBe("s2");
+});
+
+test("the transcript to recap from is the last sitting with play: a sitting without a word from the GM does not replace it", () => {
+  const first = new EveningStore(dir, now);
+  const played = first.begin(lanes, null).transcriptFile;
+  // A new evening has nothing earlier to recap from.
+  expect(first.state!.recapFrom).toBeUndefined();
+  first.setSession("s1");
+  first.upsertGm("g1", "The gate stands open.", true);
+
+  // Resumed, but the GM never got a word out (a limit): this sitting's own transcript holds no play.
+  const second = new EveningStore(dir, later);
+  const empty = second.begin(lanes, second.load()!).transcriptFile;
+  expect(empty).not.toBe(played);
+  expect(second.state!.recapFrom).toBe(played);
+
+  // Resumed again: still the sitting that was played, not the empty one in between.
+  const third = new EveningStore(dir, () => new Date(2026, 11, 20, 20, 0));
+  third.begin(lanes, third.load()!);
+  expect(third.state!.recapFrom).toBe(played);
+  expect(new EveningStore(dir, later).load()!.recapFrom).toBe(played);
+
+  // The GM writes: from now on this sitting's own transcript is the newest play.
+  third.clearRecapFrom();
+  expect(third.state!.recapFrom).toBeUndefined();
+  const fourth = new EveningStore(dir, () => new Date(2026, 11, 21, 20, 0));
+  fourth.begin(lanes, fourth.load()!);
+  expect(fourth.state!.recapFrom).toBe(third.state!.transcriptFile);
+});
+
+test("a recap pointer that is not a transcript of this saga is left out", () => {
+  const a = new EveningStore(dir, now);
+  a.begin(lanes, null);
+  const file = path.join(dir, "table-state.json");
+  for (const bad of ["../Other Saga/gm-notes-SPOILERS.md", "transcripts/../../x.md", "C:/Users/x.md", "transcripts/x.txt", 7]) {
+    const raw = JSON.parse(fs.readFileSync(file, "utf8"));
+    fs.writeFileSync(file, JSON.stringify({ ...raw, recapFrom: bad }));
+    expect(new EveningStore(dir, now).load()!.recapFrom, String(bad)).toBeUndefined();
+  }
+});
+
+test("every point notes where the GM had been told the saga's folder is, and going back puts that back", () => {
+  const a = new EveningStore(dir, now);
+  a.begin(lanes, null);
+  a.setSession("s1");
+  a.upsertGm("g1", "One.", true);
+  // Made before the GM was told any path: an evening from before the sagas moved.
+  a.addCheckpoint({ id: "c1", chatCount: 1, sessionAt: "aaaaaaaa-1111-2222-3333-444444444444", snapshot: "point-0001-aaaaaaaa" });
+  a.setCampaignPath("Campaigns\\The Dreamwine of Urceb");
+  a.upsertGm("g2", "Two.", true);
+  a.addCheckpoint({ id: "c2", chatCount: 2, sessionAt: "bbbbbbbb-1111-2222-3333-444444444444", snapshot: "point-0002-bbbbbbbb" });
+  const loaded = new EveningStore(dir, now).load()!;
+  expect(loaded.checkpoints.map((c) => c.campaignPath)).toEqual([undefined, "Campaigns\\The Dreamwine of Urceb"]);
+
+  // Back to the later point: the GM still knows today's path.
+  a.rewind(a.state!.checkpoints[1]);
+  expect(a.state!.campaignPath).toBe("Campaigns\\The Dreamwine of Urceb");
+  // Back to the first: its memory ends before it was told.
+  a.rewind(a.state!.checkpoints[0]);
+  expect(a.state!.campaignPath).toBeUndefined();
+  expect(new EveningStore(dir, now).load()!.campaignPath).toBeUndefined();
+});

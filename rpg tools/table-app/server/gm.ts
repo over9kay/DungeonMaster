@@ -1,11 +1,16 @@
 import { randomUUID } from "node:crypto";
 import { EventEmitter } from "node:events";
 import { query } from "@anthropic-ai/claude-agent-sdk";
-import { ALLOWED_TOOLS, BUILTIN_TOOLS, makeCanUseTool, makePreToolUseHook } from "./permissions.ts";
+import path from "node:path";
+import { ALLOWED_TOOLS, BUILTIN_TOOLS, makeCanUseTool, makePreToolUseHook, type GmAccess } from "./permissions.ts";
 import { GM_SKILL } from "./skill.ts";
 import { makeTableToolServer, type PictureHooks } from "./tools/tableTools.ts";
 
 export type QueryFn = typeof query;
+
+const win = path.win32;
+/** Stands in for the campaign folder when none was given: a name no folder can have, so nothing matches it. */
+const NO_CAMPAIGN = "<no campaign>";
 
 export interface GmEvents {
   /** Incremental text of the GM message with this id. */
@@ -19,6 +24,11 @@ export interface GmEvents {
   /** One plain sentence for the players. */
   error: [message: string];
   /**
+   * Claude no longer has its memory of this evening (the saved conversation is gone from this PC, or was made
+   * in another working folder). Nothing was answered; the session is forgotten and the next send starts afresh.
+   */
+  lostMemory: [];
+  /**
    * A turn is over. `at` is the GM's own id of the last message of the turn (null when it
    * wrote none); `complete` is false when the turn was stopped or failed.
    */
@@ -26,9 +36,14 @@ export interface GmEvents {
 }
 
 export interface GmOptions {
+  /** The GM's working folder (its cwd). Claude files its memory of the evening under this folder, so it must stay the same from evening to evening. */
   projectRoot: string;
+  /** The folder of the campaign being played (a full path): the only place the GM may write. Absent: `projectRoot` is closed entirely. */
+  campaignDir?: string;
   skillsDir: string;
-  /** Folders the GM may never touch even inside projectRoot (the Table's program and data folders). */
+  /** Folders the GM may read and never write: the rulebooks. */
+  readOnlyDirs?: string[];
+  /** Folders the GM may never touch even inside the campaign (the Table's program and data folders). */
   privateDirs?: string[];
   tableNote: string;
   /** False when the GM skill is not installed: its text is then part of tableNote, and no skill is asked for. */
@@ -60,6 +75,8 @@ const PAID_KEY_SENTENCE =
   "The Table stopped because Claude would have run on a paid API key instead of this PC's Claude login. Nothing was sent.";
 const LIMIT_PATTERN = /usage limit|rate limit|limit reached|hit your limit|limit will reset/i;
 const SDK_ERROR_PREFIX = /^Claude Code returned an error result:\s*/i;
+/** What Claude says when the conversation to resume is not on this PC (deleted after its keeping time) or belongs to another folder. */
+const LOST_MEMORY_PATTERN = /no conversation found with session id|this session is from a different directory/i;
 
 /**
  * One Game Master conversation. Each send() is one Agent SDK query that resumes the same session.
@@ -131,25 +148,41 @@ export class GmSession extends EventEmitter<GmEvents> {
     /** The id of the last message of this turn, as the session stores it. */
     let lastAt: string | null = null;
     const cutAt = this.sessionId ? this.resumeAt : null;
+    const resumed = this.sessionId;
+    /** True once the GM wrote anything in this turn: then its memory was clearly there. */
+    let answered = false;
+    const access: GmAccess = {
+      workFolder: this.opts.projectRoot,
+      // Without a campaign nothing in the working folder is open.
+      campaignDir: this.opts.campaignDir ?? win.join(this.opts.projectRoot, NO_CAMPAIGN),
+      skillsDir: this.opts.skillsDir,
+      readOnlyDirs: this.opts.readOnlyDirs ?? [],
+      privateDirs: this.opts.privateDirs ?? [],
+    };
 
     const finishCurrent = (text?: string) => {
       const full = text ?? currentText;
       const id = currentId;
       currentId = null;
       currentText = "";
-      if (id !== null || full.length > 0) this.fire("done", id ?? randomUUID(), full);
+      if (id !== null || full.length > 0) {
+        answered = true;
+        this.fire("done", id ?? randomUUID(), full);
+      }
     };
 
     try {
       const options: Record<string, unknown> = {
         cwd: this.opts.projectRoot,
         settingSources: ["user", "project"],
-        settings: { disableAllHooks: true },
+        // No hooks from the PC's own Claude settings, and none of Claude's automatic notes: the working folder is also where
+        // the Table is developed, and the GM must neither read a developer's notes nor leave its own there.
+        settings: { disableAllHooks: true, autoMemoryEnabled: false, includeGitInstructions: false },
         ...(this.opts.useSkill === false ? {} : { skills: [GM_SKILL] }),
         tools: BUILTIN_TOOLS,
         allowedTools: ALLOWED_TOOLS,
-        canUseTool: makeCanUseTool(this.opts.projectRoot, this.opts.skillsDir, this.opts.privateDirs),
-        hooks: { PreToolUse: [{ hooks: [makePreToolUseHook(this.opts.projectRoot, this.opts.skillsDir, this.opts.privateDirs)] }] },
+        canUseTool: makeCanUseTool(access),
+        hooks: { PreToolUse: [{ hooks: [makePreToolUseHook(access)] }] },
         mcpServers: {
           table: makeTableToolServer({
             paint: this.opts.paint,
@@ -164,7 +197,9 @@ export class GmSession extends EventEmitter<GmEvents> {
           }),
         },
         strictMcpConfig: true,
-        systemPrompt: { type: "preset", preset: "claude_code", append: this.opts.tableNote },
+        // Never recorded with the conversation: who sits at the table (and where the campaign's folder is) changes
+        // from evening to evening, and a resumed evening must get today's note, not the one it started with.
+        systemPrompt: { type: "preset", preset: "claude_code", append: this.opts.tableNote, snapshot: false },
         includePartialMessages: true,
         abortController: abort,
       };
@@ -186,7 +221,9 @@ export class GmSession extends EventEmitter<GmEvents> {
           console.log(`The GM is played by ${m.model}.`);
           this.fire("model", m.model);
         }
-        if (typeof m?.session_id === "string" && m.session_id !== this.sessionId) {
+        // A reply that failed outright names a session of its own (one that holds nothing): it never replaces the evening's.
+        const failedResult = m?.type === "result" && Boolean(m.is_error || (m.subtype && m.subtype !== "success"));
+        if (!failedResult && typeof m?.session_id === "string" && m.session_id !== this.sessionId) {
           this.sessionId = m.session_id;
           this.fire("session", m.session_id);
         }
@@ -219,12 +256,26 @@ export class GmSession extends EventEmitter<GmEvents> {
         failure = thrown || failure || "unknown error";
       }
     } finally {
+      // The conversation to resume could not be found: nothing was said, and asking again cannot help.
+      const lost = resumed !== undefined && !answered && currentId === null && failure !== null && !abort.signal.aborted && !paidKey && LOST_MEMORY_PATTERN.test(failure);
       try {
         finishCurrent();
         if (paidKey) {
           this.fire("error", PAID_KEY_SENTENCE);
-        } else if (failure !== null && !abort.signal.aborted) {
-          this.fire("error", limitHit || LIMIT_PATTERN.test(failure) ? LIMIT_SENTENCE : `The GM could not answer: ${failure}`);
+        } else if (lost) {
+          // Not an error for the players to read: the Table says it in its own words and asks again with a recap.
+          this.sessionId = undefined;
+          this.resumeAt = null;
+          this.fire("lostMemory");
+        } else {
+          // A reply that failed or was stopped before the GM did anything at all changed nothing: the evening keeps the
+          // conversation it had, whatever session that start reported (else the next try would look for one that
+          // does not exist).
+          if (resumed !== undefined && lastAt === null && this.sessionId !== resumed && (failure !== null || abort.signal.aborted)) {
+            this.sessionId = resumed;
+            this.fire("session", resumed);
+          }
+          if (failure !== null && !abort.signal.aborted) this.fire("error", limitHit || LIMIT_PATTERN.test(failure) ? LIMIT_SENTENCE : `The GM could not answer: ${failure}`);
         }
       } finally {
         const complete = !paidKey && failure === null && !abort.signal.aborted;

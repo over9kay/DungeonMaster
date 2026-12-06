@@ -11,9 +11,9 @@ export const SPEECH_DIR = path.join(PROGRAM, "speech");
 export const LOCAL_PICTURES_PORT = 4750;
 export const LOCAL_PICTURES_DIR = path.join(PROGRAM, "pictures-local");
 /**
- * Folders directly in the campaigns folder that are never a saga and never visible to the GM (lower case).
- * On this PC the campaigns folder is the project folder, which also holds "rpg tools" (the program, docs and
- * skill) and "Installer" (the current Setup.exe).
+ * Folders directly in the GM's working folder that are never a saga and never visible to the GM (lower case).
+ * On this PC the working folder is the project folder, which also holds "rpg tools" (the program, docs and
+ * skill) and "Installer" (the current Setup.exe), beside "Campaigns" and "Rules".
  */
 export const TOOLS_FOLDER = "rpg tools";
 export const INSTALLER_FOLDER = "installer";

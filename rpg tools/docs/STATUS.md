@@ -1,6 +1,12 @@
 # The Lemuria Table: status
 
-Last updated 2026-12-05. Built features come from the git log of `table-app` and the records in `archive\`.
+Last updated 2026-12-06. Built features come from the git log and the records in `archive\`.
+
+**The overhaul in progress (2026-12-06):** the Table is being rebuilt to run several games (Barbarians of Lemuria,
+Fate Core, Shadowrun 5) from one GM skill plus a pack per game. The plan, its twelve decisions and the mockups are a
+Claude Doc: https://claude.ai/artifact/Q8fhnZZC6fNSNKWP6kVZVo (mockups:
+https://claude.ai/artifact/FrgLmVuT768DCMWKKwtvFx). The owner approved the whole plan on 2026-12-06; it is built
+stage by stage, each on its own branch and pull request, merged only on the owner's word. Order: 0, 1, 6, 2, 3, 4, 5, 7.
 
 ## What is built
 
@@ -32,6 +38,7 @@ Last updated 2026-12-05. Built features come from the git log of `table-app` and
 | 2026-11-29 | Character voices: the people of the story speak in their own Azure voices, chosen automatically and changeable per saga; Grant (Microsoft preview voice) as German storyteller narrator (branch `character-voices`) |
 | 2026-11-29 | Background sound: 14 looping scenes (Freesound CC0), set by the GM with `set_sound` or by the players, crossfaded, quieter while the GM speaks or a player talks; own on/off and volume per window (branch `background-sound`) |
 | 2026-12-01 | Compact player boxes: LB and HP beside the name (−/+ show on mouse-over), dice, conditions and waiting rolls on one line ("+N" unfolds earlier rolls), the name opens the sheet (no Sheet button), a one-line text box that grows while typed in, the box of a player who holds their talk key scrolls into view. About 105 px per box, five players fit at 850 px window height (branch `compact-player-lanes`, merged into `main` 2026-12-05) |
+| 2026-12-06 | Overhaul stage 0 (branch `claude\stage-0-find-sagas`): the sagas live in `Campaigns\` and the rulebooks in `Rules\` inside the working folder; the GM reads and writes only the saga being played and reads the rulebooks; a saved evening whose Claude memory is gone opens with a recap instead of failing; backups read the new place, hold the whole project's history and are not made when no sagas are found; a saga left outside `Campaigns\` is named on the start page; Claude's automatic notes and git view are off for the GM |
 
 ## Decisions in force
 
@@ -72,6 +79,9 @@ Last updated 2026-12-05. Built features come from the git log of `table-app` and
   `compact-player-lanes`. The layout was checked in a throwaway five-hero saga at 1400×850 and 900×800 (rolling,
   unfolding earlier rolls, taking a roll back, the −/+ on mouse-over). The talk key scrolling a box into view was not
   tried (the mic was off).
+- **Stage 0 of the overhaul (2026-12-06):** type check, 1094 tests and `npm run build` passed on branch
+  `claude/stage-0-find-sagas`. Tried live on throwaway folders with the real Claude (see `HANDOFF.md`), and gone
+  over twice by independent reviewers whose findings were each checked by a skeptic.
 - **Character voices (2026-11-29):** in a throwaway saga the GM marked its characters' lines and voice hints unasked;
   a German test scene was listened to as a file.
 - **Background sound (2026-11-29):** in a throwaway saga (at 1 % volume) the GM set the campfire sound for its
@@ -104,9 +114,15 @@ Last updated 2026-12-05. Built features come from the git log of `table-app` and
   and `tests\table.test.ts`.
 - **Duplicated helpers:** JSON reading and writing, `.env` parsing, Windows path comparison, some constants, and the
   Codex start-up. Some of this may be done on the `tidy-and-shrink` branch; check the git log.
-- **`.claude\launch.json`** has absolute paths into this PC.
-- **No git remote and no backup of the code.** This folder is the only copy of the history. `GMSkill`, the docs and
-  the launchers are not in git at all.
+- **`.claude\launch.json`** has absolute paths into this PC. It was taken out of git on 2026-12-06 (the file stays on this PC).
+- **Git (since 2026-12-05):** the whole project folder is one repository with a private GitHub remote. It holds the
+  program, the docs, the GM skill and the sagas. Handling rules: `rpg tools\CLAUDE.md`.
+- **Claude's 30 days:** Claude deletes a conversation's memory after 30 days unless its own settings say otherwise.
+  The Table leaves that setting alone (it is the owner's Claude setting) and instead recovers with a recap. The
+  oldest saved evenings are from 2026-11-25.
+- **Backups are bigger:** each one now also holds the project's history (about 90 MB on this PC), so a backup is
+  about 190 MB and twenty of them about 4 GB. If that is too much, the history part can be dropped again (GitHub
+  holds it too).
 - **Not seen yet:** Windows SmartScreen's warning on the unsigned Setup.
 - **Not tried yet:** installing and playing on a second PC (the friend's PC), including a saga round trip.
 - **Not tested:** how the installed copy behaves when *ChatGPT* is chosen, since Codex is left out there.

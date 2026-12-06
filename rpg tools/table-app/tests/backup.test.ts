@@ -7,6 +7,7 @@ import {
   backupFileName,
   backupFolderFor,
   backupTime,
+  gitRootFor,
   lastBackupTime,
   makeBackup,
   pruneBackups,
@@ -119,7 +120,6 @@ test("a backup holds every saga as a saga file, the two data files, the rpg tool
   expect(fs.readFileSync(path.join(away, "Ashes of Kroth", "gm-notes-SPOILERS.md"), "utf8")).toBe("SECRET");
   const readme = textOf(result.file, "README.txt")!;
   expect(readme).toContain("Import a saga");
-  expect(readme).toContain("git clone");
   // No code part here: the program folder is not a git repository.
   expect(readme).toMatch(/code was not included/i);
 });
@@ -380,4 +380,164 @@ test.skipIf(!hasGit)("with the real git, the bundle holds the program's history"
   const bundle = path.join(base, "check.bundle");
   fs.writeFileSync(bundle, entriesOf(result.file).find((e) => e.name === "code/table-app.bundle")!.data);
   expect(() => run("bundle", "verify", bundle)).not.toThrow();
+});
+
+// ---- the sagas in a folder of their own, and the whole project in one repository ----
+
+test("no sagas found: no backup file is made and the earlier backups stay", async () => {
+  fs.mkdirSync(folder, { recursive: true });
+  const earlier = path.join(folder, "Lemuria backup 2026-11-01 2000.zip");
+  fs.writeFileSync(earlier, "earlier");
+  const empty = path.join(base, "nothing here");
+  fs.mkdirSync(empty);
+  const git = vi.fn<GitRunner>(async () => {});
+  const result = await makeBackup(opts({ campaigns: empty, git }));
+  expect(result.status).toBe("skipped");
+  expect(result.text).toContain("No backup was made");
+  expect(result.text).toContain(empty);
+  expect(filesIn(folder)).toEqual(["Lemuria backup 2026-11-01 2000.zip"]);
+  expect(fs.readFileSync(earlier, "utf8")).toBe("earlier");
+  expect(git).not.toHaveBeenCalled();
+});
+
+test("a campaigns folder that is missing altogether makes no backup either", async () => {
+  const result = await makeBackup(opts({ campaigns: path.join(base, "gone") }));
+  expect(result.status).toBe("skipped");
+  expect(filesIn(folder)).toEqual([]);
+});
+
+test("when no saga at all can be packed the backup fails and nothing is written", async () => {
+  const result = await makeBackup(
+    opts({
+      exportSaga: () => {
+        throw new Error("disk trouble");
+      },
+    }),
+  );
+  expect(result.status).toBe("failed");
+  expect(result.text).toContain("Ashes of Kroth");
+  expect(filesIn(folder)).toEqual([]);
+});
+
+test("gitRootFor: the program's own repository, the whole project's, or none", () => {
+  const P = "C:\\Proj\\rpg tools\\table-app";
+  const has = (...dirs: string[]) => (p: string) => dirs.includes(p);
+  expect(gitRootFor(P, has("C:\\Proj\\rpg tools\\table-app\\.git"))).toEqual({ root: P, whole: false });
+  expect(gitRootFor(P, has("C:\\Proj\\.git"))).toEqual({ root: "C:\\Proj", whole: true });
+  // Both: the nearer one is the program's.
+  expect(gitRootFor(P, has("C:\\Proj\\.git", "C:\\Proj\\rpg tools\\table-app\\.git"))).toEqual({ root: P, whole: false });
+  expect(gitRootFor(P, has())).toBeNull();
+  // An installed copy is never looked for two folders up: that could be anyone's repository.
+  expect(gitRootFor("C:\\Users\\Kay\\AppData\\Local\\Programs\\The Lemuria Table", has("C:\\Users\\Kay\\AppData\\.git"))).toBeNull();
+  expect(gitRootFor("C:\\Proj\\RPG Tools\\table-app", has("C:\\Proj\\.git"))).toEqual({ root: "C:\\Proj", whole: true });
+});
+
+test("the whole project in one repository goes in as project.bundle, made in the project folder", async () => {
+  fs.mkdirSync(path.join(base, ".git"));
+  const git = vi.fn<GitRunner>(async (args) => {
+    fs.writeFileSync(args[2], "WHOLE");
+  });
+  const result = await makeBackup(opts({ git }));
+  if (result.status !== "done") throw new Error(result.text);
+  expect(git).toHaveBeenCalledTimes(1);
+  const [args, cwd] = git.mock.calls[0];
+  expect(args.slice(0, 2)).toEqual(["bundle", "create"]);
+  expect(args[3]).toBe("--all");
+  expect(path.resolve(cwd)).toBe(path.resolve(base));
+  const names = namesOf(result.file);
+  expect(names).toContain("code/project.bundle");
+  expect(names).not.toContain("code/table-app.bundle");
+  expect(textOf(result.file, "code/project.bundle")).toBe("WHOLE");
+  const readme = textOf(result.file, "README.txt")!;
+  expect(readme).toContain("project.bundle");
+  expect(readme).toMatch(/whole project's history/);
+  expect(readme).toContain("rpg tools\\table-app");
+  expect(readme).not.toContain("table-app.bundle");
+  // The sagas still go in as saga files: the bundle only holds what was committed.
+  expect(names).toContain("sagas/Ashes of Kroth.lemuria");
+});
+
+test("sagas kept in a Campaigns folder are backed up from there", async () => {
+  const inner = path.join(base, "work", "Campaigns");
+  fs.mkdirSync(inner, { recursive: true });
+  fs.renameSync(path.join(campaigns, "Ashes of Kroth"), path.join(inner, "Ashes of Kroth"));
+  const result = await makeBackup(opts({ campaigns: inner }));
+  if (result.status !== "done") throw new Error(result.text);
+  expect(namesOf(result.file).filter((n) => n.startsWith("sagas/"))).toEqual(["sagas/Ashes of Kroth.lemuria"]);
+});
+
+test("sagas still lying directly in the working folder are in the backup too, and named", async () => {
+  const work = path.join(base, "work");
+  const inner = path.join(work, "Campaigns");
+  fs.mkdirSync(inner, { recursive: true });
+  fs.renameSync(path.join(campaigns, "Ashes of Kroth"), path.join(inner, "Ashes of Kroth"));
+  fs.renameSync(path.join(campaigns, "The Dreamwine of Urceb"), path.join(work, "The Dreamwine of Urceb"));
+  const result = await makeBackup(opts({ campaigns: inner, workFolder: work }));
+  if (result.status !== "done") throw new Error(result.text);
+  expect(namesOf(result.file).filter((n) => n.startsWith("sagas/"))).toEqual(["sagas/Ashes of Kroth.lemuria", "sagas/outside the campaigns folder/The Dreamwine of Urceb.lemuria"]);
+  expect(result.text).toContain("It also holds The Dreamwine of Urceb, which lies outside the campaigns folder (in the backup: sagas\\outside the campaigns folder).");
+  const readme = textOf(result.file, "README.txt")!;
+  expect(readme).toContain("Every saga, one file each: Ashes of Kroth, The Dreamwine of Urceb.");
+  expect(readme).toMatch(/Of these, The Dreamwine of Urceb lay outside the campaigns folder/);
+  expect(readme).toContain("Their files are in sagas\\outside the campaigns folder.");
+  // It comes back as the saga it was.
+  const away = path.join(base, "elsewhere");
+  fs.mkdirSync(away);
+  const data = entriesOf(result.file).find((e) => e.name === "sagas/outside the campaigns folder/The Dreamwine of Urceb.lemuria")!.data;
+  expect(importSaga({ root: away, deletedDir: path.join(base, "bin"), data, mode: "ask", playing: null }).status).toBe("done");
+  expect(fs.readFileSync(path.join(away, "The Dreamwine of Urceb", "gm-notes-SPOILERS.md"), "utf8")).toBe("SECRET");
+});
+
+test("only stray sagas left: they alone are a reason to make the backup", async () => {
+  const work = path.join(base, "work");
+  const inner = path.join(work, "Campaigns");
+  fs.mkdirSync(inner, { recursive: true });
+  fs.renameSync(path.join(campaigns, "Ashes of Kroth"), path.join(work, "Ashes of Kroth"));
+  const result = await makeBackup(opts({ campaigns: inner, workFolder: work }));
+  if (result.status !== "done") throw new Error(result.text);
+  expect(namesOf(result.file).filter((n) => n.startsWith("sagas/"))).toEqual(["sagas/outside the campaigns folder/Ashes of Kroth.lemuria"]);
+});
+
+test("a stray saga with the name of a saga in the campaigns folder gets a file of its own", async () => {
+  const work = path.join(base, "work");
+  const inner = path.join(work, "Campaigns");
+  fs.mkdirSync(inner, { recursive: true });
+  fs.renameSync(path.join(campaigns, "Ashes of Kroth"), path.join(inner, "Ashes of Kroth"));
+  fs.mkdirSync(path.join(work, "Ashes of Kroth"));
+  fs.writeFileSync(path.join(work, "Ashes of Kroth", "party.md"), "# Party\n## Wolf (player: Ben)\n");
+  const result = await makeBackup(opts({ campaigns: inner, workFolder: work }));
+  if (result.status !== "done") throw new Error(result.text);
+  // Each in its own place, so it is plain which is the saga that is played and which the folder left outside.
+  expect(namesOf(result.file).filter((n) => n.startsWith("sagas/"))).toEqual(["sagas/Ashes of Kroth.lemuria", "sagas/outside the campaigns folder/Ashes of Kroth.lemuria"]);
+  const played = entriesOf(result.file).find((e) => e.name === "sagas/Ashes of Kroth.lemuria")!.data;
+  const away = path.join(base, "elsewhere");
+  fs.mkdirSync(away);
+  expect(importSaga({ root: away, deletedDir: path.join(base, "bin"), data: played, mode: "ask", playing: null }).status).toBe("done");
+  expect(fs.readFileSync(path.join(away, "Ashes of Kroth", "party.md"), "utf8")).toContain("Bear");
+});
+
+test("a working folder that is the campaigns folder is read once, whatever its spelling", async () => {
+  const result = await makeBackup(opts({ workFolder: campaigns.toUpperCase() }));
+  if (result.status !== "done") throw new Error(result.text);
+  expect(namesOf(result.file).filter((n) => n.startsWith("sagas/"))).toEqual(["sagas/Ashes of Kroth.lemuria", "sagas/The Dreamwine of Urceb.lemuria"]);
+  expect(result.text).not.toContain("outside the campaigns folder");
+  expect(textOf(result.file, "README.txt")!).not.toContain("outside the campaigns folder");
+});
+
+test("without the code in it, the README does not tell how to restore the code from it", async () => {
+  const result = await makeBackup(opts());
+  if (result.status !== "done") throw new Error(result.text);
+  const readme = textOf(result.file, "README.txt")!;
+  expect(readme).toMatch(/code was not included/i);
+  expect(readme).toContain("Code: not in this backup.");
+  expect(readme).not.toContain("git clone");
+});
+
+test("an installed program is never taken for part of someone's repository two folders up", () => {
+  const has = (...dirs: string[]) => (p: string) => dirs.includes(p);
+  const INSTALLED = "C:\\Users\\Kay\\AppData\\Local\\Programs\\Lemuria Table\\resources\\app";
+  expect(gitRootFor(INSTALLED, has("C:\\Users\\Kay\\AppData\\Local\\Programs\\Lemuria Table\\.git"))).toBeNull();
+  expect(gitRootFor(INSTALLED, has("C:\\Users\\Kay\\AppData\\Local\\.git"))).toBeNull();
+  // A program folder that merely sits beside a folder called "rpg tools" is not inside it.
+  expect(gitRootFor("C:\\Proj\\table-app", has("C:\\.git"))).toBeNull();
 });

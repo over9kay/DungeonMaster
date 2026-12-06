@@ -35,6 +35,8 @@ export interface BackupOptions {
   /** Where backups go. Made when missing. */
   folder: string;
   campaigns: string;
+  /** The GM's working folder, when the sagas have a folder of their own inside it: sagas still lying directly in it are packed too. */
+  workFolder?: string;
   appData: string;
   program: string;
   /** True for "Back up now": the once-an-hour rule does not apply. */
@@ -161,7 +163,24 @@ function filesUnder(dir: string): string[] {
 
 const neverTaken = (name: string) => /\.env$/i.test(name) || name.toLowerCase().split("/").some((p) => p === ".env");
 
-function readme(o: { when: Date; sagas: string[]; skipped: string[]; code: string | null; tools: boolean; data: string[] }): string {
+/**
+ * The folder whose git history holds the program: the program folder itself (an old checkout of table-app alone),
+ * or the project folder two levels above it (the whole project in one repository, the program in "rpg tools").
+ * Null when neither is a git working copy.
+ */
+export function gitRootFor(program: string, exists: (p: string) => boolean = fs.existsSync): { root: string; whole: boolean } | null {
+  const own = win.resolve(program);
+  if (exists(win.join(own, ".git"))) return { root: own, whole: false };
+  const tools = win.dirname(own);
+  if (win.basename(tools).toLowerCase() !== "rpg tools") return null;
+  const project = win.dirname(tools);
+  return exists(win.join(project, ".git")) ? { root: project, whole: true } : null;
+}
+
+/** Inside a backup's sagas folder: the sagas that lay outside the campaigns folder. */
+const STRAYS_FOLDER = "outside the campaigns folder";
+
+function readme(o: { when: Date; sagas: string[]; strays: string[]; skipped: string[]; code: string | null; bundle: string; whole: boolean; project: string; tools: boolean; data: string[] }): string {
   const lines = [
     "The Lemuria Table - backup",
     `Made on ${o.when.toLocaleString("en-GB")}.`,
@@ -170,10 +189,11 @@ function readme(o: { when: Date; sagas: string[]; skipped: string[]; code: strin
     "",
     o.sagas.length ? `sagas\\  Every saga, one file each: ${o.sagas.join(", ")}.` : "sagas\\  No sagas were found.",
   ];
+  if (o.strays.length) lines.push(`        Of these, ${o.strays.join(", ")} lay outside the campaigns folder (directly in the working folder) when the backup was made. Their files are in sagas\\${STRAYS_FOLDER}.`);
   if (o.skipped.length) lines.push(`        These sagas could NOT be packed and are missing from this backup: ${o.skipped.join(", ")}.`);
   lines.push(
     o.code === null
-      ? "code\\   The program's history (a git bundle of all branches): table-app.bundle."
+      ? `code\\   The ${o.whole ? "whole project's" : "program's"} history (a git bundle of all branches): ${o.bundle}.`
       : `code\\   The program's code was not included: ${o.code}`,
   );
   lines.push(
@@ -191,8 +211,18 @@ function readme(o: { when: Date; sagas: string[]; skipped: string[]; code: strin
     "HOW TO RESTORE",
     "",
     "Sagas: open the Table, and on the start page use \"Import a saga...\" with the .lemuria file from the sagas folder.",
-    "Code: in the folder where the program should go, run:  git clone \"<path to>\\code\\table-app.bundle\" table-app",
-    "       then run \"npm install\" and \"npm run build\" in table-app (see docs\\DEVELOPING.md).",
+    ...(o.code !== null
+      ? ["Code: not in this backup. Take it from an earlier backup that has a code folder, or install the Table again from its Setup."]
+      : o.whole
+      ? [
+          `Code: where the project folder should go, run:  git clone "<path to>\\code\\${o.bundle}" "${o.project}"`,
+          "       then run \"npm install\" and \"npm run build\" in its folder rpg tools\\table-app (see rpg tools\\docs\\DEVELOPING.md).",
+          "       The sagas inside that copy are as they were when last committed; the saga files in this backup are newer.",
+        ]
+      : [
+          `Code: in the folder where the program should go, run:  git clone "<path to>\\code\\${o.bundle}" table-app`,
+          "       then run \"npm install\" and \"npm run build\" in table-app (see docs\\DEVELOPING.md).",
+        ]),
     "The rest: copy the files from rpg-tools back into the \"rpg tools\" folder, and the files from data back into",
     "       %APPDATA%\\Lemuria Table (with the Table closed).",
     "",
@@ -245,24 +275,38 @@ export async function makeBackup(o: BackupOptions): Promise<BackupResult> {
     const yieldNow = () => new Promise<void>((r) => setImmediate(r));
 
     // The sagas, each as a saga file that "Import a saga..." takes back.
-    let sagas: string[] = [];
-    try {
-      sagas = listCampaigns(o.campaigns).map((c) => c.folder);
-    } catch {
-      sagas = [];
+    const sagasOf = (root: string): string[] => {
+      try {
+        return listCampaigns(root).map((c) => c.folder);
+      } catch {
+        return [];
+      }
+    };
+    // Sagas still lying directly in the working folder, beside the campaigns folder: the Table does not list them,
+    // but a backup that left them out would say "every saga" and not hold them.
+    const outside = o.workFolder && win.resolve(o.workFolder).toLowerCase() !== win.resolve(o.campaigns).toLowerCase() ? o.workFolder : null;
+    const sagas = [...sagasOf(o.campaigns).map((saga) => ({ root: o.campaigns, saga, stray: false })), ...(outside ? sagasOf(outside).map((saga) => ({ root: outside, saga, stray: true })) : [])];
+    // A backup is for the sagas. With none to pack (none yet, or the Table looks in the wrong folder) no file is
+    // made: an empty backup would look like a good one and, twenty of them later, push the good ones out.
+    if (sagas.length === 0) {
+      return { status: "skipped", text: `No backup was made: no sagas were found in ${o.campaigns}. Earlier backups are untouched.` };
     }
     const packed: string[] = [];
+    const strays: string[] = [];
     const skipped: string[] = [];
     const used = new Set<string>();
-    for (const saga of sagas) {
+    for (const { root, saga, stray } of sagas) {
       checkTime();
       try {
-        const { fileName: sagaFile, data } = exportSaga(o.campaigns, saga);
-        let name = `sagas/${sagaFile}`;
-        for (let n = 2; used.has(name.toLowerCase()); n++) name = `sagas/${sagaFile.replace(/\.lemuria$/, "")} (${n}).lemuria`;
+        const { fileName: sagaFile, data } = exportSaga(root, saga);
+        // Strays go into a folder of their own: a stray may have the name of a saga in the campaigns folder.
+        const into = stray ? `sagas/${STRAYS_FOLDER}` : "sagas";
+        let name = `${into}/${sagaFile}`;
+        for (let n = 2; used.has(name.toLowerCase()); n++) name = `${into}/${sagaFile.replace(/\.lemuria$/, "")} (${n}).lemuria`;
         used.add(name.toLowerCase());
         entries.push({ name, data, store: true });
         packed.push(saga);
+        if (stray) strays.push(saga);
       } catch (e) {
         skipped.push(saga);
         log(`The saga "${saga}" could not be packed for the backup: ${e instanceof Error ? e.message : e}`);
@@ -270,15 +314,21 @@ export async function makeBackup(o: BackupOptions): Promise<BackupResult> {
       await yieldNow();
     }
 
+    if (packed.length === 0) {
+      return { status: "failed", text: `The backup was not made: none of the sagas could be packed (${skipped.join(", ")}). The Table's log says why. Earlier backups are untouched.` };
+    }
+
     // The program's history, when this is the git working copy and git is installed.
     checkTime();
     let codeProblem: string | null = "the program folder is not a git working copy.";
-    if (fs.existsSync(win.join(o.program, ".git"))) {
+    const repo = gitRootFor(o.program);
+    const bundleName = repo?.whole ? "project.bundle" : "table-app.bundle";
+    if (repo) {
       try {
         tmp = fs.mkdtempSync(path.join(os.tmpdir(), "lemuria-backup-"));
-        const bundle = path.join(tmp, "table-app.bundle");
-        await git(["bundle", "create", bundle, "--all"], o.program, Math.min(left(), 20_000));
-        entries.push({ name: "code/table-app.bundle", data: fs.readFileSync(bundle), store: true });
+        const bundle = path.join(tmp, bundleName);
+        await git(["bundle", "create", bundle, "--all"], repo.root, Math.min(left(), 20_000));
+        entries.push({ name: `code/${bundleName}`, data: fs.readFileSync(bundle), store: true });
         codeProblem = null;
       } catch (e) {
         const missing = (e as NodeJS.ErrnoException)?.code === "ENOENT";
@@ -318,7 +368,7 @@ export async function makeBackup(o: BackupOptions): Promise<BackupResult> {
       }
     }
 
-    entries.unshift({ name: "README.txt", data: Buffer.from(readme({ when: now, sagas: packed, skipped, code: codeProblem, tools: isDevCopy, data })) });
+    entries.unshift({ name: "README.txt", data: Buffer.from(readme({ when: now, sagas: packed, strays, skipped, code: codeProblem, bundle: bundleName, whole: repo?.whole ?? false, project: repo ? win.basename(repo.root) : "", tools: isDevCopy, data })) });
 
     checkTime();
     let zip: Buffer;
@@ -342,7 +392,8 @@ export async function makeBackup(o: BackupOptions): Promise<BackupResult> {
     pruneBackups(folder, log);
     const mb = (zip.length / (1024 * 1024)).toFixed(1);
     const missing = skipped.length ? ` These sagas could not be packed and are missing from it: ${skipped.join(", ")}.` : "";
-    return { status: "done", file: target, text: `The backup was saved as ${target} (${mb} MB).${missing}` };
+    const outsideToo = strays.length ? ` It also holds ${strays.join(", ")}, which ${strays.length === 1 ? "lies" : "lie"} outside the campaigns folder (in the backup: sagas\\${STRAYS_FOLDER}).` : "";
+    return { status: "done", file: target, text: `The backup was saved as ${target} (${mb} MB).${outsideToo}${missing}` };
   } catch (e) {
     try {
       fs.rmSync(partial, { force: true });

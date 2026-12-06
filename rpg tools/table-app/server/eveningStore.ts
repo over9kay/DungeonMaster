@@ -14,6 +14,11 @@ export interface Checkpoint {
   sessionAt: string;
   /** The folder (inside the campaign's undo history) holding the campaign files as they were. */
   snapshot: string;
+  /**
+   * How the GM had been told to reach the campaign's folder when this point was made (see EveningState.campaignPath).
+   * Going back to the point cuts the GM's memory to before anything it was told later.
+   */
+  campaignPath?: string;
 }
 
 export interface EveningState {
@@ -32,8 +37,20 @@ export interface EveningState {
   untold: Untold[];
   /** The background sound now, or null for silence. Kept when the evening is resumed. */
   scene: SceneId | null;
+  /**
+   * How the GM was last told to reach the campaign's folder (its path from the GM's working folder).
+   * Absent in files from before the sagas had a folder of their own: the folder's name alone.
+   */
+  campaignPath?: string;
+  /**
+   * The transcript of the last sitting that holds play, while this sitting has none of its own yet: the one a GM
+   * without its memory is sent to. Every sitting starts a new transcript file, so without this a sitting that ended
+   * before the GM wrote a word (a limit, a lost connection) would leave the next recap pointing at an empty file.
+   */
+  recapFrom?: string;
 }
 
+const pathStr = (s: unknown): s is string => typeof s === "string" && s.length > 0 && s.length <= 400;
 const MAX_PENDING = 36;
 const MAX_UNTOLD = 50;
 const shortStr = (s: unknown): s is string => typeof s === "string" && s.length <= 200;
@@ -93,15 +110,19 @@ export class EveningStore {
         transcriptFile: String(raw.transcriptFile ?? ""),
         startedAt: String(raw.startedAt ?? ""),
         // A file anyone could have edited: only well-formed points are kept.
-        checkpoints: (Array.isArray(raw.checkpoints) ? raw.checkpoints : []).filter(
-          (c: any) =>
-            c && typeof c.id === "string" && Number.isInteger(c.chatCount) && c.chatCount >= 0 && c.chatCount <= raw.chat.length &&
-            typeof c.sessionAt === "string" && /^[0-9a-f-]{8,64}$/i.test(c.sessionAt) && typeof c.snapshot === "string" && /^[A-Za-z0-9-]{1,60}$/.test(c.snapshot),
-        ),
+        checkpoints: (Array.isArray(raw.checkpoints) ? raw.checkpoints : [])
+          .filter(
+            (c: any) =>
+              c && typeof c.id === "string" && Number.isInteger(c.chatCount) && c.chatCount >= 0 && c.chatCount <= raw.chat.length &&
+              typeof c.sessionAt === "string" && /^[0-9a-f-]{8,64}$/i.test(c.sessionAt) && typeof c.snapshot === "string" && /^[A-Za-z0-9-]{1,60}$/.test(c.snapshot),
+          )
+          .map((c: any): Checkpoint => ({ id: c.id, chatCount: c.chatCount, sessionAt: c.sessionAt, snapshot: c.snapshot, ...(pathStr(c.campaignPath) ? { campaignPath: c.campaignPath } : {}) })),
         resumeAt: typeof raw.resumeAt === "string" && /^[0-9a-f-]{8,64}$/i.test(raw.resumeAt) ? raw.resumeAt : null,
         pendingRolls: kept(raw.pendingRolls, cleanRoll, MAX_PENDING),
         untold: kept(raw.untold, cleanUntold, MAX_UNTOLD),
         scene: isSceneId(raw.scene) ? raw.scene : null,
+        ...(pathStr(raw.campaignPath) ? { campaignPath: raw.campaignPath } : {}),
+        ...(pathStr(raw.recapFrom) && /^transcripts\/[^\/\\]+\.md$/.test(raw.recapFrom) ? { recapFrom: raw.recapFrom } : {}),
       };
     } catch {
       const stamp = this.now().toISOString().replace(/[:.]/g, "-");
@@ -152,14 +173,43 @@ export class EveningStore {
       untold: keep?.untold ?? [],
       // A resumed evening keeps its sound; a new one starts silent.
       scene: keep?.scene ?? null,
+      ...(keep?.campaignPath ? { campaignPath: keep.campaignPath } : {}),
+      // The sitting that is continued; when that one never got as far as play, the one it was itself continuing.
+      ...(keep && (keep.recapFrom || keep.transcriptFile) ? { recapFrom: keep.recapFrom || keep.transcriptFile } : {}),
     };
     this.save();
     return this.state;
   }
 
+  /** The GM has written in this sitting: its own transcript now holds the latest play. */
+  clearRecapFrom(): void {
+    if (!this.state || this.state.recapFrom === undefined) return;
+    delete this.state.recapFrom;
+    this.save();
+  }
+
   setSession(id: string): void {
     if (!this.state) return;
     this.state.sessionId = id;
+    this.save();
+  }
+
+  /** Where the GM was told the campaign's folder is. */
+  setCampaignPath(campaignPath: string): void {
+    if (!this.state || this.state.campaignPath === campaignPath) return;
+    this.state.campaignPath = campaignPath;
+    this.save();
+  }
+
+  /**
+   * Claude no longer has its memory of this evening: the next reply starts a new conversation. The points to go
+   * back to are dropped with it, since each of them names a place in the lost memory.
+   */
+  forgetSession(): void {
+    if (!this.state) return;
+    this.state.sessionId = null;
+    this.state.resumeAt = null;
+    this.state.checkpoints = [];
     this.save();
   }
 
@@ -203,7 +253,7 @@ export class EveningStore {
 
   addCheckpoint(point: Checkpoint): void {
     if (!this.state) return;
-    this.state.checkpoints.push(point);
+    this.state.checkpoints.push({ ...point, ...(this.state.campaignPath ? { campaignPath: this.state.campaignPath } : {}) });
     this.save();
   }
 
@@ -254,6 +304,9 @@ export class EveningStore {
     const dropped = this.state.checkpoints.filter((c) => c.chatCount > point.chatCount);
     this.state.checkpoints = this.state.checkpoints.filter((c) => c.chatCount <= point.chatCount);
     this.state.resumeAt = point.sessionAt;
+    // The GM's memory ends at the point: what it knows of the campaign's folder is what it knew then.
+    if (point.campaignPath) this.state.campaignPath = point.campaignPath;
+    else delete this.state.campaignPath;
     // Button changes made after the point are undone with the files; nothing is left to tell.
     this.state.untold = [];
     this.save();

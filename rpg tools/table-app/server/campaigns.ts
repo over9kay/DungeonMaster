@@ -11,6 +11,8 @@ export const CLAUDE_NAMES = ["claude.md", "claude.local.md", ".claude", ".mcp.js
 
 /** The project's own folders beside the sagas (lower case): never listed as a saga, never a new saga's name. */
 const RESERVED_FOLDERS = [TOOLS_FOLDER, INSTALLER_FOLDER];
+/** Names with a meaning of their own in the working folder (the sagas' folder, the rulebooks): never a new saga's name. */
+const RESERVED_NAMES = ["campaigns", "rules"];
 
 /** Turns a saga name into a folder name Windows accepts. */
 export function safeFolderName(saga: string): string {
@@ -41,7 +43,7 @@ export function safeFolderName(saga: string): string {
 export function uniqueFolderName(root: string, saga: string): string {
   const base = safeFolderName(saga);
   // The project's own folders are never a saga, even before they exist.
-  const taken = new Set([...RESERVED_FOLDERS, ...CLAUDE_NAMES, ...fs.readdirSync(root).map((n) => n.toLowerCase())]);
+  const taken = new Set([...RESERVED_FOLDERS, ...RESERVED_NAMES, ...CLAUDE_NAMES, ...fs.readdirSync(root).map((n) => n.toLowerCase())]);
   if (!taken.has(base.toLowerCase())) return base;
   for (let n = 2; ; n++) {
     const candidate = `${base} (${n})`;
