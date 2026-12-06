@@ -350,7 +350,9 @@ sheet: such steps are taken off the roll again (`unpaidAgain`; each paid step re
 when it was paid). A payment made before that point stays, and so does its step; if the round that carried
 such a roll is undone, the roll waits in its box again.
 
-**Not built yet for dice:** a follow-up on plain dice other than adding a number (a reroll of a `sum`), a follow-up
+**Not built yet for dice:** a follow-up on a roll that has already gone to the GM with a round (Fate's order of
+play: the GM names the opposition, then the players invoke; owed before the Fate pack, stage 4), a follow-up on
+plain dice other than adding a number (a reroll of a `sum`), a follow-up
 the Game Master makes, free invokes counted on a scene's tags (they come with scenes, stage 2c), dice of several
 sizes in one roll, and a pool whose hit number the player sets.
 

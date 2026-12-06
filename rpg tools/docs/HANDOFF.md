@@ -78,6 +78,9 @@ a pool's misses again, each with a cost on the sheet. Lemuria's pack names none,
 - Paying is refused while the GM is answering, like a click on a number. A roll that was paid for cannot be taken
   back. Going back in time gives the payment back and takes the step off the roll.
 - No test had to change. New: `followUps.test.ts`.
+- **Owed before the Fate pack (stage 4):** a follow-up on a roll that has already gone out with a round. Fate's
+  order of play has the GM name the opposition first and the players invoke after that; today a follow-up is only
+  for a roll that still waits in the box.
 - No pack of a real game was touched.
 
 ## Stage 2a: what changed
@@ -435,7 +438,7 @@ may read), so it listed no sagas any more, and its backups were empty.
 ## Things to know before going on
 
 - **`Start the Table.cmd` builds and runs the checked-out code; the shortcut runs the last build** (`build\`,
-  `dist\`). The stage-2b branch is checked out and was built on 2026-12-06, so the shortcut runs stage 2b (sheets and dice read
+  `dist\`). The follow-up branch (`claude/stage-2b-followups`: stage 2b plus follow-up rolls) is checked out and was built on 2026-12-06, so the shortcut runs that (sheets and dice read
   from the pack; Lemuria looks and plays as before), and that is what the owner plays on until another branch is checked out and built. **The build and the Lemuria pack now go together:** this build needs `bol\system.json` of format 3 (with `dice`), and the stage-2a build refuses that file. So after checking out `main` before 2b is merged, run `npm run build` at once, or the shortcut cannot start a Lemuria evening. Since the switch that means the core and the Lemuria pack: the same rules as before, cut into two
   texts, and the Table's notes word for word what they were. After changing code, run `npm run build`, or the shortcut still runs the older build. `main`
   has the sagas in `Campaigns\` since stage 0 was merged (2026-12-06); never check out a commit from before that
