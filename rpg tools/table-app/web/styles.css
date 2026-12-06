@@ -239,6 +239,7 @@ button.lane-key.group-key { width: auto; padding: 0 0.7em; }
 /* The live numbers of any game on the sheet: sentences and slots take a whole row, boxes are buttons. */
 .vital.is-wide { flex-basis: 100%; }
 .vital-row { display: flex; align-items: center; gap: 0.5rem; }
+.vital-row b { white-space: nowrap; }
 .vital .fstep { width: 28px; height: 28px; background: #efe2c4; border-color: #a8926a; color: #5c1a12; }
 .vital .fstep:hover:not(:disabled) { border-color: #5c1a12; color: #5c1a12; }
 .vital .fticks { gap: 4px; margin-top: 0.25rem; }
@@ -255,10 +256,11 @@ button.lane-key.group-key { width: auto; padding: 0 0.7em; }
 .slots li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.1rem 0.5rem; }
 .slot-name { min-width: 7rem; font-family: var(--sans); font-size: 0.75rem; color: #7a5a22; }
 .slots li.is-free .slot-text { font-style: italic; color: #9a8a6a; }
-.sheet .chip { margin-left: 0.3em; padding: 0 0.5em; font-family: var(--sans); font-size: 0.7rem; border: 1px solid #a8926a; border-radius: 999px; white-space: nowrap; }
-.sheet .chip.is-mark { border-color: #8c2a1c; color: #8c2a1c; }
+/* (On the sheet a chip is a small note on parchment, not the dark button it is elsewhere.) */
+.sheet .chip { margin-left: 0.3em; padding: 0 0.5em; font-family: var(--sans); font-size: 0.7rem; border: 1px solid #a8926a; border-radius: 999px; white-space: nowrap; background: #fffaf0; color: #5c1a12; cursor: default; }
+.sheet .chip.is-mark { border-color: #8c2a1c; color: #8c2a1c; background: #f6ddd4; }
 .sheet-penalties { margin: -0.4rem 0 1rem; }
-.sheet-penalties .chip { margin-left: 0; margin-right: 0.3em; border-color: #8c2a1c; color: #8c2a1c; }
+.sheet-penalties .chip { margin-left: 0; margin-right: 0.3em; border-color: #8c2a1c; color: #8c2a1c; background: #f6ddd4; }
 .sheet-desc { margin: 0; color: #5a4a36; }
 .sheet-grid, .sheet-lists { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 1rem 1.5rem; margin-bottom: 1.1rem; }
 .scores { margin: 0; }
