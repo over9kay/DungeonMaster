@@ -20,7 +20,7 @@ export function apiRouter(deps: ApiDeps): express.Router {
   addSagaRoutes(api, deps);
   // A saga file over the limit is answered in plain words, not with the web server's own error page.
   api.use((err: { type?: string; status?: number }, _req: express.Request, res: express.Response, next: express.NextFunction) => {
-    if (err?.type === "entity.too.large" || err?.status === 413) return void res.status(413).json({ error: "This saga file is too big to open (over 1 GB)." });
+    if (err?.type === "entity.too.large" || err?.status === 413) return void res.status(413).json({ error: "This campaign file is too big to open (over 1 GB)." });
     next(err);
   });
   return api;

@@ -143,7 +143,7 @@ test("while the skill folder holds the single Lemuria skill, a campaign of anoth
   expect(gms[0].opts.tableNote).toContain("# The pack for this game: Tales of the Loop Road");
   // Heroes are not carried from one game into another.
   await table.handle(start({ folder: null, newSaga: "A Lemuria Saga", copyHeroesFrom: SAGA }));
-  expect(notices().at(-1)!.text).toBe("Heroes can only be brought along from a campaign of the same game.");
+  expect(notices().at(-1)!.text).toBe("Characters can only be brought along from a campaign of the same game.");
   expect(fs.existsSync(path.join(root, "A Lemuria Saga"))).toBe(false);
 });
 

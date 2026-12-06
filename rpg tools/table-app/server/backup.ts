@@ -212,7 +212,7 @@ function readme(o: { when: Date; sagas: string[]; strays: string[]; skipped: str
     "",
     "HOW TO RESTORE",
     "",
-    "Sagas: open the Table, and on the start page use \"Import a saga...\" with the .lemuria file from the sagas folder.",
+    "Sagas: open the Table, and on the start page use \"Import a campaign\" with the .lemuria file from the sagas folder.",
     ...(o.code !== null
       ? ["Code: not in this backup. Take it from an earlier backup that has a code folder, or install the Table again from its Setup."]
       : o.whole
@@ -291,7 +291,7 @@ export async function makeBackup(o: BackupOptions): Promise<BackupResult> {
     // A backup is for the sagas. With none to pack (none yet, or the Table looks in the wrong folder) no file is
     // made: an empty backup would look like a good one and, twenty of them later, push the good ones out.
     if (sagas.length === 0) {
-      return { status: "skipped", text: `No backup was made: no sagas were found in ${o.campaigns}. Earlier backups are untouched.` };
+      return { status: "skipped", text: `No backup was made: no campaigns were found in ${o.campaigns}. Earlier backups are untouched.` };
     }
     const packed: string[] = [];
     const strays: string[] = [];
@@ -317,7 +317,7 @@ export async function makeBackup(o: BackupOptions): Promise<BackupResult> {
     }
 
     if (packed.length === 0) {
-      return { status: "failed", text: `The backup was not made: none of the sagas could be packed (${skipped.join(", ")}). The Table's log says why. Earlier backups are untouched.` };
+      return { status: "failed", text: `The backup was not made: none of the campaigns could be packed (${skipped.join(", ")}). The Table's log says why. Earlier backups are untouched.` };
     }
 
     // The program's history, when this is the git working copy and git is installed.
@@ -393,7 +393,7 @@ export async function makeBackup(o: BackupOptions): Promise<BackupResult> {
     }
     pruneBackups(folder, log);
     const mb = (zip.length / (1024 * 1024)).toFixed(1);
-    const missing = skipped.length ? ` These sagas could not be packed and are missing from it: ${skipped.join(", ")}.` : "";
+    const missing = skipped.length ? ` These campaigns could not be packed and are missing from it: ${skipped.join(", ")}.` : "";
     const outsideToo = strays.length ? ` It also holds ${strays.join(", ")}, which ${strays.length === 1 ? "lies" : "lie"} outside the campaigns folder (in the backup: sagas\\${STRAYS_FOLDER}).` : "";
     return { status: "done", file: target, text: `The backup was saved as ${target} (${mb} MB).${outsideToo}${missing}` };
   } catch (e) {

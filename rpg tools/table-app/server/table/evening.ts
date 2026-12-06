@@ -1,3 +1,4 @@
+import type { PictureGame } from "../pictures/looks.ts";
 import type { LookId } from "../../shared/looks.ts";
 import type { Board, ChatItem, Lane, Party } from "../../shared/protocol.ts";
 import type { MapData } from "../../shared/map.ts";
@@ -28,6 +29,8 @@ export interface Evening {
   about?: { about: string; dice: string };
   /** The look of this evening: the campaign's own choice, or its game's. */
   look: LookId;
+  /** What the campaign's pictures take from its game: the style line and the word for a character. */
+  pictures: PictureGame;
   /** True when the campaign chose that look itself. */
   ownLook: boolean;
   /** What the game's pack says about its character sheets, as read when the evening started. */

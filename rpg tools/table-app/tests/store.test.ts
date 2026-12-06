@@ -301,9 +301,9 @@ test("welcome survives a later campaigns message; welcome null clears it; signIn
 });
 
 test("sagasFoundText names the sagas in a chosen folder", () => {
-  expect(sagasFoundText(["A", "B", "C"])).toBe("Found 3 sagas here: A, B, C.");
-  expect(sagasFoundText(["A"])).toBe("Found 1 saga here: A.");
-  expect(sagasFoundText([])).toBe("No sagas here yet. Your first saga will be made here.");
+  expect(sagasFoundText(["A", "B", "C"])).toBe("Found 3 campaigns here: A, B, C.");
+  expect(sagasFoundText(["A"])).toBe("Found 1 campaign here: A.");
+  expect(sagasFoundText([])).toBe("No campaigns here yet. Your first campaign will be made here.");
 });
 
 test("every Copy log answer is a new one, also when the words are the same", () => {
@@ -429,11 +429,11 @@ test("sagas outside the campaigns folder are kept for the start page as long as 
 
 test("the line about stray sagas says which, where to move them, and that backups still hold them", () => {
   const one = straysText({ sagas: ["Left Behind"], moveTo: "C:\\Project\\Campaigns" });
-  expect(one).toContain("A saga lies outside the campaigns folder and is not shown here: Left Behind.");
+  expect(one).toContain("A campaign lies outside the campaigns folder and is not shown here: Left Behind.");
   expect(one).toContain("move that folder into C:\\Project\\Campaigns");
   expect(one).toContain("it is still part of every backup");
   const two = straysText({ sagas: ["Left Behind", "Ice and Iron"], moveTo: "C:\\Project\\Campaigns" });
-  expect(two).toContain("Sagas lie outside the campaigns folder and are not shown here: Left Behind, Ice and Iron.");
+  expect(two).toContain("Campaigns lie outside the campaigns folder and are not shown here: Left Behind, Ice and Iron.");
   expect(two).toContain("move those folders into");
 });
 
@@ -445,7 +445,7 @@ test("a stray folder with the name of a saga in the campaigns folder is never ad
   expect(copy).not.toContain("To play it");
   // One of each: the saga that can simply be moved, and the second folder that must not be.
   const both = straysText({ sagas: ["Ice and Iron", "Left Behind"], moveTo, taken: ["Ice and Iron"] });
-  expect(both).toContain("A saga lies outside the campaigns folder and is not shown here: Left Behind.");
+  expect(both).toContain("A campaign lies outside the campaigns folder and is not shown here: Left Behind.");
   expect(both).toContain("A second folder named Ice and Iron lies");
   expect(both.indexOf("Left Behind")).toBeLessThan(both.indexOf("A second folder"));
 });

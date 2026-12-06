@@ -14,7 +14,8 @@
     "theme": "torchlit",
     "badge": "Lemuria",
     "about": "Sword and sorcery in a savage age. Heroes are made of four attributes, four combat abilities and four careers.",
-    "dice": "2d6 + attribute + career or combat ability, 9 or more"
+    "dice": "2d6 + attribute + career or combat ability, 9 or more",
+    "pictures": "Pulp sword-and-sorcery illustration in the style of a 1970s fantasy paperback cover, oil painting, dramatic torchlight, rich shadows, heroic anatomy."
   },
   "prose": {
     "start": ["rules.md", "opposition.md", "magic.md", "characters.md", "adventures.md", "world.md"]

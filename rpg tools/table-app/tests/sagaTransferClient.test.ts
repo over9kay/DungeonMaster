@@ -118,11 +118,11 @@ test("import turns an error status into a plain refusal, using the server's erro
   const f = fakeFetch(() => Response.json({ error: "The file is too big." }, { status: 413 }));
   expect(await importSagaFile(new Blob([]), "ask", f.fetch)).toEqual({ status: "refused", reason: "The file is too big." });
   const g = fakeFetch(() => new Response("<html>oops</html>", { status: 500 }));
-  expect(await importSagaFile(new Blob([]), "ask", g.fetch)).toEqual({ status: "refused", reason: "The saga could not be imported." });
+  expect(await importSagaFile(new Blob([]), "ask", g.fetch)).toEqual({ status: "refused", reason: "The campaign could not be imported." });
 });
 
 test("import turns a strange answer or no answer into a plain refusal", async () => {
   const odd = fakeFetch(() => Response.json({ status: "whatever" }));
-  expect(await importSagaFile(new Blob([]), "ask", odd.fetch)).toEqual({ status: "refused", reason: "The saga could not be imported." });
-  expect(await importSagaFile(new Blob([]), "ask", failing)).toEqual({ status: "refused", reason: "The saga could not be imported." });
+  expect(await importSagaFile(new Blob([]), "ask", odd.fetch)).toEqual({ status: "refused", reason: "The campaign could not be imported." });
+  expect(await importSagaFile(new Blob([]), "ask", failing)).toEqual({ status: "refused", reason: "The campaign could not be imported." });
 });

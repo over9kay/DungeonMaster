@@ -65,6 +65,11 @@ export const systemSchema = z
       about: z.string().trim().min(1).max(200).regex(/^[^\r\n\t`]+$/, "must be one line of plain text"),
       /** Its dice in a few words: "2d6 + attribute + career". */
       dice: line,
+      /**
+       * The style line put in front of every painted picture of this game, so that they look like one book. A
+       * campaign's own looks.json may name another. Without it: the Table's old sword-and-sorcery line.
+       */
+      pictures: z.string().trim().min(1).max(300).regex(/^[^\r\n\t`]+$/, "must be one line of plain text").optional(),
     })
     .optional(),
 })

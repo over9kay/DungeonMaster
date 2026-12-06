@@ -143,7 +143,7 @@ test("saga folder itself refused", () => {
   saga(tmp, "The Dreamwine of Urceb");
   const before = tree(tmp);
   expect(prepareCampaignsFolder(path.join(tmp, "The Dreamwine of Urceb"), where)).toEqual({
-    problem: "This is one saga's folder. Choose the folder that holds your sagas.",
+    problem: "This is one campaign's folder. Choose the folder that holds your campaigns.",
   });
   expect(tree(tmp)).toEqual(before);
 });
@@ -451,7 +451,7 @@ test("a folder that is only called Campaigns, with no project around it, is take
   const other = fs.mkdtempSync(path.join(os.tmpdir(), "lemuria-welcome-"));
   saga(other, "Campaigns");
   fs.mkdirSync(path.join(other, "Rules"));
-  expect(prepareCampaignsFolder(path.join(other, "Campaigns"), where)).toEqual({ problem: "This is one saga's folder. Choose the folder that holds your sagas." });
+  expect(prepareCampaignsFolder(path.join(other, "Campaigns"), where)).toEqual({ problem: "This is one campaign's folder. Choose the folder that holds your campaigns." });
 });
 
 test("a Campaigns folder whose surrounding folder may not be used is not swapped for it", () => {

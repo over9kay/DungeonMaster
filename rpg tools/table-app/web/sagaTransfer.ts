@@ -7,7 +7,7 @@ export type ImportResult = { status: "done"; folder: string } | { status: "exist
 export type ExportResult = { ok: true; fileName: string; blob: Blob } | { ok: false };
 
 const SAGA_EXT = ".lemuria";
-const IMPORT_FAILED = "The saga could not be imported.";
+const IMPORT_FAILED = "The campaign could not be imported.";
 
 const defaultFetch: FetchLike = (url, init) => fetch(url, init);
 

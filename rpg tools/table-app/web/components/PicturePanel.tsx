@@ -2,9 +2,9 @@ import { useEffect, useRef } from "preact/hooks";
 import type { HistoryEntry } from "../store.ts";
 
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-/** "2026-11-26" as "26 November 2026"; the portraits' folder as "Heroes". */
-function groupLabel(group: string): string {
-  if (group === "heroes") return "Heroes";
+/** "2026-11-26" as "26 November 2026"; the portraits' folder (always called "heroes" on disk) by what the game calls its characters: "Heroes". */
+function groupLabel(group: string, character: string): string {
+  if (group === "heroes") return `${character.charAt(0).toUpperCase()}${character.slice(1)} portraits`;
   const m = group.match(/^(\d{4})-(\d{2})-(\d{2})$/);
   return m && MONTHS[Number(m[2]) - 1] ? `${Number(m[3])} ${MONTHS[Number(m[2]) - 1]} ${m[1]}` : group || "Other";
 }
@@ -57,7 +57,7 @@ export function PicturePanel({ history, shown, onChoose, onZoom, character = "ch
       <div class="history" ref={strip} aria-label="Everything posted so far">
         {groups.map((g, i) => (
           <section key={`${g.name}-${i}`}>
-            <h3>{groupLabel(g.name)}</h3>
+            <h3>{groupLabel(g.name, character)}</h3>
             <div class="thumbs">
               {g.entries.map((entry) => (
                 <button

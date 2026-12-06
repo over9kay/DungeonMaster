@@ -298,14 +298,14 @@ export function straysText(strays: StraySagas): string {
   if (free.length) {
     const one = free.length === 1;
     parts.push(
-      `${one ? "A saga lies" : "Sagas lie"} outside the campaigns folder and ${one ? "is" : "are"} not shown here: ${free.join(", ")}. To play ${one ? "it" : "them"}, close the Table and move ${one ? "that folder" : "those folders"} into ${strays.moveTo}. Until then ${one ? "it is" : "they are"} still part of every backup.`,
+      `${one ? "A campaign lies" : "Campaigns lie"} outside the campaigns folder and ${one ? "is" : "are"} not shown here: ${free.join(", ")}. To play ${one ? "it" : "them"}, close the Table and move ${one ? "that folder" : "those folders"} into ${strays.moveTo}. Until then ${one ? "it is" : "they are"} still part of every backup.`,
     );
   }
   if (copies.length) {
     // A folder of that name is already in the campaigns folder: moving this one there would mix the two.
     const one = copies.length === 1;
     parts.push(
-      `${one ? "A second folder" : "Second folders"} named ${copies.join(", ")} ${one ? "lies" : "lie"} outside the campaigns folder (${strays.moveTo}). The ${one ? "saga" : "sagas"} shown here ${one ? "is the one" : "are the ones"} inside it. Do not move the other ${one ? "folder" : "folders"} in on top: rename or remove ${one ? "it" : "them"} when you are sure which is which. ${one ? "It is" : "They are"} still part of every backup.`,
+      `${one ? "A second folder" : "Second folders"} named ${copies.join(", ")} ${one ? "lies" : "lie"} outside the campaigns folder (${strays.moveTo}). The ${one ? "campaign" : "campaigns"} shown here ${one ? "is the one" : "are the ones"} inside it. Do not move the other ${one ? "folder" : "folders"} in on top: rename or remove ${one ? "it" : "them"} when you are sure which is which. ${one ? "It is" : "They are"} still part of every backup.`,
     );
   }
   return parts.join(" ");
@@ -313,8 +313,8 @@ export function straysText(strays: StraySagas): string {
 
 /** What the welcome says about the sagas found in the chosen folder. */
 export function sagasFoundText(sagas: string[]): string {
-  if (sagas.length === 0) return "No sagas here yet. Your first saga will be made here.";
-  return `Found ${sagas.length} ${sagas.length === 1 ? "saga" : "sagas"} here: ${sagas.join(", ")}.`;
+  if (sagas.length === 0) return "No campaigns here yet. Your first campaign will be made here.";
+  return `Found ${sagas.length} ${sagas.length === 1 ? "campaign" : "campaigns"} here: ${sagas.join(", ")}.`;
 }
 
 export function setRoundText(state: UiState, laneId: number, text: string): UiState {

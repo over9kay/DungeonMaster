@@ -164,9 +164,9 @@ test("a file that is not a saga is refused with a plain reason, and nothing is w
   for (const entries of cases) {
     const r = imp(fakeFile(entries));
     expect(r.status).toBe("refused");
-    expect((r as { reason: string }).reason).toBe("This file is not a saga from The Lemuria Table.");
+    expect((r as { reason: string }).reason).toBe("This file is not a campaign from the Table.");
   }
-  expect(imp(fakeFile([manifest(), entry("chronicle.md")]))).toEqual({ status: "refused", reason: "This file has no heroes in it, so it is not a saga." });
+  expect(imp(fakeFile([manifest(), entry("chronicle.md")]))).toEqual({ status: "refused", reason: "This file has no characters in it, so it is not a campaign." });
   expect(fs.readdirSync(away)).toEqual([]);
   noLeftovers();
 });
@@ -245,7 +245,7 @@ test("a saga of the same name: ask first, keep both, or replace (the old one is 
   // The saga being played can not be replaced.
   expect(imp(file, "replace", SAGA)).toEqual({
     status: "refused",
-    reason: "You are playing this saga right now. Leave the table first, then bring the file in again.",
+    reason: "You are playing this campaign right now. Leave the table first, then bring the file in again.",
   });
   expect(fs.readFileSync(path.join(away, SAGA.toUpperCase(), "party.md"), "utf8")).toBe("OLD PARTY");
   noLeftovers();

@@ -570,6 +570,8 @@ section.lane:has(.lane-stats.is-many) > .lane-head, section.lane:has(.lane-stats
 section.lane:has(.lane-stats.is-many) .lane-head h3 { flex: 1 1 4em; }
 section.lane .lane-head .lane-stats.is-many { order: 8; flex: 1 0 100%; min-width: 0; margin-left: 0; flex-wrap: wrap; justify-content: flex-start; gap: 0.2rem 0.3rem; font-family: var(--font-ui); }
 section.lane:has(.lane-stats.is-many) .lane-input { order: 20; flex: 1 0 100%; }
+/* The rolls that wait for the round get a line of their own, under the numbers. */
+section.lane:has(.lane-stats.is-many) .lane-rolls { order: 9; flex: 1 0 100%; }
 .players section.lane:has(.lane-stats.is-many) .lane-input { flex: 1 0 100%; }
 section.lane .lane-stats.is-many .fstat-num { min-width: 0; padding-inline: 0.1rem; }
 /* (Hidden by being clear, not by being gone: Tab still reaches them, and they show as soon as it does.) */

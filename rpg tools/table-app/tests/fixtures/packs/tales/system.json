@@ -14,7 +14,8 @@
     "theme": "lantern",
     "badge": "Loop Road",
     "about": "A made-up game for testing: kids on a road that loops back on itself.",
-    "dice": "1d10 + a talent"
+    "dice": "1d10 + a talent",
+    "pictures": "Soft watercolour illustration from a 1980s children's adventure book, late summer light, muted colours."
   },
   "prose": {
     "start": ["rules.md"]

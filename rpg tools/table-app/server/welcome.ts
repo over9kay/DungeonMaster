@@ -22,7 +22,7 @@ interface Where {
 }
 
 const NO_PARENT = "That folder does not exist, and neither does the folder around it. Check the path.";
-const SAGA_FOLDER = "This is one saga's folder. Choose the folder that holds your sagas.";
+const SAGA_FOLDER = "This is one campaign's folder. Choose the folder that holds your campaigns.";
 const CANNOT_WRITE = "The Table cannot write in this folder. Choose another one.";
 const NOT_SAVED = "The Table could not save its settings. Nothing was changed.";
 // Not worded in the design: the two cases below had no sentence of their own.
@@ -31,7 +31,7 @@ const EVENING_RUNNING = "An evening is running. End it first, then choose the fo
 
 /** The notice sent on every connection when config.json is damaged (no welcome can save into it). */
 export function damagedConfigNotice(folder: string): string {
-  return `The Table's settings file is damaged, so a folder cannot be chosen. Sagas are read from ${folder} for now.`;
+  return `The Table's settings file is damaged, so a folder cannot be chosen. Campaigns are read from ${folder} for now.`;
 }
 
 /** Whether a welcome is pending, and at which step. The rules are tried in order. */

@@ -125,7 +125,7 @@ export function gameInfo(pack: Pack): Extract<SystemInfo, { problem?: undefined 
 }
 /** Said to the players when Claude no longer has its memory of the saved evening. */
 export const LOST_MEMORY =
-  "The Game Master's memory of the earlier play is no longer on this PC (Claude keeps it for a limited time). It now reads the saga's record and carries on from there. Nothing of the saga is lost; going back to an earlier point is possible again from its next reply.";
+  "The Game Master's memory of the earlier play is no longer on this PC (Claude keeps it for a limited time). It now reads the campaign's record and carries on from there. Nothing of the campaign is lost; going back to an earlier point is possible again from its next reply.";
 /** Said to a GM that remembers the campaign's folder at another path. */
 const movedLine = (campaignPath: string, campaign: string) =>
   `(Table: the ${campaign}'s folder has moved since we last played. It is now \`${campaignPath}\` inside the working folder, and its old path no longer exists. Use the new path for every file from now on.)`;
@@ -561,7 +561,7 @@ export class Table {
       return this.refuse("That campaign folder was not found.");
     }
     if (isNewSaga && msg.copyHeroesFrom && !known.includes(msg.copyHeroesFrom)) {
-      return this.refuse("The campaign to copy heroes from was not found.");
+      return this.refuse("The campaign to copy characters from was not found.");
     }
 
     // Which game is played: a campaign says so itself (one without campaign.json is Barbarians of Lemuria); a new
@@ -584,7 +584,7 @@ export class Table {
     // Characters are written in their game's own layout, so they are only brought along within one game.
     if (isNewSaga && msg.copyHeroesFrom) {
       const from = readCampaignFile(path.join(root, msg.copyHeroesFrom));
-      if (!from.ok || from.file.system !== pack.id) return this.refuse("Heroes can only be brought along from a campaign of the same game.");
+      if (!from.ok || from.file.system !== pack.id) return this.refuse("Characters can only be brought along from a campaign of the same game.");
     }
 
     // Work out the table before anything is created on disk.
@@ -598,7 +598,7 @@ export class Table {
       const available = sourceFolder ? readParty(path.join(root, sourceFolder)).heroes.map((h) => h.name) : [];
       const chosen = available.filter((name) => msg.heroes.includes(name));
       const total = chosen.length + newPlayers.length;
-      if (total === 0) return this.refuse("Nobody is at the table. Pick at least one hero or add a player.");
+      if (total === 0) return this.refuse("Nobody is at the table. Pick at least one character or add a player.");
       if (total > MAX_LANES) return this.refuse(`The table seats at most ${MAX_LANES} players.`);
     }
 
@@ -742,7 +742,7 @@ export class Table {
       if (!saved || saved.sessionId === null) store.setCampaignPath(campaignPath);
       // The characters' voices. Read here, not with the other files: going back leaves them as they are.
       const cast = Cast.load(dir);
-      evening = { folder, dir, sheet: pack.system.sheet, dice: pack.system.dice, scene: sceneDef, lanes, party, store, gm, partial: new Map(), streams: new Map(), lang: "en", cast, saySeq: 0, painting: Promise.resolve(), picturesThisTurn: 0, picturesThisEvening: 0, finePicturesThisEvening: 0, map: null, mapVersion: 0, mapsThisTurn: 0, toldDrawn: saved ? null : false, canPaint, board, lostMemory: false, movedOwed: false, recapOwed: false, campaignPath, game, gameId: pack.id, badge: gameInfo(pack).badge, gameLook: gameInfo(pack).look, ...(pack.system.look ? { about: { about: pack.system.look.about, dice: pack.system.look.dice } } : {}), look: campaignLook(campaignFile.file) ?? gameInfo(pack).look, ownLook: campaignLook(campaignFile.file) !== undefined };
+      evening = { folder, dir, sheet: pack.system.sheet, dice: pack.system.dice, scene: sceneDef, lanes, party, store, gm, partial: new Map(), streams: new Map(), lang: "en", cast, saySeq: 0, painting: Promise.resolve(), picturesThisTurn: 0, picturesThisEvening: 0, finePicturesThisEvening: 0, map: null, mapVersion: 0, mapsThisTurn: 0, toldDrawn: saved ? null : false, canPaint, board, lostMemory: false, movedOwed: false, recapOwed: false, campaignPath, game, gameId: pack.id, badge: gameInfo(pack).badge, gameLook: gameInfo(pack).look, pictures: { character: pack.system.words.character, ...(pack.system.look?.pictures ? { style: pack.system.look.pictures } : {}) }, ...(pack.system.look ? { about: { about: pack.system.look.about, dice: pack.system.look.dice } } : {}), look: campaignLook(campaignFile.file) ?? gameInfo(pack).look, ownLook: campaignLook(campaignFile.file) !== undefined };
       evening.map = restoreMap(evening);
       holder.evening = evening;
     } catch (err) {
