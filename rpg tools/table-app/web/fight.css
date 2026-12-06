@@ -43,13 +43,13 @@
 .fcond-other { width: 12em; max-width: 100%; font: inherit; padding: 0.25em 0.6em; border-radius: 4px; border: 1px solid var(--bronze); background: var(--stone-0); color: var(--parchment); }
 
 /* The fight panel at the top of the pictures column; the pictures take the rest of the height. */
-.fight-panel { flex: 0 0 auto; max-height: 45%; overflow-y: auto; margin-bottom: 0.7rem; padding-bottom: 0.6rem; border-bottom: 1px solid var(--edge); display: grid; gap: 0.45rem; scrollbar-color: var(--edge) transparent; }
+.fight-panel { flex: 0 0 auto; max-height: 45%; overflow-y: auto; margin-bottom: 0.7rem; padding-bottom: 0.6rem; border-bottom: 1px solid var(--edge); display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.45rem; scrollbar-color: var(--edge) transparent; }
 .fight-turn { display: flex; align-items: center; gap: 0.6rem; }
 .fight-turn-text { flex: 1; min-width: 0; font-size: 1.35rem; font-variant: small-caps; letter-spacing: 0.04em; color: var(--bronze-bright); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fight-order { display: flex; flex-wrap: wrap; gap: 0.2rem 0.5rem; font-family: var(--sans); font-size: 0.7rem; color: var(--parchment-dim); margin: 0; }
 .fight-order span + span::before { content: "›"; margin-right: 0.5rem; opacity: 0.6; }
 .fight-order .is-now { color: var(--bronze-bright); font-weight: 700; }
-.foes { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.35rem; }
+.foes { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.35rem; }
 .foe { background: var(--stone-2); border: 1px solid var(--edge); border-radius: 6px; padding: 0.4rem 0.55rem; display: grid; gap: 0.35rem; }
 .foe-line { display: flex; align-items: center; gap: 0.5rem; }
 .foe-name { flex: 1; min-width: 0; font-family: var(--sans); font-size: 0.9rem; font-variant-numeric: tabular-nums; color: var(--parchment); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -57,6 +57,8 @@
 .foe-steps { display: flex; gap: 0.25rem; flex: none; }
 .foe-steps-name { align-self: center; font-family: var(--sans); font-size: 0.6rem; letter-spacing: 0.08em; color: var(--parchment-dim); }
 .foe-line { flex-wrap: wrap; }
+.foe-line.is-many .foe-name { flex-basis: 100%; }
+.foe-tags { display: flex; flex-wrap: wrap; gap: 0.3rem 0.6rem; }
 .foe-side, .foe-zone, .fight-order-zone, .fight-score-name em { margin-left: 0.5em; font-style: normal; font-size: 0.6rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--bronze-bright); }
 .foe-zone, .fight-order-zone { color: var(--parchment-dim); }
 .foe.is-ours { border-color: var(--verdigris); }
@@ -87,6 +89,7 @@
   .fight-strip-head { display: flex; align-items: center; gap: 0.5rem; min-width: 0; }
   .fight-strip-toggle { flex: none; }
   .fight-strip .fight-panel { max-height: 55vh; margin: 0; padding: 0; border: 0; }
+  .fight-strip .fight-panel h2 { font-family: var(--sans); font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.14em; color: var(--bronze); }
   .fight-strip-line { flex: 1; min-width: 0; font-family: var(--sans); font-size: 0.75rem; font-variant-numeric: tabular-nums; color: var(--bronze-bright); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 }
 

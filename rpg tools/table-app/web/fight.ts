@@ -1,5 +1,5 @@
 // The fight overview on screen, as the game's pack describes it (shared\scene.ts). Pure logic, no DOM.
-import { isDown as fighterDown, same, scoreOrder, tagsOn, trackOf, type Board, type Fight, type Fighter, type ScenePage, type Tag, type TagKindDef } from "../shared/scene.ts";
+import { awaitsScores, isDown as fighterDown, same, scoreOrder, tagsOn, trackOf, type Board, type Fight, type Fighter, type ScenePage, type Tag, type TagKindDef } from "../shared/scene.ts";
 
 export { same };
 
@@ -120,6 +120,7 @@ export function nextStep(scene: ScenePage, fight: Fight, busy: boolean): NextSte
     if (fight.turn !== null || left.length > 0) return { op: "nextTurn", label: "Next turn ▸", disabled: busy, title: busy ? wait : "Pass the turn to the next highest score" };
     const drop = scene.order.drop;
     if (order.some((x) => x.score > drop)) return { op: "nextPass", label: "Next pass ▸", disabled: busy, title: busy ? wait : `Everyone has acted: all scores drop by ${drop}` };
+    if (awaitsScores(fight)) return { op: "newRound", label: "New round ▸", disabled: true, title: `A new round: the GM gives everyone's ${scene.order.name}` };
     return { op: "newRound", label: "New round ▸", disabled: busy, title: busy ? wait : "Nobody is above zero: a new round begins" };
   }
   if (fight.order.length === 0) return { op: "nextTurn", label: "Next turn ▸", disabled: true, title: "The GM has not set an order of action yet." };

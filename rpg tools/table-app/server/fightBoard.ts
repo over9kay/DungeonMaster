@@ -7,6 +7,7 @@ import fs from "node:fs";
 import path from "node:path";
 import {
   amountArg,
+  awaitsScores,
   counterRange,
   isDown,
   kindOf,
@@ -884,6 +885,8 @@ export function applyClick(s: SceneDef, board: Board, click: FightClick, names: 
   if (c.op === "nextPass" || c.op === "newRound") {
     const before = { turn: fight.turn, round: fight.round, pass: fight.pass ?? 1 };
     if (s.order.kind !== "score") return bad;
+    // A round that has just begun waits for its scores; it is not begun twice.
+    if (c.op === "newRound" && awaitsScores(fight)) return { ok: false, error: `The GM has not given this round's ${s.order.name} yet.` };
     if (c.op === "nextPass" ? nextPass(s, fight) : newRound(s, fight)) return { ok: false, error: "The GM has not set an order of action yet." };
     const untold: Untold[] = [];
     if (fight.round !== before.round) untold.push({ key: "round", label: "Round", from: String(before.round), to: String(fight.round), kind: "change" });
@@ -987,7 +990,7 @@ export function describeBoard(s: SceneDef, board: Board): string {
     const drop = s.order.drop;
     const list = scoreOrder(f).map((x) => `${x.name} ${x.score}${x.first ? " (goes first)" : ""}${x.acted ? " (acted)" : ""}`);
     order = list.length ? ` ${s.order.name}: ${list.join(", ")}.` : ` No ${lower(s.order.name)} given yet.`;
-    if (list.length && !f.turn) order += scoreOrder(f).some((x) => x.score > 0 && !x.acted) ? "" : scoreOrder(f).some((x) => x.score > drop) ? " The pass is over: next_pass." : " The round is over: new_round, then scores.";
+    if (list.length && !f.turn) order += scoreOrder(f).some((x) => x.score > 0 && !x.acted) ? "" : awaitsScores(f) ? " A new round: give scores." : scoreOrder(f).some((x) => x.score > drop) ? " The pass is over: next_pass." : " The round is over: new_round, then scores.";
   }
   const who = f.who.length ? ` ${f.who.map((x) => fighterText(s, board, x)).join("; ")}.` : ` No ${s.words.many} left.`;
   return head + order + who + heroText + sceneText;

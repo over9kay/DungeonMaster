@@ -31,9 +31,11 @@ function FoeRow({ scene, board, foe, busy, click }: { scene: ScenePage; board: B
   const title = (t: string) => (busy ? BUSY_TITLE : t);
   const tracks = Object.entries(foe.tracks);
   const side = foe.side === "ally" ? "ally" : foe.side === "owned" ? `${foe.owner ?? "a player"}'s` : "";
+  const kinds = scene.tags.filter((k) => k.owners.includes("fighter"));
+  const tags = kinds.map((kind) => <Tags key={kind.id} kind={kind} board={board} target={{ fighter: foe.id }} busy={busy} label={foe.name} click={click} />);
   return (
     <li class={`foe ${down ? "is-down" : ""}${side ? " is-ours" : ""}`}>
-      <div class="foe-line">
+      <div class={tracks.length > 1 ? "foe-line is-many" : "foe-line"}>
         <span class="foe-name">
           {foeLine(scene, foe)}
           <em class="foe-kind">{kindName(scene as never, foe.kind)}</em>
@@ -57,11 +59,7 @@ function FoeRow({ scene, board, foe, busy, click }: { scene: ScenePage; board: B
           );
         })}
       </div>
-      {scene.tags
-        .filter((k) => k.owners.includes("fighter"))
-        .map((kind) => (
-          <Tags key={kind.id} kind={kind} board={board} target={{ fighter: foe.id }} busy={busy} label={foe.name} click={click} />
-        ))}
+      {kinds.length > 1 ? <div class="foe-tags">{tags}</div> : tags}
     </li>
   );
 }
@@ -69,7 +67,8 @@ function FoeRow({ scene, board, foe, busy, click }: { scene: ScenePage; board: B
 /** The heroes and companions whose tags no player box shows, by kind. */
 function othersOf(state: UiState, scene: ScenePage) {
   const laneHeroes = state.lanes.map((lane) => heroForLane(lane, state.party)?.name ?? null);
-  const party = [...(state.party?.heroes ?? []).map((h) => h.name), ...laneHeroes.filter((n): n is string => !!n)].filter((n, i, all) => all.findIndex((x) => same(x, n)) === i);
+  // Tags the boxes do not show can be given to everyone who plays tonight.
+  const party = laneHeroes.filter((n): n is string => !!n);
   const kinds = scene.tags.filter((k) => k.owners.includes("fighter"));
   const names: string[] = [];
   const rows = kinds.map((kind) => ({ kind, rows: tagsWithoutLane(state.board ?? null, kind, laneHeroes, party) }));
@@ -81,9 +80,10 @@ function othersOf(state: UiState, scene: ScenePage) {
  * Tags on companions, and on heroes whose player has no box tonight, with the same chips and ✕.
  * Hidden when there are none.
  */
-function OthersConditions({ state, scene, send }: { state: UiState; scene: ScenePage; send: Send }): JSX.Element | null {
-  const others = othersOf(state, scene);
+function OthersConditions({ state, scene, send, tagged = false }: { state: UiState; scene: ScenePage; send: Send; tagged?: boolean }): JSX.Element | null {
   const board = state.board;
+  // The closed strip of a narrow window shows only those who carry something.
+  const others = othersOf(state, scene).filter((o) => !tagged || (board?.tags ?? []).some((t) => t.on !== null && "hero" in t.on && same(t.on.hero, o.name)));
   if (others.length === 0 || !board) return null;
   const click: Click = (c) => send({ type: "fightClick", click: c });
   return (
@@ -291,7 +291,7 @@ export function FightStrip({ state, send }: { state: UiState; send?: Send }): JS
           </button>
         )}
       </div>
-      {send && (open ? <FightPanel state={state} send={send} /> : <OthersConditions state={state} scene={scene} send={send} />)}
+      {send && (open ? <FightPanel state={state} send={send} /> : <OthersConditions state={state} scene={scene} send={send} tagged />)}
     </div>
   );
 }
