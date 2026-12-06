@@ -61,4 +61,6 @@ test("the page offers to look again exactly when something on it could have been
   expect(somethingToPutRight([good], SYSTEMS)).toBe(false);
   expect(somethingToPutRight([good, damaged], SYSTEMS)).toBe(true);
   expect(somethingToPutRight([good], [{ id: "tales", problem: "The rules pack \"tales\" cannot be used: it has no system.json." }])).toBe(true);
+  // A game with no pack on this PC stays that way however often the page looks: nothing to offer.
+  expect(somethingToPutRight([good, fate], SYSTEMS)).toBe(false);
 });

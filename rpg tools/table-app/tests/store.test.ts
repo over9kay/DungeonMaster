@@ -206,6 +206,32 @@ test("a notice on the setup screen is kept as the setup error", () => {
   expect(again.setupErrorId).toBe("n2");
 });
 
+test("looking again keeps what the start page and the Accounts panel were told, until the campaigns change", () => {
+  const snapshot = (campaigns: string[]): ServerMsg => ({
+    type: "campaigns",
+    campaigns: campaigns.map((folder) => ({ folder, saga: folder, heroes: [], hasSavedEvening: false, system: "bol", systemName: "Barbarians of Lemuria" })),
+    systems: [{ id: "bol", name: "Barbarians of Lemuria", campaign: "saga" }],
+    settings: { sendImmediately: false },
+    speech: { status: "off", reason: "" },
+    pictures: null,
+    voices: null,
+    model: null,
+  });
+  let s = applyServer(initialState, snapshot(["Saga"]));
+  s = applyServer(s, { type: "notice", item: { kind: "notice", id: "n1", level: "error", text: "Too many" } });
+  s = applyServer(s, { type: "notice", item: { kind: "notice", id: "n2", level: "info", text: "Getting ready" } });
+  s = applyServer(s, { type: "backupDone", text: "Backed up." });
+  s = applyServer(s, { type: "logCopied", text: "Saved." });
+  const told = { setupError: "Too many", setupErrorId: "n1", setupNote: "Getting ready", backupNote: { text: "Backed up.", seq: 1 }, logNote: { text: "Saved.", seq: 1 } };
+  expect(s).toMatchObject(told);
+  // The same campaigns and packs again (a return to the window, "Look again"): nothing is forgotten.
+  expect(applyServer(s, snapshot(["Saga"]))).toMatchObject(told);
+  // Other campaigns: the refusal may have been put right, so it goes. What the Accounts panel was told stays.
+  expect(applyServer(s, snapshot(["Saga", "Other"]))).toMatchObject({ setupError: null, setupErrorId: null, setupNote: null, backupNote: told.backupNote, logNote: told.logNote });
+  // After an evening the start page begins afresh.
+  expect(applyServer({ ...tableState, campaigns: s.campaigns, systems: s.systems, setupError: "Old" }, snapshot(["Saga"])).setupError).toBeNull();
+});
+
 test("the same chat item is never added twice", () => {
   const msg: ServerMsg = { type: "notice", item: { kind: "notice", id: "n1", level: "info", text: "Once" } };
   expect(applyServer(applyServer(tableState, msg), msg).chat).toHaveLength(1);

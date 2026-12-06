@@ -19,8 +19,12 @@ export function campaignReason(c: CampaignInfo, systems: SystemInfo[]): string |
   return packIsBroken(c, systems) ? "Its rules pack cannot be used (see above)." : c.problem;
 }
 
-/** True when the page shows something the owner may have put right meanwhile: then it offers to look again. */
-export const somethingToPutRight = (campaigns: CampaignInfo[], systems: SystemInfo[]) => campaigns.some((c) => c.problem) || systems.some((s) => s.problem);
+/**
+ * True when the page shows something the owner may have put right meanwhile: then it offers to look again. A
+ * campaign whose game simply has no pack on this PC is not such a thing: looking again would not change it.
+ */
+export const somethingToPutRight = (campaigns: CampaignInfo[], systems: SystemInfo[]) =>
+  systems.some((s) => s.problem) || campaigns.some((c) => c.problem && (!c.system || systems.some((s) => s.id === c.system)));
 
 export interface SetupChoice {
   campaigns: CampaignInfo[];

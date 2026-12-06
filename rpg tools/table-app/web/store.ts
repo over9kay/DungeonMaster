@@ -113,7 +113,10 @@ function upsertGm(chat: ChatItem[], id: string, change: (old: string) => string,
 
 export function applyServer(state: UiState, msg: ServerMsg): UiState {
   switch (msg.type) {
-    case "campaigns":
+    case "campaigns": {
+      // The snapshot also answers "Look again" and a return to the window. While it shows the same campaigns and
+      // packs as before, what the start page was saying still holds; once they differ, it may have been put right.
+      const unchanged = state.screen === "setup" && JSON.stringify([state.campaigns, state.systems]) === JSON.stringify([msg.campaigns, msg.systems]);
       return {
         ...initialState,
         screen: "setup",
@@ -130,7 +133,13 @@ export function applyServer(state: UiState, msg: ServerMsg): UiState {
         // The snapshot follows the welcome on connect and after every folder choice: the welcome stays.
         welcome: state.welcome,
         signIn: state.signIn,
+        // What the Accounts panel was told is not the snapshot's to forget.
+        backups: state.backups,
+        backupNote: state.backupNote,
+        logNote: state.logNote,
+        ...(unchanged ? { setupError: state.setupError, setupErrorId: state.setupErrorId, setupNote: state.setupNote } : {}),
       };
+    }
     case "evening":
       return {
         ...state,

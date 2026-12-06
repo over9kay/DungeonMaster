@@ -96,6 +96,9 @@ export function listCampaigns(root: string): CampaignInfo[] {
 export function createCampaign(root: string, saga: string, copyHeroesFrom: string | null, system: string = DEFAULT_SYSTEM): string {
   const folder = uniqueFolderName(root, saga);
   const dir = path.join(root, folder);
+  fs.mkdirSync(root, { recursive: true });
+  // Made here and nowhere else: if a folder of that name appeared meanwhile this fails, and nothing of it is touched.
+  fs.mkdirSync(dir);
   try {
     fs.mkdirSync(path.join(dir, "pictures"), { recursive: true });
     fs.mkdirSync(path.join(dir, "transcripts"), { recursive: true });

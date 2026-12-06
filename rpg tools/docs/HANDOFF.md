@@ -145,7 +145,17 @@ may read), so it listed no sagas any more, and its backups were empty.
   still plausible costs a Hero Point; it does not buy the implausible).
 - **The split checker is stricter** (`scripts\check-skill-split.mjs`): a passage is looked for among the new
   files' own passages, exactly as often as it was there, and `--notes` writes the list only when nothing is wrong.
-- **Looked at and left as it is:** the pack's lookup row "Secret rolls: nothing in the rules calls for one" (it is
+- **The second pass** (three reviewers, three skeptics, over these fixes) found nothing serious. What it led to:
+  looking again no longer makes the start page and the Accounts panel forget what they were just told (a refused
+  start, "Backing up…"), unless the campaigns or packs have changed meanwhile (`web\store.ts`); the **Look again**
+  line is not shown for a campaign whose game simply has no pack on this PC; the core says which form the name of
+  a game without a pack must have (the Table accepts no other), speaks of a campaign *folder* without a
+  `campaign.json` (a game played with no folder at all is not a Lemuria game), and has the record that is posted
+  when no folder is reachable name its game on its first line; a new campaign's folder is made by one plain step
+  that fails if a folder of that name appeared meanwhile, so that clearing up can never touch another's folder;
+  the refusal that tells the GM how to search no longer names a "skill's folder" in the new way.
+- **Looked at and left as it is:** question 10 of the quiz rests on a rounding the pack states only for brawling
+  (the pack's wording there is the old skill's); the pack's lookup row "Secret rolls: nothing in the rules calls for one" (it is
   about the rulebook; the Table's notes say when to hide a roll); the same true sentence shown for several sagas.
 - **Left for the stage that writes the second pack (stage 4):** general table manners that stand only in the
   Lemuria pack today (a default for sex and gore when the table names none, ending a session on a cliffhanger or

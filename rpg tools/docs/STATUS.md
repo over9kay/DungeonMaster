@@ -88,7 +88,7 @@ stage by stage, each on its own branch and pull request, merged only on the owne
 - **Stage 0 of the overhaul (2026-12-06):** type check, 1095 tests and `npm run build` passed on branch
   `claude/stage-0-find-sagas`. Tried live on throwaway folders with the real Claude (see `HANDOFF.md`), and gone
   over twice by independent reviewers whose findings were each checked by a skeptic.
-- **Stage 1 of the overhaul (2026-12-06):** type check, 1146 tests and `npm run build` passed on branch
+- **Stage 1 of the overhaul (2026-12-06):** type check, 1147 tests and `npm run build` passed on branch
   `claude/stage-1-rule-packs`. A program proves the skill was split without loss (490 passages, 31 listed
   rewordings). Tried live on throwaway folders with the real Claude: a new evening on the new core and Lemuria pack,
   and an evening begun on today's skill and resumed on the new one (see `HANDOFF.md`). The Lemuria rules quiz

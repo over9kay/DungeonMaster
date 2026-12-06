@@ -19,8 +19,9 @@ const FILE_TOOLS = new Set(["Read", "Write", "Edit"]);
 const SEARCH_TOOLS = new Set(["Glob", "Grep"]);
 const WRITE_TOOLS = new Set(["Write", "Edit"]);
 const DENIED = "Not available at the table.";
-const SEARCH_NEEDS_FOLDER =
-  "Not available at the table. Search inside one folder: pass `path` set to the campaign folder (or the skill's folder), and keep the pattern inside it.";
+/** The refusal that says how to search. With the Table's own instructions there is no skill, so none is named. */
+const searchNeedsFolder = (access: GmAccess) =>
+  `Not available at the table. Search inside one folder: pass \`path\` set to the campaign folder${access.noSkills ? "" : " (or the skill's folder)"}, and keep the pattern inside it.`;
 
 const win = path.win32;
 
@@ -162,16 +163,16 @@ function denyReason(toolName: string, input: Record<string, unknown>, access: Gm
   if (SEARCH_TOOLS.has(toolName)) {
     // A search from the working folder would sweep every campaign and the private folders too, so a folder must be named.
     const target = input.path;
-    if (typeof target !== "string" || target.length === 0) return SEARCH_NEEDS_FOLDER;
+    if (typeof target !== "string" || target.length === 0) return searchNeedsFolder(access);
     if (!isPathAllowed(toolName, target, access)) {
       // The working folder, or a folder around the campaign (the sagas' own folder): the GM meant well and only
       // named too much. It is told which folder to name; anything else gets the plain refusal.
       const named = win.resolve(access.workFolder, target);
       const around = [named, canonical(named)].some((p) => mayBeInside(access.campaignDir, p));
-      return around ? SEARCH_NEEDS_FOLDER : DENIED;
+      return around ? searchNeedsFolder(access) : DENIED;
     }
     const filePattern = toolName === "Glob" ? input.pattern : input.glob;
-    return isContainedPattern(filePattern) ? null : SEARCH_NEEDS_FOLDER;
+    return isContainedPattern(filePattern) ? null : searchNeedsFolder(access);
   }
   return null;
 }

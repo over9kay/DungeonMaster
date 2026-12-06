@@ -348,6 +348,9 @@ test("a search aimed at the working folder or the sagas' folder is told which fo
   for (const target of [ROOT + "\\Campaigns\\Another Saga", ROOT + "\\rpg tools", "D:\\Elsewhere"]) {
     expect(await can("Glob", { pattern: "*.md", path: target }, opts), target).toMatchObject({ behavior: "deny", message: "Not available at the table." });
   }
+  // The hint names the skill's folder only while there is a skill: with the Table's own instructions there is none.
+  expect(await can("Grep", { pattern: "x", path: ROOT }, opts)).toMatchObject({ message: expect.stringContaining("(or the skill's folder)") });
+  expect(await makeCanUseTool({ ...A, noSkills: true })("Grep", { pattern: "x", path: ROOT }, opts)).toMatchObject({ message: expect.not.stringContaining("skill") });
 });
 
 test("the record of what the players undid cannot be searched by naming the file", async () => {

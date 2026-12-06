@@ -18,12 +18,12 @@ Settle the game before anything else, in this order:
 1. If you were told which game to run (the Table always tells you), that decides.
 2. Otherwise the campaign's `campaign.json` names it under `"system"`.
 3. Otherwise what the players say they want to play, looked up in `systems/index.md`.
-4. A campaign record without a `campaign.json` belongs to the game that `systems/index.md` names for that case.
+4. A campaign folder without a `campaign.json` belongs to the game that `systems/index.md` names for that case.
 5. Otherwise ask.
 
 Then read that pack's `rules.md` in full before you narrate anything, and its other files when a scene needs them. Never mix two games' rules, and never carry one game's terms into another.
 
-If the group wants a game that has no pack, you may still run it in an ordinary chat from its rulebook and your general knowledge. Say so plainly at the start, and that your rulings will be rougher than with a pack. Give that game a short name of your own in small letters, digits and hyphens that is no pack's name, and write it into the campaign's `campaign.json` like a pack's name, so that the campaign is never taken for another game. The Table cannot run such a campaign and will say so.
+If the group wants a game that has no pack, you may still run it in an ordinary chat from its rulebook and your general knowledge. Say so plainly at the start, and that your rulings will be rougher than with a pack. Give that game a short name of your own that is no pack's name: it begins with a small letter, has only small letters, digits and hyphens, and is at most 31 characters long. Write it into the campaign's `campaign.json` like a pack's name, so that the campaign is never taken for another game. The Table cannot run such a campaign and will say so.
 
 ## What a good session feels like
 
@@ -105,7 +105,7 @@ Continuity between sessions depends on a written record, because each new chat s
   - Otherwise look in `Campaigns` (or in the project folder itself where it has none): a campaign is any folder there that holds a `party.md`. `rpg tools`, `Rules` and folders starting with a dot are not campaigns; leave them alone. With one campaign, continue it; with several, ask which one is being played (or whether to begin a new one) before reading anything else.
   - For a new campaign, create a new folder named after it, with a short fitting name that is unique there and uses only letters, digits, spaces and hyphens. Never put a new campaign's files into another campaign's folder, and never use a shared `campaign/` folder.
   - A campaign folder may also hold things the Table keeps: `transcripts/`, `pictures/`, `looks.json`, `table-state.json`. Do not change or delete them. In an ordinary chat, when the session ends, also save what was said as `transcripts/session-NN-transcript.md` if the user wants a transcript.
-- **If no folder is reachable**, end the session by posting the updated party blocks and a short chronicle entry for the user to paste in next time, and keep unrevealed secrets out of it (say that you are holding them back).
+- **If no folder is reachable**, end the session by posting the updated party blocks and a short chronicle entry for the user to paste in next time, and keep unrevealed secrets out of it (say that you are holding them back). Name the game on the first line of what you post, so that the next session knows which game it is.
 
 Track the characters' changing numbers live during play and state them in the round status line, so no player has to do bookkeeping.
 
