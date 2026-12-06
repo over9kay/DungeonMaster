@@ -515,7 +515,11 @@ export type ServerMsg =
       board?: Board;
       /** The background sound now, or null for silence. */
       scene?: SceneId | null;
+      /** The campaign's world.md, for the players to read; null when it has none. */
+      world?: string | null;
     }
+  /** The campaign's world.md changed (the Game Master wrote it), or came, or went. */
+  | { type: "world"; world: string | null }
   /** The look of the evening changed (the campaign chose another). */
   | { type: "look"; look: LookId; own: boolean }
   | { type: "speech"; speech: SpeechInfo }

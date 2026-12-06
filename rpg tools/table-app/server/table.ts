@@ -13,6 +13,7 @@ import { EveningStore } from "./eveningStore.ts";
 import type { GmSkillSource } from "./skill.ts";
 import type { GmOptions, GmSession } from "./gm.ts";
 import { matchLanes, readParty } from "./party.ts";
+import { readWorld } from "./worldFile.ts";
 import { blankTracker } from "./sheet/read.ts";
 import { statusWords } from "../shared/sheet.ts";
 import { statusPattern } from "./speechFilter.ts";
@@ -295,6 +296,7 @@ export class Table {
       pendingRolls: e.store.state?.pendingRolls ?? [],
       board: forPlayers(e.board, e.scene),
       scene: e.store.state?.scene ?? null,
+      world: readWorld(e.dir),
     };
   }
 
@@ -422,6 +424,11 @@ export class Table {
 
   onPartyFileChanged(): void {
     if (this.evening) this.partyChanged(this.evening);
+  }
+
+  /** The campaign's world.md was written, changed or removed: every window is shown it as it is now. */
+  onWorldFileChanged(): void {
+    if (this.evening) this.deps.broadcast({ type: "world", world: readWorld(this.evening.dir) });
   }
 
   /** party.md changed (the GM, the +/- buttons, or by hand): read again and shown to every window. */
