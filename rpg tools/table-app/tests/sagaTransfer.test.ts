@@ -434,3 +434,26 @@ test("an old Lemuria saga file (format 1, no game named, no campaign.json) still
   expect(newerVersion("1.10.0", "1.9.2")).toBe(true);
   expect(newerVersion("1.2.0", "1.2.0")).toBe(false);
 });
+
+test("a campaign.json the Table cannot read is never packed as Lemuria, and such a campaign still comes in to be put right", () => {
+  fs.writeFileSync(path.join(home, SAGA, "campaign.json"), '{ "system": "shadowrun-5", "language": "klingon" }');
+  expect(manifestOf(exportSaga(home, SAGA, NOW, SYSTEMS_DIR).data)).toMatchObject({ format: 2, system: "shadowrun-5" });
+  fs.writeFileSync(path.join(home, SAGA, "campaign.json"), "{ not json");
+  const { data } = exportSaga(home, SAGA, NOW, SYSTEMS_DIR);
+  expect(manifestOf(data)).toMatchObject({ format: 2, system: "unknown" });
+  expect(importSaga({ root: away, deletedDir: bin, data, mode: "ask", playing: null, systemsDir: SYSTEMS_DIR })).toEqual({ status: "done", folder: SAGA });
+});
+
+test("a game's name from the file goes into the refusal only as one short line of plain text", () => {
+  const files = (system: string, game?: string) =>
+    writeZip([
+      { name: "lemuria-saga.json", data: Buffer.from(JSON.stringify({ format: 2, saga: "Odd", system: "bol", ...(game ? { game } : {}) })) },
+      { name: "campaign.json", data: Buffer.from(JSON.stringify({ system })) },
+      { name: "party.md", data: Buffer.from("# Party") },
+    ]);
+  const reason = (data: Buffer) => (importSaga({ root: away, deletedDir: bin, data, mode: "ask", playing: null, systemsDir: SYSTEMS_DIR }) as { reason: string }).reason;
+  // Too long, or with a line break: campaign.json names no game in plain words, so the manifest's stands (Lemuria).
+  expect(importSaga({ root: away, deletedDir: bin, data: files("x".repeat(5000)), mode: "ask", playing: null, systemsDir: SYSTEMS_DIR })).toMatchObject({ status: "done" });
+  const odd = reason(files("Not A Pack"));
+  expect(odd).toBe("This campaign is played with a game this Table does not know, and the Table on this PC does not have that game. Install the newest Setup of the Table on this PC first, then bring the file in again.");
+});

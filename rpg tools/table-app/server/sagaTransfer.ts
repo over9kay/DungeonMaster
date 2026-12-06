@@ -5,6 +5,7 @@ import { listCampaigns, safeFolderName, setAsideCampaign, uniqueFolderName } fro
 import { readZip, writeZip, ZipError, type ZipEntry } from "./sagaZip.ts";
 import { DEFAULT_SYSTEM, isCampaignFile, readCampaignFile } from "./systems/campaignFile.ts";
 import { packFor } from "./systems/registry.ts";
+import { SYSTEM_ID } from "../shared/system.ts";
 
 /** The ending of a saga carried to another PC as one file. */
 export const SAGA_EXT = ".lemuria";
@@ -64,7 +65,7 @@ export function newerVersion(a: string, b: string): boolean {
  */
 function gameMissing(systemsDir: string, game: SagaGame): string | null {
   const state = packFor(systemsDir, game.system);
-  const name = state.ok ? state.pack.system.name : (game.game ?? game.system);
+  const name = state.ok ? state.pack.system.name : (game.game ?? (SYSTEM_ID.test(game.system) ? game.system : "a game this Table does not know"));
   const fix = "Install the newest Setup of the Table on this PC first, then bring the file in again.";
   if (!state.ok) return `This campaign is played with ${name}, and the Table on this PC does not have that game. ${fix}`;
   if (game.pack && newerVersion(game.pack, state.pack.system.version)) {
@@ -73,11 +74,16 @@ function gameMissing(systemsDir: string, game: SagaGame): string | null {
   return null;
 }
 
-/** The game named by a campaign.json inside the file, when it names one. */
+/** A short line of plain text from a file, fit for a sentence on the page and in the log; otherwise undefined. */
+function plain(x: unknown): string | undefined {
+  return typeof x === "string" && x.length > 0 && x.length <= 80 && !/[\u0000-\u001f\u007f-\u009f\u200e\u200f\u202a-\u202e\u2066-\u2069]/.test(x) ? x : undefined;
+}
+
+/** The game named by a campaign.json, when it names one in plain words. */
 function campaignGame(data: Buffer): string | null {
   try {
     const file = JSON.parse(data.toString("utf8").replace(/^﻿/, ""));
-    return file && typeof file === "object" && typeof file.system === "string" ? file.system : null;
+    return (file && typeof file === "object" && plain(file.system)) || null;
   } catch {
     return null;
   }
@@ -101,7 +107,15 @@ export interface SagaGame {
 /** The game of a campaign folder, as its campaign.json says (none: Lemuria), with the pack's name and version when known. */
 function gameOf(dir: string, systemsDir?: string): SagaGame {
   const read = readCampaignFile(dir);
-  const system = read.ok ? read.file.system : DEFAULT_SYSTEM;
+  // A campaign.json the Table cannot read never counts as Lemuria: its game, if it names one, or "unknown" (format 2).
+  let system = read.ok ? read.file.system : null;
+  if (!system) {
+    try {
+      system = campaignGame(fs.readFileSync(path.join(dir, "campaign.json"))) ?? "unknown";
+    } catch {
+      system = "unknown";
+    }
+  }
   if (!systemsDir) return { system };
   const state = packFor(systemsDir, system);
   return state.ok ? { system, game: state.pack.system.name, pack: state.pack.system.version } : { system };
@@ -219,8 +233,7 @@ export function importSaga(o: {
     const manifest = manifestEntry ? JSON.parse(manifestEntry.data.toString("utf8")) : null;
     if (manifest && (manifest.format === 1 || manifest.format === 2)) {
       saga = manifest.saga;
-      const str = (x: unknown) => (typeof x === "string" && x.length <= 200 ? x : undefined);
-      game = { system: str(manifest.system) ?? DEFAULT_SYSTEM, game: str(manifest.game), pack: str(manifest.pack) };
+      game = { system: plain(manifest.system) ?? DEFAULT_SYSTEM, game: plain(manifest.game), pack: plain(manifest.pack) };
     }
   } catch {
     saga = null;
@@ -255,7 +268,9 @@ export function importSaga(o: {
   const own = files.find((f) => isCampaignFile(f.name));
   const system = own ? campaignGame(own.data) : null;
   if (system && system !== game.system) game = { system };
-  if (o.systemsDir) {
+  // A campaign.json that cannot be read is brought in as it is: the start page then shows it, with the reason, to be put right.
+  const damaged = own !== undefined && system === null;
+  if (o.systemsDir && !damaged) {
     const missing = gameMissing(o.systemsDir, game);
     if (missing) return { status: "refused", reason: missing };
   }

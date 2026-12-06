@@ -40,9 +40,11 @@ plays the same games, by the same rules, as the PC the Setup was made on.
   first. Characters, chronicle, pictures and maps are all there.
 - **The rulebooks stay at home.** The Table there plays from the games' own rules summaries, which are enough to
   play; the GM just cannot look up a page of the book.
-- **Help** in the top bar has **How to play** (the keys and buttons). At its bottom it shows the Table's version
-  and the version of each game's rules, for example `The Table 2.0.0 · Lemuria 1.8.0 · Fate 1.2.0 · Shadowrun 1.1.0`.
-  When both PCs show the same line, they play by the same rules.
+- **Help** in the top bar has **How to play** (the keys and buttons).
+- **Which version?** The bottom line of the start page shows the Table's version and the version of each game's
+  rules, for example `The Table 2.0.0 · Lemuria 1.8.0 · Fate 1.2.0 · Shadowrun 1.1.0` (Help shows the same on the
+  start page; during an evening it shows only the game being played). When both start pages show the same line,
+  the two PCs play by the same rules.
 
 ## Bringing the campaign home again
 
