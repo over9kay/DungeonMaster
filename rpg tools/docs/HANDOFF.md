@@ -1,4 +1,4 @@
-# Handoff: the overhaul to several games, stages 0, 1, 6 and 2a (2026-12-06)
+# Handoff: the overhaul to several games, stages 0, 1, 6 and 2 (2026-12-06)
 
 For the next Claude session. Read `rpg tools\CLAUDE.md` first (rules, and the git rules are new), then this, then
 `STATUS.md` (what is built, what is open) and `DEVELOPING.md` (where things are, how to build and test). The owner is
@@ -20,6 +20,7 @@ before it, and **merged only when the owner says so**:
 | 1 | Rule systems as packs; Lemuria is the first pack; the skill is split into a core and a Lemuria pack | built, **the switch to the new skill made** (see below), and merged into `main` on 2026-12-06 on the owner's word (pull request https://github.com/over9kay/DungeonMaster/pull/3) |
 | 6 | Rulebooks screen, a text copy of the books, lookups | built, reviewed and merged into `main` on 2026-12-06 on the owner's word ("merge"; pull request https://github.com/over9kay/DungeonMaster/pull/4). The installed chat skill got the pack's `books.json` afterwards. The owner chose the Lemuria book on the Rulebooks page of their real Table the same day (its text copy, 234 pages and the stamp, is in `Rules\.text\bol\core`) |
 | 2 | General sheets, dice and scenes (three pull requests) | **2a (sheets and live numbers) merged** on 2026-12-06 on the owner's word (pull request 6, https://github.com/over9kay/DungeonMaster/pull/6), `bol/system.json` copied to the installed chat skill; **2b (dice) built** on branch `claude/stage-2b-dice`, pull request against `main` open, waiting for the owner's word; **follow-up rolls (a reroll, an invoke) built** on branch `claude/stage-2b-followups`, which starts from the 2b branch (its pull request is against `claude/stage-2b-dice` until 2b is merged); then 2c (fights as scenes) |
+| 2c | Fights as scenes of the pack | **built** on branch `claude/stage-2c-scenes`, pull request against `claude/stage-2b-followups` open, waiting for the owner's word (merge 2b, then the follow-up rolls, then this) |
 | 3 | The screen follows the game: colours, looks, the system step, a neutral name | |
 | 4 | Fate Core pack | |
 | 5 | Shadowrun 5 pack at starter depth | |
@@ -33,6 +34,52 @@ download for a new Setup (stage 7).
 Pull requests are opened in the app's browser pane, where the owner is signed in to GitHub (there is no `gh` on this
 PC): `https://github.com/over9kay/DungeonMaster/compare/<base>...<branch>?expand=1`. The app cannot bind them to the
 session without `gh`, so their state is read in the browser.
+
+## Stage 2c: what changed
+
+Branch `claude/stage-2c-scenes`, on top of the follow-up rolls. How it works is in `DEVELOPING.md` ("Scenes from
+the pack"). In one sentence: the Table no longer knows what "rabble", "Lifeblood" or a "condition" is; the game's
+pack says what kinds of opponents there are, what is counted on them, how the order of action goes and what lies
+on the scene, and the fight panel, the narrow window's strip, the players' boxes and the GM's three fight tools are
+made from that.
+
+- **The Lemuria pack was changed, data only:** `bol\system.json` is format 4, version 1.4.0, and has a `scene`
+  part (rabble counted by heads, toughs and villains with Lifeblood, a list order, conditions, and the words of the
+  three tools as the code held them). No prose was touched. It was changed in the branch's last step, together
+  with the build. After the merge, copy it to the installed chat skill
+  (`~/.claude/skills/tabletop-game-master/systems/bol/`).
+- **Lemuria is held still by a record** made with the code before (`lemuria-fight.golden.json`): 70 steps of a
+  fight (the GM's calls and the players' clicks, with every answer and refusal), the three tools as the GM sees
+  them, the panel, the strip and the boxes as drawn. **Meant differences:** the narrow window's strip has a head
+  with an Open button (it opens into the whole panel; before it was one line that could not be opened); two
+  malformed clicks that no button sends are now answered "Not a click."; the note for the GM about an opponent's
+  Lifeblood has a key ending in `:lifeblood` instead of `:lb` (an old note in a saved evening is renamed when
+  read).
+- **`fight.json` has a format number (2).** Old files are read as they are (also the copies kept for "go back")
+  and written in the new form at the next change. **One way:** a build from before this stage sets the new file
+  aside as broken. An evening saved mid-fight by the older build was opened on this build on a throwaway folder.
+- **New for other games** (the made-up game uses all of it; Lemuria none): an order by score with passes and
+  rounds and a "goes first" mark; opponents with several tracks or none; allies and fighters that belong to a
+  player; zones; tags with counts, on fighters, zones or the scene, that the GM may hide; scene counters, also
+  ones the GM keeps to themself until revealed.
+- **What the players see goes through `forPlayers`.** A hidden tag is not there for a player: not sent, not
+  counted against what they may add, not touched by a click, and a guess at its words is answered like any other
+  text.
+- **The review** (four readers, each finding checked by a second) found 19 things that held, none in Lemuria's
+  fight as played: hidden tags that a guess or the limit could give away; by score, `next_turn` in the same call as
+  a step that already moved the turn skipped someone; a round begun by a click was begun again by the GM; equal
+  scores kept the first round's order; a score for a misspelt name stayed for good; pack words the tools could not
+  carry (`count`, `amount`, `constructor`); hand-edited files. All fixed and tested. **Left as it was for
+  Lemuria, on purpose:** in a list order, removing the turn-holder together with `next_turn` passes the turn twice,
+  as it did before (a test in `fightBoard.test.ts` holds it); change it only with the owner's word.
+- **Not built, on purpose:** paying a follow-up roll from a tag's count (Fate's free invokes) and a follow-up on a
+  roll that has already gone out with a round; both are owed before the Fate pack (stage 4). `bol\table.md` still
+  names the three tools; it was not reworded.
+- **Tests that had to change:** `fightBoard.test.ts` and `fightUi.test.ts` (they speak the old shapes through
+  `tests\lemuriaFight.ts`; what they expect is unchanged except the three meant differences above),
+  `tableFight`, `tableGoBack`, `store` (boards, clicks and the evening message in the new shape), `systems`,
+  `books`, `diceSchema`, `rulebooks` (packs are format 4). New: `lemuriaFightGolden`, `talesScene` and the helpers
+  `lemuriaFight.ts`, `lemuriaFightScript.ts`.
 
 ## Stage 2b: what changed
 
@@ -438,8 +485,8 @@ may read), so it listed no sagas any more, and its backups were empty.
 ## Things to know before going on
 
 - **`Start the Table.cmd` builds and runs the checked-out code; the shortcut runs the last build** (`build\`,
-  `dist\`). The follow-up branch (`claude/stage-2b-followups`: stage 2b plus follow-up rolls) is checked out and was built on 2026-12-06, so the shortcut runs that (sheets and dice read
-  from the pack; Lemuria looks and plays as before), and that is what the owner plays on until another branch is checked out and built. **The build and the Lemuria pack now go together:** this build needs `bol\system.json` of format 3 (with `dice`), and the stage-2a build refuses that file. So after checking out `main` before 2b is merged, run `npm run build` at once, or the shortcut cannot start a Lemuria evening. Since the switch that means the core and the Lemuria pack: the same rules as before, cut into two
+  `dist\`). The stage-2c branch (`claude/stage-2c-scenes`: stage 2b, follow-up rolls and fights as scenes) is checked out and was built on 2026-12-06, so the shortcut runs that (sheets, dice and fights read
+  from the pack; Lemuria looks and plays as before, except that the fight strip of a narrow window can be opened), and that is what the owner plays on until another branch is checked out and built. **The build and the Lemuria pack now go together:** this build needs `bol\system.json` of format 4 (with `dice` and `scene`), and an older build refuses that file. So after checking out another branch or `main` before 2c is merged, run `npm run build` at once, or the shortcut cannot start a Lemuria evening. A `fight.json` written by this build is not read by an older one (it is set aside, and the evening goes on without the fight on screen). Since the switch that means the core and the Lemuria pack: the same rules as before, cut into two
   texts, and the Table's notes word for word what they were. After changing code, run `npm run build`, or the shortcut still runs the older build. `main`
   has the sagas in `Campaigns\` since stage 0 was merged (2026-12-06); never check out a commit from before that
   (`b4a397b` or older), which would move them back out of `Campaigns\`.

@@ -73,6 +73,8 @@ export interface GmOptions {
   dice?: PictureHooks["dice"];
   /** The fight on the players' screen (start_fight, update_fight, end_fight). */
   fight?: PictureHooks["fight"];
+  /** What the game's pack says about its fights; the fight tools are made from it. */
+  sceneDef?: PictureHooks["sceneDef"];
   /** Sets the background sound the players hear (set_sound). */
   scene?: PictureHooks["scene"];
 }
@@ -203,6 +205,7 @@ export class GmSession extends EventEmitter<GmEvents> {
             onRoll: this.opts.onRoll,
             dice: this.opts.dice,
             fight: this.opts.fight,
+            sceneDef: this.opts.sceneDef,
             scene: this.opts.scene,
           }),
         },

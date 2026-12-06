@@ -4,6 +4,7 @@ import path from "node:path";
 import { beforeEach, expect, test } from "vitest";
 import type { ChatItem, ClientMsg } from "../shared/protocol.ts";
 import { gms, kennels, last, makeTable, resetTable, root, SAGA, sent, start } from "./tableHelpers.ts";
+import { asOld, newClick } from "./lemuriaFight.ts";
 
 // Going back to an earlier point of the evening.
 
@@ -197,7 +198,7 @@ test("a fight started after the point is gone after going back, and the tell say
   gms[0].turn("Goblins pour out.", "aaaaaaaa-0002");
   sent.length = 0;
   await table.handle({ type: "goBack", itemId: g1 });
-  expect(last("evening")!.board).toEqual({ fight: null, heroConditions: {} });
+  expect(asOld(last("evening")!.board!)).toEqual({ fight: null, heroConditions: {} });
   expect(fs.existsSync(fightFile())).toBe(false);
   expect(lastNotice()!.text).toBe("The table went back to this point. What came after is undone (and noted in undone.md); Lifeblood, Hero Points and the fight are as they were then.");
 });
@@ -211,10 +212,10 @@ test("wounds dealt after the point are undone, and the next click works on the r
   await gms[0].opts.fight!({ op: "update", args: { damage: [{ foe: "Chief", amount: 4 }], fall: [{ foe: "Goblins", count: 2 }] } });
   gms[0].turn("Two fall.", "aaaaaaaa-0002");
   await table.handle({ type: "goBack", itemId: g1 });
-  expect(last("evening")!.board!.fight!.foes.map((f) => f.count ?? f.lifeblood!.current)).toEqual([6, 10]);
-  await table.handle({ type: "fightClick", click: { op: "foeLifeblood", foeId: "chief", delta: -1 } });
-  expect(last("board")!.board.fight!.foes[1].lifeblood).toEqual({ current: 9, max: 10 });
-  expect(JSON.parse(fs.readFileSync(fightFile(), "utf8")).fight.foes[0].count).toBe(6);
+  expect(asOld(last("evening")!.board!).fight!.foes.map((f) => f.count ?? f.lifeblood!.current)).toEqual([6, 10]);
+  await table.handle({ type: "fightClick", click: newClick({ op: "foeLifeblood", foeId: "chief", delta: -1 }) });
+  expect(asOld(last("board")!.board).fight!.foes[1].lifeblood).toEqual({ current: 9, max: 10 });
+  expect(asOld(JSON.parse(fs.readFileSync(fightFile(), "utf8"))).fight!.foes[0].count).toBe(6);
 });
 
 test("a +/- after the point is undone with party.md, and nothing is left to tell the GM", async () => {

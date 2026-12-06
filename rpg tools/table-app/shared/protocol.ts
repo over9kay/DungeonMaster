@@ -1,6 +1,7 @@
 // Types shared by the server and the browser window.
 import type { SceneId } from "./ambience.ts";
 import type { DiceDef } from "./dice.ts";
+import type { Board, FightClick, ScenePage } from "./scene.ts";
 import type { RatingGroup, SheetPenalty, SheetValue, Tracker, TrackerChange } from "./sheet.ts";
 
 export type { RatingGroup, SheetPenalty, SheetValue, Tracker, TrackerChange };
@@ -176,39 +177,8 @@ export interface TableRoll {
 }
 
 // ---- fight ----
-export type FoeKind = "rabble" | "tough" | "villain";
-export interface Foe {
-  /** Made by the server from the name: "goblins", "goblins-2". */
-  id: string;
-  /** Shown; duplicate names are numbered by the server: "Goblin 2". */
-  name: string;
-  kind: FoeKind;
-  /** Rabble: how many are still standing (0..start). */
-  count?: number;
-  /** Rabble: how many there were. */
-  start?: number;
-  /** Toughs and villains (current 0..max). */
-  lifeblood?: Stat;
-  /** At most 6, each at most 24 characters. */
-  conditions: string[];
-}
-export interface Fight {
-  round: number;
-  turn: string | null;
-  order: string[];
-  foes: Foe[];
-}
-/** Everything in fight.json. Hero conditions live outside the fight and survive end_fight. */
-export interface Board {
-  fight: Fight | null;
-  /** Key: the hero's or companion's name as in party.md. */
-  heroConditions: Record<string, string[]>;
-}
-export type FightClick =
-  | { op: "foeLifeblood"; foeId: string; delta: 1 | -1 }
-  | { op: "rabble"; foeId: string; delta: 1 | -1 }
-  | { op: "condition"; target: { foeId: string } | { hero: string }; condition: string; on: boolean }
-  | { op: "nextTurn" };
+// The fight on screen, the tags and the scene's counters: shared\scene.ts.
+export type { Board, Fight, FightClick, Fighter, ScenePage, Tag, TagOn, TagTarget, TrackValue } from "./scene.ts";
 
 export type ChatItem =
   | { kind: "gm"; id: string; text: string; done: boolean }
@@ -471,6 +441,8 @@ export type ServerMsg =
       party: Party;
       /** The game's dice, from its pack: what the dice buttons offer. */
       dice: DiceDef;
+      /** The game's fights and scenes, as its pack describes them; null when the game has none. */
+      sceneDef?: ScenePage | null;
       /** The live numbers every character of this game has, as dashes: what a player's box shows before there is a character. */
       blankTrackers: Tracker[];
       busy: boolean;

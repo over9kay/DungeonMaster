@@ -20,7 +20,8 @@ import { buildTableNote, formatRound, openingPrompt, type NoteGame } from "./rou
 import { DEFAULT_SYSTEM, readCampaignFile, type CampaignRead } from "./systems/campaignFile.ts";
 import { laterProse, loadPacks, packFor, startProse, type Pack, type PackState } from "./systems/registry.ts";
 import { notAtHandNote, type EveningBook } from "./rulebooks.ts";
-import { describeBoard, describeHeroConditions, loadBoard, saveBoard } from "./fightBoard.ts";
+import { describeBoard, describeStaying, forPlayers, hasAnything, loadBoard, saveBoard, withoutFight } from "./fightBoard.ts";
+import { scenePage } from "../shared/scene.ts";
 import type { Rng } from "./tools/dice.ts";
 import { untoldLine } from "./untold.ts";
 import { gmRolled, onDropRoll, onRoll, onRollAfter } from "./table/dice.ts";
@@ -251,6 +252,7 @@ export class Table {
       party: e.party,
       blankTrackers: e.sheet.trackers.filter((t) => !t.optional).map(blankTracker),
       dice: e.dice,
+      sceneDef: e.scene ? scenePage(e.scene) : null,
       busy: e.gm.busy,
       speech: this.speech,
       pictures: this.pictures(),
@@ -259,7 +261,7 @@ export class Table {
       gallery: listGallery(e.dir),
       points: points(e),
       pendingRolls: e.store.state?.pendingRolls ?? [],
-      board: e.board,
+      board: forPlayers(e.board, e.scene),
       scene: e.store.state?.scene ?? null,
     };
   }
@@ -594,10 +596,11 @@ export class Table {
 
       // The picture tools reach the evening through this holder, which is filled in just below.
       const holder: { evening: Evening | null } = { evening: null };
-      // The fight board: an earlier evening's fight is over, but the heroes' conditions stay.
-      const board = loadBoard(dir);
+      // The fight board: an earlier evening's fight is over, but what lies on the heroes and the scene stays.
+      const sceneDef = pack.system.scene ?? null;
+      let board = loadBoard(dir, sceneDef);
       if (!saved && board.fight) {
-        board.fight = null;
+        board = withoutFight(board);
         try {
           saveBoard(dir, board);
         } catch (err) {
@@ -664,7 +667,8 @@ export class Table {
           const ev = holder.evening;
           if (ev && this.evening === ev) gmRolled(this.host, ev, result, args);
         },
-        fight: async (call) => {
+        sceneDef,
+        fight: !sceneDef ? undefined : async (call) => {
           const ev = holder.evening;
           if (!ev || this.evening !== ev) return { ok: false, text: "The table is not ready." };
           return gmFight(this.host, ev, call);
@@ -687,7 +691,7 @@ export class Table {
       if (!saved || saved.sessionId === null) store.setCampaignPath(campaignPath);
       // The characters' voices. Read here, not with the other files: going back leaves them as they are.
       const cast = Cast.load(dir);
-      evening = { folder, dir, sheet: pack.system.sheet, dice: pack.system.dice, lanes, party, store, gm, partial: new Map(), streams: new Map(), lang: "en", cast, saySeq: 0, painting: Promise.resolve(), picturesThisTurn: 0, picturesThisEvening: 0, finePicturesThisEvening: 0, map: null, mapVersion: 0, mapsThisTurn: 0, toldDrawn: saved ? null : false, canPaint, board, lostMemory: false, movedOwed: false, recapOwed: false, campaignPath, game };
+      evening = { folder, dir, sheet: pack.system.sheet, dice: pack.system.dice, scene: sceneDef, lanes, party, store, gm, partial: new Map(), streams: new Map(), lang: "en", cast, saySeq: 0, painting: Promise.resolve(), picturesThisTurn: 0, picturesThisEvening: 0, finePicturesThisEvening: 0, map: null, mapVersion: 0, mapsThisTurn: 0, toldDrawn: saved ? null : false, canPaint, board, lostMemory: false, movedOwed: false, recapOwed: false, campaignPath, game };
       evening.map = restoreMap(evening);
       holder.evening = evening;
     } catch (err) {
@@ -721,10 +725,9 @@ export class Table {
 
   /** The first words to the GM. One without its memory is also told what is on screen; one with its memory still knows. */
   private openingFor(e: Evening, o: { resume: boolean; noMemory: boolean; lastTranscript: string | null; isNewSaga: boolean }): string {
-    const hasBoard = e.board.fight !== null || Object.keys(e.board.heroConditions).length > 0;
-    const board = o.noMemory && hasBoard ? describeBoard(e.board) : null;
+    const board = e.scene && o.noMemory && hasAnything(e.board, e.scene) ? describeBoard(e.scene, e.board) : null;
     // Otherwise only the hero conditions left from before are named (the board text already has them).
-    const conditions = board ? null : describeHeroConditions(e.board);
+    const conditions = board || !e.scene ? null : describeStaying(e.scene, e.board);
     return openingPrompt({ resume: o.resume, noMemory: o.noMemory, lastTranscript: o.lastTranscript, lanes: e.lanes, isNewSaga: o.isNewSaga, board, conditions, campaign: e.game.words.campaign });
   }
 

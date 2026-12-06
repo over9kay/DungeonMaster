@@ -5,6 +5,8 @@ import { DOOR_KINDS, FEATURE_KINDS, FIGURES, SIDES, TERRAINS, TOKEN_KINDS } from
 import type { DiceDef } from "../../shared/dice.ts";
 import { makeRollDiceTool, type GmRollArgs, type RollResult } from "./dice.ts";
 import type { GmFightCall } from "../fightBoard.ts";
+import type { SceneDef } from "../../shared/scene.ts";
+import { makeFightTools } from "./fightTools.ts";
 import { SCENE_IDS, sceneLabel, type SceneId } from "../../shared/ambience.ts";
 
 export interface PaintArgs {
@@ -42,6 +44,8 @@ export interface PictureHooks {
   dice?: DiceDef;
   /** Changes the fight on the players' screen; the text answers the GM (the whole fight, or why not). */
   fight?: (call: GmFightCall) => Promise<{ ok: boolean; text: string }>;
+  /** What the game's pack says about its fights: the fight tools are made from it. Without it there are none. */
+  sceneDef?: SceneDef | null;
   /** Sets the background sound the players hear; null for silence. */
   scene?: (scene: SceneId | null) => void;
 }
@@ -73,60 +77,7 @@ const answer = (out: PictureOutcome, done: string) => ({
 export function makeTableToolServer(hooks: PictureHooks) {
   const tools: any[] = [makeRollDiceTool(hooks.onRoll, hooks.dice), makeSetSoundTool(hooks.scene)];
 
-  if (hooks.fight) {
-    const fight = hooks.fight;
-    const said = (out: { ok: boolean; text: string }) => ({ content: [{ type: "text" as const, text: out.text }], isError: !out.ok });
-    const foe = z.object({
-      name: z.string().min(1).max(40).describe("As the players call them, e.g. 'Goblins', 'Skull-Priest'"),
-      kind: z.enum(["rabble", "tough", "villain"]),
-      count: z.number().int().min(1).max(60).optional().describe("Rabble only: how many"),
-      lifeblood: z.number().int().min(1).max(99).optional().describe("Toughs and villains: their Lifeblood"),
-      conditions: z.array(z.string().max(24)).max(6).optional(),
-    });
-    const order = z.array(z.string().max(40)).max(20).optional().describe("Who acts in what order, heroes and foes by name");
-    const condition = z.object({ who: z.string().max(40).describe("A foe, or a hero or companion by name"), condition: z.string().max(24) });
-    tools.push(
-      tool(
-        "start_fight",
-        "Puts a fight on the players' screen, replacing any earlier one: the foes, their wounds, the order of action and whose turn it is. " +
-          "Call it when a fight begins. List only foes the heroes can see. Rabble are counted as a group (how many); toughs and villains have Lifeblood. " +
-          "The heroes' Lifeblood and Hero Points are not set here; they stay in party.md.",
-        {
-          foes: z.array(foe).min(1).max(12),
-          order,
-          turn: z.string().max(40).optional().describe("Whose turn it is now"),
-        },
-        async (args) => said(await fight({ op: "start", args })),
-      ),
-      tool(
-        "update_fight",
-        "Changes the fight on screen. Send only what changed. Amounts are changes, never new totals: the players may have clicked too. " +
-          "Use it as blows land, rabble fall, foes join or leave, conditions (stunned, prone, poisoned …, on heroes too, by name) come and go and the turn passes. " +
-          "Conditions on heroes and companions stay after a fight; without a fight on screen, only conditions_on and conditions_off for them work. " +
-          "The answer shows the whole fight as it now stands, including the players' own clicks; trust it.",
-        {
-          add_foes: z.array(foe).max(12).optional(),
-          damage: z.array(z.object({ foe: z.string().max(44), amount: z.number().int().min(1).max(99) })).optional().describe("Lifeblood a tough or villain lost"),
-          heal: z.array(z.object({ foe: z.string().max(44), amount: z.number().int().min(1).max(99) })).optional().describe("Lifeblood a tough or villain regained"),
-          fall: z.array(z.object({ foe: z.string().max(44), count: z.number().int().min(1).max(60) })).optional().describe("Rabble taken out"),
-          remove_foes: z.array(z.string().max(44)).optional().describe("Fled, surrendered or gone"),
-          conditions_on: z.array(condition).optional(),
-          conditions_off: z.array(condition).optional(),
-          order,
-          turn: z.string().max(40).optional().describe("Whose turn it is now"),
-          next_turn: z.boolean().optional().describe("Pass the turn to the next in the order"),
-          round: z.number().int().min(1).max(99).optional(),
-        },
-        async (args) => said(await fight({ op: "update", args })),
-      ),
-      tool(
-        "end_fight",
-        "Takes the fight off the screen when it is over. Hero conditions stay unless cleared.",
-        { clear_hero_conditions: z.boolean().optional() },
-        async (args) => said(await fight({ op: "end", args })),
-      ),
-    );
-  }
+  if (hooks.fight && hooks.sceneDef) tools.push(...makeFightTools(hooks.sceneDef, hooks.fight));
 
   if (hooks.paint) {
     const paint = hooks.paint;

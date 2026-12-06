@@ -2,9 +2,9 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { expect, test } from "vitest";
-import type { Board } from "../shared/protocol.ts";
 import { makeTableToolServer } from "../server/tools/tableTools.ts";
-import { applyClick, applyGmFight, describeBoard, emptyBoard, FIGHT_FILE, loadBoard, saveBoard, type GmFightCall } from "../server/fightBoard.ts";
+// Lemuria's fight, spoken to in its old shape and carried out by today's code (lemuriaFight.ts).
+import { applyClick, applyGmFight, describeBoard, emptyBoard, FIGHT_FILE, LEMURIA_SCENE, loadBoard, saveBoard, type GmFightCall, type OldBoard as Board } from "./lemuriaFight.ts";
 
 const names = ["Bear", "Wolf", "Izzara"];
 
@@ -224,6 +224,7 @@ test("fight.json is saved and loaded; a broken one is set aside", () => {
 test("the fight tools pass the GM's call on and mark a refusal as an error", async () => {
   const calls: GmFightCall[] = [];
   const server: any = makeTableToolServer({
+    sceneDef: LEMURIA_SCENE,
     fight: async (call) => (calls.push(call), call.op === "update" ? { ok: false, text: "No fight is on screen; start one with start_fight." } : { ok: true, text: "No fight on screen." }),
   });
   const tools = server.instance._registeredTools;
@@ -241,4 +242,55 @@ test("a click that cannot be done is explained in the players' words", () => {
   expect(applyClick(emptyBoard(), { op: "nextTurn" }, names)).toEqual({ ok: false, error: "There is no fight on screen." });
   const noOrder = gm(emptyBoard(), { op: "start", args: { foes: [{ name: "Rat", kind: "tough", lifeblood: 3 }] } });
   expect(applyClick(noOrder, { op: "nextTurn" }, names)).toEqual({ ok: false, error: "The GM has not set an order of action yet." });
+});
+
+test("a fight.json written before fights became scenes is read as it is, and saved in today's shape", async () => {
+  const real = await import("../server/fightBoard.ts");
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "fight-old-"));
+  const old = {
+    fight: {
+      round: 3,
+      turn: "Chief",
+      order: ["Bear", "Chief", "Goblins"],
+      foes: [
+        { id: "goblins", name: "Goblins", kind: "rabble", count: 4, start: 6, conditions: ["Frightened"] },
+        { id: "chief", name: "Chief", kind: "tough", lifeblood: { current: 7, max: 10 }, conditions: [] },
+      ],
+    },
+    heroConditions: { Bear: ["Prone", "Poisoned"], Izzara: ["Stunned"] },
+  };
+  fs.writeFileSync(path.join(dir, FIGHT_FILE), JSON.stringify(old, null, 2));
+  const board = real.loadBoard(dir, LEMURIA_SCENE);
+  expect(board).toEqual({
+    format: 2,
+    fight: {
+      round: 3,
+      turn: "Chief",
+      order: ["Bear", "Chief", "Goblins"],
+      who: [
+        { id: "goblins", name: "Goblins", kind: "rabble", tracks: { count: { current: 4, max: 6 } } },
+        { id: "chief", name: "Chief", kind: "tough", tracks: { lifeblood: { current: 7, max: 10 } } },
+      ],
+    },
+    tags: [
+      { kind: "condition", text: "Frightened", on: { fighter: "goblins" } },
+      { kind: "condition", text: "Prone", on: { hero: "Bear" } },
+      { kind: "condition", text: "Poisoned", on: { hero: "Bear" } },
+      { kind: "condition", text: "Stunned", on: { hero: "Izzara" } },
+    ],
+    counters: {},
+  });
+  // Nothing was set aside, and the old words are the same fight.
+  expect(fs.readdirSync(dir)).toEqual([FIGHT_FILE]);
+  expect(loadBoard(dir)).toEqual(old);
+  expect(describeBoard(old)).toBe(real.describeBoard(LEMURIA_SCENE, board));
+  real.saveBoard(dir, board);
+  expect(JSON.parse(fs.readFileSync(path.join(dir, FIGHT_FILE), "utf8")).format).toBe(2);
+  expect(real.loadBoard(dir, LEMURIA_SCENE)).toEqual(board);
+});
+
+test("as before scenes: the turn-holder removed together with next_turn passes the turn twice", () => {
+  // The order is Bear, Chief, Goblins and it is Chief's turn. Chief leaves: the turn is on Goblins; next_turn then passes it on to Bear.
+  const b = gm(started(), { op: "update", args: { remove_foes: ["Chief"], next_turn: true } });
+  expect(b.fight).toMatchObject({ turn: "Bear", order: ["Bear", "Goblins"], round: 2 });
 });

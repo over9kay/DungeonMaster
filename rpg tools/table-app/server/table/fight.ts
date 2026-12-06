@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { applyClick, applyGmFight, describeBoard, saveBoard, type GmFightCall } from "../fightBoard.ts";
+import { applyClick, applyGmFight, describeBoard, forPlayers, saveBoard, type GmFightCall } from "../fightBoard.ts";
 import { MAX_TICKED } from "../../shared/sheet.ts";
 import { companionNameOf } from "../party.ts";
 import { changeTracker, writePartyFile, type SheetChange } from "../sheet/edit.ts";
@@ -66,8 +66,9 @@ export function onTracker(host: TableHost, e: Evening, msg: unknown): void {
 
 /** A click on the fight overview. */
 export function onFightClick(host: TableHost, e: Evening, click: unknown): void {
+  if (!e.scene) return;
   if (e.gm.busy) return host.refuse(WAIT_FOR_GM);
-  const r = applyClick(e.board, click as never, partyNames(e));
+  const r = applyClick(e.scene, e.board, click as never, partyNames(e));
   if (!r.ok) return host.refuse(r.error);
   if (JSON.stringify(r.board) === JSON.stringify(e.board)) return;
   try {
@@ -77,13 +78,14 @@ export function onFightClick(host: TableHost, e: Evening, click: unknown): void 
     return host.refuse(FIGHT_NOT_SAVED);
   }
   e.board = r.board;
-  host.deps.broadcast({ type: "board", board: e.board });
+  host.deps.broadcast({ type: "board", board: forPlayers(e.board, e.scene) });
   e.store.addUntold(r.untold);
 }
 
 /** start_fight, update_fight or end_fight. The answer is the whole fight as it now stands, clicks included. */
 export function gmFight(host: TableHost, e: Evening, call: GmFightCall): { ok: boolean; text: string } {
-  const r = applyGmFight(e.board, call, partyNames(e));
+  if (!e.scene) return { ok: false, text: "This game has no fights on screen. Carry on in words." };
+  const r = applyGmFight(e.scene, e.board, call, partyNames(e));
   if (!r.ok) return { ok: false, text: r.error };
   try {
     saveBoard(e.dir, r.board);
@@ -92,6 +94,6 @@ export function gmFight(host: TableHost, e: Evening, call: GmFightCall): { ok: b
     return { ok: false, text: "The fight could not be saved on screen. Carry on in words." };
   }
   e.board = r.board;
-  host.deps.broadcast({ type: "board", board: e.board });
-  return { ok: true, text: describeBoard(e.board) };
+  host.deps.broadcast({ type: "board", board: forPlayers(e.board, e.scene) });
+  return { ok: true, text: describeBoard(e.scene, e.board) };
 }

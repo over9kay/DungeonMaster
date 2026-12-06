@@ -1,22 +1,26 @@
-// The fight overview and the heroes' numbers on screen. Pure logic, no DOM.
-import type { Board, Foe } from "../shared/protocol.ts";
+// The fight overview on screen, as the game's pack describes it (shared\scene.ts). Pure logic, no DOM.
+import { awaitsScores, isDown as fighterDown, same, scoreOrder, tagsOn, trackOf, type Board, type Fight, type Fighter, type ScenePage, type Tag, type TagKindDef } from "../shared/scene.ts";
 
-/** The conditions offered by the "+ Condition" list. Anything else can be typed with "Other…". */
-export const CONDITIONS = ["Stunned", "Prone", "Poisoned", "Bleeding", "Grappled", "Blinded", "Frightened", "Disarmed", "Unconscious"];
+export { same };
 
-const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
-
-/** A hero's conditions (they live outside the fight); the name is matched ignoring case. */
-export function conditionsOf(board: Board | null, heroName: string | null): string[] {
+/** A hero's tags of one kind (they live outside the fight); the name is matched ignoring case. */
+export function tagsOf(board: Board | null, heroName: string | null, kindId: string): Tag[] {
   if (!board || !heroName) return [];
-  const key = Object.keys(board.heroConditions ?? {}).find((k) => same(k, heroName));
-  return key ? board.heroConditions[key] ?? [] : [];
+  return tagsOn(board, { hero: heroName }, kindId);
 }
 
 /** True while a fight is on and it is this fighter's turn (ignoring case). */
 export function isTurnOf(board: Board | null, name: string | null): boolean {
   const turn = board?.fight?.turn;
   return !!turn && !!name && same(turn, name);
+}
+
+/** The zone a hero or companion stands in during a fight, or "". */
+export function zoneOf(board: Board | null, name: string | null): string {
+  const zones = board?.fight?.zones;
+  if (!zones || !name) return "";
+  const key = Object.keys(zones).find((k) => same(k, name));
+  return key ? zones[key] : "";
 }
 
 /** "Bear's turn", "Goblins' turn", or "" when nobody's turn is set. */
@@ -26,52 +30,106 @@ export function turnText(turn: string | null): string {
   return /s$/i.test(name) ? `${name}' turn` : `${name}'s turn`;
 }
 
-/** Rabble with nobody left standing, or a tough or villain at 0 Lifeblood or less. */
-export function isDown(f: Foe): boolean {
-  if (f.kind === "rabble") return typeof f.count === "number" && f.count <= 0;
-  return !!f.lifeblood && f.lifeblood.current <= 0;
-}
-
-function standing(f: Foe): string {
-  if (f.kind === "rabble") return `${f.count ?? 0}/${f.start ?? f.count ?? 0}`;
-  return f.lifeblood ? `${f.lifeblood.current}/${f.lifeblood.max}` : "";
+/** Out of the fight: nobody standing, nothing left, or every box full. */
+export function isDown(scene: ScenePage, f: Fighter): boolean {
+  return fighterDown(scene as never, f);
 }
 
 /** "Goblins · 4 of 5 left" / "Skull-Priest · LB 6/10" / "Goblins · down". */
-export function foeLine(f: Foe): string {
-  if (isDown(f)) return `${f.name} · down`;
-  if (f.kind === "rabble") return `${f.name} · ${f.count ?? 0} of ${f.start ?? f.count ?? 0} left`;
-  return f.lifeblood ? `${f.name} · LB ${f.lifeblood.current}/${f.lifeblood.max}` : f.name;
+export function foeLine(scene: ScenePage, f: Fighter): string {
+  if (isDown(scene, f)) return `${f.name} · down`;
+  const parts = Object.entries(f.tracks).map(([id, v]) => {
+    const def = trackOf(scene as never, id);
+    if (def?.kind === "count") return `${v.current} of ${v.max} left`;
+    return `${def?.short ?? def?.name ?? id} ${v.current}/${v.max}`;
+  });
+  return [f.name, ...parts].join(" · ");
+}
+
+/** The words on a track's two buttons. */
+export function stepTitles(scene: ScenePage, trackId: string): [string, string] {
+  const def = trackOf(scene as never, trackId);
+  if (def?.kind === "count") return ["One falls", "One more standing"];
+  const name = def?.name ?? trackId;
+  return [`${name} −1`, `${name} +1`];
 }
 
 /** The fight on one line, for a narrow window: "Fight · Round 2 · Bear's turn · Goblins 4/5 · Skull-Priest 6/10". */
-export function stripText(board: Board): string {
+export function stripText(scene: ScenePage, board: Board): string {
   const fight = board.fight;
   if (!fight) return "";
-  const parts = ["Fight", `Round ${fight.round}`];
+  const parts = [scene.words.title, `Round ${fight.round}`];
   const turn = turnText(fight.turn);
   if (turn) parts.push(turn);
-  for (const f of fight.foes) {
-    const n = standing(f);
-    parts.push(isDown(f) ? `${f.name} down` : n ? `${f.name} ${n}` : f.name);
+  for (const f of fight.who) {
+    const n = Object.values(f.tracks)
+      .map((v) => `${v.current}/${v.max}`)
+      .join(" ");
+    parts.push(isDown(scene, f) ? `${f.name} down` : n ? `${f.name} ${n}` : f.name);
   }
   return parts.join(" · ");
 }
 
 /**
- * Hero and companion conditions that no player box shows: every heroConditions name with conditions
- * that is not one of the lane heroes (ignoring case). Shown in the fight panel so they can be seen and cleared.
+ * The heroes and companions whose tags of this kind the fight panel shows, because no player box does: every name
+ * with tags that is not one of the lane heroes (ignoring case), or, for a kind the boxes do not show at all, every
+ * name with tags and (during a fight) everyone of the party, so one can be given.
  */
-export function conditionsWithoutLane(board: Board | null, laneHeroes: (string | null)[]): { name: string; conditions: string[] }[] {
+export function tagsWithoutLane(board: Board | null, kind: TagKindDef, laneHeroes: (string | null)[], party: string[]): { name: string; tags: Tag[] }[] {
   const laned = laneHeroes.filter((n): n is string => !!n);
-  return Object.entries(board?.heroConditions ?? {})
-    .filter(([name, conditions]) => conditions.length > 0 && !laned.some((n) => same(n, name)))
-    .map(([name, conditions]) => ({ name, conditions }));
+  const names: string[] = [];
+  const add = (n: string) => {
+    if (!names.some((x) => same(x, n))) names.push(n);
+  };
+  for (const t of board?.tags ?? []) if (t.kind === kind.id && t.on && "hero" in t.on) add(t.on.hero);
+  if (!kind.onBox && board?.fight) party.forEach(add);
+  return names
+    .filter((name) => !kind.onBox || !laned.some((n) => same(n, name)))
+    .map((name) => ({ name, tags: tagsOf(board, name, kind.id) }));
 }
 
-/** "Next turn ▸" is off until the GM has set an order of action, and while the GM is answering. */
-export function nextTurnState(order: string[], busy: boolean): { disabled: boolean; title: string } {
-  if (order.length === 0) return { disabled: true, title: "The GM has not set an order of action yet." };
-  if (busy) return { disabled: true, title: "Wait until the GM has finished" };
-  return { disabled: false, title: "Pass the turn to the next in order" };
+/** The zones the scene knows: where someone stands or something lies. */
+export function zonesOf(board: Board | null): string[] {
+  const out: string[] = [];
+  const add = (z: string | undefined) => {
+    if (z && !out.some((x) => same(x, z))) out.push(z);
+  };
+  for (const f of board?.fight?.who ?? []) add(f.zone);
+  for (const z of Object.values(board?.fight?.zones ?? {})) add(z);
+  for (const t of board?.tags ?? []) if (t.on && "zone" in t.on) add(t.on.zone);
+  return out;
 }
+
+export interface NextStep {
+  op: "nextTurn" | "nextPass" | "newRound";
+  label: string;
+  disabled: boolean;
+  title: string;
+}
+
+/**
+ * The button that moves the fight on. It is off until the GM has set an order of action, and while the GM is
+ * answering. By score it becomes "Next pass" when everyone has acted, and "New round" when nobody is above zero.
+ */
+export function nextStep(scene: ScenePage, fight: Fight, busy: boolean): NextStep {
+  const wait = "Wait until the GM has finished";
+  if (scene.order.kind === "score") {
+    const order = scoreOrder(fight);
+    if (order.length === 0) return { op: "nextTurn", label: "Next turn ▸", disabled: true, title: "The GM has not set an order of action yet." };
+    const left = order.filter((x) => x.score > 0 && !x.acted && !(fight.turn && same(fight.turn, x.name)));
+    if (fight.turn !== null || left.length > 0) return { op: "nextTurn", label: "Next turn ▸", disabled: busy, title: busy ? wait : "Pass the turn to the next highest score" };
+    const drop = scene.order.drop;
+    if (order.some((x) => x.score > drop)) return { op: "nextPass", label: "Next pass ▸", disabled: busy, title: busy ? wait : `Everyone has acted: all scores drop by ${drop}` };
+    if (awaitsScores(fight)) return { op: "newRound", label: "New round ▸", disabled: true, title: `A new round: the GM gives everyone's ${scene.order.name}` };
+    return { op: "newRound", label: "New round ▸", disabled: busy, title: busy ? wait : "Nobody is above zero: a new round begins" };
+  }
+  if (fight.order.length === 0) return { op: "nextTurn", label: "Next turn ▸", disabled: true, title: "The GM has not set an order of action yet." };
+  if (busy) return { op: "nextTurn", label: "Next turn ▸", disabled: true, title: wait };
+  return { op: "nextTurn", label: "Next turn ▸", disabled: false, title: "Pass the turn to the next in order" };
+}
+
+const an = (word: string) => (/^[aeiou]/i.test(word) ? "an" : "a");
+/** "a condition", "an aspect". */
+export const aTag = (kind: TagKindDef): string => `${an(kind.name)} ${kind.name.toLowerCase()}`;
+/** "Conditions". */
+export const tagsTitle = (kind: TagKindDef): string => kind.plural.charAt(0).toUpperCase() + kind.plural.slice(1);

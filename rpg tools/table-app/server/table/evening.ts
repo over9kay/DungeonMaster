@@ -8,6 +8,7 @@ import type { GmSession } from "../gm.ts";
 import type { TableDeps } from "../table.ts";
 import type { NoteGame } from "../round.ts";
 import type { DiceDef } from "../../shared/dice.ts";
+import type { SceneDef } from "../../shared/scene.ts";
 import type { SheetDef } from "../../shared/sheet.ts";
 
 /** The one running evening the Table keeps. */
@@ -50,7 +51,9 @@ export interface Evening {
   toldDrawn: boolean | null;
   /** True when the GM has the painter's tools at all. */
   canPaint: boolean;
-  /** The fight on screen and the heroes' conditions, as in fight.json. */
+  /** The game's fights and scenes, as its pack describes them; null when the game has none. */
+  scene: SceneDef | null;
+  /** The fight on screen, the tags and the scene's counters, as in fight.json. */
   board: Board;
   /** Set when Claude turned out to have lost its memory of this evening, until the Table has asked the GM again. */
   lostMemory: boolean;

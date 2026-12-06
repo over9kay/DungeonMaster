@@ -1,0 +1,2721 @@
+{
+ "steps": [
+  {
+   "ok": true,
+   "board": {
+    "fight": null,
+    "heroConditions": {
+     "Wolf": [
+      "Poisoned"
+     ]
+    }
+   },
+   "text": "No fight on screen. Heroes: Wolf Poisoned.",
+   "heroes": "Wolf Poisoned"
+  },
+  {
+   "ok": false,
+   "error": "No fight is on screen, so only conditions on heroes and companions can change now. Start a fight with start_fight before you change: next_turn."
+  },
+  {
+   "ok": false,
+   "error": "No fight is on screen; start one with start_fight."
+  },
+  {
+   "ok": false,
+   "error": "There is no fight on screen."
+  },
+  {
+   "ok": true,
+   "board": {
+    "fight": null,
+    "heroConditions": {
+     "Wolf": [
+      "Poisoned"
+     ],
+     "Bear": [
+      "Prone"
+     ]
+    }
+   },
+   "untold": [
+    {
+     "key": "cond:Bear:prone",
+     "label": "Bear",
+     "from": "off",
+     "to": "on",
+     "kind": "condition"
+    }
+   ]
+  },
+  {
+   "ok": true,
+   "board": {
+    "fight": {
+     "round": 1,
+     "turn": "Bear",
+     "order": [
+      "Bear",
+      "Chief",
+      "Goblins",
+      "Wolf",
+      "Skull-Priest"
+     ],
+     "foes": [
+      {
+       "id": "goblins",
+       "name": "Goblins",
+       "kind": "rabble",
+       "count": 6,
+       "start": 6,
+       "conditions": []
+      },
+      {
+       "id": "chief",
+       "name": "Chief",
+       "kind": "tough",
+       "lifeblood": {
+        "current": 10,
+        "max": 10
+       },
+       "conditions": [
+        "Angry"
+       ]
+      },
+      {
+       "id": "skull-priest",
+       "name": "Skull-Priest",
+       "kind": "villain",
+       "lifeblood": {
+        "current": 14,
+        "max": 14
+       },
+       "conditions": []
+      }
+     ]
+    },
+    "heroConditions": {
+     "Wolf": [
+      "Poisoned"
+     ],
+     "Bear": [
+      "Prone"
+     ]
+    }
+   },
+   "text": "Fight, round 1, turn: Bear. Order: Bear, Chief, Goblins, Wolf, Skull-Priest. Goblins 6 of 6 standing; Chief Lifeblood 10/10 (Angry); Skull-Priest Lifeblood 14/14. Heroes: Wolf Poisoned; Bear Prone.",
+   "heroes": "Wolf Poisoned; Bear Prone"
+  },
+  {
+   "ok": true,
+   "board": {
+    "fight": {
+     "round": 1,
+     "turn": "Chief",
+     "order": [
+      "Bear",
+      "Chief",
+      "Goblins",
+      "Wolf",
+      "Skull-Priest"
+     ],
+     "foes": [
+      {
+       "id": "goblins",
+       "name": "Goblins",
+       "kind": "rabble",
+       "count": 6,
+       "start": 6,
+       "conditions": []
+      },
+      {
+       "id": "chief",
+       "name": "Chief",
+       "kind": "tough",
+       "lifeblood": {
+        "current": 10,
+        "max": 10
+       },
+       "conditions": [
+        "Angry"
+       ]
+      },
+      {
+       "id": "skull-priest",
+       "name": "Skull-Priest",
+       "kind": "villain",
+       "lifeblood": {
+        "current": 14,
+        "max": 14
+       },
+       "conditions": []
+      }
+     ]
+    },
+    "heroConditions": {
+     "Wolf": [
+      "Poisoned"
+     ],
+     "Bear": [
+      "Prone"
+     ]
+    }
+   },
+   "untold": [
+    {
+     "key": "turn",
+     "label": "Turn",
+     "from": "Bear",
+     "to": "Chief",
+     "kind": "change"
+    }
+   ]
+  },
+  {
+   "ok": true,
+   "board": {
+    "fight": {
+     "round": 1,
+     "turn": "Chief",
+     "order": [
+      "Bear",
+      "Chief",
+      "Goblins",
+      "Wolf",
+      "Skull-Priest"
+     ],
+     "foes": [
+      {
+       "id": "goblins",
+       "name": "Goblins",
+       "kind": "rabble",
+       "count": 6,
+       "start": 6,
+       "conditions": []
+      },
+      {
+       "id": "chief",
+       "name": "Chief",
+       "kind": "tough",
+       "lifeblood": {
+        "current": 9,
+        "max": 10
+       },
+       "conditions": [
+        "Angry"
+       ]
+      },
+      {
+       "id": "skull-priest",
+       "name": "Skull-Priest",
+       "kind": "villain",
+       "lifeblood": {
+        "current": 14,
+        "max": 14
+       },
+       "conditions": []
+      }
+     ]
+    },
+    "heroConditions": {
+     "Wolf": [
+      "Poisoned"
+     ],
+     "Bear": [
+      "Prone"
+     ]
+    }
+   },
+   "untold": [
+    {
+     "key": "foe:chief:lb",
+     "label": "Chief Lifeblood",
+     "from": "10/10",
+     "to": "9/10",
+     "kind": "change"
+    }
+   ]
+  },
+  {
+   "ok": true,
+   "board": {
+    "fight": {
+     "round": 1,
+     "turn": "Chief",
+     "order": [
+      "Bear",
+      "Chief",
+      "Goblins",
+      "Wolf",
+      "Skull-Priest"
+     ],
+     "foes": [
+      {
+       "id": "goblins",
+       "name": "Goblins",
+       "kind": "rabble",
+       "count": 6,
+       "start": 6,
+       "conditions": []
+      },
+      {
+       "id": "chief",
+       "name": "Chief",
+       "kind": "tough",
+       "lifeblood": {
+        "current": 10,
+        "max": 10
+       },
+       "conditions": [
+        "Angry"
+       ]
+      },
+      {
+       "id": "skull-priest",
+       "name": "Skull-Priest",
+       "kind": "villain",
+       "lifeblood": {
+        "current": 14,
+        "max": 14
+       },
+       "conditions": []
+      }
+     ]
+    },
+    "heroConditions": {
+     "Wolf": [
+      "Poisoned"
+     ],
+     "Bear": [
+      "Prone"
+     ]
+    }
+   },
+   "untold": [
+    {
+     "key": "foe:chief:lb",
+     "label": "Chief Lifeblood",
+     "from": "9/10",
+     "to": "10/10",
+     "kind": "change"
+    }
+   ]
+  },
+  {
+   "ok": true,
+   "board": {
+    "fight": {
+     "round": 1,
+     "turn": "Chief",
+     "order": [
+      "Bear",
+      "Chief",
+      "Goblins",
+      "Wolf",
+      "Skull-Priest"
+     ],
+     "foes": [
+      {
+       "id": "goblins",
+       "name": "Goblins",
+       "kind": "rabble",
+       "count": 6,
+       "start": 6,
+       "conditions": []
+      },
+      {
+       "id": "chief",
+       "name": "Chief",
+       "kind": "tough",
+       "lifeblood": {
+        "current": 10,
+        "max": 10
+       },
+       "conditions": [
+        "Angry"
+       ]
+      },
+      {
+       "id": "skull-priest",
+       "name": "Skull-Priest",
+       "kind": "villain",
+       "lifeblood": {
+        "current": 14,
+        "max": 14
+       },
+       "conditions": []
+      }
+     ]
+    },
+    "heroConditions": {
+     "Wolf": [
+      "Poisoned"
+     ],
+     "Bear": [
+      "Prone"
+     ]
+    }
+   },
+   "untold": []
+  },
+  {
+   "ok": true,
+   "board": {
+    "fight": {
+     "round": 1,
+     "turn": "Chief",
+     "order": [
+      "Bear",
+      "Chief",
+      "Goblins",
+      "Wolf",
+      "Skull-Priest"
+     ],
+     "foes": [
+      {
+       "id": "goblins",
+       "name": "Goblins",
+       "kind": "rabble",
+       "count": 5,
+       "start": 6,
+       "conditions": []
+      },
+      {
+       "id": "chief",
+       "name": "Chief",
+       "kind": "tough",
+       "lifeblood": {
+        "current": 10,
+        "max": 10
+       },
+       "conditions": [
+        "Angry"
+       ]
+      },
+      {
+       "id": "skull-priest",
+       "name": "Skull-Priest",
+       "kind": "villain",
+       "lifeblood": {
+        "current": 14,
+        "max": 14
+       },
+       "conditions": []
+      }
+     ]
+    },
+    "heroConditions": {
+     "Wolf": [
+      "Poisoned"
+     ],
+     "Bear": [
+      "Prone"
+     ]
+    }
+   },
+   "untold": [
+    {
+     "key": "foe:goblins:count",
+     "label": "Goblins standing",
+     "from": "6",
+     "to": "5",
+     "kind": "change"
+    }
+   ]
+  },
+  {
+   "ok": true,
+   "board": {
+    "fight": {
+     "round": 1,
+     "turn": "Chief",
+     "order": [
+      "Bear",
+      "Chief",
+      "Goblins",
+      "Wolf",
+      "Skull-Priest"
+     ],
+     "foes": [
+      {
+       "id": "goblins",
+       "name": "Goblins",
+       "kind": "rabble",
+       "count": 6,
+       "start": 6,
+       "conditions": []
+      },
+      {
+       "id": "chief",
+       "name": "Chief",
+       "kind": "tough",
+       "lifeblood": {
+        "current": 10,
+        "max": 10
+       },
+       "conditions": [
+        "Angry"
+       ]
+      },
+      {
+       "id": "skull-priest",
+       "name": "Skull-Priest",
+       "kind": "villain",
+       "lifeblood": {
+        "current": 14,
+        "max": 14
+       },
+       "conditions": []
+      }
+     ]
+    },
+    "heroConditions": {
+     "Wolf": [
+      "Poisoned"
+     ],
+     "Bear": [
+      "Prone"
+     ]
+    }
+   },
+   "untold": [
+    {
+     "key": "foe:goblins:count",
+     "label": "Goblins standing",
+     "from": "5",
+     "to": "6",
+     "kind": "change"
+    }
+   ]
+  },
+  {
+   "ok": true,
+   "board": {
+    "fight": {
+     "round": 1,
+     "turn": "Chief",
+     "order": [
+      "Bear",
+      "Chief",
+      "Goblins",
+      "Wolf",
+      "Skull-Priest"
+     ],
+     "foes": [
+      {
+       "id": "goblins",
+       "name": "Goblins",
+       "kind": "rabble",
+       "count": 6,
+       "start": 6,
+       "conditions": []
+      },
+      {
+       "id": "chief",
+       "name": "Chief",
+       "kind": "tough",
+       "lifeblood": {
+        "current": 10,
+        "max": 10
+       },
+       "conditions": [
+        "Angry"
+       ]
+      },
+      {
+       "id": "skull-priest",
+       "name": "Skull-Priest",
+       "kind": "villain",
+       "lifeblood": {
+        "current": 14,
+        "max": 14
+       },
+       "conditions": []
+      }
+     ]
+    },
+    "heroConditions": {
+     "Wolf": [
+      "Poisoned"
+     ],
+     "Bear": [
+      "Prone"
+     ]
+    }
+   },
+   "untold": []
+  },
+  {
+   "ok": false,
+   "error": "Chief has Lifeblood, not a count."
+  },
+  {
+   "ok": false,
+   "error": "Goblins are counted, not wounded."
+  },
+  {
+   "ok": false,
+   "error": "That foe is not in the fight any more."
+  },
+  {
+   "ok": false,
+   "error": "Not a click."
+  },
+  {
+   "ok": true,
+   "board": {
+    "fight": {
+     "round": 1,
+     "turn": "Chief",
+     "order": [
+      "Bear",
+      "Chief",
+      "Goblins",
+      "Wolf",
+      "Skull-Priest"
+     ],
+     "foes": [
+      {
+       "id": "goblins",
+       "name": "Goblins",
+       "kind": "rabble",
+       "count": 6,
+       "start": 6,
+       "conditions": [
+        "Frightened"
+       ]
+      },
+      {
+       "id": "chief",
+       "name": "Chief",
+       "kind": "tough",
+       "lifeblood": {
+        "current": 10,
+        "max": 10
+       },
+       "conditions": [
+        "Angry"
+       ]
+      },
+      {
+       "id": "skull-priest",
+       "name": "Skull-Priest",
+       "kind": "villain",
+       "lifeblood": {
+        "current": 14,
+        "max": 14
+       },
+       "conditions": []
+      }
+     ]
+    },
+    "heroConditions": {
+     "Wolf": [
+      "Poisoned"
+     ],
+     "Bear": [
+      "Prone"
+     ]
+    }
+   },
+   "untold": [
+    {
+     "key": "cond:Goblins:frightened",
+     "label": "Goblins",
+     "from": "off",
+     "to": "on",
+     "kind": "condition"
+    }
+   ]
+  },
+  {
+   "ok": true,
+   "board": {
+    "fight": {
+     "round": 1,
+     "turn": "Chief",
+     "order": [
+      "Bear",
+      "Chief",
+      "Goblins",
+      "Wolf",
+      "Skull-Priest"
+     ],
+     "foes": [
+      {
+       "id": "goblins",
+       "name": "Goblins",
+       "kind": "rabble",
+       "count": 6,
+       "start": 6,
+       "conditions": [
+        "Frightened"
+       ]
+      },
+      {
+       "id": "chief",
+       "name": "Chief",
+       "kind": "tough",
+       "lifeblood": {
+        "current": 10,
+        "max": 10
+       },
+       "conditions": [
+        "Angry"
+       ]
+      },
+      {
+       "id": "skull-priest",
+       "name": "Skull-Priest",
+       "kind": "villain",
+       "lifeblood": {
+        "current": 14,
+        "max": 14
+       },
+       "conditions": []
+      }
+     ]
+    },
+    "heroConditions": {
+     "Wolf": [
+      "Poisoned"
+     ],
+     "Bear": [
+      "Prone"
+     ]
+    }
+   },
+   "untold": []
+  },
+  {
+   "ok": true,
+   "board": {
+    "fight": {
+     "round": 1,
+     "turn": "Chief",
+     "order": [
+      "Bear",
+      "Chief",
+      "Goblins",
+      "Wolf",
+      "Skull-Priest"
+     ],
+     "foes": [
+      {
+       "id": "goblins",
+       "name": "Goblins",
+       "kind": "rabble",
+       "count": 6,
+       "start": 6,
+       "conditions": []
+      },
+      {
+       "id": "chief",
+       "name": "Chief",
+       "kind": "tough",
+       "lifeblood": {
+        "current": 10,
+        "max": 10
+       },
+       "conditions": [
+        "Angry"
+       ]
+      },
+      {
+       "id": "skull-priest",
+       "name": "Skull-Priest",
+       "kind": "villain",
+       "lifeblood": {
+        "current": 14,
+        "max": 14
+       },
+       "conditions": []
+      }
+     ]
+    },
+    "heroConditions": {
+     "Wolf": [
+      "Poisoned"
+     ],
+     "Bear": [
+      "Prone"
+     ]
+    }
+   },
+   "untold": [
+    {
+     "key": "cond:Goblins:frightened",
+     "label": "Goblins",
+     "from": "on",
+     "to": "off",
+     "kind": "condition"
+    }
+   ]
+  },
+  {
+   "ok": false,
+   "error": "That fighter is not on the screen."
+  },
+  {
+   "ok": false,
+   "error": "That fighter is not on the screen."
+  },
+  {
+   "ok": false,
+   "error": "A condition is a short word or two (at most 24 letters)."
+  },
+  {
+   "ok": true,
+   "board": {
+    "fight": {
+     "round": 1,
+     "turn": "Chief",
+     "order": [
+      "Bear",
+      "Chief",
+      "Goblins",
+      "Wolf",
+      "Skull-Priest"
+     ],
+     "foes": [
+      {
+       "id": "goblins",
+       "name": "Goblins",
+       "kind": "rabble",
+       "count": 6,
+       "start": 6,
+       "conditions": []
+      },
+      {
+       "id": "chief",
+       "name": "Chief",
+       "kind": "tough",
+       "lifeblood": {
+        "current": 10,
+        "max": 10
+       },
+       "conditions": [
+        "Angry"
+       ]
+      },
+      {
+       "id": "skull-priest",
+       "name": "Skull-Priest",
+       "kind": "villain",
+       "lifeblood": {
+        "current": 14,
+        "max": 14
+       },
+       "conditions": []
+      }
+     ]
+    },
+    "heroConditions": {
+     "Wolf": [
+      "Poisoned"
+     ],
+     "Bear": [
+      "Prone"
+     ],
+     "Grey Hawk": [
+      "Stunned"
+     ]
+    }
+   },
+   "untold": [
+    {
+     "key": "cond:Grey Hawk:stunned",
+     "label": "Grey Hawk",
+     "from": "off",
+     "to": "on",
+     "kind": "condition"
+    }
+   ]
+  },
+  {
+   "ok": false,
+   "error": "Not a click."
+  },
+  {
+   "ok": false,
+   "error": "Not a click."
+  },
+  {
+   "ok": true,
+   "board": {
+    "fight": {
+     "round": 1,
+     "turn": "Chief",
+     "order": [
+      "Bear",
+      "Chief",
+      "Goblins",
+      "Wolf",
+      "Skull-Priest"
+     ],
+     "foes": [
+      {
+       "id": "goblins",
+       "name": "Goblins",
+       "kind": "rabble",
+       "count": 4,
+       "start": 6,
+       "conditions": []
+      },
+      {
+       "id": "chief",
+       "name": "Chief",
+       "kind": "tough",
+       "lifeblood": {
+        "current": 6,
+        "max": 10
+       },
+       "conditions": [
+        "Angry"
+       ]
+      },
+      {
+       "id": "skull-priest",
+       "name": "Skull-Priest",
+       "kind": "villain",
+       "lifeblood": {
+        "current": 0,
+        "max": 14
+       },
+       "conditions": []
+      }
+     ]
+    },
+    "heroConditions": {
+     "Wolf": [
+      "Poisoned"
+     ],
+     "Bear": [
+      "Prone"
+     ],
+     "Grey Hawk": [
+      "Stunned"
+     ]
+    }
+   },
+   "text": "Fight, round 1, turn: Chief. Order: Bear, Chief, Goblins, Wolf, Skull-Priest. Goblins 4 of 6 standing; Chief Lifeblood 6/10 (Angry); Skull-Priest down. Heroes: Wolf Poisoned; Bear Prone; Grey Hawk Stunned.",
+   "heroes": "Wolf Poisoned; Bear Prone; Grey Hawk Stunned"
+  },
+  {
+   "ok": true,
+   "board": {
+    "fight": {
+     "round": 1,
+     "turn": "Chief",
+     "order": [
+      "Bear",
+      "Chief",
+      "Goblins",
+      "Wolf",
+      "Skull-Priest"
+     ],
+     "foes": [
+      {
+       "id": "goblins",
+       "name": "Goblins",
+       "kind": "rabble",
+       "count": 4,
+       "start": 6,
+       "conditions": []
+      },
+      {
+       "id": "chief",
+       "name": "Chief",
+       "kind": "tough",
+       "lifeblood": {
+        "current": 10,
+        "max": 10
+       },
+       "conditions": [
+        "Angry"
+       ]
+      },
+      {
+       "id": "skull-priest",
+       "name": "Skull-Priest",
+       "kind": "villain",
+       "lifeblood": {
+        "current": 3,
+        "max": 14
+       },
+       "conditions": []
+      }
+     ]
+    },
+    "heroConditions": {
+     "Wolf": [
+      "Poisoned"
+     ],
+     "Bear": [
+      "Prone"
+     ],
+     "Grey Hawk": [
+      "Stunned"
+     ]
+    }
+   },
+   "text": "Fight, round 1, turn: Chief. Order: Bear, Chief, Goblins, Wolf, Skull-Priest. Goblins 4 of 6 standing; Chief Lifeblood 10/10 (Angry); Skull-Priest Lifeblood 3/14. Heroes: Wolf Poisoned; Bear Prone; Grey Hawk Stunned.",
+   "heroes": "Wolf Poisoned; Bear Prone; Grey Hawk Stunned"
+  },
+  {
+   "ok": true,
+   "board": {
+    "fight": {
+     "round": 1,
+     "turn": "Chief",
+     "order": [
+      "Bear",
+      "Chief",
+      "Goblins",
+      "Wolf",
+      "Skull-Priest"
+     ],
+     "foes": [
+      {
+       "id": "goblins",
+       "name": "Goblins",
+       "kind": "rabble",
+       "count": 4,
+       "start": 6,
+       "conditions": []
+      },
+      {
+       "id": "chief",
+       "name": "Chief",
+       "kind": "tough",
+       "lifeblood": {
+        "current": 10,
+        "max": 10
+       },
+       "conditions": [
+        "Angry"
+       ]
+      },
+      {
+       "id": "skull-priest",
+       "name": "Skull-Priest",
+       "kind": "villain",
+       "lifeblood": {
+        "current": 3,
+        "max": 14
+       },
+       "conditions": []
+      },
+      {
+       "id": "goblins-2",
+       "name": "Goblins 2",
+       "kind": "rabble",
+       "count": 3,
+       "start": 3,
+       "conditions": []
+      },
+      {
+       "id": "chief-2",
+       "name": "Chief 2",
+       "kind": "tough",
+       "lifeblood": {
+        "current": 5,
+        "max": 5
+       },
+       "conditions": []
+      },
+      {
+       "id": "e-te-noir",
+       "name": "Été Noir",
+       "kind": "villain",
+       "lifeblood": {
+        "current": 9,
+        "max": 9
+       },
+       "conditions": [
+        "Hidden"
+       ]
+      }
+     ]
+    },
+    "heroConditions": {
+     "Wolf": [
+      "Poisoned"
+     ],
+     "Bear": [
+      "Prone"
+     ],
+     "Grey Hawk": [
+      "Stunned"
+     ]
+    }
+   },
+   "text": "Fight, round 1, turn: Chief. Order: Bear, Chief, Goblins, Wolf, Skull-Priest. Goblins 4 of 6 standing; Chief Lifeblood 10/10 (Angry); Skull-Priest Lifeblood 3/14; Goblins 2 3 of 3 standing; Chief 2 Lifeblood 5/5; Été Noir Lifeblood 9/9 (Hidden). Heroes: Wolf Poisoned; Bear Prone; Grey Hawk Stunned.",
+   "heroes": "Wolf Poisoned; Bear Prone; Grey Hawk Stunned"
+  },
+  {
+   "ok": true,
+   "board": {
+    "fight": {
+     "round": 1,
+     "turn": "Chief",
+     "order": [
+      "Bear",
+      "Chief",
+      "Goblins",
+      "Wolf",
+      "Skull-Priest"
+     ],
+     "foes": [
+      {
+       "id": "goblins",
+       "name": "Goblins",
+       "kind": "rabble",
+       "count": 4,
+       "start": 6,
+       "conditions": []
+      },
+      {
+       "id": "chief",
+       "name": "Chief",
+       "kind": "tough",
+       "lifeblood": {
+        "current": 10,
+        "max": 10
+       },
+       "conditions": [
+        "Angry"
+       ]
+      },
+      {
+       "id": "skull-priest",
+       "name": "Skull-Priest",
+       "kind": "villain",
+       "lifeblood": {
+        "current": 3,
+        "max": 14
+       },
+       "conditions": []
+      },
+      {
+       "id": "goblins-2",
+       "name": "Goblins 2",
+       "kind": "rabble",
+       "count": 3,
+       "start": 3,
+       "conditions": [
+        "Prone"
+       ]
+      },
+      {
+       "id": "chief-2",
+       "name": "Chief 2",
+       "kind": "tough",
+       "lifeblood": {
+        "current": 5,
+        "max": 5
+       },
+       "conditions": [
+        "Bleeding"
+       ]
+      },
+      {
+       "id": "e-te-noir",
+       "name": "Été Noir",
+       "kind": "villain",
+       "lifeblood": {
+        "current": 9,
+        "max": 9
+       },
+       "conditions": [
+        "Hidden"
+       ]
+      }
+     ]
+    },
+    "heroConditions": {
+     "Bear": [
+      "Prone",
+      "Stunned"
+     ],
+     "Grey Hawk": [
+      "Stunned"
+     ]
+    }
+   },
+   "text": "Fight, round 1, turn: Chief. Order: Bear, Chief, Goblins, Wolf, Skull-Priest. Goblins 4 of 6 standing; Chief Lifeblood 10/10 (Angry); Skull-Priest Lifeblood 3/14; Goblins 2 3 of 3 standing (Prone); Chief 2 Lifeblood 5/5 (Bleeding); Été Noir Lifeblood 9/9 (Hidden). Heroes: Bear Prone, Stunned; Grey Hawk Stunned.",
+   "heroes": "Bear Prone, Stunned; Grey Hawk Stunned"
+  },
+  {
+   "ok": true,
+   "board": {
+    "fight": {
+     "round": 1,
+     "turn": "Goblins",
+     "order": [
+      "Bear",
+      "Chief",
+      "Goblins",
+      "Wolf",
+      "Skull-Priest"
+     ],
+     "foes": [
+      {
+       "id": "goblins",
+       "name": "Goblins",
+       "kind": "rabble",
+       "count": 4,
+       "start": 6,
+       "conditions": []
+      },
+      {
+       "id": "chief",
+       "name": "Chief",
+       "kind": "tough",
+       "lifeblood": {
+        "current": 10,
+        "max": 10
+       },
+       "conditions": [
+        "Angry"
+       ]
+      },
+      {
+       "id": "skull-priest",
+       "name": "Skull-Priest",
+       "kind": "villain",
+       "lifeblood": {
+        "current": 3,
+        "max": 14
+       },
+       "conditions": []
+      },
+      {
+       "id": "goblins-2",
+       "name": "Goblins 2",
+       "kind": "rabble",
+       "count": 3,
+       "start": 3,
+       "conditions": [
+        "Prone"
+       ]
+      },
+      {
+       "id": "chief-2",
+       "name": "Chief 2",
+       "kind": "tough",
+       "lifeblood": {
+        "current": 5,
+        "max": 5
+       },
+       "conditions": [
+        "Bleeding"
+       ]
+      },
+      {
+       "id": "e-te-noir",
+       "name": "Été Noir",
+       "kind": "villain",
+       "lifeblood": {
+        "current": 9,
+        "max": 9
+       },
+       "conditions": [
+        "Hidden"
+       ]
+      }
+     ]
+    },
+    "heroConditions": {
+     "Bear": [
+      "Prone",
+      "Stunned"
+     ],
+     "Grey Hawk": [
+      "Stunned"
+     ]
+    }
+   },
+   "text": "Fight, round 1, turn: Goblins. Order: Bear, Chief, Goblins, Wolf, Skull-Priest. Goblins 4 of 6 standing; Chief Lifeblood 10/10 (Angry); Skull-Priest Lifeblood 3/14; Goblins 2 3 of 3 standing (Prone); Chief 2 Lifeblood 5/5 (Bleeding); Été Noir Lifeblood 9/9 (Hidden). Heroes: Bear Prone, Stunned; Grey Hawk Stunned.",
+   "heroes": "Bear Prone, Stunned; Grey Hawk Stunned"
+  },
+  {
+   "ok": true,
+   "board": {
+    "fight": {
+     "round": 1,
+     "turn": "Wolf",
+     "order": [
+      "Bear",
+      "Chief",
+      "Goblins",
+      "Wolf",
+      "Skull-Priest"
+     ],
+     "foes": [
+      {
+       "id": "goblins",
+       "name": "Goblins",
+       "kind": "rabble",
+       "count": 4,
+       "start": 6,
+       "conditions": []
+      },
+      {
+       "id": "chief",
+       "name": "Chief",
+       "kind": "tough",
+       "lifeblood": {
+        "current": 10,
+        "max": 10
+       },
+       "conditions": [
+        "Angry"
+       ]
+      },
+      {
+       "id": "skull-priest",
+       "name": "Skull-Priest",
+       "kind": "villain",
+       "lifeblood": {
+        "current": 3,
+        "max": 14
+       },
+       "conditions": []
+      },
+      {
+       "id": "goblins-2",
+       "name": "Goblins 2",
+       "kind": "rabble",
+       "count": 3,
+       "start": 3,
+       "conditions": [
+        "Prone"
+       ]
+      },
+      {
+       "id": "chief-2",
+       "name": "Chief 2",
+       "kind": "tough",
+       "lifeblood": {
+        "current": 5,
+        "max": 5
+       },
+       "conditions": [
+        "Bleeding"
+       ]
+      },
+      {
+       "id": "e-te-noir",
+       "name": "Été Noir",
+       "kind": "villain",
+       "lifeblood": {
+        "current": 9,
+        "max": 9
+       },
+       "conditions": [
+        "Hidden"
+       ]
+      }
+     ]
+    },
+    "heroConditions": {
+     "Bear": [
+      "Prone",
+      "Stunned"
+     ],
+     "Grey Hawk": [
+      "Stunned"
+     ]
+    }
+   },
+   "text": "Fight, round 1, turn: Wolf. Order: Bear, Chief, Goblins, Wolf, Skull-Priest. Goblins 4 of 6 standing; Chief Lifeblood 10/10 (Angry); Skull-Priest Lifeblood 3/14; Goblins 2 3 of 3 standing (Prone); Chief 2 Lifeblood 5/5 (Bleeding); Été Noir Lifeblood 9/9 (Hidden). Heroes: Bear Prone, Stunned; Grey Hawk Stunned.",
+   "heroes": "Bear Prone, Stunned; Grey Hawk Stunned"
+  },
+  {
+   "ok": true,
+   "board": {
+    "fight": {
+     "round": 1,
+     "turn": "Skull-Priest",
+     "order": [
+      "Bear",
+      "Chief",
+      "Goblins",
+      "Wolf",
+      "Skull-Priest"
+     ],
+     "foes": [
+      {
+       "id": "goblins",
+       "name": "Goblins",
+       "kind": "rabble",
+       "count": 4,
+       "start": 6,
+       "conditions": []
+      },
+      {
+       "id": "chief",
+       "name": "Chief",
+       "kind": "tough",
+       "lifeblood": {
+        "current": 10,
+        "max": 10
+       },
+       "conditions": [
+        "Angry"
+       ]
+      },
+      {
+       "id": "skull-priest",
+       "name": "Skull-Priest",
+       "kind": "villain",
+       "lifeblood": {
+        "current": 3,
+        "max": 14
+       },
+       "conditions": []
+      },
+      {
+       "id": "goblins-2",
+       "name": "Goblins 2",
+       "kind": "rabble",
+       "count": 3,
+       "start": 3,
+       "conditions": [
+        "Prone"
+       ]
+      },
+      {
+       "id": "chief-2",
+       "name": "Chief 2",
+       "kind": "tough",
+       "lifeblood": {
+        "current": 5,
+        "max": 5
+       },
+       "conditions": [
+        "Bleeding"
+       ]
+      },
+      {
+       "id": "e-te-noir",
+       "name": "Été Noir",
+       "kind": "villain",
+       "lifeblood": {
+        "current": 9,
+        "max": 9
+       },
+       "conditions": [
+        "Hidden"
+       ]
+      }
+     ]
+    },
+    "heroConditions": {
+     "Bear": [
+      "Prone",
+      "Stunned"
+     ],
+     "Grey Hawk": [
+      "Stunned"
+     ]
+    }
+   },
+   "text": "Fight, round 1, turn: Skull-Priest. Order: Bear, Chief, Goblins, Wolf, Skull-Priest. Goblins 4 of 6 standing; Chief Lifeblood 10/10 (Angry); Skull-Priest Lifeblood 3/14; Goblins 2 3 of 3 standing (Prone); Chief 2 Lifeblood 5/5 (Bleeding); Été Noir Lifeblood 9/9 (Hidden). Heroes: Bear Prone, Stunned; Grey Hawk Stunned.",
+   "heroes": "Bear Prone, Stunned; Grey Hawk Stunned"
+  },
+  {
+   "ok": true,
+   "board": {
+    "fight": {
+     "round": 2,
+     "turn": "Bear",
+     "order": [
+      "Bear",
+      "Chief",
+      "Goblins",
+      "Wolf",
+      "Skull-Priest"
+     ],
+     "foes": [
+      {
+       "id": "goblins",
+       "name": "Goblins",
+       "kind": "rabble",
+       "count": 4,
+       "start": 6,
+       "conditions": []
+      },
+      {
+       "id": "chief",
+       "name": "Chief",
+       "kind": "tough",
+       "lifeblood": {
+        "current": 10,
+        "max": 10
+       },
+       "conditions": [
+        "Angry"
+       ]
+      },
+      {
+       "id": "skull-priest",
+       "name": "Skull-Priest",
+       "kind": "villain",
+       "lifeblood": {
+        "current": 3,
+        "max": 14
+       },
+       "conditions": []
+      },
+      {
+       "id": "goblins-2",
+       "name": "Goblins 2",
+       "kind": "rabble",
+       "count": 3,
+       "start": 3,
+       "conditions": [
+        "Prone"
+       ]
+      },
+      {
+       "id": "chief-2",
+       "name": "Chief 2",
+       "kind": "tough",
+       "lifeblood": {
+        "current": 5,
+        "max": 5
+       },
+       "conditions": [
+        "Bleeding"
+       ]
+      },
+      {
+       "id": "e-te-noir",
+       "name": "Été Noir",
+       "kind": "villain",
+       "lifeblood": {
+        "current": 9,
+        "max": 9
+       },
+       "conditions": [
+        "Hidden"
+       ]
+      }
+     ]
+    },
+    "heroConditions": {
+     "Bear": [
+      "Prone",
+      "Stunned"
+     ],
+     "Grey Hawk": [
+      "Stunned"
+     ]
+    }
+   },
+   "text": "Fight, round 2, turn: Bear. Order: Bear, Chief, Goblins, Wolf, Skull-Priest. Goblins 4 of 6 standing; Chief Lifeblood 10/10 (Angry); Skull-Priest Lifeblood 3/14; Goblins 2 3 of 3 standing (Prone); Chief 2 Lifeblood 5/5 (Bleeding); Été Noir Lifeblood 9/9 (Hidden). Heroes: Bear Prone, Stunned; Grey Hawk Stunned.",
+   "heroes": "Bear Prone, Stunned; Grey Hawk Stunned"
+  },
+  {
+   "ok": true,
+   "board": {
+    "fight": {
+     "round": 2,
+     "turn": "Bear",
+     "order": [
+      "Bear",
+      "Goblins",
+      "Wolf",
+      "Skull-Priest"
+     ],
+     "foes": [
+      {
+       "id": "goblins",
+       "name": "Goblins",
+       "kind": "rabble",
+       "count": 4,
+       "start": 6,
+       "conditions": []
+      },
+      {
+       "id": "skull-priest",
+       "name": "Skull-Priest",
+       "kind": "villain",
+       "lifeblood": {
+        "current": 3,
+        "max": 14
+       },
+       "conditions": []
+      },
+      {
+       "id": "goblins-2",
+       "name": "Goblins 2",
+       "kind": "rabble",
+       "count": 3,
+       "start": 3,
+       "conditions": [
+        "Prone"
+       ]
+      },
+      {
+       "id": "chief-2",
+       "name": "Chief 2",
+       "kind": "tough",
+       "lifeblood": {
+        "current": 5,
+        "max": 5
+       },
+       "conditions": [
+        "Bleeding"
+       ]
+      },
+      {
+       "id": "e-te-noir",
+       "name": "Été Noir",
+       "kind": "villain",
+       "lifeblood": {
+        "current": 9,
+        "max": 9
+       },
+       "conditions": [
+        "Hidden"
+       ]
+      }
+     ]
+    },
+    "heroConditions": {
+     "Bear": [
+      "Prone",
+      "Stunned"
+     ],
+     "Grey Hawk": [
+      "Stunned"
+     ]
+    }
+   },
+   "text": "Fight, round 2, turn: Bear. Order: Bear, Goblins, Wolf, Skull-Priest. Goblins 4 of 6 standing; Skull-Priest Lifeblood 3/14; Goblins 2 3 of 3 standing (Prone); Chief 2 Lifeblood 5/5 (Bleeding); Été Noir Lifeblood 9/9 (Hidden). Heroes: Bear Prone, Stunned; Grey Hawk Stunned.",
+   "heroes": "Bear Prone, Stunned; Grey Hawk Stunned"
+  },
+  {
+   "ok": true,
+   "board": {
+    "fight": {
+     "round": 2,
+     "turn": "Skull-Priest",
+     "order": [
+      "Bear",
+      "Goblins",
+      "Wolf",
+      "Skull-Priest"
+     ],
+     "foes": [
+      {
+       "id": "goblins",
+       "name": "Goblins",
+       "kind": "rabble",
+       "count": 4,
+       "start": 6,
+       "conditions": []
+      },
+      {
+       "id": "skull-priest",
+       "name": "Skull-Priest",
+       "kind": "villain",
+       "lifeblood": {
+        "current": 3,
+        "max": 14
+       },
+       "conditions": []
+      },
+      {
+       "id": "goblins-2",
+       "name": "Goblins 2",
+       "kind": "rabble",
+       "count": 3,
+       "start": 3,
+       "conditions": [
+        "Prone"
+       ]
+      },
+      {
+       "id": "chief-2",
+       "name": "Chief 2",
+       "kind": "tough",
+       "lifeblood": {
+        "current": 5,
+        "max": 5
+       },
+       "conditions": [
+        "Bleeding"
+       ]
+      },
+      {
+       "id": "e-te-noir",
+       "name": "Été Noir",
+       "kind": "villain",
+       "lifeblood": {
+        "current": 9,
+        "max": 9
+       },
+       "conditions": [
+        "Hidden"
+       ]
+      }
+     ]
+    },
+    "heroConditions": {
+     "Bear": [
+      "Prone",
+      "Stunned"
+     ],
+     "Grey Hawk": [
+      "Stunned"
+     ]
+    }
+   },
+   "text": "Fight, round 2, turn: Skull-Priest. Order: Bear, Goblins, Wolf, Skull-Priest. Goblins 4 of 6 standing; Skull-Priest Lifeblood 3/14; Goblins 2 3 of 3 standing (Prone); Chief 2 Lifeblood 5/5 (Bleeding); Été Noir Lifeblood 9/9 (Hidden). Heroes: Bear Prone, Stunned; Grey Hawk Stunned.",
+   "heroes": "Bear Prone, Stunned; Grey Hawk Stunned"
+  },
+  {
+   "ok": true,
+   "board": {
+    "fight": {
+     "round": 3,
+     "turn": "Bear",
+     "order": [
+      "Bear",
+      "Goblins",
+      "Wolf"
+     ],
+     "foes": [
+      {
+       "id": "goblins",
+       "name": "Goblins",
+       "kind": "rabble",
+       "count": 4,
+       "start": 6,
+       "conditions": []
+      },
+      {
+       "id": "goblins-2",
+       "name": "Goblins 2",
+       "kind": "rabble",
+       "count": 3,
+       "start": 3,
+       "conditions": [
+        "Prone"
+       ]
+      },
+      {
+       "id": "chief-2",
+       "name": "Chief 2",
+       "kind": "tough",
+       "lifeblood": {
+        "current": 5,
+        "max": 5
+       },
+       "conditions": [
+        "Bleeding"
+       ]
+      },
+      {
+       "id": "e-te-noir",
+       "name": "Été Noir",
+       "kind": "villain",
+       "lifeblood": {
+        "current": 9,
+        "max": 9
+       },
+       "conditions": [
+        "Hidden"
+       ]
+      }
+     ]
+    },
+    "heroConditions": {
+     "Bear": [
+      "Prone",
+      "Stunned"
+     ],
+     "Grey Hawk": [
+      "Stunned"
+     ]
+    }
+   },
+   "text": "Fight, round 3, turn: Bear. Order: Bear, Goblins, Wolf. Goblins 4 of 6 standing; Goblins 2 3 of 3 standing (Prone); Chief 2 Lifeblood 5/5 (Bleeding); Été Noir Lifeblood 9/9 (Hidden). Heroes: Bear Prone, Stunned; Grey Hawk Stunned.",
+   "heroes": "Bear Prone, Stunned; Grey Hawk Stunned"
+  },
+  {
+   "ok": true,
+   "board": {
+    "fight": {
+     "round": 7,
+     "turn": "Somebody",
+     "order": [
+      "Wolf",
+      "Bear",
+      "Goblins"
+     ],
+     "foes": [
+      {
+       "id": "goblins",
+       "name": "Goblins",
+       "kind": "rabble",
+       "count": 4,
+       "start": 6,
+       "conditions": []
+      },
+      {
+       "id": "goblins-2",
+       "name": "Goblins 2",
+       "kind": "rabble",
+       "count": 3,
+       "start": 3,
+       "conditions": [
+        "Prone"
+       ]
+      },
+      {
+       "id": "chief-2",
+       "name": "Chief 2",
+       "kind": "tough",
+       "lifeblood": {
+        "current": 5,
+        "max": 5
+       },
+       "conditions": [
+        "Bleeding"
+       ]
+      },
+      {
+       "id": "e-te-noir",
+       "name": "Été Noir",
+       "kind": "villain",
+       "lifeblood": {
+        "current": 9,
+        "max": 9
+       },
+       "conditions": [
+        "Hidden"
+       ]
+      }
+     ]
+    },
+    "heroConditions": {
+     "Bear": [
+      "Prone",
+      "Stunned"
+     ],
+     "Grey Hawk": [
+      "Stunned"
+     ]
+    }
+   },
+   "text": "Fight, round 7, turn: Somebody. Order: Wolf, Bear, Goblins. Goblins 4 of 6 standing; Goblins 2 3 of 3 standing (Prone); Chief 2 Lifeblood 5/5 (Bleeding); Été Noir Lifeblood 9/9 (Hidden). Heroes: Bear Prone, Stunned; Grey Hawk Stunned.",
+   "heroes": "Bear Prone, Stunned; Grey Hawk Stunned"
+  },
+  {
+   "ok": true,
+   "board": {
+    "fight": {
+     "round": 7,
+     "turn": "Wolf",
+     "order": [
+      "Wolf",
+      "Bear",
+      "Goblins"
+     ],
+     "foes": [
+      {
+       "id": "goblins",
+       "name": "Goblins",
+       "kind": "rabble",
+       "count": 4,
+       "start": 6,
+       "conditions": []
+      },
+      {
+       "id": "goblins-2",
+       "name": "Goblins 2",
+       "kind": "rabble",
+       "count": 3,
+       "start": 3,
+       "conditions": [
+        "Prone"
+       ]
+      },
+      {
+       "id": "chief-2",
+       "name": "Chief 2",
+       "kind": "tough",
+       "lifeblood": {
+        "current": 5,
+        "max": 5
+       },
+       "conditions": [
+        "Bleeding"
+       ]
+      },
+      {
+       "id": "e-te-noir",
+       "name": "Été Noir",
+       "kind": "villain",
+       "lifeblood": {
+        "current": 9,
+        "max": 9
+       },
+       "conditions": [
+        "Hidden"
+       ]
+      }
+     ]
+    },
+    "heroConditions": {
+     "Bear": [
+      "Prone",
+      "Stunned"
+     ],
+     "Grey Hawk": [
+      "Stunned"
+     ]
+    }
+   },
+   "text": "Fight, round 7, turn: Wolf. Order: Wolf, Bear, Goblins. Goblins 4 of 6 standing; Goblins 2 3 of 3 standing (Prone); Chief 2 Lifeblood 5/5 (Bleeding); Été Noir Lifeblood 9/9 (Hidden). Heroes: Bear Prone, Stunned; Grey Hawk Stunned.",
+   "heroes": "Bear Prone, Stunned; Grey Hawk Stunned"
+  },
+  {
+   "ok": true,
+   "board": {
+    "fight": {
+     "round": 7,
+     "turn": "Wolf",
+     "order": [
+      "Wolf",
+      "Bear",
+      "Goblins"
+     ],
+     "foes": [
+      {
+       "id": "goblins",
+       "name": "Goblins",
+       "kind": "rabble",
+       "count": 0,
+       "start": 6,
+       "conditions": []
+      },
+      {
+       "id": "goblins-2",
+       "name": "Goblins 2",
+       "kind": "rabble",
+       "count": 3,
+       "start": 3,
+       "conditions": [
+        "Prone"
+       ]
+      },
+      {
+       "id": "chief-2",
+       "name": "Chief 2",
+       "kind": "tough",
+       "lifeblood": {
+        "current": 0,
+        "max": 5
+       },
+       "conditions": [
+        "Bleeding"
+       ]
+      },
+      {
+       "id": "e-te-noir",
+       "name": "Été Noir",
+       "kind": "villain",
+       "lifeblood": {
+        "current": 9,
+        "max": 9
+       },
+       "conditions": [
+        "Hidden"
+       ]
+      }
+     ]
+    },
+    "heroConditions": {
+     "Bear": [
+      "Prone",
+      "Stunned"
+     ],
+     "Grey Hawk": [
+      "Stunned"
+     ]
+    }
+   },
+   "text": "Fight, round 7, turn: Wolf. Order: Wolf, Bear, Goblins. Goblins down; Goblins 2 3 of 3 standing (Prone); Chief 2 down (Bleeding); Été Noir Lifeblood 9/9 (Hidden). Heroes: Bear Prone, Stunned; Grey Hawk Stunned.",
+   "heroes": "Bear Prone, Stunned; Grey Hawk Stunned"
+  },
+  {
+   "ok": true,
+   "board": {
+    "fight": {
+     "round": 7,
+     "turn": "Bear",
+     "order": [
+      "Wolf",
+      "Bear",
+      "Goblins"
+     ],
+     "foes": [
+      {
+       "id": "goblins",
+       "name": "Goblins",
+       "kind": "rabble",
+       "count": 0,
+       "start": 6,
+       "conditions": []
+      },
+      {
+       "id": "goblins-2",
+       "name": "Goblins 2",
+       "kind": "rabble",
+       "count": 3,
+       "start": 3,
+       "conditions": [
+        "Prone"
+       ]
+      },
+      {
+       "id": "chief-2",
+       "name": "Chief 2",
+       "kind": "tough",
+       "lifeblood": {
+        "current": 0,
+        "max": 5
+       },
+       "conditions": [
+        "Bleeding"
+       ]
+      },
+      {
+       "id": "e-te-noir",
+       "name": "Été Noir",
+       "kind": "villain",
+       "lifeblood": {
+        "current": 9,
+        "max": 9
+       },
+       "conditions": [
+        "Hidden"
+       ]
+      }
+     ]
+    },
+    "heroConditions": {
+     "Bear": [
+      "Prone",
+      "Stunned"
+     ],
+     "Grey Hawk": [
+      "Stunned"
+     ]
+    }
+   },
+   "untold": [
+    {
+     "key": "turn",
+     "label": "Turn",
+     "from": "Wolf",
+     "to": "Bear",
+     "kind": "change"
+    }
+   ]
+  },
+  {
+   "ok": true,
+   "board": {
+    "fight": {
+     "round": 7,
+     "turn": "Goblins",
+     "order": [
+      "Wolf",
+      "Bear",
+      "Goblins"
+     ],
+     "foes": [
+      {
+       "id": "goblins",
+       "name": "Goblins",
+       "kind": "rabble",
+       "count": 0,
+       "start": 6,
+       "conditions": []
+      },
+      {
+       "id": "goblins-2",
+       "name": "Goblins 2",
+       "kind": "rabble",
+       "count": 3,
+       "start": 3,
+       "conditions": [
+        "Prone"
+       ]
+      },
+      {
+       "id": "chief-2",
+       "name": "Chief 2",
+       "kind": "tough",
+       "lifeblood": {
+        "current": 0,
+        "max": 5
+       },
+       "conditions": [
+        "Bleeding"
+       ]
+      },
+      {
+       "id": "e-te-noir",
+       "name": "Été Noir",
+       "kind": "villain",
+       "lifeblood": {
+        "current": 9,
+        "max": 9
+       },
+       "conditions": [
+        "Hidden"
+       ]
+      }
+     ]
+    },
+    "heroConditions": {
+     "Bear": [
+      "Prone",
+      "Stunned"
+     ],
+     "Grey Hawk": [
+      "Stunned"
+     ]
+    }
+   },
+   "untold": [
+    {
+     "key": "turn",
+     "label": "Turn",
+     "from": "Bear",
+     "to": "Goblins",
+     "kind": "change"
+    }
+   ]
+  },
+  {
+   "ok": true,
+   "board": {
+    "fight": {
+     "round": 8,
+     "turn": "Wolf",
+     "order": [
+      "Wolf",
+      "Bear",
+      "Goblins"
+     ],
+     "foes": [
+      {
+       "id": "goblins",
+       "name": "Goblins",
+       "kind": "rabble",
+       "count": 0,
+       "start": 6,
+       "conditions": []
+      },
+      {
+       "id": "goblins-2",
+       "name": "Goblins 2",
+       "kind": "rabble",
+       "count": 3,
+       "start": 3,
+       "conditions": [
+        "Prone"
+       ]
+      },
+      {
+       "id": "chief-2",
+       "name": "Chief 2",
+       "kind": "tough",
+       "lifeblood": {
+        "current": 0,
+        "max": 5
+       },
+       "conditions": [
+        "Bleeding"
+       ]
+      },
+      {
+       "id": "e-te-noir",
+       "name": "Été Noir",
+       "kind": "villain",
+       "lifeblood": {
+        "current": 9,
+        "max": 9
+       },
+       "conditions": [
+        "Hidden"
+       ]
+      }
+     ]
+    },
+    "heroConditions": {
+     "Bear": [
+      "Prone",
+      "Stunned"
+     ],
+     "Grey Hawk": [
+      "Stunned"
+     ]
+    }
+   },
+   "untold": [
+    {
+     "key": "turn",
+     "label": "Turn",
+     "from": "Goblins",
+     "to": "Wolf",
+     "kind": "change"
+    },
+    {
+     "key": "round",
+     "label": "Round",
+     "from": "7",
+     "to": "8",
+     "kind": "change"
+    }
+   ]
+  },
+  {
+   "ok": false,
+   "error": "Nothing was changed. Goblins are rabble, counted as a group: use fall for those taken out."
+  },
+  {
+   "ok": false,
+   "error": "Nothing was changed. Chief 2 is a tough: use damage for their Lifeblood."
+  },
+  {
+   "ok": false,
+   "error": "Nothing was changed. No foe called \"Nobody\" is in the fight. The foes are: Goblins, Goblins 2, Chief 2, Été Noir."
+  },
+  {
+   "ok": false,
+   "error": "Nothing was changed. damage amount is a whole number from 1 to 99. fall count is a whole number from 1 to 60."
+  },
+  {
+   "ok": false,
+   "error": "Nothing was changed. Nobody called \"Nobody\" is known. Known are: Goblins, Goblins 2, Chief 2, Été Noir, Bear, Wolf, Grey Hawk."
+  },
+  {
+   "ok": false,
+   "error": "Nothing was changed. A condition is a short word or two (at most 24 letters)."
+  },
+  {
+   "ok": false,
+   "error": "Nothing was changed. Wolf already has 6 conditions; take one off first."
+  },
+  {
+   "ok": false,
+   "error": "Nothing was changed. order is a list of at most 20 names. turn is a name of at most 40 letters. round is a whole number from 1 to 99."
+  },
+  {
+   "ok": false,
+   "error": "Nothing was changed. Lists must be lists. Each name in order has at most 40 letters."
+  },
+  {
+   "ok": false,
+   "error": "Nothing was changed. Each foe needs a name of at most 40 letters."
+  },
+  {
+   "ok": false,
+   "error": "Nothing was changed. Ghost: kind must be rabble, tough or villain."
+  },
+  {
+   "ok": false,
+   "error": "Nothing was changed. Rats are rabble: give count, how many of them there are (1 to 60)."
+  },
+  {
+   "ok": false,
+   "error": "Nothing was changed. Ogre is a tough: give lifeblood (1 to 99)."
+  },
+  {
+   "ok": false,
+   "error": "Nothing was changed. Ogre: conditions must be short words (at most 24 letters each)."
+  },
+  {
+   "ok": false,
+   "error": "Nothing was changed. foes must be a list."
+  },
+  {
+   "ok": false,
+   "error": "Nothing was changed. At most 30 foes fit on the screen."
+  },
+  {
+   "ok": true,
+   "board": {
+    "fight": null,
+    "heroConditions": {
+     "Bear": [
+      "Prone",
+      "Stunned"
+     ],
+     "Grey Hawk": [
+      "Stunned"
+     ]
+    }
+   },
+   "text": "No fight on screen. Heroes: Bear Prone, Stunned; Grey Hawk Stunned.",
+   "heroes": "Bear Prone, Stunned; Grey Hawk Stunned"
+  },
+  {
+   "ok": false,
+   "error": "No fight is on screen, so only conditions on heroes and companions can change now. Start a fight with start_fight before you change: damage, next_turn."
+  },
+  {
+   "ok": true,
+   "board": {
+    "fight": null,
+    "heroConditions": {
+     "Bear": [
+      "Prone",
+      "Stunned"
+     ]
+    }
+   },
+   "text": "No fight on screen. Heroes: Bear Prone, Stunned.",
+   "heroes": "Bear Prone, Stunned"
+  },
+  {
+   "ok": false,
+   "error": "A fight needs at least one foe."
+  },
+  {
+   "ok": false,
+   "error": "Each name in order has at most 40 letters."
+  },
+  {
+   "ok": false,
+   "error": "turn is a name of at most 40 letters."
+  },
+  {
+   "ok": false,
+   "error": "round is a whole number from 1 to 99."
+  },
+  {
+   "ok": true,
+   "board": {
+    "fight": {
+     "round": 4,
+     "turn": "Rat",
+     "order": [],
+     "foes": [
+      {
+       "id": "rat",
+       "name": "Rat",
+       "kind": "tough",
+       "lifeblood": {
+        "current": 3,
+        "max": 3
+       },
+       "conditions": []
+      }
+     ]
+    },
+    "heroConditions": {
+     "Bear": [
+      "Prone",
+      "Stunned"
+     ]
+    }
+   },
+   "text": "Fight, round 4, turn: Rat. Rat Lifeblood 3/3. Heroes: Bear Prone, Stunned.",
+   "heroes": "Bear Prone, Stunned"
+  },
+  {
+   "ok": false,
+   "error": "The GM has not set an order of action yet."
+  },
+  {
+   "ok": false,
+   "error": "Nothing was changed. There is no order of action to pass the turn along; give order."
+  },
+  {
+   "ok": true,
+   "board": {
+    "fight": null,
+    "heroConditions": {}
+   },
+   "text": "No fight on screen.",
+   "heroes": null
+  }
+ ],
+ "tools": {
+  "start_fight": {
+   "description": "Puts a fight on the players' screen, replacing any earlier one: the foes, their wounds, the order of action and whose turn it is. Call it when a fight begins. List only foes the heroes can see. Rabble are counted as a group (how many); toughs and villains have Lifeblood. The heroes' Lifeblood and Hero Points are not set here; they stay in party.md.",
+   "schema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+     "foes": {
+      "minItems": 1,
+      "maxItems": 12,
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "name": {
+         "type": "string",
+         "minLength": 1,
+         "maxLength": 40,
+         "description": "As the players call them, e.g. 'Goblins', 'Skull-Priest'"
+        },
+        "kind": {
+         "type": "string",
+         "enum": [
+          "rabble",
+          "tough",
+          "villain"
+         ]
+        },
+        "count": {
+         "description": "Rabble only: how many",
+         "type": "integer",
+         "minimum": 1,
+         "maximum": 60
+        },
+        "lifeblood": {
+         "description": "Toughs and villains: their Lifeblood",
+         "type": "integer",
+         "minimum": 1,
+         "maximum": 99
+        },
+        "conditions": {
+         "maxItems": 6,
+         "type": "array",
+         "items": {
+          "type": "string",
+          "maxLength": 24
+         }
+        }
+       },
+       "required": [
+        "name",
+        "kind"
+       ],
+       "additionalProperties": false
+      }
+     },
+     "order": {
+      "description": "Who acts in what order, heroes and foes by name",
+      "maxItems": 20,
+      "type": "array",
+      "items": {
+       "type": "string",
+       "maxLength": 40
+      }
+     },
+     "turn": {
+      "description": "Whose turn it is now",
+      "type": "string",
+      "maxLength": 40
+     }
+    },
+    "required": [
+     "foes"
+    ],
+    "additionalProperties": false
+   }
+  },
+  "update_fight": {
+   "description": "Changes the fight on screen. Send only what changed. Amounts are changes, never new totals: the players may have clicked too. Use it as blows land, rabble fall, foes join or leave, conditions (stunned, prone, poisoned …, on heroes too, by name) come and go and the turn passes. Conditions on heroes and companions stay after a fight; without a fight on screen, only conditions_on and conditions_off for them work. The answer shows the whole fight as it now stands, including the players' own clicks; trust it.",
+   "schema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+     "add_foes": {
+      "maxItems": 12,
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "name": {
+         "type": "string",
+         "minLength": 1,
+         "maxLength": 40,
+         "description": "As the players call them, e.g. 'Goblins', 'Skull-Priest'"
+        },
+        "kind": {
+         "type": "string",
+         "enum": [
+          "rabble",
+          "tough",
+          "villain"
+         ]
+        },
+        "count": {
+         "description": "Rabble only: how many",
+         "type": "integer",
+         "minimum": 1,
+         "maximum": 60
+        },
+        "lifeblood": {
+         "description": "Toughs and villains: their Lifeblood",
+         "type": "integer",
+         "minimum": 1,
+         "maximum": 99
+        },
+        "conditions": {
+         "maxItems": 6,
+         "type": "array",
+         "items": {
+          "type": "string",
+          "maxLength": 24
+         }
+        }
+       },
+       "required": [
+        "name",
+        "kind"
+       ],
+       "additionalProperties": false
+      }
+     },
+     "damage": {
+      "description": "Lifeblood a tough or villain lost",
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "foe": {
+         "type": "string",
+         "maxLength": 44
+        },
+        "amount": {
+         "type": "integer",
+         "minimum": 1,
+         "maximum": 99
+        }
+       },
+       "required": [
+        "foe",
+        "amount"
+       ],
+       "additionalProperties": false
+      }
+     },
+     "heal": {
+      "description": "Lifeblood a tough or villain regained",
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "foe": {
+         "type": "string",
+         "maxLength": 44
+        },
+        "amount": {
+         "type": "integer",
+         "minimum": 1,
+         "maximum": 99
+        }
+       },
+       "required": [
+        "foe",
+        "amount"
+       ],
+       "additionalProperties": false
+      }
+     },
+     "fall": {
+      "description": "Rabble taken out",
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "foe": {
+         "type": "string",
+         "maxLength": 44
+        },
+        "count": {
+         "type": "integer",
+         "minimum": 1,
+         "maximum": 60
+        }
+       },
+       "required": [
+        "foe",
+        "count"
+       ],
+       "additionalProperties": false
+      }
+     },
+     "remove_foes": {
+      "description": "Fled, surrendered or gone",
+      "type": "array",
+      "items": {
+       "type": "string",
+       "maxLength": 44
+      }
+     },
+     "conditions_on": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "who": {
+         "type": "string",
+         "maxLength": 40,
+         "description": "A foe, or a hero or companion by name"
+        },
+        "condition": {
+         "type": "string",
+         "maxLength": 24
+        }
+       },
+       "required": [
+        "who",
+        "condition"
+       ],
+       "additionalProperties": false
+      }
+     },
+     "conditions_off": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "who": {
+         "type": "string",
+         "maxLength": 40,
+         "description": "A foe, or a hero or companion by name"
+        },
+        "condition": {
+         "type": "string",
+         "maxLength": 24
+        }
+       },
+       "required": [
+        "who",
+        "condition"
+       ],
+       "additionalProperties": false
+      }
+     },
+     "order": {
+      "description": "Who acts in what order, heroes and foes by name",
+      "maxItems": 20,
+      "type": "array",
+      "items": {
+       "type": "string",
+       "maxLength": 40
+      }
+     },
+     "turn": {
+      "description": "Whose turn it is now",
+      "type": "string",
+      "maxLength": 40
+     },
+     "next_turn": {
+      "description": "Pass the turn to the next in the order",
+      "type": "boolean"
+     },
+     "round": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 99
+     }
+    },
+    "additionalProperties": false
+   }
+  },
+  "end_fight": {
+   "description": "Takes the fight off the screen when it is over. Hero conditions stay unless cleared.",
+   "schema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+     "clear_hero_conditions": {
+      "type": "boolean"
+     }
+    },
+    "additionalProperties": false
+   }
+  }
+ },
+ "shown": {
+  "fight": {
+   "panel": "<section class=\"fight-panel\" aria-label=\"The fight\"><h2>Fight · Round 2</h2><div class=\"fight-turn\"><span class=\"fight-turn-text\">Bear's turn</span><button type=\"button\" class=\"btn btn-small\" title=\"Pass the turn to the next in order\">Next turn ▸</button></div><p class=\"fight-order\"><span class=\"is-now\">Bear</span><span class=\"\">Goblins</span><span class=\"\">Skull-Priest</span><span class=\"\">Chief</span></p><ul class=\"foes\"><li class=\"foe \"><div class=\"foe-line\"><span class=\"foe-name\">Goblins · 4 of 5 left<em class=\"foe-kind\">rabble</em></span><span class=\"foe-steps\"><button type=\"button\" class=\"fstep\" title=\"One falls\" aria-label=\"Goblins: One falls\">−</button><button type=\"button\" class=\"fstep\" title=\"One more standing\" aria-label=\"Goblins: One more standing\">+</button></span></div><div class=\"fconds\" aria-label=\"Conditions of Goblins\"><button type=\"button\" class=\"fcond-add\" title=\"Give Goblins a condition\" aria-label=\"Give Goblins a condition\">+ Condition</button></div></li><li class=\"foe \"><div class=\"foe-line\"><span class=\"foe-name\">Skull-Priest · LB 6/10<em class=\"foe-kind\">villain</em></span><span class=\"foe-steps\"><button type=\"button\" class=\"fstep\" title=\"Lifeblood −1\" aria-label=\"Skull-Priest: Lifeblood −1\">−</button><button type=\"button\" class=\"fstep\" title=\"Lifeblood +1\" aria-label=\"Skull-Priest: Lifeblood +1\">+</button></span></div><div class=\"fconds\" aria-label=\"Conditions of Skull-Priest\"><button type=\"button\" class=\"fcond\" title=\"Click to remove\">Stunned <span aria-hidden=\"true\">✕</span></button><button type=\"button\" class=\"fcond\" title=\"Click to remove\">Prone <span aria-hidden=\"true\">✕</span></button><button type=\"button\" class=\"fcond-add\" title=\"Give Skull-Priest a condition\" aria-label=\"Give Skull-Priest a condition\">+ Condition</button></div></li><li class=\"foe is-down\"><div class=\"foe-line\"><span class=\"foe-name\">Chief · down<em class=\"foe-kind\">tough</em></span><span class=\"foe-steps\"><button type=\"button\" class=\"fstep\" disabled=\"\" title=\"Lifeblood −1\" aria-label=\"Chief: Lifeblood −1\">−</button><button type=\"button\" class=\"fstep\" title=\"Lifeblood +1\" aria-label=\"Chief: Lifeblood +1\">+</button></span></div><div class=\"fconds\" aria-label=\"Conditions of Chief\"><button type=\"button\" class=\"fcond-add\" title=\"Give Chief a condition\" aria-label=\"Give Chief a condition\">+ Condition</button></div></li><li class=\"foe is-down\"><div class=\"foe-line\"><span class=\"foe-name\">Rats · down<em class=\"foe-kind\">rabble</em></span><span class=\"foe-steps\"><button type=\"button\" class=\"fstep\" disabled=\"\" title=\"One falls\" aria-label=\"Rats: One falls\">−</button><button type=\"button\" class=\"fstep\" title=\"One more standing\" aria-label=\"Rats: One more standing\">+</button></span></div><div class=\"fconds\" aria-label=\"Conditions of Rats\"><button type=\"button\" class=\"fcond\" title=\"Click to remove\">Frightened <span aria-hidden=\"true\">✕</span></button><button type=\"button\" class=\"fcond-add\" title=\"Give Rats a condition\" aria-label=\"Give Rats a condition\">+ Condition</button></div></li><li class=\"foe \"><div class=\"foe-line\"><span class=\"foe-name\">Ogre · LB 9/9<em class=\"foe-kind\">tough</em></span><span class=\"foe-steps\"><button type=\"button\" class=\"fstep\" title=\"Lifeblood −1\" aria-label=\"Ogre: Lifeblood −1\">−</button><button type=\"button\" class=\"fstep\" disabled=\"\" title=\"Lifeblood +1\" aria-label=\"Ogre: Lifeblood +1\">+</button></span></div><div class=\"fconds\" aria-label=\"Conditions of Ogre\"><button type=\"button\" class=\"fcond\" title=\"Click to remove\">a <span aria-hidden=\"true\">✕</span></button><button type=\"button\" class=\"fcond\" title=\"Click to remove\">b <span aria-hidden=\"true\">✕</span></button><button type=\"button\" class=\"fcond\" title=\"Click to remove\">c <span aria-hidden=\"true\">✕</span></button><button type=\"button\" class=\"fcond\" title=\"Click to remove\">d <span aria-hidden=\"true\">✕</span></button><button type=\"button\" class=\"fcond\" title=\"Click to remove\">e <span aria-hidden=\"true\">✕</span></button><button type=\"button\" class=\"fcond\" title=\"Click to remove\">f <span aria-hidden=\"true\">✕</span></button></div></li></ul><div class=\"fight-others\"><h3>Heroes &amp; companions</h3><ul><li><span class=\"fight-others-name\">Grey Hawk</span><div class=\"fconds\" aria-label=\"Conditions of Grey Hawk\"><button type=\"button\" class=\"fcond\" title=\"Click to remove\">Stunned <span aria-hidden=\"true\">✕</span></button><button type=\"button\" class=\"fcond-add\" title=\"Give Grey Hawk a condition\" aria-label=\"Give Grey Hawk a condition\">+ Condition</button></div></li></ul></div></section>",
+   "panelBusy": "<section class=\"fight-panel\" aria-label=\"The fight\"><h2>Fight · Round 2</h2><div class=\"fight-turn\"><span class=\"fight-turn-text\">Bear's turn</span><button type=\"button\" class=\"btn btn-small\" disabled=\"\" title=\"Wait until the GM has finished\">Next turn ▸</button></div><p class=\"fight-order\"><span class=\"is-now\">Bear</span><span class=\"\">Goblins</span><span class=\"\">Skull-Priest</span><span class=\"\">Chief</span></p><ul class=\"foes\"><li class=\"foe \"><div class=\"foe-line\"><span class=\"foe-name\">Goblins · 4 of 5 left<em class=\"foe-kind\">rabble</em></span><span class=\"foe-steps\"><button type=\"button\" class=\"fstep\" disabled=\"\" title=\"Wait until the GM has finished\" aria-label=\"Goblins: One falls\">−</button><button type=\"button\" class=\"fstep\" disabled=\"\" title=\"Wait until the GM has finished\" aria-label=\"Goblins: One more standing\">+</button></span></div><div class=\"fconds\" aria-label=\"Conditions of Goblins\"><button type=\"button\" class=\"fcond-add\" disabled=\"\" title=\"Wait until the GM has finished\" aria-label=\"Give Goblins a condition\">+ Condition</button></div></li><li class=\"foe \"><div class=\"foe-line\"><span class=\"foe-name\">Skull-Priest · LB 6/10<em class=\"foe-kind\">villain</em></span><span class=\"foe-steps\"><button type=\"button\" class=\"fstep\" disabled=\"\" title=\"Wait until the GM has finished\" aria-label=\"Skull-Priest: Lifeblood −1\">−</button><button type=\"button\" class=\"fstep\" disabled=\"\" title=\"Wait until the GM has finished\" aria-label=\"Skull-Priest: Lifeblood +1\">+</button></span></div><div class=\"fconds\" aria-label=\"Conditions of Skull-Priest\"><button type=\"button\" class=\"fcond\" disabled=\"\" title=\"Wait until the GM has finished\">Stunned <span aria-hidden=\"true\">✕</span></button><button type=\"button\" class=\"fcond\" disabled=\"\" title=\"Wait until the GM has finished\">Prone <span aria-hidden=\"true\">✕</span></button><button type=\"button\" class=\"fcond-add\" disabled=\"\" title=\"Wait until the GM has finished\" aria-label=\"Give Skull-Priest a condition\">+ Condition</button></div></li><li class=\"foe is-down\"><div class=\"foe-line\"><span class=\"foe-name\">Chief · down<em class=\"foe-kind\">tough</em></span><span class=\"foe-steps\"><button type=\"button\" class=\"fstep\" disabled=\"\" title=\"Wait until the GM has finished\" aria-label=\"Chief: Lifeblood −1\">−</button><button type=\"button\" class=\"fstep\" disabled=\"\" title=\"Wait until the GM has finished\" aria-label=\"Chief: Lifeblood +1\">+</button></span></div><div class=\"fconds\" aria-label=\"Conditions of Chief\"><button type=\"button\" class=\"fcond-add\" disabled=\"\" title=\"Wait until the GM has finished\" aria-label=\"Give Chief a condition\">+ Condition</button></div></li><li class=\"foe is-down\"><div class=\"foe-line\"><span class=\"foe-name\">Rats · down<em class=\"foe-kind\">rabble</em></span><span class=\"foe-steps\"><button type=\"button\" class=\"fstep\" disabled=\"\" title=\"Wait until the GM has finished\" aria-label=\"Rats: One falls\">−</button><button type=\"button\" class=\"fstep\" disabled=\"\" title=\"Wait until the GM has finished\" aria-label=\"Rats: One more standing\">+</button></span></div><div class=\"fconds\" aria-label=\"Conditions of Rats\"><button type=\"button\" class=\"fcond\" disabled=\"\" title=\"Wait until the GM has finished\">Frightened <span aria-hidden=\"true\">✕</span></button><button type=\"button\" class=\"fcond-add\" disabled=\"\" title=\"Wait until the GM has finished\" aria-label=\"Give Rats a condition\">+ Condition</button></div></li><li class=\"foe \"><div class=\"foe-line\"><span class=\"foe-name\">Ogre · LB 9/9<em class=\"foe-kind\">tough</em></span><span class=\"foe-steps\"><button type=\"button\" class=\"fstep\" disabled=\"\" title=\"Wait until the GM has finished\" aria-label=\"Ogre: Lifeblood −1\">−</button><button type=\"button\" class=\"fstep\" disabled=\"\" title=\"Wait until the GM has finished\" aria-label=\"Ogre: Lifeblood +1\">+</button></span></div><div class=\"fconds\" aria-label=\"Conditions of Ogre\"><button type=\"button\" class=\"fcond\" disabled=\"\" title=\"Wait until the GM has finished\">a <span aria-hidden=\"true\">✕</span></button><button type=\"button\" class=\"fcond\" disabled=\"\" title=\"Wait until the GM has finished\">b <span aria-hidden=\"true\">✕</span></button><button type=\"button\" class=\"fcond\" disabled=\"\" title=\"Wait until the GM has finished\">c <span aria-hidden=\"true\">✕</span></button><button type=\"button\" class=\"fcond\" disabled=\"\" title=\"Wait until the GM has finished\">d <span aria-hidden=\"true\">✕</span></button><button type=\"button\" class=\"fcond\" disabled=\"\" title=\"Wait until the GM has finished\">e <span aria-hidden=\"true\">✕</span></button><button type=\"button\" class=\"fcond\" disabled=\"\" title=\"Wait until the GM has finished\">f <span aria-hidden=\"true\">✕</span></button></div></li></ul><div class=\"fight-others\"><h3>Heroes &amp; companions</h3><ul><li><span class=\"fight-others-name\">Grey Hawk</span><div class=\"fconds\" aria-label=\"Conditions of Grey Hawk\"><button type=\"button\" class=\"fcond\" disabled=\"\" title=\"Wait until the GM has finished\">Stunned <span aria-hidden=\"true\">✕</span></button><button type=\"button\" class=\"fcond-add\" disabled=\"\" title=\"Wait until the GM has finished\" aria-label=\"Give Grey Hawk a condition\">+ Condition</button></div></li></ul></div></section>",
+   "strip": "<div class=\"fight-strip\"><div class=\"fight-strip-line\" role=\"status\">Fight · Round 2 · Bear's turn · Goblins 4/5 · Skull-Priest 6/10 · Chief down · Rats down · Ogre 9/9</div><div class=\"fight-others\"><h3>Heroes &amp; companions</h3><ul><li><span class=\"fight-others-name\">Grey Hawk</span><div class=\"fconds\" aria-label=\"Conditions of Grey Hawk\"><button type=\"button\" class=\"fcond\" title=\"Click to remove\">Stunned <span aria-hidden=\"true\">✕</span></button><button type=\"button\" class=\"fcond-add\" title=\"Give Grey Hawk a condition\" aria-label=\"Give Grey Hawk a condition\">+ Condition</button></div></li></ul></div></div>",
+   "stripBare": "<div class=\"fight-strip\"><div class=\"fight-strip-line\" role=\"status\">Fight · Round 2 · Bear's turn · Goblins 4/5 · Skull-Priest 6/10 · Chief down · Rats down · Ogre 9/9</div></div>",
+   "lanes": [
+    "<div class=\"lane-conds\"><div class=\"fconds\" aria-label=\"Conditions of Bear\"><button type=\"button\" class=\"fcond\" title=\"Click to remove\">Prone <span aria-hidden=\"true\">✕</span></button><button type=\"button\" class=\"fcond\" title=\"Click to remove\">Poisoned <span aria-hidden=\"true\">✕</span></button><button type=\"button\" class=\"fcond-add\" title=\"Give Bear a condition\" aria-label=\"Give Bear a condition\">+ Cond.</button></div></div>|<span class=\"turn-tag\">Your turn</span>",
+    "<div class=\"lane-conds\"><div class=\"fconds\" aria-label=\"Conditions of Wolf\"><button type=\"button\" class=\"fcond-add\" title=\"Give Wolf a condition\" aria-label=\"Give Wolf a condition\">+ Cond.</button></div></div>|",
+    "|"
+   ],
+   "stripText": "Fight · Round 2 · Bear's turn · Goblins 4/5 · Skull-Priest 6/10 · Chief down · Rats down · Ogre 9/9",
+   "foeLines": [
+    "Goblins · 4 of 5 left",
+    "Skull-Priest · LB 6/10",
+    "Chief · down",
+    "Rats · down",
+    "Ogre · LB 9/9"
+   ],
+   "gm": "Fight, round 2, turn: Bear. Order: Bear, Goblins, Skull-Priest, Chief. Goblins 4 of 5 standing; Skull-Priest Lifeblood 6/10 (Stunned, Prone); Chief down; Rats down (Frightened); Ogre Lifeblood 9/9 (a, b, c, d, e, f). Heroes: Bear Prone, Poisoned; Grey Hawk Stunned."
+  },
+  "noOrder": {
+   "panel": "<section class=\"fight-panel\" aria-label=\"The fight\"><h2>Fight · Round 1</h2><div class=\"fight-turn\"><span class=\"fight-turn-text\">No turn set</span><button type=\"button\" class=\"btn btn-small\" disabled=\"\" title=\"The GM has not set an order of action yet.\">Next turn ▸</button></div><ul class=\"foes\"><li class=\"foe \"><div class=\"foe-line\"><span class=\"foe-name\">Rat · LB 3/3<em class=\"foe-kind\">tough</em></span><span class=\"foe-steps\"><button type=\"button\" class=\"fstep\" title=\"Lifeblood −1\" aria-label=\"Rat: Lifeblood −1\">−</button><button type=\"button\" class=\"fstep\" disabled=\"\" title=\"Lifeblood +1\" aria-label=\"Rat: Lifeblood +1\">+</button></span></div><div class=\"fconds\" aria-label=\"Conditions of Rat\"><button type=\"button\" class=\"fcond-add\" title=\"Give Rat a condition\" aria-label=\"Give Rat a condition\">+ Condition</button></div></li></ul></section>",
+   "panelBusy": "<section class=\"fight-panel\" aria-label=\"The fight\"><h2>Fight · Round 1</h2><div class=\"fight-turn\"><span class=\"fight-turn-text\">No turn set</span><button type=\"button\" class=\"btn btn-small\" disabled=\"\" title=\"The GM has not set an order of action yet.\">Next turn ▸</button></div><ul class=\"foes\"><li class=\"foe \"><div class=\"foe-line\"><span class=\"foe-name\">Rat · LB 3/3<em class=\"foe-kind\">tough</em></span><span class=\"foe-steps\"><button type=\"button\" class=\"fstep\" disabled=\"\" title=\"Wait until the GM has finished\" aria-label=\"Rat: Lifeblood −1\">−</button><button type=\"button\" class=\"fstep\" disabled=\"\" title=\"Wait until the GM has finished\" aria-label=\"Rat: Lifeblood +1\">+</button></span></div><div class=\"fconds\" aria-label=\"Conditions of Rat\"><button type=\"button\" class=\"fcond-add\" disabled=\"\" title=\"Wait until the GM has finished\" aria-label=\"Give Rat a condition\">+ Condition</button></div></li></ul></section>",
+   "strip": "<div class=\"fight-strip\"><div class=\"fight-strip-line\" role=\"status\">Fight · Round 1 · Rat 3/3</div></div>",
+   "stripBare": "<div class=\"fight-strip\"><div class=\"fight-strip-line\" role=\"status\">Fight · Round 1 · Rat 3/3</div></div>",
+   "lanes": [
+    "<div class=\"lane-conds\"><div class=\"fconds\" aria-label=\"Conditions of Bear\"><button type=\"button\" class=\"fcond-add\" title=\"Give Bear a condition\" aria-label=\"Give Bear a condition\">+ Cond.</button></div></div>|",
+    "<div class=\"lane-conds\"><div class=\"fconds\" aria-label=\"Conditions of Wolf\"><button type=\"button\" class=\"fcond-add\" title=\"Give Wolf a condition\" aria-label=\"Give Wolf a condition\">+ Cond.</button></div></div>|",
+    "|"
+   ],
+   "stripText": "Fight · Round 1 · Rat 3/3",
+   "foeLines": [
+    "Rat · LB 3/3"
+   ],
+   "gm": "Fight, round 1. Rat Lifeblood 3/3."
+  },
+  "quiet": {
+   "panel": "<section class=\"fight-panel is-quiet\" aria-label=\"Conditions\"><div class=\"fight-others\"><h3>Heroes &amp; companions</h3><ul><li><span class=\"fight-others-name\">Grey Hawk</span><div class=\"fconds\" aria-label=\"Conditions of Grey Hawk\"><button type=\"button\" class=\"fcond\" title=\"Click to remove\">Stunned <span aria-hidden=\"true\">✕</span></button><button type=\"button\" class=\"fcond-add\" title=\"Give Grey Hawk a condition\" aria-label=\"Give Grey Hawk a condition\">+ Condition</button></div></li></ul></div></section>",
+   "panelBusy": "<section class=\"fight-panel is-quiet\" aria-label=\"Conditions\"><div class=\"fight-others\"><h3>Heroes &amp; companions</h3><ul><li><span class=\"fight-others-name\">Grey Hawk</span><div class=\"fconds\" aria-label=\"Conditions of Grey Hawk\"><button type=\"button\" class=\"fcond\" disabled=\"\" title=\"Wait until the GM has finished\">Stunned <span aria-hidden=\"true\">✕</span></button><button type=\"button\" class=\"fcond-add\" disabled=\"\" title=\"Wait until the GM has finished\" aria-label=\"Give Grey Hawk a condition\">+ Condition</button></div></li></ul></div></section>",
+   "strip": "<div class=\"fight-strip\"><div class=\"fight-others\"><h3>Heroes &amp; companions</h3><ul><li><span class=\"fight-others-name\">Grey Hawk</span><div class=\"fconds\" aria-label=\"Conditions of Grey Hawk\"><button type=\"button\" class=\"fcond\" title=\"Click to remove\">Stunned <span aria-hidden=\"true\">✕</span></button><button type=\"button\" class=\"fcond-add\" title=\"Give Grey Hawk a condition\" aria-label=\"Give Grey Hawk a condition\">+ Condition</button></div></li></ul></div></div>",
+   "stripBare": "",
+   "lanes": [
+    "<div class=\"lane-conds\"><div class=\"fconds\" aria-label=\"Conditions of Bear\"><button type=\"button\" class=\"fcond\" title=\"Click to remove\">Prone <span aria-hidden=\"true\">✕</span></button><button type=\"button\" class=\"fcond-add\" title=\"Give Bear a condition\" aria-label=\"Give Bear a condition\">+ Cond.</button></div></div>|",
+    "<div class=\"lane-conds\"><div class=\"fconds\" aria-label=\"Conditions of Wolf\"><button type=\"button\" class=\"fcond-add\" title=\"Give Wolf a condition\" aria-label=\"Give Wolf a condition\">+ Cond.</button></div></div>|",
+    "|"
+   ],
+   "stripText": "",
+   "foeLines": [],
+   "gm": "No fight on screen. Heroes: Grey Hawk Stunned; Bear Prone."
+  },
+  "empty": {
+   "panel": "",
+   "panelBusy": "",
+   "strip": "",
+   "stripBare": "",
+   "lanes": [
+    "<div class=\"lane-conds\"><div class=\"fconds\" aria-label=\"Conditions of Bear\"><button type=\"button\" class=\"fcond-add\" title=\"Give Bear a condition\" aria-label=\"Give Bear a condition\">+ Cond.</button></div></div>|",
+    "<div class=\"lane-conds\"><div class=\"fconds\" aria-label=\"Conditions of Wolf\"><button type=\"button\" class=\"fcond-add\" title=\"Give Wolf a condition\" aria-label=\"Give Wolf a condition\">+ Cond.</button></div></div>|",
+    "|"
+   ],
+   "stripText": "",
+   "foeLines": [],
+   "gm": "No fight on screen."
+  }
+ },
+ "editors": {
+  "closed": "<div class=\"fconds\" aria-label=\"Conditions of Bear\"><button type=\"button\" class=\"fcond\" title=\"Click to remove\">Prone <span aria-hidden=\"true\">✕</span></button><button type=\"button\" class=\"fcond-add\" title=\"Give Bear a condition\" aria-label=\"Give Bear a condition\">+ Condition</button></div>",
+  "compact": "<div class=\"fconds\" aria-label=\"Conditions of Bear\"><button type=\"button\" class=\"fcond\" title=\"Click to remove\">Prone <span aria-hidden=\"true\">✕</span></button><button type=\"button\" class=\"fcond-add\" title=\"Give Bear a condition\" aria-label=\"Give Bear a condition\">+ Cond.</button></div>",
+  "open": "<div class=\"fconds\" aria-label=\"Conditions of Bear\"><button type=\"button\" class=\"fcond\" title=\"Click to remove\">Prone <span aria-hidden=\"true\">✕</span></button><span class=\"fcond-list\"><button type=\"button\" class=\"fcond-pick\">Stunned</button><button type=\"button\" class=\"fcond-pick\">Poisoned</button><button type=\"button\" class=\"fcond-pick\">Bleeding</button><button type=\"button\" class=\"fcond-pick\">Grappled</button><button type=\"button\" class=\"fcond-pick\">Blinded</button><button type=\"button\" class=\"fcond-pick\">Frightened</button><button type=\"button\" class=\"fcond-pick\">Disarmed</button><button type=\"button\" class=\"fcond-pick\">Unconscious</button><button type=\"button\" class=\"fcond-pick\">Other…</button><button type=\"button\" class=\"fcond-pick is-cancel\" title=\"Close the list\">✕</button></span></div>",
+  "typing": "<div class=\"fconds\" aria-label=\"Conditions of Bear\"><button type=\"button\" class=\"fcond\" title=\"Click to remove\">Prone <span aria-hidden=\"true\">✕</span></button><input type=\"text\" class=\"fcond-other\" maxLength=\"24\" value=\"Daz\" placeholder=\"Condition, then Enter\" aria-label=\"Other condition for Bear\"></div>",
+  "busy": "<div class=\"fconds\" aria-label=\"Conditions of Bear\"><button type=\"button\" class=\"fcond\" disabled=\"\" title=\"Wait until the GM has finished\">Prone <span aria-hidden=\"true\">✕</span></button><button type=\"button\" class=\"fcond-add\" disabled=\"\" title=\"Wait until the GM has finished\" aria-label=\"Give Bear a condition\">+ Condition</button></div>"
+ }
+}

@@ -1,7 +1,8 @@
-import type { JSX } from "preact";
+import { Fragment, type JSX } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
 import type { ClientMsg, FightClick, Hero, Lane } from "../../shared/protocol.ts";
-import { CONDITIONS, conditionsOf, isTurnOf } from "../fight.ts";
+import { boxTagKinds, type Tag, type TagKindDef } from "../../shared/scene.ts";
+import { aTag, isTurnOf, tagsOf, tagsTitle, zoneOf } from "../fight.ts";
 import { BUSY_TITLE, boxTrackers, isCrowded } from "../sheet.ts";
 import type { UiState } from "../store.ts";
 import { BoxTracker, PenaltyChips, pressed } from "./Trackers.tsx";
@@ -27,16 +28,27 @@ export function LaneStats({ lane, hero, state, send }: { lane: Lane; hero: Hero 
   );
 }
 
-/** "Your turn" during a fight (it also outlines the whole box). */
+/** "Your turn" during a fight (it also outlines the whole box), and the zone the character stands in. */
 export function LaneTurn({ lane, hero, state }: { lane: Lane; hero: Hero | null; state: UiState }): JSX.Element | null {
-  return isTurnOf(state.board ?? null, hero?.name ?? lane.heroName) ? <span class="turn-tag">Your turn</span> : null;
+  const name = hero?.name ?? lane.heroName;
+  const zone = zoneOf(state.board ?? null, name);
+  const turn = isTurnOf(state.board ?? null, name);
+  if (!zone) return turn ? <span class="turn-tag">Your turn</span> : null;
+  return (
+    <>
+      <span class="zone-tag" title="Where the character stands">
+        {zone}
+      </span>
+      {turn && <span class="turn-tag">Your turn</span>}
+    </>
+  );
 }
 
 /**
- * Condition chips with ✕ and a "+ Condition" list (the usual ones plus "Other…", a small text field).
- * Used under each hero's box and on each foe in the fight panel.
+ * The tags of one kind on one owner (Lemuria: conditions) as chips with ✕, and a "+" list of the usual ones plus
+ * "Other…", a small text field. Used under each hero's box, on each opponent, and on the scene and its zones.
  */
-export function ConditionEditor({ conditions, busy, onChange, label, compact = false }: { conditions: string[]; busy: boolean; onChange: (condition: string, on: boolean) => void; label: string; compact?: boolean }) {
+export function TagEditor({ kind, tags, busy, onChange, onCount, label, compact = false }: { kind: TagKindDef; tags: Tag[]; busy: boolean; onChange: (text: string, on: boolean) => void; onCount?: (text: string, delta: 1 | -1) => void; label: string; compact?: boolean }) {
   const [open, setOpen] = useState(false);
   const [typing, setTyping] = useState(false);
   const [text, setText] = useState("");
@@ -50,35 +62,50 @@ export function ConditionEditor({ conditions, busy, onChange, label, compact = f
       setTyping(false);
     }
   }, [busy]);
-  const has = (c: string) => conditions.some((x) => x.toLowerCase() === c.toLowerCase());
+  const has = (c: string) => tags.some((x) => x.text.toLowerCase() === c.toLowerCase());
   const close = () => {
     setOpen(false);
     setTyping(false);
     setText("");
   };
   const add = (c: string) => {
-    const condition = c.trim().slice(0, 24);
-    if (condition && !has(condition)) onChange(condition, true);
+    const tag = c.trim().slice(0, kind.length);
+    if (tag && !has(tag)) onChange(tag, true);
     close();
   };
-  const offered = CONDITIONS.filter((c) => !has(c));
+  const offered = (kind.offered ?? []).filter((c) => !has(c));
+  const counts = kind.counts;
+  const one = aTag(kind);
   return (
-    <div class="fconds" aria-label={`Conditions of ${label}`}>
-      {conditions.map((c) => (
-        <button type="button" class="fcond" key={c} disabled={busy} title={busy ? BUSY_TITLE : "Click to remove"} onClick={pressed(() => onChange(c, false))}>
-          {c} <span aria-hidden="true">✕</span>
-        </button>
+    <div class="fconds" aria-label={`${tagsTitle(kind)} of ${label}`}>
+      {tags.map((t) => (
+        <Fragment key={t.text}>
+          <button type="button" class="fcond" disabled={busy} title={busy ? BUSY_TITLE : "Click to remove"} onClick={pressed(() => onChange(t.text, false))}>
+            {t.text} <span aria-hidden="true">✕</span>
+          </button>
+          {counts && onCount && (
+            <span class="fcond-count" title={counts.name}>
+              <button type="button" class="fstep" disabled={busy || !t.count} title={busy ? BUSY_TITLE : `${counts.name} −1`} aria-label={`${t.text}: ${counts.name} −1`} onClick={pressed(() => onCount(t.text, -1))}>
+                −
+              </button>
+              <span class="fcond-n">{t.count ?? 0}</span>
+              <button type="button" class="fstep" disabled={busy || (t.count ?? 0) >= counts.max} title={busy ? BUSY_TITLE : `${counts.name} +1`} aria-label={`${t.text}: ${counts.name} +1`} onClick={pressed(() => onCount(t.text, 1))}>
+                +
+              </button>
+            </span>
+          )}
+        </Fragment>
       ))}
-      {!open && conditions.length < 6 && (
+      {!open && tags.length < kind.per && (
         <button
           type="button"
           class="fcond-add"
           disabled={busy}
-          title={busy ? BUSY_TITLE : `Give ${label} a condition`}
-          aria-label={`Give ${label} a condition`}
-          onClick={pressed(() => setOpen(true))}
+          title={busy ? BUSY_TITLE : `Give ${label} ${one}`}
+          aria-label={`Give ${label} ${one}`}
+          onClick={pressed(() => (offered.length || (kind.offered ?? []).length ? setOpen(true) : (setOpen(true), setTyping(true))))}
         >
-          {compact ? "+ Cond." : "+ Condition"}
+          {compact ? `+ ${kind.short ?? kind.name}` : `+ ${kind.name}`}
         </button>
       )}
       {open && !typing && (
@@ -100,11 +127,11 @@ export function ConditionEditor({ conditions, busy, onChange, label, compact = f
         <input
           ref={field}
           type="text"
-          class="fcond-other"
-          maxLength={24}
+          class={`fcond-other ${kind.length > 24 ? "is-long" : ""}`.trim()}
+          maxLength={kind.length}
           value={text}
-          placeholder="Condition, then Enter"
-          aria-label={`Other condition for ${label}`}
+          placeholder={`${kind.name}, then Enter`}
+          aria-label={`Other ${kind.name.toLowerCase()} for ${label}`}
           onInput={(e) => setText((e.target as HTMLInputElement).value)}
           onKeyDown={(e) => {
             if (e.key === "Enter") {
@@ -124,16 +151,26 @@ export function ConditionEditor({ conditions, busy, onChange, label, compact = f
   );
 }
 
-/** The hero's conditions under the lane's numbers. Hidden when the lane has no hero. */
+/** The hero's tags under the lane's numbers, for the kinds the game shows on the box (Lemuria: conditions). Hidden when the lane has no hero or the game has none. */
 export function LaneConditions({ hero, state, send }: { lane: Lane; hero: Hero | null; state: UiState; send: Send }): JSX.Element | null {
-  if (!hero) return null;
-  const click = (condition: string, on: boolean) => {
-    const c: FightClick = { op: "condition", target: { hero: hero.name }, condition, on };
-    send({ type: "fightClick", click: c });
-  };
+  const kinds = boxTagKinds(state.sceneDef as never);
+  if (!hero || kinds.length === 0) return null;
+  const click = (c: FightClick) => send({ type: "fightClick", click: c });
+  const target = { hero: hero.name };
   return (
     <div class="lane-conds">
-      <ConditionEditor conditions={conditionsOf(state.board ?? null, hero.name)} busy={state.busy} onChange={click} label={hero.name} compact />
+      {kinds.map((kind) => (
+        <TagEditor
+          key={kind.id}
+          kind={kind}
+          tags={tagsOf(state.board ?? null, hero.name, kind.id)}
+          busy={state.busy}
+          onChange={(text, on) => click({ op: "tag", kind: kind.id, target, text, on })}
+          onCount={kind.counts ? (text, delta) => click({ op: "tagCount", kind: kind.id, target, text, delta }) : undefined}
+          label={hero.name}
+          compact
+        />
+      ))}
     </div>
   );
 }
