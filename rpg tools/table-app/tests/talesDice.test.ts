@@ -126,7 +126,7 @@ test("the Game Master's tool offers this game's kinds of dice and its examples, 
   expect(pool.content[0].text).toMatch(/^6d6 \((\d,){5}\d\) = \d hits?/);
   expect(seen.map(([result]) => result.engine)).toEqual(["fate", "pool"]);
   // What a kind of dice does not have is refused, never dropped: the roll shown is the roll asked for.
-  for (const args of [{ mode: "pool", count: 5, sides: 10 }, { mode: "pool", count: 5, modifier: -2 }, { mode: "pool", count: 5, keep: "highest" }, { mode: "fate", keep: "lowest" }, { mode: "fate", keepCount: 2 }]) {
+  for (const args of [{ mode: "pool", count: 5, sides: 10 }, { mode: "pool", count: 5, modifier: -2 }, { mode: "pool", count: 5, keep: "highest" }, { mode: "fate", keep: "lowest" }, { mode: "fate", keepCount: 2 }, { mode: "fate", sides: 6 }]) {
     expect((await t.handler({ ...args, for: "x" }, {})).isError, JSON.stringify(args)).toBe(true);
   }
   expect((await t.handler({ mode: "pool", count: 5, sides: 6, modifier: 0, for: "x" }, {})).isError).toBeFalsy();

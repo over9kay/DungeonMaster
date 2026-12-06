@@ -197,3 +197,32 @@ test("a roll from the hero's sheet is labelled from party.md, and the evening sh
   await table.handle({ type: "roll", laneId: 2, request: { roll: "task", extra: 0, modifier: 1, use: ["Mind", "Mercenary"] } });
   expect(last("pendingRolls")!.rolls[1].label).toBe("Task Roll");
 });
+
+test("an evening saved before the dice came from the pack is resumed: its waiting rolls come back, and new ones are made beside them", async () => {
+  const table = makeTable();
+  await table.handle(start());
+  dice.push(3, 4);
+  await table.handle(task(2, 0, 1));
+  // As that Table saved a roll: without the name of the pack's roll it was made with.
+  const file = path.join(root, SAGA, "table-state.json");
+  const state = readState();
+  const old = state.pendingRolls.map(({ roll: _roll, ...rest }: any) => rest);
+  expect(old[0]).not.toHaveProperty("roll");
+  fs.writeFileSync(file, JSON.stringify({ ...state, pendingRolls: old }));
+  const again = makeTable();
+  sent.length = 0;
+  await again.handle(start({ resume: true }));
+  const evening = last("evening")!;
+  expect(evening.pendingRolls).toEqual(old);
+  expect(evening.dice.rolls.map((r) => r.id)).toEqual(["task", "d3", "d6", "d6H", "d6L"]);
+  dice.push(6, 6, 2, 5);
+  await again.handle(task(2));
+  await again.handle({ type: "roll", laneId: 2, request: { roll: "d6H", modifier: 0 } });
+  expect(last("pendingRolls")!.rolls.map((r) => [r.roll, r.text])).toEqual([
+    [undefined, "2d6 (3,4) = 7 +1 = 8"],
+    ["task", "2d6 (6,6) = 12"],
+    ["d6H", "2d6 (2,5) keep highest 1 = 5"],
+  ]);
+  await again.handle({ type: "sendRound", entries: [{ laneId: 2, label: "Wolf", text: "On." }] });
+  expect(gms.at(-1)!.sent.at(-1)).toContain("Wolf: On. [Table dice: Task Roll: 2d6 (3,4) = 7 +1 = 8; Task Roll: 2d6 (6,6) = 12, natural 12; Damage d6H: 2d6 (2,5) keep highest 1 = 5]");
+});

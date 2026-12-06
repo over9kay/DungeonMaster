@@ -181,7 +181,10 @@ export function rollForGm(args: GmRollArgs, dice: DiceDef | undefined, rng: Rng 
   if (!def) throw new RangeError(`this game has no ${mode} dice`);
   // What the other kinds of dice do not have is refused, not dropped: the roll shown must be the roll asked for.
   if (args.keep !== undefined || args.keepCount !== undefined) throw new RangeError(`${mode} dice have no keep or keepCount`);
-  if (def.engine === "fate") return rollFate({ count: args.count ?? def.dice.count, modifier: args.modifier }, rng);
+  if (def.engine === "fate") {
+    if (args.sides !== undefined) throw new RangeError("fate dice have no sides: leave sides out");
+    return rollFate({ count: args.count ?? def.dice.count, modifier: args.modifier }, rng);
+  }
   if (def.engine === "pool") {
     if (args.count === undefined) throw new RangeError("count is needed: how many dice are in the pool");
     if (args.sides !== undefined && args.sides !== def.dice.sides) throw new RangeError(`this game's pool is of d${def.dice.sides}: leave sides out`);
@@ -205,10 +208,10 @@ export function makeRollDiceTool(onRoll?: (result: RollResult, args: GmRollArgs)
   const shape = {
     ...(plain ? {} : { mode: z.enum(["sum", ...others]).optional().describe(`Which dice: sum (add dice up; the default)${engines.has("fate") ? ", fate (dice of plus, minus and blank, added to modifier)" : ""}${engines.has("pool") ? ", pool (count the hits among count dice)" : ""}`) }),
     count: plain ? count.describe("How many dice to roll") : count.optional().describe("How many dice to roll (not needed for fate dice)"),
-    sides: plain ? sides.describe("Sides per die, 6 for a d6") : sides.optional().describe("Sides per die, 6 for a d6 (sum only)"),
-    keep: z.enum(["highest", "lowest"]).optional().describe("Keep only the highest or lowest dice"),
-    keepCount: z.number().int().min(1).max(10).optional().describe("How many dice to keep (default 1 when keep is set)"),
-    modifier: z.number().int().optional().describe("Flat number added to the kept dice"),
+    sides: plain ? sides.describe("Sides per die, 6 for a d6") : sides.optional().describe("Sides per die, 6 for a d6 (sum only: leave it out for the other dice)"),
+    keep: z.enum(["highest", "lowest"]).optional().describe(plain ? "Keep only the highest or lowest dice" : "Keep only the highest or lowest dice (sum only)"),
+    keepCount: z.number().int().min(1).max(10).optional().describe(plain ? "How many dice to keep (default 1 when keep is set)" : "How many dice to keep (default 1 when keep is set; sum only)"),
+    modifier: z.number().int().optional().describe(plain || !engines.has("pool") ? "Flat number added to the kept dice" : "Flat number added to the dice (not for a pool: change count instead)"),
     ...(engines.has("pool")
       ? {
           limit: z.number().int().min(0).max(99).optional().describe("Pool only: at most this many hits count"),
