@@ -1,0 +1,82 @@
+/* The neon look: cold near-black, magenta and cyan. Shadowrun's own. Its typefaces are named here and come with the Shadowrun pack; until then the PC's own stand in. */
+[data-look="neon"] {
+  color-scheme: dark;
+
+  /* The ground, from the darkest to the lightest, and the glow at the top of the page. */
+  --ground-0: #0a0a11;
+  --ground-1: #13131d;
+  --ground-2: #1d1d2c;
+  --ground-3: #28283c;
+  --ground-glow: #17172a;
+  --ground-on: #2c1c2b;
+  --ground-talking: #101c20;
+  --edge: #3a3a55;
+  --veil: rgb(4 4 8 / 0.82);
+  --shadow: #000b;
+  --shadow-deep: #000c;
+
+  /* Text. */
+  --text: #e8e8f2;
+  --text-dim: #a8a8c2;
+  --text-faint: #7a7a96;
+  --text-strong: #ffffff;
+  --text-soft: #d4d4ea;
+
+  /* The accent: what is picked, what is yours, what shines. */
+  --accent: #c8477f;
+  --accent-bright: #ff5c9d;
+  --accent-hover: #ff8fbb;
+  --accent-glow: #ff5c9d55;
+  --accent-glow-soft: #ff5c9d33;
+
+  /* The main button of a page. */
+  --primary: #ff5c9d;
+  --primary-bright: #ff86b6;
+  --primary-edge: #ffd0e3;
+  --on-primary: #12060c;
+  --on-primary-bright: #12060c;
+
+  /* Someone is talking right now. */
+  --live: #35e0e6;
+  --live-edge: #b4f6f8;
+  --on-live: #04191a;
+
+  /* Danger and harm: wounds, refusals, what cannot be undone. */
+  --danger: #b52b31;
+  --danger-bright: #ff5a5f;
+  --danger-edge: #ffb4b6;
+  --danger-glow: #ff5a5f55;
+  --danger-ground: #3a1216;
+  --danger-ground-deep: #2a0d11;
+  --danger-text: #ffd6d8;
+  --danger-text-soft: #ffc4c7;
+  --on-danger: #fff1f1;
+  --on-danger-bright: #fff;
+
+  /* The calm colour: the players' own words, what went well. */
+  --calm: #2bb9be;
+  --calm-bright: #7beef2;
+  --calm-ground: #0f2a2d;
+  --calm-text: #d5f5f6;
+
+  /* The paper a character sheet is written on. */
+  --paper-top: #ececf4;
+  --paper-bottom: #dcdce8;
+  --paper-box: #f5f5fa;
+  --paper-step: #e2e2ee;
+  --paper-white: #ffffff;
+  --paper-edge: #9a9ab4;
+  --paper-edge-strong: #6c6c8c;
+  --paper-ink: #14141f;
+  --paper-dim: #4a4a62;
+  --paper-label: #7a1f4b;
+  --paper-heading: #8f1150;
+  --paper-mark: #a3202a;
+  --paper-mark-ground: #f6dadd;
+  --paper-on-mark: #fff;
+
+  /* Type: the story, the controls, numbers in a row. */
+  --font-story: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --font-ui: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", Consolas, "Cascadia Mono", monospace;
+}

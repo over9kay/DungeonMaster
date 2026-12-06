@@ -9,6 +9,9 @@ import { TableScreen } from "./components/TableScreen.tsx";
 import { WelcomeScreen } from "./components/WelcomeScreen.tsx";
 import { connect } from "./socket.ts";
 import { applyServer, initialState, type UiState } from "./store.ts";
+import "./themes/torchlit.css";
+import "./themes/lantern.css";
+import "./themes/neon.css";
 import "./styles.css";
 
 function App() {

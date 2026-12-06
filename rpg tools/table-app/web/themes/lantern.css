@@ -1,0 +1,82 @@
+/* The lantern look: deep ink blue, sky blue and lantern amber. Fate Core's own. Its typefaces are named here and come with the Fate pack; until then the PC's own stand in. */
+[data-look="lantern"] {
+  color-scheme: dark;
+
+  /* The ground, from the darkest to the lightest, and the glow at the top of the page. */
+  --ground-0: #0b1220;
+  --ground-1: #0f1626;
+  --ground-2: #172138;
+  --ground-3: #20304f;
+  --ground-glow: #14203a;
+  --ground-on: #223458;
+  --ground-talking: #1f2233;
+  --edge: #3a4d76;
+  --veil: rgb(5 9 18 / 0.8);
+  --shadow: #000b;
+  --shadow-deep: #000c;
+
+  /* Text. */
+  --text: #e9eef8;
+  --text-dim: #a9b6d0;
+  --text-faint: #7f8caa;
+  --text-strong: #ffffff;
+  --text-soft: #d6e2f7;
+
+  /* The accent: what is picked, what is yours, what shines. */
+  --accent: #4f94e6;
+  --accent-bright: #6db1ff;
+  --accent-hover: #a8d0ff;
+  --accent-glow: #6db1ff55;
+  --accent-glow-soft: #6db1ff33;
+
+  /* The main button of a page. */
+  --primary: #6db1ff;
+  --primary-bright: #93c6ff;
+  --primary-edge: #d3e8ff;
+  --on-primary: #0b1220;
+  --on-primary-bright: #0b1220;
+
+  /* Someone is talking right now. */
+  --live: #f2b84b;
+  --live-edge: #ffe0a3;
+  --on-live: #1b1408;
+
+  /* Danger and harm: wounds, refusals, what cannot be undone. */
+  --danger: #a8322d;
+  --danger-bright: #f0655c;
+  --danger-edge: #ffb9b3;
+  --danger-glow: #f0655c55;
+  --danger-ground: #3a161b;
+  --danger-ground-deep: #2a1016;
+  --danger-text: #ffd9d6;
+  --danger-text-soft: #ffc9c4;
+  --on-danger: #fff3f1;
+  --on-danger-bright: #fff;
+
+  /* The calm colour: the players' own words, what went well. */
+  --calm: #8fd3c1;
+  --calm-bright: #b5e6d9;
+  --calm-ground: #14302f;
+  --calm-text: #d9efe9;
+
+  /* The paper a character sheet is written on. */
+  --paper-top: #eef2f9;
+  --paper-bottom: #dfe6f2;
+  --paper-box: #f6f8fc;
+  --paper-step: #e3e9f4;
+  --paper-white: #ffffff;
+  --paper-edge: #9aa9c4;
+  --paper-edge-strong: #6f82a6;
+  --paper-ink: #111a2e;
+  --paper-dim: #45526e;
+  --paper-label: #2f4f86;
+  --paper-heading: #173a75;
+  --paper-mark: #9b2f2a;
+  --paper-mark-ground: #f7dedb;
+  --paper-on-mark: #fff;
+
+  /* Type: the story, the controls, numbers in a row. */
+  --font-story: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --font-ui: Inter, "Segoe UI", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", Consolas, "Cascadia Mono", monospace;
+}
