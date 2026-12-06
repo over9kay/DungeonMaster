@@ -1,6 +1,7 @@
 // Types shared by the server and the browser window.
 import type { SceneId } from "./ambience.ts";
 import type { DiceDef } from "./dice.ts";
+import type { LookId } from "./looks.ts";
 import type { Board, FightClick, ScenePage } from "./scene.ts";
 import type { RatingGroup, SheetPenalty, SheetValue, Tracker, TrackerChange } from "./sheet.ts";
 
@@ -57,6 +58,10 @@ export interface CampaignInfo {
   saga: string;
   heroes: string[];
   hasSavedEvening: boolean;
+  /** When it was last played, in milliseconds since 1970; absent when it never was. */
+  played?: number;
+  /** The look this campaign chose for itself; absent: its game's own. */
+  look?: LookId;
   /** The pack of the game it is played with: "bol". Absent when the campaign's own file cannot be read. */
   system?: string;
   /** That game's name: "Barbarians of Lemuria". Absent when its pack cannot be used. */
@@ -67,7 +72,25 @@ export interface CampaignInfo {
 
 /** One game the Table has a pack for, or a pack with a mistake (`problem` then says what is wrong, in one sentence). */
 export type SystemInfo =
-  | { id: string; name: string; /** What this game calls a campaign: "saga". */ campaign: string; problem?: undefined }
+  | {
+      id: string;
+      name: string;
+      /** What this game calls a campaign: "saga". */
+      campaign: string;
+      /** What it calls a player's character, one and several: "hero", "heroes". */
+      character: string;
+      characters: string;
+      /** The look that is the game's own. */
+      look: LookId;
+      /** A short name for a badge: "Lemuria". */
+      badge: string;
+      /** The game in a sentence, and its dice in a few words; absent when its pack does not say. */
+      about?: string;
+      dice?: string;
+      /** The live numbers every player's box carries, by their short names: "LB", "HP". */
+      box: string[];
+      problem?: undefined;
+    }
   | { id: string; problem: string };
 
 export interface RoundEntry {
@@ -235,6 +258,8 @@ export type ClientMsg =
       type: "startEvening";
       folder: string | null;
       newSaga: string | null;
+      /** The game of a new campaign (a pack's id). Absent: Barbarians of Lemuria. */
+      system?: string;
       copyHeroesFrom: string | null;
       heroes: string[];
       newPlayers: string[];
@@ -242,6 +267,8 @@ export type ClientMsg =
     }
   | { type: "sendRound"; entries: RoundEntry[] }
   | { type: "stopGm" }
+  /** A campaign chooses a look of its own; null gives it back its game's look. */
+  | { type: "setCampaignLook"; folder: string; look: LookId | null }
   /** Sends a campaign's folder to the recycle bin. The window asks "are you sure?" first. */
   | { type: "deleteCampaign"; folder: string }
   | { type: "setPictureSource"; source: PictureSource }
@@ -436,6 +463,10 @@ export type ServerMsg =
       type: "evening";
       folder: string;
       saga: string;
+      /** The game being played: its name, its short name, and what it calls a character. */
+      game?: { id: string; name: string; badge: string; character: string; characters: string; campaign: string };
+      /** The look of this evening: the campaign's own choice, or its game's. */
+      look?: LookId;
       lanes: Lane[];
       chat: ChatItem[];
       party: Party;
@@ -461,6 +492,8 @@ export type ServerMsg =
       /** The background sound now, or null for silence. */
       scene?: SceneId | null;
     }
+  /** The look of the evening changed (the campaign chose another). */
+  | { type: "look"; look: LookId }
   | { type: "speech"; speech: SpeechInfo }
   | { type: "pictures"; pictures: PicturesInfo | null }
   | { type: "voices"; voices: VoicesInfo | null }

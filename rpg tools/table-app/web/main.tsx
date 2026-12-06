@@ -9,6 +9,7 @@ import { TableScreen } from "./components/TableScreen.tsx";
 import { WelcomeScreen } from "./components/WelcomeScreen.tsx";
 import { connect } from "./socket.ts";
 import { applyServer, initialState, type UiState } from "./store.ts";
+import { setPageLook } from "./look.ts";
 import "./themes/torchlit.css";
 import "./themes/lantern.css";
 import "./themes/neon.css";
@@ -36,6 +37,11 @@ function App() {
   useEffect(() => {
     if (state.screen === "closed") window.close();
   }, [state.screen]);
+
+  // The look of a running evening. Before one, the start page sets the look of the campaign that is picked.
+  useEffect(() => {
+    if (state.look) setPageLook(state.look);
+  }, [state.look]);
 
   useEffect(() => {
     document.title = state.saga ? `${state.saga} – The Lemuria Table` : "The Lemuria Table";

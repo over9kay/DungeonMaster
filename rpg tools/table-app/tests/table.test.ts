@@ -190,7 +190,7 @@ test("hello with no evening lists campaigns", async () => {
   const table = makeTable({ model: null, sendImmediately: true });
   await table.handle({ type: "hello" });
   const msg = last("campaigns")!;
-  expect(msg.campaigns).toEqual([{ folder: SAGA, saga: SAGA, heroes: ["Bear", "Wolf"], hasSavedEvening: false, system: "bol", systemName: "Barbarians of Lemuria" }]);
+  expect(msg.campaigns).toEqual([{ folder: SAGA, saga: SAGA, heroes: ["Bear", "Wolf"], hasSavedEvening: false, played: expect.any(Number), system: "bol", systemName: "Barbarians of Lemuria" }]);
   expect(msg.settings).toEqual({ sendImmediately: true });
 });
 

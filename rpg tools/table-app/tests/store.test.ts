@@ -36,7 +36,7 @@ test("campaigns message shows the setup screen with settings", () => {
   const s = applyServer(tableState, {
     type: "campaigns",
     campaigns: [{ folder: "Saga", saga: "Saga", heroes: ["Bear"], hasSavedEvening: true, system: "bol", systemName: "Barbarians of Lemuria" }],
-    systems: [{ id: "bol", name: "Barbarians of Lemuria", campaign: "saga" }, { id: "fate", problem: 'The rules pack "fate" cannot be used: it has no system.json.' }],
+    systems: [{ id: "bol", name: "Barbarians of Lemuria", campaign: "saga", character: "hero", characters: "heroes", look: "torchlit", badge: "Lemuria", box: ["LB", "HP"] }, { id: "fate", problem: 'The rules pack "fate" cannot be used: it has no system.json.' }],
     settings: { sendImmediately: true },
     speech: { status: "loading", reason: "Speech is warming up…" },
     pictures: null,
@@ -228,7 +228,7 @@ test("looking again keeps what the start page and the Accounts panel were told, 
   const snapshot = (campaigns: string[]): ServerMsg => ({
     type: "campaigns",
     campaigns: campaigns.map((folder) => ({ folder, saga: folder, heroes: [], hasSavedEvening: false, system: "bol", systemName: "Barbarians of Lemuria" })),
-    systems: [{ id: "bol", name: "Barbarians of Lemuria", campaign: "saga" }],
+    systems: [{ id: "bol", name: "Barbarians of Lemuria", campaign: "saga", character: "hero", characters: "heroes", look: "torchlit", badge: "Lemuria", box: ["LB", "HP"] }],
     settings: { sendImmediately: false },
     speech: { status: "off", reason: "" },
     pictures: null,

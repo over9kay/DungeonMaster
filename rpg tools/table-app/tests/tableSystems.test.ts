@@ -46,7 +46,7 @@ test("a saga from before the packs is played as Barbarians of Lemuria, and nothi
   const table = makeTable();
   await table.handle({ type: "hello" });
   expect(last("campaigns")!.campaigns).toEqual([expect.objectContaining({ folder: SAGA, system: "bol", systemName: "Barbarians of Lemuria" })]);
-  expect(last("campaigns")!.systems).toEqual([{ id: "bol", name: "Barbarians of Lemuria", campaign: "saga" }]);
+  expect(last("campaigns")!.systems).toEqual([{ id: "bol", name: "Barbarians of Lemuria", campaign: "saga", character: "hero", characters: "heroes", look: "torchlit", badge: "Lemuria", about: expect.any(String), dice: expect.any(String), box: ["LB", "HP"] }]);
   await table.handle(start());
   expect(last("evening")).toBeDefined();
   gms[0].turn("You stand before the gate.", "aaaaaaaa-0001");

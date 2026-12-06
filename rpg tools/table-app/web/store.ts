@@ -1,3 +1,4 @@
+import { isLook, type LookId } from "../shared/looks.ts";
 import type { DiceDef } from "../shared/dice.ts";
 import type { ScenePage } from "../shared/scene.ts";
 import { isSceneId, type SceneId } from "../shared/ambience.ts";
@@ -41,6 +42,10 @@ export interface UiState {
   /** True while the players look at an older picture: a map that moves does not pull them away. */
   browsing: boolean;
   saga: string;
+  /** The game of the running evening as the page names it; null before an evening (and with a Table from before the looks). */
+  game: { id: string; name: string; badge: string; character: string; characters: string; campaign: string } | null;
+  /** The look of the running evening; null before one. */
+  look: LookId | null;
   lanes: Lane[];
   chat: ChatItem[];
   party: Party | null;
@@ -98,6 +103,8 @@ export const initialState: UiState = {
   points: [],
   browsing: false,
   saga: "",
+  game: null,
+  look: null,
   lanes: [],
   chat: [],
   party: null,
@@ -168,6 +175,8 @@ export function applyServer(state: UiState, msg: ServerMsg): UiState {
         screen: "table",
         setupError: null,
         saga: msg.saga,
+        game: msg.game ?? null,
+        look: isLook(msg.look) ? msg.look : null,
         lanes: msg.lanes,
         chat: msg.chat,
         party: msg.party,
@@ -196,6 +205,8 @@ export function applyServer(state: UiState, msg: ServerMsg): UiState {
       return { ...state, chat: upsertGm(state.chat, msg.id, () => msg.text, true) };
     case "busy":
       return { ...state, busy: msg.busy };
+    case "look":
+      return isLook(msg.look) ? { ...state, look: msg.look } : state;
     case "speech":
       return { ...state, speech: msg.speech };
     case "pictures":

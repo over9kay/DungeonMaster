@@ -1,3 +1,4 @@
+import type { LookId } from "../../shared/looks.ts";
 import type { Board, ChatItem, Lane, Party } from "../../shared/protocol.ts";
 import type { MapData } from "../../shared/map.ts";
 import type { Lang } from "../language.ts";
@@ -19,6 +20,12 @@ export interface Evening {
   campaignPath: string;
   /** The game being played, as the Table's notes and prompts name it. */
   game: NoteGame;
+  /** The game as the page names it: its pack, its short name, and the look that is its own. */
+  gameId: string;
+  badge: string;
+  gameLook: LookId;
+  /** The look of this evening: the campaign's own choice, or its game's. */
+  look: LookId;
   /** What the game's pack says about its character sheets, as read when the evening started. */
   sheet: SheetDef;
   /** What the game's pack says about its dice, as read when the evening started. */

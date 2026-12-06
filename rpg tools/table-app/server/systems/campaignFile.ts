@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { z } from "zod";
+import { isLook, type LookId } from "../../shared/looks.ts";
 import { SYSTEM_ID } from "../../shared/system.ts";
 
 // campaign.json: the small file in a campaign's folder that says which game it is played with. It is the Table's
@@ -54,6 +55,40 @@ export function readCampaignFile(campaignDir: string): CampaignRead {
     return { ok: false, problem: `Its ${CAMPAIGN_FILE} ${what}, so the Table does not know how to run this campaign.` };
   }
   return { ok: true, file: parsed.data, written: true };
+}
+
+/**
+ * The look a campaign chose for itself ("look" in its file). A look this Table does not have (a later Table's) or
+ * anything else that is not one counts as none: the campaign then has its game's look, and stays playable.
+ */
+export function campaignLook(file: CampaignFile): LookId | undefined {
+  const look = (file as { look?: unknown }).look;
+  return isLook(look) ? look : undefined;
+}
+
+/**
+ * Writes a campaign's choice of look into its file, or takes it out (null). Everything else in the file stays as
+ * it is. A campaign from before the packs has no file: it gets one that names Barbarians of Lemuria, which is what
+ * it counts as anyway. Returns false when the file is there and cannot be read: then nothing is written.
+ */
+export function setCampaignLook(campaignDir: string, look: LookId | null): boolean {
+  const read = readCampaignFile(campaignDir);
+  if (!read.ok) return false;
+  if (!read.written && look === null) return true;
+  const next: Record<string, unknown> = { ...read.file };
+  if (look === null) delete next.look;
+  else next.look = look;
+  const file = path.join(campaignDir, CAMPAIGN_FILE);
+  const tmp = `${file}.tmp`;
+  try {
+    fs.writeFileSync(tmp, JSON.stringify(next, null, 2) + "\n");
+    fs.renameSync(tmp, file);
+    return true;
+  } catch (err) {
+    fs.rmSync(tmp, { force: true });
+    console.error("Could not write the campaign's look:", err);
+    return false;
+  }
 }
 
 /** Writes the file for a campaign that has none yet. Never replaces one that is there. */

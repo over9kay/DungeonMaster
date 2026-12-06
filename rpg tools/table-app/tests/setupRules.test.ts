@@ -7,7 +7,7 @@ const PACK_PROBLEM = 'The rules pack "bol" cannot be used: its table.md has noth
 const good: CampaignInfo = { folder: "Good", saga: "Good", heroes: ["Bear"], hasSavedEvening: true, system: "bol", systemName: "Barbarians of Lemuria" };
 const damaged: CampaignInfo = { folder: "Damaged", saga: "Damaged", heroes: ["Wolf"], hasSavedEvening: true, problem: "Its campaign.json is damaged (not valid JSON), so the Table does not know which game this is." };
 const fate: CampaignInfo = { folder: "Fate", saga: "Fate", heroes: [], hasSavedEvening: false, system: "fate", problem: 'The rules pack "fate" is not on this PC.' };
-const SYSTEMS: SystemInfo[] = [{ id: "bol", name: "Barbarians of Lemuria", campaign: "saga" }];
+const SYSTEMS: SystemInfo[] = [{ id: "bol", name: "Barbarians of Lemuria", campaign: "saga", character: "hero", characters: "heroes", look: "torchlit", badge: "Lemuria", box: ["LB", "HP"] }];
 const offer = (choice: string | null, over: Partial<Parameters<typeof setupOffer>[0]> = {}) => setupOffer({ campaigns: [damaged, good, fate], systems: SYSTEMS, choice, seats: 1, newName: "", ...over });
 
 test("a campaign that can be played offers Start, and Resume when it has a saved evening", () => {
