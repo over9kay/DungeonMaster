@@ -71,7 +71,7 @@ made from that.
   scores kept the first round's order; a score for a misspelt name stayed for good; pack words the tools could not
   carry (`count`, `amount`, `constructor`); hand-edited files. All fixed and tested. **Left as it was for
   Lemuria, on purpose:** in a list order, removing the turn-holder together with `next_turn` passes the turn twice,
-  as it did before (the record holds it); change it only with the owner's word.
+  as it did before (a test in `fightBoard.test.ts` holds it); change it only with the owner's word.
 - **Not built, on purpose:** paying a follow-up roll from a tag's count (Fate's free invokes) and a follow-up on a
   roll that has already gone out with a round; both are owed before the Fate pack (stage 4). `bol\table.md` still
   names the three tools; it was not reworded.

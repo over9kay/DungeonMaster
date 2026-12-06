@@ -555,3 +555,25 @@ test("a file anyone could have edited: tags where their kind cannot lie are drop
   expect(gm(b, "update", { scores: [{ who: "X", score: 5 }] }).fight!.turn).toBe("X");
   fs.rmSync(dir, { recursive: true, force: true });
 });
+
+test("a round that waits for its scores stops waiting as soon as it runs, whoever gave the score", () => {
+  let b = gm(emptyBoard(S), "start", { others: [{ name: "Warden", kind: "named", grit: 12, strain: 3 }], scores: [{ who: "Warden", score: 6 }, { who: "Mirela", score: 4 }] });
+  b = gm(b, "update", { next_turn: true });
+  b = gm(b, "update", { next_turn: true });
+  b = click(b, { op: "newRound" }).board;
+  expect(nextStep(PAGE, b.fight!, false)).toMatchObject({ op: "newRound", disabled: true });
+  // A player gives a score by clicking, and the round is played to its end.
+  b = click(b, { op: "score", name: "Mirela", delta: 1 }).board;
+  expect(nextStep(PAGE, b.fight!, false)).toMatchObject({ op: "nextTurn", disabled: false });
+  b = click(b, { op: "nextTurn" }).board;
+  expect(b.fight!.turn).toBe("Mirela");
+  b = click(b, { op: "nextTurn" }).board;
+  expect(b.fight).toMatchObject({ round: 2, turn: null, acted: ["Mirela"] });
+  // The round is over, not waiting: the button works, and so does the Game Master's new_round.
+  expect(nextStep(PAGE, b.fight!, false)).toMatchObject({ op: "newRound", disabled: false });
+  expect(describeBoard(S, b)).toContain("The round is over: new_round, then scores.");
+  const byGm = gm(b, "update", { new_round: true, scores: [{ who: "Warden", score: 5 }] });
+  expect(byGm.fight).toMatchObject({ round: 3, pass: 1, turn: "Warden", acted: [] });
+  const byClick = click(b, { op: "newRound" }).board;
+  expect(byClick.fight).toMatchObject({ round: 3, fresh: true, acted: [] });
+});

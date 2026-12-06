@@ -386,12 +386,20 @@ has no fight overview and the GM gets no fight tools. The parts:
 - `gm`: the words the GM reads on the three tools (`start`, `update`, `end`) and on a few of their entries.
   The tools' names stay `start_fight`, `update_fight` and `end_fight` in every game.
 
-The schema refuses a pack whose tool words would collide ("the tool word X is used twice"), a kind with a track
-that is not listed, a track no kind uses, and zone tags without zones.
+The schema refuses a pack whose tool words would collide ("the tool word X is used twice"), `count` or `amount` as
+the word for one opponent (they stand beside it in a change), a word every object already has (`constructor`), a
+kind with a track that is not listed, a track no kind uses, and zone tags without zones.
+
+By score: only those in the scene (an opponent, or someone of the party) can have a score, under the name they are
+known by; equal scores act in the order they were last given; a step that already moves the turn (a new pass, a
+new round, new scores, the turn-holder leaving) is not followed by `next_turn` in the same call; and a round the
+players began with the button waits for its scores (`fresh` on the fight) and is not begun a second time.
 
 What the players see goes through one door, `forPlayers` in `fightBoard.ts`: hidden tags and GM-kept counters that
-are not revealed are taken out there, for the first picture of an evening and for every change after it. A click
-on something hidden changes nothing.
+are not revealed are taken out there, for the first picture of an evening and for every change after it. For a
+player a hidden tag is not there: it is not counted against what they may add, a click cannot touch it, and adding
+the same words puts the player's own tag beside it, as with any other words (so a guess is never answered). When
+the GM shows the hidden one, it takes the place of the player's.
 
 `fight.json` in the saga's folder has `"format": 2`. A file from before (Lemuria's, with `foes` and
 `heroConditions`) is read as it is and written in the new form at the next change. **This goes one way:** a build

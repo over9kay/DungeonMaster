@@ -468,6 +468,7 @@ const NO_SCORES = "Nobody has a score to pass the turn along; give scores.";
 function advanceTurn(s: SceneDef, fight: Fight): string | null {
   if (s.order.kind === "score") {
     if (!fight.scores?.length) return NO_SCORES;
+    if (!awaitsScores(fight)) delete fight.fresh;
     if (fight.turn !== null && !(fight.acted ?? []).some((a) => same(a, fight.turn!))) fight.acted = [...(fight.acted ?? []), fight.turn];
     fight.turn = nextByScore(fight);
     return null;
@@ -494,6 +495,7 @@ function nextPass(s: SceneDef, fight: Fight): string | null {
   const drop = s.order.drop;
   fight.scores = fight.scores.map((x) => ({ name: x.name, score: Math.max(0, x.score - drop) }));
   fight.pass = Math.min(99, (fight.pass ?? 1) + 1);
+  delete fight.fresh;
   fight.acted = [];
   fight.turn = nextByScore(fight);
   return null;
@@ -804,7 +806,7 @@ export function applyGmFight(s: SceneDef, board: Board, call: GmFightCall, names
     if (held !== fight.turn) placed = true;
     // A round the players have already begun is not begun again.
     if (args.new_round === true) {
-      const err = fight.fresh ? null : newRound(s, fight);
+      const err = awaitsScores(fight) ? null : newRound(s, fight);
       if (err) errors.push(err);
       placed = true;
     }

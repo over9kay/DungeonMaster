@@ -115,7 +115,7 @@ stage by stage, each on its own branch and pull request, merged only on the owne
   a choice, an answer that arrives while the page is closed, taking the book away), and the GM's searches were
   checked on a throwaway git repository that ignores `Rules`, like the owner's. Not tried: the Rulebooks page on the owner's real Table (choosing the book is theirs to do),
   a book other than Lemuria's, and a new Setup with the PDF reader in it.
-- **Stage 2c of the overhaul (2026-12-06):** type check, 1740 tests and `npm run build` passed on branch
+- **Stage 2c of the overhaul (2026-12-06):** type check, 1742 tests and `npm run build` passed on branch
   `claude/stage-2c-scenes`. Tried in the browser on throwaway folders with a pretend Game Master that uses no
   Claude: a clash of the made-up game (scores through passes to a new round, clicks on tracks, a counter, a tag's
   count, a mark from the list, the narrow window's strip opened) and a Lemuria fight, the second also on the

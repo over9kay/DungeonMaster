@@ -307,9 +307,9 @@ export function sameOn(a: TagOn, b: TagOn): boolean {
   return "zone" in b && same(a.zone, b.zone);
 }
 
-/** A round by score that has just begun: everyone is at zero, until the scores are given. */
+/** A round by score that has just begun: everyone is at zero and nobody has acted, until the scores are given. */
 export function awaitsScores(fight: Fight): boolean {
-  return fight.fresh === true;
+  return fight.fresh === true && fight.turn === null && (fight.pass ?? 1) === 1 && !(fight.acted ?? []).length && (fight.scores ?? []).every((s) => s.score <= 0);
 }
 
 /** The order by score as it is acted: who goes first, then the highest score; equal scores as they were given. */

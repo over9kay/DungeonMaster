@@ -288,3 +288,9 @@ test("a fight.json written before fights became scenes is read as it is, and sav
   expect(JSON.parse(fs.readFileSync(path.join(dir, FIGHT_FILE), "utf8")).format).toBe(2);
   expect(real.loadBoard(dir, LEMURIA_SCENE)).toEqual(board);
 });
+
+test("as before scenes: the turn-holder removed together with next_turn passes the turn twice", () => {
+  // The order is Bear, Chief, Goblins and it is Chief's turn. Chief leaves: the turn is on Goblins; next_turn then passes it on to Bear.
+  const b = gm(started(), { op: "update", args: { remove_foes: ["Chief"], next_turn: true } });
+  expect(b.fight).toMatchObject({ turn: "Bear", order: ["Bear", "Goblins"], round: 2 });
+});
