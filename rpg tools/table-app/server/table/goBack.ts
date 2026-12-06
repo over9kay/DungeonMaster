@@ -10,7 +10,7 @@ import type { TableDeps } from "../table.ts";
 import type { Evening, TableHost } from "./evening.ts";
 import { restoreMap } from "./pictures.ts";
 import { loadBoard } from "../fightBoard.ts";
-import { MAX_ROLLS_PER_LANE } from "./dice.ts";
+import { MAX_ROLLS_PER_LANE, unpaidAgain, wasPaid } from "./dice.ts";
 
 // Going back: every finished GM turn becomes a point (a copy of the campaign files), and the table can return to one.
 
@@ -77,6 +77,7 @@ export async function goBack(host: GoBackHost, e: Evening | null, itemId: unknow
     // The fight on screen is the one of that point again (fight.json is part of the copy).
     e.board = loadBoard(e.dir);
     e.gm.rewindTo(point.sessionAt);
+    const pointsBefore = state.checkpoints.map((c: Checkpoint) => c.id);
     const { undone, dropped } = e.store.rewind(point);
     // The GM's memory now ends at the point. Where the saga's folder is may have been told only after it: owed again.
     e.movedOwed = (e.store.state?.campaignPath ?? e.folder) !== e.campaignPath;
@@ -101,13 +102,22 @@ export async function goBack(host: GoBackHost, e: Evening | null, itemId: unknow
       e.lanes = lanes;
       e.store.setLanes(lanes);
     }
-    // Gone back to before a players' message: their dice come back too, unless a player has rolled anew since.
-    if (item.kind === "players" && e.store.state) {
+    // What a waiting roll was paid for since that point is back on the sheet: the roll is as it stood before it.
+    const again = (rolls: typeof state.pendingRolls) => rolls.map((r) => unpaidAgain(r, pointsBefore, point.id));
+    if (e.store.state && e.store.state.pendingRolls.some((r) => r.after)) e.store.setPendingRolls(again(e.store.state.pendingRolls));
+    if (e.store.state) {
       const pending = e.store.state.pendingRolls;
-      const back = item.entries.flatMap((en) =>
-        en.rolls?.length && e.lanes.some((l) => l.id === en.laneId) && !pending.some((r) => r.laneId === en.laneId) ? en.rolls.slice(0, MAX_ROLLS_PER_LANE) : [],
-      );
-      if (back.length) e.store.setPendingRolls([...pending, ...back]);
+      const laneHere = (id: number) => e.lanes.some((l) => l.id === id);
+      // Gone back to before a players' message: their dice come back too, unless a player has rolled anew since.
+      const back =
+        item.kind === "players"
+          ? item.entries.flatMap((en) => (en.rolls?.length && laneHere(en.laneId) && !pending.some((r) => r.laneId === en.laneId) ? again(en.rolls.slice(0, MAX_ROLLS_PER_LANE)) : []))
+          : [];
+      // Any round that is undone may have carried a roll paid for before this point: that payment still stands on
+      // the sheet, so the roll waits in its box again as it did then.
+      const known = new Set([...pending, ...back].map((r) => r.id));
+      const paid = undone.flatMap((c) => (c.kind === "players" ? c.entries.flatMap((en) => (laneHere(en.laneId) ? again(en.rolls ?? []) : [])) : [])).filter((r) => wasPaid(r) && !known.has(r.id));
+      if (back.length || paid.length) e.store.setPendingRolls([...pending, ...paid, ...back]);
     }
     host.deps.broadcast(host.snapshot());
     // Gone back to before a players' message: their words are in their boxes again, to change or send anew.

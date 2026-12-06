@@ -1,6 +1,6 @@
 // The players' dice buttons: settings, requests and how a roll is shown. Pure logic, driven by the game's pack.
 // The dice themselves are rolled by the Table (server), never in the window.
-import { extraWords, mainRoll, rollById, type AddDef, type DiceDef, type RollDef } from "../shared/dice.ts";
+import { afterFor, extraWords, mainRoll, rollById, MAX_AFTER, type AddDef, type AfterDef, type DiceDef, type RollDef } from "../shared/dice.ts";
 import type { Hero, RollRequest, SheetValue, TableRoll } from "../shared/protocol.ts";
 import { ratingValues } from "../shared/sheet.ts";
 
@@ -163,6 +163,40 @@ export function mainRequest(s: DiceSettings, def: RollDef): RollRequest {
     return { roll: def.id, dice: s.modifier, ...(s.limit !== null && def.limit ? { limit: s.limit } : {}), ...(s.explode && def.explode ? { explode: true } : {}), ...use };
   }
   return { roll: def.id, ...(extraMax(def) > 0 ? { extra: s.extra } : {}), ...(def.modifier ? { modifier: s.modifier } : {}), ...use };
+}
+
+/** The steps a roll has had after it was made (an invoke, a reroll), oldest first. */
+export function rollSteps(r: Pick<TableRoll, "after">): { id: string; name: string; paid?: string }[] {
+  const out: { id: string; name: string; paid?: string }[] = [];
+  for (let s = r.after; s && out.length < MAX_AFTER; s = s.before?.after) out.unshift({ id: s.id, name: s.name, ...(s.paid !== undefined ? { paid: s.paid } : {}) });
+  return out;
+}
+
+/** What a roll showed before anything was done to it, when something was: its first total, as the card writes it. */
+export function firstTotal(r: TableRoll): string | null {
+  if (!r.after) return null;
+  let face = r.after.before;
+  for (let i = 0; face?.after?.before && i < MAX_AFTER; i++) face = face.after.before;
+  if (!face) return null;
+  return totalText({ ...r, total: face.total });
+}
+
+/** What a player can still do to a waiting roll, by the game's pack: each follow-up as often as the pack lets it. */
+export function afterChoices(r: TableRoll, dice: DiceDef | null | undefined): AfterDef[] {
+  const had = rollSteps(r);
+  if (had.length >= MAX_AFTER) return [];
+  return afterFor(dice, r.roll).filter((a) => had.filter((s) => s.id === a.id).length < (a.times ?? 1));
+}
+
+/** "Invoke +2: costs 1 Luck" */
+export function afterTitle(a: AfterDef, trackerName: (id: string) => string | undefined): string {
+  const what = a.does === "add" ? `${a.name} ${signed(a.amount ?? 0)}` : a.does === "reroll" ? `${a.name}: roll these dice again` : `${a.name}: roll the dice again that are no hits`;
+  return a.pays ? `${what} (costs ${a.pays.amount ?? 1} ${trackerName(a.pays.tracker) ?? "from the sheet"})` : what;
+}
+
+/** A waiting roll can be taken back unless the game's pack says rolls stand, or something was paid for it. */
+export function canTakeBack(r: Pick<TableRoll, "after">, dice: DiceDef | null | undefined): boolean {
+  return dice?.takeBack !== false && !rollSteps(r).some((s) => s.paid !== undefined);
 }
 
 /** What a pool's number is counted from: "of 9", and "of 9, limit 2" when the limit took hits away. */

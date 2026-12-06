@@ -322,9 +322,39 @@ with; an evening saved before that is still read.
 Limits: a roll never has more than 100 dice on the table (`MAX_DICE`), a pool's rerolled dice counted; a pack has at
 most 12 rolls. A roll takes only the settings its kind has (a Fate roll with bonus dice is refused, not rolled).
 
-**Not built yet for dice:** a second roll that follows a first one and costs something (a reroll for a point, an
-invoke); it comes as its own pull request. Also dice of several sizes in one roll, and a pool whose hit number the
-player sets.
+**Follow-ups** (`dice.after`; `followUp` in `server\tools\dice.ts`, `onRollAfter` in `server\table\dice.ts`):
+what a player may do to a roll after seeing it, while it still waits in their box. Each has an `id`, a `name` (on
+its button and in what the GM reads), the rolls it may follow (`on`), and what it `does`:
+
+- `"add"`: its `amount` is added to the total of a `sum` or `fate` roll (an invoke for +2).
+- `"reroll"`: fate dice are all rolled again; what was added before stays added.
+- `"rerollMisses"`: a pool's dice that are no hits are rolled again, once; the limit still caps, a glitch stays.
+
+`times` says how often one roll can have it (1 when left out; a roll never has more than six follow-ups). `pays`
+names a tracker of the sheet (a counter or a pool the players may click) and an `amount` (1 when left out):
+
+```json
+{ "id": "invoke", "name": "Invoke", "on": ["action"], "does": "add", "amount": 2, "times": 4, "pays": { "tracker": "fatePoints" } }
+```
+
+A press on the button sends `{ type: "rollAfter", laneId, rollId, after }`. The Table first takes the cost from that
+character's line in `party.md` (the same careful edit as a click on the number, and like it only between the GM's
+turns). If it cannot (no character, no such line, the number at its lowest), nothing is rolled and the player is
+told. The roll is changed in place: its text tells the whole story ("..., Invoke +2 = +5 (Superb)"), and `after`
+holds the step and the roll as it stood before, step inside step. The GM reads the roll with the round, and of
+the payment in the line about changes made on screen.
+
+A roll that was paid for cannot be taken back with its ✕. `dice.takeBack: false` makes every waiting roll stand.
+When the table goes back in time, `party.md` is as it was at that point, so what was paid after it is back on the
+sheet: such steps are taken off the roll again (`unpaidAgain`; each paid step remembers the newest point there was
+when it was paid). A payment made before that point stays, and so does its step; if the round that carried
+such a roll is undone, the roll waits in its box again.
+
+**Not built yet for dice:** a follow-up on a roll that has already gone to the GM with a round (Fate's order of
+play: the GM names the opposition, then the players invoke; owed before the Fate pack, stage 4), a follow-up on
+plain dice other than adding a number (a reroll of a `sum`), a follow-up
+the Game Master makes, free invokes counted on a scene's tags (they come with scenes, stage 2c), dice of several
+sizes in one roll, and a pool whose hit number the player sets.
 
 **Not built yet (noted for the packs that need them):** a number that overflows into another track, a character's
 own shift of a penalty, a split rule per list, ratings with a note of their own (a skill's specialisation), labels

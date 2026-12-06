@@ -1,8 +1,8 @@
 import fs from "node:fs";
 import path from "node:path";
-import type { ChatItem, Lane, TableRoll } from "../shared/protocol.ts";
+import type { ChatItem, Lane, RollFace, RollStep, TableRoll } from "../shared/protocol.ts";
 import { isSceneId, type SceneId } from "../shared/ambience.ts";
-import { MAX_DICE } from "../shared/dice.ts";
+import { MAX_AFTER, ROLL_TEXT_MAX, MAX_DICE } from "../shared/dice.ts";
 import { rollsText } from "./round.ts";
 import { mergeUntold, type Untold } from "./untold.ts";
 
@@ -58,8 +58,33 @@ const shortStr = (s: unknown): s is string => typeof s === "string" && s.length 
 /** The id of a pack's roll, or its kind ("task", "damage", "d6H"). */
 const ROLL_NAME = /^[a-z][A-Za-z0-9]{0,23}$/;
 /** A roll's text: long enough for the largest pool (MAX_DICE dice written out). */
-const ROLL_TEXT = 700;
+const ROLL_TEXT = ROLL_TEXT_MAX;
 const wholes = (a: unknown, lo: number, hi: number) => Array.isArray(a) && a.length <= MAX_DICE && a.every((n) => Number.isInteger(n) && n >= lo && n <= hi);
+
+/** The numbers and words a roll shows, also as it stood before a follow-up; null when not well formed. */
+function cleanFace(r: any, depth: number): RollFace | null {
+  if (!r || typeof r !== "object") return null;
+  if (!wholes(r.dice, -1, 100) || !wholes(r.kept, -1, 100) || !Number.isInteger(r.total)) return null;
+  if (typeof r.text !== "string" || r.text.length > ROLL_TEXT) return null;
+  let after: RollStep | undefined;
+  if (r.after !== undefined) {
+    const a = r.after;
+    if (depth >= MAX_AFTER || !a || typeof a !== "object" || typeof a.id !== "string" || !ROLL_NAME.test(a.id) || typeof a.name !== "string" || a.name.length > 40) return null;
+    if (a.paid !== undefined && (typeof a.paid !== "string" || a.paid.length > 80)) return null;
+    if (a.since !== undefined && a.since !== null && (typeof a.since !== "string" || a.since.length > 80)) return null;
+    const before = cleanFace(a.before, depth + 1);
+    if (!before) return null;
+    after = { id: a.id, name: a.name, ...(a.paid !== undefined ? { paid: a.paid, since: a.since ?? null } : {}), before };
+  }
+  return {
+    dice: r.dice, kept: r.kept, total: r.total,
+    ...(Number.isInteger(r.natural) && r.natural >= 1 && r.natural <= 1000 ? { natural: r.natural } : {}),
+    ...(Number.isInteger(r.limit) && r.limit >= 0 && r.limit <= 999 ? { limit: r.limit } : {}),
+    ...(r.glitch === "glitch" || r.glitch === "critical" ? { glitch: r.glitch } : {}),
+    ...(typeof r.ladder === "string" && r.ladder.length <= 40 ? { ladder: r.ladder } : {}),
+    text: r.text, ...(after ? { after } : {}),
+  };
+}
 
 /** A saved roll from a file anyone could have edited; null when it is not well formed. */
 function cleanRoll(r: any): TableRoll | null {
@@ -72,6 +97,8 @@ function cleanRoll(r: any): TableRoll | null {
   if (!wholes(r.dice, -1, 100) || !wholes(r.kept, -1, 100) || !Number.isInteger(r.total) || !Number.isInteger(r.modifier)) return null;
   if (typeof r.text !== "string" || r.text.length > ROLL_TEXT || !shortStr(r.label) || !shortStr(r.who) || !shortStr(r.at)) return null;
   if (r.engine !== undefined && r.engine !== "fate" && r.engine !== "pool") return null;
+  const face = cleanFace(r, 0);
+  if (!face) return null;
   return {
     id: r.id, laneId: r.laneId, who: r.who, kind: r.kind, ...(r.roll !== undefined ? { roll: r.roll } : {}),
     label: r.label, dice: r.dice, kept: r.kept, modifier: r.modifier, total: r.total,
@@ -80,7 +107,7 @@ function cleanRoll(r: any): TableRoll | null {
     ...(Number.isInteger(r.limit) && r.limit >= 0 && r.limit <= 999 ? { limit: r.limit } : {}),
     ...(r.glitch === "glitch" || r.glitch === "critical" ? { glitch: r.glitch } : {}),
     ...(typeof r.ladder === "string" && r.ladder.length <= 40 ? { ladder: r.ladder } : {}),
-    text: r.text, at: r.at,
+    text: r.text, ...(face.after ? { after: face.after } : {}), at: r.at,
   };
 }
 

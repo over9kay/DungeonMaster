@@ -19,7 +19,7 @@ before it, and **merged only when the owner says so**:
 | 0 | The Table finds the sagas again, backups hold them, lost memory is recovered | merged into `main` on 2026-12-06 on the owner's word (pull request https://github.com/over9kay/DungeonMaster/pull/2) |
 | 1 | Rule systems as packs; Lemuria is the first pack; the skill is split into a core and a Lemuria pack | built, **the switch to the new skill made** (see below), and merged into `main` on 2026-12-06 on the owner's word (pull request https://github.com/over9kay/DungeonMaster/pull/3) |
 | 6 | Rulebooks screen, a text copy of the books, lookups | built, reviewed and merged into `main` on 2026-12-06 on the owner's word ("merge"; pull request https://github.com/over9kay/DungeonMaster/pull/4). The installed chat skill got the pack's `books.json` afterwards. The owner chose the Lemuria book on the Rulebooks page of their real Table the same day (its text copy, 234 pages and the stamp, is in `Rules\.text\bol\core`) |
-| 2 | General sheets, dice and scenes (three pull requests) | **2a (sheets and live numbers) merged** on 2026-12-06 on the owner's word (pull request 6, https://github.com/over9kay/DungeonMaster/pull/6), `bol/system.json` copied to the installed chat skill; **2b (dice) built** on branch `claude/stage-2b-dice`, pull request against `main` open, waiting for the owner's word; then follow-up rolls (a reroll, an invoke) as their own pull request, and 2c (fights as scenes) |
+| 2 | General sheets, dice and scenes (three pull requests) | **2a (sheets and live numbers) merged** on 2026-12-06 on the owner's word (pull request 6, https://github.com/over9kay/DungeonMaster/pull/6), `bol/system.json` copied to the installed chat skill; **2b (dice) built** on branch `claude/stage-2b-dice`, pull request against `main` open, waiting for the owner's word; **follow-up rolls (a reroll, an invoke) built** on branch `claude/stage-2b-followups`, which starts from the 2b branch (its pull request is against `claude/stage-2b-dice` until 2b is merged); then 2c (fights as scenes) |
 | 3 | The screen follows the game: colours, looks, the system step, a neutral name | |
 | 4 | Fate Core pack | |
 | 5 | Shadowrun 5 pack at starter depth | |
@@ -66,6 +66,22 @@ lines the GM reads and the GM's dice tool are made from that list, with three ki
   a `roll` name), `systems`, `books`, `rulebooks`, `distCheck` (packs are format 3 with `dice`; the unknown-entry
   probe is now "magic"), `talesTable` (the made-up pack has dice). New: `diceEngines`, `diceSchema`, `talesDice`,
   `lemuriaDiceGolden`, `rollCardGolden`, `diceTrayGolden` and the helpers `lemuriaDice.ts`, `render.ts`.
+
+## Follow-up rolls: what changed
+
+Branch `claude/stage-2b-followups`, on top of stage 2b. How it works is in `DEVELOPING.md` ("Follow-ups"). A pack
+may name things a player can do to a roll that still waits in their box: add a number, roll fate dice again, roll
+a pool's misses again, each with a cost on the sheet. Lemuria's pack names none, so nothing changes for Lemuria
+(its waiting rolls have the same markup as before; looked at on screen). The made-up game has four.
+
+- New message `rollAfter`; a roll may carry `after` (the step, and the roll as it stood before).
+- Paying is refused while the GM is answering, like a click on a number. A roll that was paid for cannot be taken
+  back. Going back in time gives the payment back and takes the step off the roll.
+- No test had to change. New: `followUps.test.ts`.
+- **Owed before the Fate pack (stage 4):** a follow-up on a roll that has already gone out with a round. Fate's
+  order of play has the GM name the opposition first and the players invoke after that; today a follow-up is only
+  for a roll that still waits in the box.
+- No pack of a real game was touched.
 
 ## Stage 2a: what changed
 
@@ -422,7 +438,7 @@ may read), so it listed no sagas any more, and its backups were empty.
 ## Things to know before going on
 
 - **`Start the Table.cmd` builds and runs the checked-out code; the shortcut runs the last build** (`build\`,
-  `dist\`). The stage-2b branch is checked out and was built on 2026-12-06, so the shortcut runs stage 2b (sheets and dice read
+  `dist\`). The follow-up branch (`claude/stage-2b-followups`: stage 2b plus follow-up rolls) is checked out and was built on 2026-12-06, so the shortcut runs that (sheets and dice read
   from the pack; Lemuria looks and plays as before), and that is what the owner plays on until another branch is checked out and built. **The build and the Lemuria pack now go together:** this build needs `bol\system.json` of format 3 (with `dice`), and the stage-2a build refuses that file. So after checking out `main` before 2b is merged, run `npm run build` at once, or the shortcut cannot start a Lemuria evening. Since the switch that means the core and the Lemuria pack: the same rules as before, cut into two
   texts, and the Table's notes word for word what they were. After changing code, run `npm run build`, or the shortcut still runs the older build. `main`
   has the sagas in `Campaigns\` since stage 0 was merged (2026-12-06); never check out a commit from before that

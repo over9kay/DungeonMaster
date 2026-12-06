@@ -103,6 +103,33 @@ export interface RollRequest {
   use?: string[];
 }
 
+/** What a roll showed: the part of a roll a follow-up changes. */
+export interface RollFace {
+  dice: number[];
+  kept: number[];
+  total: number;
+  natural?: number;
+  limit?: number;
+  glitch?: "glitch" | "critical";
+  ladder?: string;
+  text: string;
+  after?: RollStep;
+}
+
+/** One follow-up on a roll (the pack's `dice.after`): an invoke, a reroll. */
+export interface RollStep {
+  /** The follow-up's id in the pack. */
+  id: string;
+  /** "Invoke" */
+  name: string;
+  /** What the Table took from the sheet for it: "1 Fate Point". */
+  paid?: string;
+  /** Paid ones: the id of the newest point to go back to when it was paid (null: there was none yet). Going back to that point or an earlier one undoes the payment, and this step with it. */
+  since?: string | null;
+  /** The roll as it stood before this step. */
+  before: RollFace;
+}
+
 /** One roll of the Table's dice: a player's dice button, or the GM's roll_dice. */
 export interface TableRoll {
   id: string;
@@ -136,6 +163,8 @@ export interface TableRoll {
   ladder?: string;
   /** "3d6 (2,5,6) keep highest 2 = 11 +2 = 13" (the style of the engines' text). */
   text: string;
+  /** What the player did to the roll after seeing it (an invoke, a reroll): the last such step, with the roll as it stood before. */
+  after?: RollStep;
   /** ISO time. */
   at: string;
   /**
@@ -292,6 +321,8 @@ export type ClientMsg =
   | { type: "roll"; laneId: number; request: RollRequest }
   /** The ✕ on a roll still waiting in a player's box: takes it back. Only that lane's waiting rolls; the GM is never told. */
   | { type: "dropRoll"; laneId: number; rollId: string }
+  /** A follow-up on a roll still waiting in a player's box (the pack's `dice.after`: an invoke, a reroll). The server changes that roll and takes what it costs from the character's sheet. */
+  | { type: "rollAfter"; laneId: number; rollId: string; after: string }
   /** A click on one of a character's live numbers: one step up or down, or one box ticked or cleared. It changes that number in party.md. `tracker` is the id the pack gives it: "lifeblood". */
   | { type: "tracker"; laneId: number; tracker: string; change: TrackerChange }
   /** A click on the fight overview. */
