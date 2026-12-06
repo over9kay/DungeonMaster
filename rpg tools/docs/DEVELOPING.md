@@ -141,7 +141,7 @@ looks in `GMSkill` first and uses `gm-skill` only where `GMSkill` does not exist
 
 - `system.json`, for the Table: the game's name, its version, what it calls things (`words`: a campaign is a
   "saga", a character a "hero"), which of its files the GM is handed at the start (`prose.start`, `rules.md`
-  first), how its character sheets are read (`sheet`, below), what its dice are (`dice`, below) and what its fights are (`scene`, below). Its `format` is 4 since fights came from the pack;
+  first), how its character sheets are read (`sheet`, below), what its dice are (`dice`, below) and what its fights are (`scene`, below). Its `format` is 7 since stage 5 (4: fights from the pack, 5: looks, 6: Fate's late follow-ups and tag options, 7: Shadowrun's limits, penalties and paid Push the Limit);
   a pack of an older format is refused as made for an older Table. It is read strictly (`shared\system.ts`): an entry the Table does not know refuses the whole pack, so a
   pack made for a later Table is never half understood.
 - The `.md` files, for the GM: the rules in the pack author's own words. `table.md` is different: it holds the
@@ -276,11 +276,14 @@ A roll has an `id` (what a dice button asks for), a `name` (on screen and in wha
   `limit` lets the player cap the hits, `explode` lets them roll every highest face again; each has the name it
   goes by in the tray.
 
-A `sum` or `fate` roll may have a `modifier`: the range of the number a player may add. A pool has none; its
-number is how many dice are rolled, up to `dice.max`. The main roll may have `adds`, the numbers of the sheet that may
+A `sum` or `fate` roll may have a `modifier`: the range of the number a player may add. A pool's number is how many
+dice are rolled, up to `dice.max`; its `modifier` (stage 5) is dice added or taken off that, and the dice rolled are
+attribute + skill + modifier, at least one. The main roll may have `adds`, the numbers of the sheet that may
 be added (for a pool: that make up its size), as rows in the tray: one group of the sheet's `ratings`
 (`{ "from": ["skills"], "names": ["Skill"] }`), any of one group with any of another (two names), or only the pairs
 listed (`pairs`, one row). A group named there must be in the pack's `sheet.ratings` and hold whole numbers.
+A pair's `note` ("Lift/Carry") stands only in the tray's button title, never in the roll's label: the GM reads the
+two names alone ("Test: Body + Willpower"), so the note text is the pack's to word and no code depends on it.
 
 What does not fit together is refused when the pack is read, in one plain sentence: `adds` on another roll than the
 main one, `adds` on a sum or fate roll without a `modifier`, extra dice on a roll that keeps its highest or lowest or
@@ -294,6 +297,36 @@ belong together (Lemuria's four damage dice are all "damage").
 to ask for this game's rolls. In a game that only has `sum` rolls the tool takes what it always took (count, sides,
 keep, modifier, and `task` if `gm.task` describes it). A game with Fate dice or a pool gets a `mode` setting
 (`"fate"`, `"pool"`), and for a pool `limit` and `explode`.
+
+What Shadowrun asked for (stage 5, all optional, format 7; `tests\shadowrunDice.test.ts` tries each with the
+made-up game):
+
+- `modifier.penalties`: penalty names of the sheet's count boxes (`penalty.name`). The Table reads their sum off
+  the character's sheet itself when the roll is made and adds it (never from the browser); the request's `modifier`
+  is only the player's own number (a pool: the dice they add or take off, a smartlink, cover). The label names both
+  apart: "Test: Agility + Pistols, wounds -1, dice +2, limit Physical 7" (a sum or fate dice: "Nerve Roll: Boat
+  Handling, hurt -2, +3"). The tray shows the sheet's penalty in a row of its own, following the sheet, with a
+  Waive switch for damage resistance: the request then carries `waived: true`, nothing is taken off, and the label
+  says "wounds waived" (only when the sheet has a penalty to waive). The waiver and the player's own dice stay set
+  until the round is sent. A name no count boxes give is refused.
+  `"modifier": { "min": -20, "max": 20, "penalties": ["Wounds"] }`
+- `limit.from`: a group of the sheet's ratings of whole numbers. The tray offers its values as buttons ("Physical 7"),
+  beside the stepper and None. The request carries the name (`limitUse`), the Table reads the number off the
+  sheet, and the label says "limit Physical 7". A stepped limit stays as before (in the text when it takes hits away).
+  A limit chosen from the sheet follows the sheet in the tray: its number is the sheet's as it stands, and a limit
+  no longer on the sheet is let go (no limit), so the tray never sends a name the Table would refuse.
+  `"limit": { "name": "Limit", "max": 20, "from": "limits" }`
+- `explode.pays`, `explode.dice`, `explode.noLimit`: a paid explode (Push the Limit before the roll). The cost is
+  taken from the sheet when the roll is made, on the same path as a paid follow-up (only between the GM's turns,
+  the careful edit, the line about changes made on screen); if it cannot be paid nothing is rolled. `dice:
+  "trackerMax"` adds that tracker's maximum (a pool's second number, read from the sheet) in dice; with them a pool
+  may have shrunk to nothing. `noLimit` ignores a limit set with it. The roll carries `paid` and `since` itself: it
+  cannot be taken back, and going back in time to before the payment takes the roll away (`unpaidAgain` gives
+  null). The tray shows the cost; while the sheet cannot pay the switch is drawn off and is not sent (the
+  player's choice comes back with the Edge). The switch goes off again only once a roll paid for from that box has
+  come back from the Table; a refused roll (the GM busy) leaves it on. A second press while a paid roll is on its
+  way is held for a few seconds, so nothing is paid twice.
+  `"explode": { "name": "Push the Limit", "pays": { "tracker": "edge", "once": true }, "dice": "trackerMax", "noLimit": true }`
 
 Beside a pool, the tray's other rolls are made without a number (a pool's size is no modifier). The GM's tool
 refuses what a kind of dice does not have (a modifier or other sides for a pool, `keep` for Fate dice) instead of
@@ -329,9 +362,16 @@ its button and in what the GM reads), the rolls it may follow (`on`), and what i
 - `"add"`: its `amount` is added to the total of a `sum` or `fate` roll (an invoke for +2).
 - `"reroll"`: fate dice are all rolled again; what was added before stays added.
 - `"rerollMisses"`: a pool's dice that are no hits are rolled again, once; the limit still caps, a glitch stays.
+- `"pushAfter"`: the paying tracker's maximum in more dice; only those roll their highest face again; the limit is
+  lifted; a glitch stays (a critical one turns plain once there is a hit). Needs `pays` from a pool.
+- `"closeCall"`: a glitch is taken away, a critical one becomes a plain one. Only on a pool that can glitch, and
+  offered (and taken) only when the roll glitched. Needs `pays`.
 
 `times` says how often one roll can have it (1 when left out; a roll never has more than six follow-ups). `pays`
-names a tracker of the sheet (a counter or a pool the players may click) and an `amount` (1 when left out):
+names a tracker of the sheet (a counter or a pool the players may click) and an `amount` (1 when left out).
+`"once": true` (stage 5): a roll that was paid from that tracker once, when it was made or after, takes no other
+payment from it (Shadowrun's one point of Edge per test). The Table checks it (`onceBarred`), and the window hides
+what it bars:
 
 ```json
 { "id": "invoke", "name": "Invoke", "on": ["action"], "does": "add", "amount": 2, "times": 4, "pays": { "tracker": "fatePoints" } }
@@ -470,7 +510,10 @@ several characters and a campaign); `web\words.ts` (`gameWords`) hands them to t
 says outside a game (the start page, import and export, backups, the welcome) say "campaign" and "character" and
 name no game. Names on disk did not change: the data folder is still `Lemuria Table`, a campaign file still ends
 in `.lemuria`, a backup still has a `sagas` folder. The word for a character without a usable handle in a picture
-("hero number 2") is the pack's `words.character`.
+("hero number 2") is the pack's `words.character`. What the GM's tools say about the players' characters (the
+picture tools, `describe_hero`, `draw_inventory`, the map, the fight tools and the board the GM reads, "Heroes: ...")
+takes `words.character` and `characters` too (stage 5; Lemuria's is "hero", so its text is unchanged). Tool and
+argument names (`describe_hero`, `heroes`, the token kind `hero`) stay as they are.
 
 **The start page** (`web\components\SetupScreen.tsx`, the rules of what may be started in `web\setupRules.ts`):
 a card for each campaign (badge and look of its game, its characters, when it was last played: `played` in the

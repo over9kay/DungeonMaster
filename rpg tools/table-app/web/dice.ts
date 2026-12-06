@@ -1,6 +1,6 @@
 // The players' dice buttons: settings, requests and how a roll is shown. Pure logic, driven by the game's pack.
 // The dice themselves are rolled by the Table (server), never in the window.
-import { afterFor, extraWords, mainRoll, rollById, MAX_AFTER, type AddDef, type AfterDef, type DiceDef, type RollDef } from "../shared/dice.ts";
+import { afterFor, extraWords, mainRoll, onceBarred, rollById, MAX_AFTER, type AddDef, type AfterDef, type DiceDef, type RollDef } from "../shared/dice.ts";
 import type { Board, Hero, RollRequest, SheetValue, TableRoll, Tag } from "../shared/protocol.ts";
 import { ratingValues } from "../shared/sheet.ts";
 
@@ -18,6 +18,22 @@ export interface DiceSettings {
   limit: number | null;
   /** A pool: every die showing its highest face is rolled again. */
   explode: boolean;
+  /**
+   * A pool with a modifier: the dice the player adds or takes off (a smartlink, cover), never the sheet's penalties.
+   * Left out: none.
+   */
+  adjust?: number;
+  /**
+   * The sheet's penalties the roll takes (the pack's `modifier.penalties`), as the sheet stands: worked out anew from
+   * the sheet each time (withPenalties), for the tray to show. The Table reads them off the sheet itself; they are never sent.
+   */
+  penalty?: number;
+  /** What the sheet's penalties are called in the summary: "wounds −1". */
+  penaltyWhy?: string;
+  /** True when the player leaves the sheet's penalties out of this roll (damage resistance). */
+  waive?: true;
+  /** A pool whose limit is read from the sheet: the name of the sheet's value in use ("Physical"); null or left out: set by hand. */
+  limitUse?: string | null;
 }
 
 /** A plain roll of a sum or of fate dice. (A pool starts from defaultDice.) */
@@ -51,12 +67,142 @@ export function stepModifier(s: DiceSettings, by: 1 | -1, def: RollDef): DiceSet
   return range ? { ...s, modifier: clamp(s.modifier + by, range.min, range.max) } : s;
 }
 
-/** A pool's limit up or down by one; below 0 there is no limit, and from no limit the first step up is 1. */
+/** A pool's limit up or down by one; below 0 there is no limit, and from no limit the first step up is 1. A stepped limit is one set by hand. */
 export function stepLimit(s: DiceSettings, by: 1 | -1, def: RollDef): DiceSettings {
   if (def.engine !== "pool" || !def.limit) return s;
-  if (s.limit === null) return by > 0 ? { ...s, limit: 1 } : s;
+  const hand = s.limitUse ? { limitUse: null } : {};
+  if (s.limit === null) return by > 0 ? { ...s, limit: 1, ...hand } : s;
   const next = s.limit + by;
-  return { ...s, limit: next < 1 ? null : Math.min(next, def.limit.max) };
+  return { ...s, limit: next < 1 ? null : Math.min(next, def.limit.max), ...hand };
+}
+
+/** The limits a pool reads from the sheet (`limit.from`): the character's values of that group ("Physical 7"). */
+export function limitChoices(hero: Hero | null, def: RollDef): SheetValue[] {
+  return def.engine === "pool" && def.limit?.from ? (ratingValues(hero?.ratings, def.limit.from) ?? []) : [];
+}
+
+/** A sheet value's name as the Table matches it: no case, no spaces around it. */
+const sameName = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
+
+/**
+ * The tray's settings with a limit chosen from the sheet brought in line with the sheet as it stands: its number
+ * follows the sheet ("Physical 7" becomes "Physical 8"), and a limit no longer on the sheet is let go (no limit).
+ */
+export function withSheetLimit(s: DiceSettings, def: RollDef, hero: Hero | null): DiceSettings {
+  if (!s.limitUse) return s;
+  const v = limitChoices(hero, def).find((x) => sameName(x.name, s.limitUse!));
+  if (!v) return { ...s, limit: null, limitUse: null };
+  return v.value === s.limit && v.name === s.limitUse ? s : { ...s, limit: v.value, limitUse: v.name };
+}
+
+/** A limit of the sheet chosen; the one in use chosen again lets go of it (no limit). */
+export function chooseLimit(s: DiceSettings, v: SheetValue): DiceSettings {
+  return s.limitUse === v.name ? { ...s, limit: null, limitUse: null } : { ...s, limit: v.value, limitUse: v.name };
+}
+
+/** No limit. */
+export function clearLimit(s: DiceSettings): DiceSettings {
+  return { ...s, limit: null, ...(s.limitUse ? { limitUse: null } : {}) };
+}
+
+/** Whether a pool has a dice modifier the player steps (a smartlink, cover): its own row in the tray. */
+export function hasAdjust(def: RollDef): boolean {
+  return def.engine === "pool" && !!def.modifier;
+}
+
+/** Whether a roll takes the sheet's penalties (the pack's `modifier.penalties`), on any engine. */
+export function hasPenalties(def: RollDef): boolean {
+  return !!def.modifier?.penalties?.length;
+}
+
+/**
+ * The tray's settings with the sheet's penalties as the sheet stands now (the pack's `modifier.penalties`), for the
+ * tray to show: a wound taken while the tray waits is in the next roll. The player's own dice and a waiver stay.
+ */
+export function withPenalties(s: DiceSettings, def: RollDef, hero: Hero | null): DiceSettings {
+  const { penalty: _p, penaltyWhy: _w, ...rest } = s;
+  if (!hasPenalties(def)) return s.penalty === undefined && s.penaltyWhy === undefined ? s : rest;
+  const named = def.modifier!.penalties!;
+  const pens = (hero?.penalties ?? []).filter((p) => named.includes(p.name) && p.value !== 0);
+  const sum = pens.reduce((a, p) => a + p.value, 0);
+  if (sum === 0) return rest;
+  const why = pens.map((p) => `${p.name.toLowerCase()} ${signed(p.value)}`).join(", ");
+  return s.penalty === sum && s.penaltyWhy === why ? s : { ...rest, penalty: sum, penaltyWhy: why };
+}
+
+/** The tray's settings brought in line with the character's sheet: its penalties and a limit chosen from it. */
+export function withSheet(s: DiceSettings, def: RollDef, hero: Hero | null): DiceSettings {
+  return withSheetLimit(withPenalties(s, def, hero), def, hero);
+}
+
+/** The player's own dice up or down by one, inside the pack's range. The sheet's penalties are not touched. */
+export function stepAdjust(s: DiceSettings, by: 1 | -1, def: RollDef): DiceSettings {
+  if (!hasAdjust(def)) return s;
+  return { ...s, adjust: clamp((s.adjust ?? 0) + by, def.modifier!.min, def.modifier!.max) };
+}
+
+/** The player's own dice cleared. The sheet's penalties are not touched (waiveText's toggle leaves them out). */
+export function clearAdjust(s: DiceSettings): DiceSettings {
+  return { ...s, adjust: 0 };
+}
+
+/** The sheet's penalties left out of the roll (damage resistance), or taken in again. */
+export function toggleWaive(s: DiceSettings): DiceSettings {
+  const { waive: _w, ...rest } = s;
+  return s.waive ? rest : { ...rest, waive: true };
+}
+
+/** The sheet's penalties as the summary names them: "wounds −1", or "wounds waived" when left out. Null when the sheet has none now. */
+export function penaltyText(s: DiceSettings): string | null {
+  if (!s.penalty || !s.penaltyWhy) return null;
+  return s.waive ? `${s.penaltyWhy.replace(/ [−+]\d+/g, "").split(", ").join(" and ")} waived` : s.penaltyWhy;
+}
+
+/** The player's own dice as the summary names them: "dice +2". Null when there are none. */
+export function adjustText(s: DiceSettings, def: RollDef): string | null {
+  const n = hasAdjust(def) ? (s.adjust ?? 0) : 0;
+  return n === 0 ? null : `dice ${signed(n)}`;
+}
+
+/** The sheet's penalties that go into the roll: none when waived. */
+const penaltyIn = (s: DiceSettings, def: RollDef) => (hasPenalties(def) && !s.waive ? (s.penalty ?? 0) : 0);
+
+/** How many dice a pool rolls with its modifier (before a paid explode's own), or the number a sum or fate dice add. */
+export function totalNumber(s: DiceSettings, def: RollDef): number {
+  const n = s.modifier + (hasAdjust(def) ? (s.adjust ?? 0) : 0) + penaltyIn(s, def);
+  // As the Table rolls it: at least one die, unless a paid explode brings dice of its own.
+  if (def.engine === "pool") return Math.max(s.explode && def.explode?.pays ? 0 : 1, Math.min(n, def.dice.max));
+  return def.modifier ? clamp(n, def.modifier.min, def.modifier.max) : n;
+}
+
+/** A paid explode (Push the Limit before the roll): what it costs, how many dice it adds, and whether the sheet can pay. Null for a free one or none. */
+export function explodeCost(def: RollDef, hero: Hero | null, trackerName: (id: string) => string | undefined = () => undefined): { amount: number; what: string; dice: number; can: boolean } | null {
+  if (def.engine !== "pool" || !def.explode?.pays) return null;
+  const pays = def.explode.pays;
+  const amount = pays.amount ?? 1;
+  const t = hero?.trackers.find((x) => x.id === pays.tracker);
+  const have = t?.kind === "pool" ? t.current : t?.kind === "counter" ? t.value : 0;
+  const dice = def.explode.dice === "trackerMax" && t?.kind === "pool" ? t.max : 0;
+  return { amount, what: t?.name ?? trackerName(pays.tracker) ?? "from the sheet", dice, can: !!hero && have >= amount };
+}
+
+/**
+ * The settings as the tray shows and sends them: a paid explode the sheet cannot pay now (no Edge left) is off, so a
+ * switch that cannot be used is never sent as on. The player's choice is kept, and comes back once the sheet can pay.
+ */
+export function payable(s: DiceSettings, def: RollDef, hero: Hero | null): DiceSettings {
+  if (!s.explode) return s;
+  const cost = explodeCost(def, hero);
+  return cost && !cost.can ? { ...s, explode: false } : s;
+}
+
+/**
+ * Whether a roll of this lane that the window has not seen before was paid for when it was made (Push the Limit):
+ * only then is the tray's paid switch off again. A refused roll leaves it as it was.
+ */
+export function paidRollCame(before: readonly string[], rolls: readonly TableRoll[], laneId: number): boolean {
+  const seen = new Set(before);
+  return rolls.some((r) => r.laneId === laneId && !seen.has(r.id) && r.paid !== undefined);
 }
 
 /** Which sheet values a roll uses: one name, or two that go together (as RollRequest's use). */
@@ -114,9 +260,9 @@ export function chooseSheetValue(s: DiceSettings, choice: SheetChoice, def: Roll
 /** "3 dice" */
 const diceCount = (n: number) => `${n} ${n === 1 ? "die" : "dice"}`;
 
-/** The tray's number as it is shown: "+6", or a pool's "9 dice". */
+/** The tray's number as it is shown: "+6", or a pool's "9 dice" (with its modifier). */
 export function numberText(s: DiceSettings, def: RollDef): string {
-  return def.engine === "pool" ? diceCount(s.modifier) : signed(s.modifier);
+  return def.engine === "pool" ? diceCount(totalNumber(s, def)) : signed(totalNumber(s, def));
 }
 
 /** "Strength + Melee, 1 bonus die, +6"; without a sheet value: "Normal, +0". A pool: "Agility + Pistols, 9 dice, limit 5". */
@@ -124,9 +270,13 @@ export function rollSummary(s: DiceSettings, def: RollDef): string {
   const parts: string[] = [];
   if (s.use) parts.push(choiceName(s.use));
   if (extraMax(def) > 0 && (s.extra !== 0 || !s.use)) parts.push(extraLabel(s.extra, def));
+  const pen = hasPenalties(def) ? penaltyText(s) : null;
+  if (pen) parts.push(pen);
+  const adjust = adjustText(s, def);
+  if (adjust) parts.push(adjust);
   if (numberRange(def)) parts.push(numberText(s, def));
   if (def.engine === "pool") {
-    if (s.limit !== null) parts.push(`${def.limit?.name.toLowerCase() ?? "limit"} ${s.limit}`);
+    if (s.limit !== null) parts.push(`${def.limit?.name.toLowerCase() ?? "limit"} ${s.limitUse ? `${s.limitUse} ` : ""}${s.limit}`);
     if (s.explode && def.explode) parts.push(def.explode.name);
   }
   return parts.join(", ");
@@ -135,15 +285,16 @@ export function rollSummary(s: DiceSettings, def: RollDef): string {
 /** Whether the tray is set to anything but a plain roll. */
 export function isSet(s: DiceSettings, def: RollDef): boolean {
   const plain = defaultDice(def);
-  return s.extra !== 0 || s.modifier !== plain.modifier || s.use !== null || s.limit !== null || s.explode;
+  return s.extra !== 0 || s.modifier !== plain.modifier || s.use !== null || s.limit !== null || s.explode || (hasAdjust(def) && (s.adjust ?? 0) !== 0) || (hasPenalties(def) && (s.penalty ?? 0) !== 0);
 }
 
 /** What the Roll button shows of its settings: " Strength + Melee +1d +6". */
 export function setText(s: DiceSettings, def: RollDef): string {
   let out = s.use ? ` ${choiceName(s.use)}` : "";
   if (s.extra !== 0) out += s.extra > 0 ? ` +${s.extra}d` : ` −${-s.extra}d`;
-  if (def.engine === "pool") return `${out} ${s.modifier}d${s.limit !== null ? ` [${s.limit}]` : ""}${s.explode ? " ✱" : ""}`;
-  if (s.modifier !== 0) out += ` ${signed(s.modifier)}`;
+  if (def.engine === "pool") return `${out} ${totalNumber(s, def)}d${s.limit !== null ? ` [${s.limit}]` : ""}${s.explode ? " ✱" : ""}`;
+  const n = totalNumber(s, def);
+  if (n !== 0) out += ` ${signed(n)}`;
   return out;
 }
 
@@ -159,10 +310,14 @@ export function extraLabel(extra: number, def: RollDef): string {
 /** The tray's roll: the game's main roll with the tray's settings. */
 export function mainRequest(s: DiceSettings, def: RollDef): RollRequest {
   const use = s.use ? { use: s.use.names } : {};
+  // The sheet's penalties are never sent: the Table reads them off the sheet. Only that the player waives them.
+  const waived = s.waive && hasPenalties(def) ? { waived: true } : {};
   if (def.engine === "pool") {
-    return { roll: def.id, dice: s.modifier, ...(s.limit !== null && def.limit ? { limit: s.limit } : {}), ...(s.explode && def.explode ? { explode: true } : {}), ...use };
+    const adjust = hasAdjust(def) ? (s.adjust ?? 0) : 0;
+    const limit = s.limit === null || !def.limit ? {} : s.limitUse && def.limit.from ? { limitUse: s.limitUse } : { limit: s.limit };
+    return { roll: def.id, dice: s.modifier, ...(adjust !== 0 ? { modifier: adjust } : {}), ...waived, ...limit, ...(s.explode && def.explode ? { explode: true } : {}), ...use };
   }
-  return { roll: def.id, ...(extraMax(def) > 0 ? { extra: s.extra } : {}), ...(def.modifier ? { modifier: s.modifier } : {}), ...use };
+  return { roll: def.id, ...(extraMax(def) > 0 ? { extra: s.extra } : {}), ...(def.modifier ? { modifier: clamp(s.modifier, def.modifier.min, def.modifier.max) } : {}), ...waived, ...use };
 }
 
 /** The steps a roll has had after it was made (an invoke, a reroll), oldest first. */
@@ -186,7 +341,8 @@ export function afterChoices(r: TableRoll, dice: DiceDef | null | undefined): Af
   const had = rollSteps(r);
   if (had.length >= MAX_AFTER) return [];
   // A roll the GM has read takes only what the pack lets come late.
-  return afterFor(dice, r.roll).filter((a) => (r.sent === undefined || a.late) && had.filter((s) => s.id === a.id).length < (a.times ?? 1));
+  // One payment from a tracker per roll where the pack says so; Close Call only on a roll that glitched.
+  return afterFor(dice, r.roll).filter((a) => (r.sent === undefined || a.late) && had.filter((s) => s.id === a.id).length < (a.times ?? 1) && !onceBarred(dice, r, a) && (a.does !== "closeCall" || !!r.glitch));
 }
 
 /** A roll the GM has not read as it now stands: never sent, or changed since it was. Such a roll goes with the next round. */
@@ -202,14 +358,23 @@ export function payingTags(a: AfterDef, board: Board | null | undefined): Tag[] 
 
 /** "Invoke +2: costs 1 Luck" */
 export function afterTitle(a: AfterDef, trackerName: (id: string) => string | undefined): string {
-  const what = a.does === "add" ? `${a.name} ${signed(a.amount ?? 0)}` : a.does === "reroll" ? `${a.name}: roll these dice again` : `${a.name}: roll the dice again that are no hits`;
+  const what =
+    a.does === "add"
+      ? `${a.name} ${signed(a.amount ?? 0)}`
+      : a.does === "reroll"
+        ? `${a.name}: roll these dice again`
+        : a.does === "pushAfter"
+          ? `${a.name}: roll more dice, the highest faces again and again, with no limit`
+          : a.does === "closeCall"
+            ? `${a.name}: take the glitch away (a critical one becomes a plain one)`
+            : `${a.name}: roll the dice again that are no hits`;
   if (a.pays?.tag !== undefined) return `${what} (uses up one from something on the scene)`;
   return a.pays?.tracker !== undefined ? `${what} (costs ${a.pays.amount ?? 1} ${trackerName(a.pays.tracker) ?? "from the sheet"})` : what;
 }
 
 /** A waiting roll can be taken back unless the game's pack says rolls stand, or something was paid for it. */
-export function canTakeBack(r: Pick<TableRoll, "after" | "sent">, dice: DiceDef | null | undefined): boolean {
-  return dice?.takeBack !== false && r.sent === undefined && !rollSteps(r).some((s) => s.paid !== undefined);
+export function canTakeBack(r: Pick<TableRoll, "after" | "sent" | "paid">, dice: DiceDef | null | undefined): boolean {
+  return dice?.takeBack !== false && r.sent === undefined && r.paid === undefined && !rollSteps(r).some((s) => s.paid !== undefined);
 }
 
 /** What a pool's number is counted from: "of 9", and "of 9, limit 2" when the limit took hits away. */

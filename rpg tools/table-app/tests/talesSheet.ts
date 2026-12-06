@@ -21,6 +21,7 @@ export const TALES_SHEET: SheetDef = sheetSchema.parse({
     { id: "traits", line: "Traits", show: "plain", split: "words" },
     { id: "skills", line: "Skills", split: "list" },
     { id: "edges", line: "Edges", split: "list", decimals: true },
+    { id: "limits", line: "Limits", show: "plain" },
   ],
   lists: ["Gear", "Contacts"],
 });

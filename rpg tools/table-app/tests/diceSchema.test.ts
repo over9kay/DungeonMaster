@@ -74,7 +74,10 @@ describe("what a pack is told about a mistake", () => {
     ["special results on a halved die", dice([sum({ dice: { count: 1, sides: 6, halved: true }, marks: [{ when: "highest", text: "A triumph", tone: "good" }] })]), "rolls.0.marks: has special results on a halved die"],
     ["a halved die with odd sides", dice([sum({ dice: { count: 1, sides: 5, halved: true } })]), "rolls.0.dice.sides: halves a die with an odd number of sides"],
     ["more than ten dice with the extra ones", dice([sum({ dice: { count: 8, sides: 6 }, extra: { max: 3, bonus: "boon", penalty: "bane" } })]), "rolls.0.extra.max: makes more than 10 dice with its extra dice"],
-    ["a modifier on a pool", dice([pool({ modifier: { min: -3, max: 3 } })]), "rolls.0.modifier: is a pool and has no modifier: its number is how many dice are rolled (dice.max)"],
+    // (A pool may have a modifier since stage 5: dice added or taken off. shadowrunDice.test.ts tries it.)
+    ["penalties that are no names", dice([pool({ modifier: { min: -3, max: 3, penalties: ["Wounds 2"] } })]), /^rolls\.0\.modifier\.penalties\.0: must be a plain word/],
+    ["an explode that rolls a maximum it does not pay from", dice([pool({ explode: { name: "Push", dice: "trackerMax" } })]), "rolls.0.explode.dice: adds the paying tracker's maximum in dice, but is not paid from a tracker"],
+    ["noLimit: false", dice([pool({ explode: { name: "Push", noLimit: false } })]), "rolls.0.explode.noLimit: can only be true: leave the entry out otherwise"],
     ["sheet numbers with nothing to add them to", dice([fate({ adds: [{ from: ["skills"], names: ["Skill"] }] })]), "rolls.0.adds: adds numbers of the sheet but has no modifier to add them to"],
     ["sheet numbers on a roll that is not the main one", dice([sum(), sum({ id: "other", name: "Other", modifier: { min: 0, max: 5 }, adds: [{ from: ["skills"], names: ["Skill"] }] })]), 'rolls.1.adds: gives the roll "other" numbers of the sheet to add, but only the main roll (the first one without a group) can have them'],
     ["a roll called gm", dice([sum({ id: "gm" })]), 'rolls.0.id: cannot be called "gm": that name is for the rolls of the Game Master'],
@@ -110,7 +113,7 @@ describe("what a pack is told about a mistake", () => {
 
 test("a roll may only add numbers of a group the pack's sheet has", () => {
   const system = (rolls: Entry[], sheet: unknown = LEMURIA_SHEET) => ({
-    format: 6,
+    format: 7,
     id: "bol",
     name: "Barbarians of Lemuria",
     version: "1.0.0",

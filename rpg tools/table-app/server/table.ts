@@ -722,6 +722,7 @@ export class Table {
         drawPicture: withEvening<unknown>((e, raw) => drawPicture(this.host, e, raw)),
         // Not through withEvening: rolls and the fight must not wait for a picture being painted.
         dice: pack.system.dice,
+        words: pack.system.words,
         onRoll: (result, args) => {
           const ev = holder.evening;
           if (ev && this.evening === ev) gmRolled(this.host, ev, result, args);
@@ -784,7 +785,7 @@ export class Table {
 
   /** The first words to the GM. One without its memory is also told what is on screen; one with its memory still knows. */
   private openingFor(e: Evening, o: { resume: boolean; noMemory: boolean; lastTranscript: string | null; isNewSaga: boolean }): string {
-    const board = e.scene && o.noMemory && hasAnything(e.board, e.scene) ? describeBoard(e.scene, e.board) : null;
+    const board = e.scene && o.noMemory && hasAnything(e.board, e.scene) ? describeBoard(e.scene, e.board, e.game.words) : null;
     // Otherwise only the hero conditions left from before are named (the board text already has them).
     const conditions = board || !e.scene ? null : describeStaying(e.scene, e.board);
     return openingPrompt({ resume: o.resume, noMemory: o.noMemory, lastTranscript: o.lastTranscript, lanes: e.lanes, isNewSaga: o.isNewSaga, board, conditions, campaign: e.game.words.campaign });

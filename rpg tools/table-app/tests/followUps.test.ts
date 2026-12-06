@@ -34,7 +34,8 @@ const fixed = (faces: number[]) => {
   return () => faces[i++ % faces.length];
 };
 const kids = parseParty(TALES_PARTY, TALES_SHEET).heroes;
-const mirela = kids.find((h) => h.name === "Mirela")!;
+// Mirela's wounds left out: these tests are about the follow-ups; the sheet's penalties are tried in shadowrunDice.test.ts.
+const mirela = { ...kids.find((h) => h.name === "Mirela")!, penalties: [] };
 const roll = (request: unknown, faces: number[]) => playerRoll(TALES, request, "Mirela", 1, fixed(faces), at, mirela);
 
 // ---- the follow-ups themselves ----

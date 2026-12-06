@@ -1,5 +1,5 @@
 {
-  "format": 6,
+  "format": 7,
   "id": "tales",
   "name": "Tales of the Loop Road",
   "edition": "Test printing",
@@ -36,7 +36,8 @@
     "ratings": [
       { "id": "traits", "line": "Traits", "show": "plain", "split": "words" },
       { "id": "skills", "line": "Skills", "split": "list" },
-      { "id": "edges", "line": "Edges", "split": "list", "decimals": true }
+      { "id": "edges", "line": "Edges", "split": "list", "decimals": true },
+      { "id": "limits", "line": "Limits", "show": "plain" }
     ],
     "lists": ["Gear", "Contacts"]
   },
@@ -45,8 +46,9 @@
       {
         "id": "trouble", "name": "Trouble Roll", "engine": "pool",
         "dice": { "sides": 6, "hit": 5, "max": 30, "glitch": "ones" },
-        "limit": { "name": "Limit", "max": 12 },
-        "explode": { "name": "Lucky Sixes" },
+        "modifier": { "min": -10, "max": 10, "penalties": ["Hurt"] },
+        "limit": { "name": "Limit", "max": 12, "from": "limits" },
+        "explode": { "name": "Lucky Sixes", "pays": { "tracker": "grit", "once": true }, "dice": "trackerMax", "noLimit": true },
         "adds": [{ "from": ["traits", "skills"], "names": ["Trait", "Skill"] }]
       },
       {
@@ -61,7 +63,9 @@
       { "id": "push", "name": "Push", "on": ["nerve"], "does": "add", "amount": 2, "times": 2, "pays": { "tracker": "luck" } },
       { "id": "again", "name": "Try Again", "on": ["nerve"], "does": "reroll", "pays": { "tracker": "luck" } },
       { "id": "wind", "name": "Second Wind", "on": ["trouble"], "does": "rerollMisses", "pays": { "tracker": "luck", "amount": 2 } },
-      { "id": "hand", "name": "Helping Hand", "on": ["nerve", "d6"], "does": "add", "amount": 1 }
+      { "id": "hand", "name": "Helping Hand", "on": ["nerve", "d6"], "does": "add", "amount": 1 },
+      { "id": "shove", "name": "Shove Harder", "on": ["trouble"], "does": "pushAfter", "pays": { "tracker": "grit", "once": true } },
+      { "id": "close", "name": "Close Shave", "on": ["trouble"], "does": "closeCall", "pays": { "tracker": "grit", "once": true } }
     ],
     "ladder": [
       { "value": -2, "name": "Hopeless" }, { "value": -1, "name": "Shaky" }, { "value": 0, "name": "So-so" },

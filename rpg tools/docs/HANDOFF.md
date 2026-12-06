@@ -1,4 +1,4 @@
-# Handoff: the overhaul to several games, stages 0, 1, 6, 2 and 3 merged, stage 4 built (2026-12-06)
+# Handoff: the overhaul to several games, stages 0, 1, 6, 2, 3 and 4 merged, stage 5 built (2026-12-06)
 
 For the next Claude session. Read `rpg tools\CLAUDE.md` first (rules, and the git rules are new), then this, then
 `STATUS.md` (what is built, what is open) and `DEVELOPING.md` (where things are, how to build and test). The owner is
@@ -22,8 +22,8 @@ before it, and **merged only when the owner says so**:
 | 2 | General sheets, dice and scenes (three pull requests) | **merged** into `main` on 2026-12-06 on the owner's word (2a: pull request 6; 2b, the follow-up rolls: pull requests 7 and 8) |
 | 2c | Fights as scenes of the pack | **merged** into `main` on 2026-12-06 on the owner's word (pull request 9) |
 | 3 | The screen follows the game: colours, looks, the system step, a neutral name | **merged** into `main` on 2026-12-06 on the owner's word (pull request 10, https://github.com/over9kay/DungeonMaster/pull/10) |
-| 4 | Fate Core pack | **built** on branch `claude/stage-4-fate`, pull request against `main` open, waiting for the owner's word. See "Stage 4: what changed" below |
-| 5 | Shadowrun 5 pack at starter depth | |
+| 4 | Fate Core pack | **merged** into `main` on 2026-12-06 on the owner's word ("continue, i approve"; pull request 11, https://github.com/over9kay/DungeonMaster/pull/11); the skill folder was copied to the installed chat skill. See "Stage 4: what changed" below |
+| 5 | Shadowrun 5 pack at starter depth | **built** on branch `claude/stage-5-shadowrun` (from `main` after stage 4), pull request against `main` open, waiting for the owner's word; the pack's id is `shadowrun-5`. See "Stage 5: what changed" below |
 | 7 | Setup and second PC | |
 
 What still needs the owner's word before it happens: merging any pull request; a changed wording in the core or in
@@ -34,6 +34,36 @@ download for a new Setup (stage 7).
 Pull requests are opened in the app's browser pane, where the owner is signed in to GitHub (there is no `gh` on this
 PC): `https://github.com/over9kay/DungeonMaster/compare/<base>...<branch>?expand=1`. The app cannot bind them to the
 session without `gh`, so their state is read in the browser.
+
+## Stage 5: what changed
+
+Branch `claude/stage-5-shadowrun`, from `main` after stage 4 was merged.
+
+- **Shadowrun, Fifth Edition is a game of the Table**, at starter depth: the scope of the Alphaware box's *Rules of
+  the Street*, plus from the core rulebook (2nd printing) the defences that cost Initiative, teamwork tests and grunts
+  with a Professional Rating. Pack `GMSkill\systems\shadowrun-5` (neon look; rules, combat, characters, adventures
+  and world handed over at the start; opposition, magic, matrix, rigging and gear opened when a scene needs them;
+  books.json names *Rules of the Street* and the core rulebook's 2nd printing). Where the booklet and the core
+  disagree, the core wins; the pack's `rules.md` lists those rulings. Packs are **format 7**; `bol` 1.7.0 and
+  `fate` 1.1.0 changed only their format.
+- **New in the core** (`DEVELOPING.md`, the dice section): a limit picked from a ratings group of the sheet
+  (`limit.from`), a wound penalty the Table reads off the sheet and names in the roll (`modifier.penalties`, which a
+  player may waive for resistance rolls), Push the Limit paid from Edge before the roll (`explode.pays`,
+  `trackerMax`, `noLimit`), the follow-ups `pushAfter` and `closeCall`, one payment per roll from a tracker
+  (`pays.once`), and the GM's tool texts use the game's word for a character instead of "hero" (Lemuria unchanged).
+- **Characters**: with the owner's books the GM can copy one of the box's ready-made runners from the record sheets
+  (they are not a book of the pack yet, so only by hand); without books the pack has five original sample runners.
+- **Quiz** `GMSkill\quizzes\shadowrun-5.md`: passed 16 of 16 with the real Game Master.
+- **Review**: four independent readers, 18 findings held up, all fixed.
+- **Tried with the real Game Master** on throwaway folders: a Matrix action (Hack on the Fly on a host), initiative
+  rolled by the players and scores set from the sheet's Initiative line, a combat started on screen with a PR 3
+  grunt, Push the Limit, a spell, drain, the hidden Overwatch Score.
+- **Not built**: map figures for drones, vehicles and gunmen (the fantasy figures stand in); new background sounds
+  for a city (a download, asked for separately); a button for Seize the Initiative and Blitz (declared, the GM takes
+  the Edge off); full depth (Run & Gun, Street Grimoire, Run Faster) and campaign options to choose it.
+- **The core's table manners** (owed since stage 1: a default for sex and gore, ending on a cliffhanger, hooks from
+  back-stories) are still only in the Lemuria pack; moving them is core wording to show the owner first.
+- **After the merge**: copy `GMSkill` to the installed chat skill.
 
 ## Stage 4: what changed
 
@@ -63,7 +93,7 @@ from stage 3 with `main` merged in.
 - **Not built**: an "Action" row in the dice tray (Overcome, Create an Advantage, Attack, Defend are words in the
   roll's label), aspects as chips on a player's box (they stand on the sheet and on the scene), campaign options on
   the new-campaign step.
-- **After the merge**: copy `GMSkill` to the installed chat skill (`~\.claude\skills\tabletop-game-master`).
+- **After the merge** (done 2026-12-06): copy `GMSkill` to the installed chat skill (`~\.claude\skills\tabletop-game-master`).
 
 ## Stage 3: what changed
 

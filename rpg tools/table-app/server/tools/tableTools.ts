@@ -48,6 +48,8 @@ export interface PictureHooks {
   sceneDef?: SceneDef | null;
   /** Sets the background sound the players hear; null for silence. */
   scene?: (scene: SceneId | null) => void;
+  /** What the game calls a player's character, one and several: the tools' words for the Game Master. "hero", "heroes" when left out. */
+  words?: { character: string; characters: string };
 }
 
 export const SET_SOUND_DESCRIPTION =
@@ -76,8 +78,11 @@ const answer = (out: PictureOutcome, done: string) => ({
 /** The GM's own tools at the Table: dice and the background sound always, pictures when the table offers them. */
 export function makeTableToolServer(hooks: PictureHooks) {
   const tools: any[] = [makeRollDiceTool(hooks.onRoll, hooks.dice), makeSetSoundTool(hooks.scene)];
+  // The game's word for a player's character (Lemuria: hero), in what the Game Master reads. Tool and argument names stay.
+  const one = hooks.words?.character ?? "hero";
+  const many = hooks.words?.characters ?? "heroes";
 
-  if (hooks.fight && hooks.sceneDef) tools.push(...makeFightTools(hooks.sceneDef, hooks.fight));
+  if (hooks.fight && hooks.sceneDef) tools.push(...makeFightTools(hooks.sceneDef, hooks.fight, { character: one, characters: many }));
 
   if (hooks.paint) {
     const paint = hooks.paint;
@@ -89,7 +94,7 @@ export function makeTableToolServer(hooks: PictureHooks) {
           "It takes about 15 seconds. The painter is simple-minded: it paints the first few things it reads and loses the rest, so give it the scene in pieces, each one short and concrete. " +
           "Write only what the eye would SEE at this one moment: things, people, positions, colours. No story, no names of places, no feelings, no sounds, nothing that happened before or will happen next, and nothing that is NOT there. " +
           "Three or four important things are plenty; leave out the rest. The art style is added for you. " +
-          "You may use the heroes' names: their stored looks are filled in for them. Describe everyone else by looks. " +
+          `You may use the ${many}' names: their stored looks are filled in for them. Describe everyone else by looks. ` +
           "When the players say a picture missed, paint it again with the missed thing moved into `subject` and less around it. " +
           "Writing inside pictures comes out garbled, so never ask for labels, signs or text in the picture; put names in the caption or your reply instead. " +
           "Do not use it for maps or floor plans that must be accurate.",
@@ -101,19 +106,19 @@ export function makeTableToolServer(hooks: PictureHooks) {
             .describe("The main thing in the picture and what it is doing, in one sentence, most important first. E.g. 'A giant green serpent rears out of a square pool, towering over Bear, who raises his shield.'"),
           setting: z.string().max(260).optional().describe("Where it is: the kind of place and its two or three most telling features. E.g. 'A stone temple hall with two pillars and an altar with candles at the back.'"),
           others: z.string().max(260).optional().describe("Anyone or anything else that must be seen, by looks and position. E.g. 'Two guards in bronze helmets lie on the floor at the left.'"),
-          view: z.string().max(140).optional().describe("From where it is seen and how close. E.g. 'Seen from behind the hero, wide view' or 'Close-up of the face'."),
+          view: z.string().max(140).optional().describe(`From where it is seen and how close. E.g. 'Seen from behind the ${one}, wide view' or 'Close-up of the face'.`),
           light: z.string().max(140).optional().describe("Time of day and what lights the scene. E.g. 'Cold moonlight through a hole in the roof', 'Bright noon sun', 'One torch'."),
           mood: z.string().max(100).optional().describe("One or two words. E.g. 'tense', 'triumphant'."),
           close_up: z
             .boolean()
             .optional()
-            .describe("true when a hero is the main subject and seen close (a portrait, a duel up close): their stored portrait is then used for the face. Leave false for wider scenes, where it would get in the way."),
+            .describe(`true when ${/^[aeiou]/i.test(one) ? "an" : "a"} ${one} is the main subject and seen close (a portrait, a duel up close): their stored portrait is then used for the face. Leave false for wider scenes, where it would get in the way.`),
           quality: z
             .enum(["normal", "fine"])
             .optional()
             .describe("fine uses a better painter that follows the scene more closely, but only four are possible in an evening. Use it when the players ask for a fine, important or better picture, or for the one great moment of the evening. Otherwise leave it out."),
           caption: z.string().min(1).max(80).describe("Short caption shown under the picture, in the players' language."),
-          heroes: z.array(z.string()).max(6).optional().describe("Names of the heroes who appear in the picture."),
+          heroes: z.array(z.string()).max(6).optional().describe(`Names of the ${many} who appear in the picture.`),
           shape: z.enum(["wide", "square", "tall"]).optional().describe("wide for scenes (default), square for portraits and objects, tall for towers and full figures."),
         },
         async (args) =>
@@ -138,20 +143,20 @@ export function makeTableToolServer(hooks: PictureHooks) {
     tools.push(
       tool(
         "describe_hero",
-        "Stores how a hero looks and paints their reference portrait, so the hero looks the same in every later picture. " +
-          "Use it once when a hero is created, or when a player asks to change their hero's looks. Agree the looks with the player first.",
+        `Stores how ${/^[aeiou]/i.test(one) ? "an" : "a"} ${one} looks and paints their reference portrait, so the ${one} looks the same in every later picture. ` +
+          `Use it once when ${/^[aeiou]/i.test(one) ? "an" : "a"} ${one} is created, or when a player asks to change their ${one}'s looks. Agree the looks with the player first.`,
         {
-          hero: z.string().min(1).max(60).describe("The hero's name exactly as in party.md."),
+          hero: z.string().min(1).max(60).describe(`The ${one}'s name exactly as in party.md.`),
           label: z
             .string()
             .min(3)
             .max(40)
-            .describe("A short nameless handle for prompts, e.g. 'the bearded giant' or 'the red-haired archer'. Must NOT contain the hero's name."),
+            .describe(`A short nameless handle for prompts, e.g. 'the bearded giant' or 'the red-haired archer'. Must NOT contain the ${one}'s name.`),
           looks: z
             .string()
             .min(20)
             .max(400)
-            .describe("Build, age, hair, face, skin, clothing, gear. Say 'human' (or the hero's people). Do NOT use the hero's name: a name like 'Bear' would be painted as the animal."),
+            .describe(`Build, age, hair, face, skin, clothing, gear. Say 'human' (or the ${one}'s people). Do NOT use the ${one}'s name: a name like 'Bear' would be painted as the animal.`),
         },
         async (args) => answer(await describeHero(args), "The look is stored and the portrait is painted; the players see it now."),
       ),
@@ -193,16 +198,16 @@ export function makeTableToolServer(hooks: PictureHooks) {
     tools.push(
       tool(
         "draw_inventory",
-        "Draws a sheet of what the heroes carry and shows it to the players: every thing as a small drawing you make yourself out of basic shapes, with its name and a few words of description in real, readable writing. " +
+        `Draws a sheet of what the ${many} carry and shows it to the players: every thing as a small drawing you make yourself out of basic shapes, with its name and a few words of description in real, readable writing. ` +
           "Use it whenever the players ask to see, draw or picture their inventory, gear, equipment, loot or treasure. Never use `paint` for that (its writing comes out garbled) and never `draw_map`. " +
-          "Take the things from party.md and the chronicle; list only what the heroes really have. It costs nothing and has no daily limit.",
+          `Take the things from party.md and the chronicle; list only what the ${many} really have. It costs nothing and has no daily limit.`,
         {
           title: z.string().max(60).describe("Heading of the sheet, in the players' language."),
           groups: z
             .array(
               z.object({
-                name: z.string().max(40).describe("Whose things these are (a hero's name), or e.g. 'Shared' or 'On the pack mule'."),
-                items: z.array(item).describe("That hero's things."),
+                name: z.string().max(40).describe(`Whose things these are (${/^[aeiou]/i.test(one) ? "an" : "a"} ${one}'s name), or e.g. 'Shared' or 'On the pack mule'.`),
+                items: z.array(item).describe(`That ${one}'s things.`),
               }),
             )
             .min(1)
@@ -244,7 +249,7 @@ export function makeTableToolServer(hooks: PictureHooks) {
           "Later shapes lie on top of earlier ones, so work from the back to the front: sky (the background), far things, the ground, the middle, then the figures in front, then small details and highlights. " +
           "Build each figure from a handful of shapes: a body blob, a head circle, hair, limbs as thick lines or curves, a weapon as a line, a shield as a circle. Make the main subject big, a third of the picture or more. " +
           "40 to 90 shapes make a good picture; a glow is a big faint circle (opacity 0.15) behind a light. Unlike the painter, you can write: use `labels` for names or signs when that helps. " +
-          "Not for maps (draw_map) or for what the heroes carry (draw_inventory).",
+          `Not for maps (draw_map) or for what the ${many} carry (draw_inventory).`,
         {
           title: z.string().min(1).max(80).describe("Caption written under the picture, in the players' language."),
           format: z.enum(["wide", "square", "tall"]).optional().describe("wide for scenes (default), square for portraits and things, tall for towers and standing figures."),
@@ -281,7 +286,7 @@ export function makeTableToolServer(hooks: PictureHooks) {
       x: z.number().int(),
       y: z.number().int(),
       side: z.enum(SIDES).describe("Which side of square (x,y) the door is on: n, e, s or w."),
-      kind: z.enum(DOOR_KINDS).optional().describe("door (default), open (an archway or gap), locked, secret (only once the heroes found it)."),
+      kind: z.enum(DOOR_KINDS).optional().describe(`door (default), open (an archway or gap), locked, secret (only once the ${many} found it).`),
     });
     const feature = z.object({
       x: z.number().int(),
@@ -298,7 +303,7 @@ export function makeTableToolServer(hooks: PictureHooks) {
         .optional()
         .describe(
           "The little figure it is drawn as; pick the closest. People: person (default), warrior (sword and shield), guard (spear), archer, rogue (cloak and daggers), sorcerer (also alchemists, witches), priest (also druids), noble, brute (giants, ogres, big thugs). " +
-            "Creatures: beast (anything on four legs), mount (horses and riding beasts), flyer (birds, bats, winged things), serpent, insect (spiders, scorpions, giant bugs), undead, demon (also other monsters). Give each hero the figure that fits their main career.",
+            `Creatures: beast (anything on four legs), mount (horses and riding beasts), flyer (birds, bats, winged things), serpent, insect (spiders, scorpions, giant bugs), undead, demon (also other monsters). Give each ${one} the figure that fits their main career.`,
         ),
       x: z.number().int().optional().describe("Needed for a new token and to move one. Leave x and y out to change only what a token looks like."),
       y: z.number().int().optional(),
@@ -310,7 +315,7 @@ export function makeTableToolServer(hooks: PictureHooks) {
         "Draws an accurate map and shows it to the players: a dungeon level, a building, a street, a ship's deck, a clearing. " +
           "The map is drawn exactly from what you give: squares on a grid, x to the right and y downwards, both from 0, one square about 2 metres. " +
           "Rooms and corridors are rectangles (`areas`); walls are drawn automatically around each room and between different rooms, so every way through a wall needs a door (kind 'open' for a plain opening). " +
-          "Put in ONLY what the heroes have seen or been told; leave out undiscovered rooms, secret doors and hidden enemies, and add them later with update_map. " +
+          `Put in ONLY what the ${many} have seen or been told; leave out undiscovered rooms, secret doors and hidden enemies, and add them later with update_map. ` +
           "Use it when the players ask for a map, and at the start of a fight where positions matter. This replaces the current map; to change the current map use update_map instead.",
         {
           title: z.string().describe("Name of the place, in the players' language."),
@@ -319,13 +324,13 @@ export function makeTableToolServer(hooks: PictureHooks) {
           areas: z.array(area).describe("Rooms, corridors, open ground."),
           doors: z.array(door).optional(),
           features: z.array(feature).optional().describe("Stairs, tables, chests, crates, bookshelves, coffins, treasure, bones, tents, boats, carts, trees and so on, each drawn as a small picture."),
-          tokens: z.array(token).optional().describe("Where each hero, companion and visible enemy stands."),
+          tokens: z.array(token).optional().describe(`Where each ${one}, companion and visible enemy stands.`),
         },
         async (args) => answer(await drawMap(args), "The map is drawn and the players see it now."),
       ),
       tool(
         "update_map",
-        "Changes the current map in place: move heroes and enemies as a fight goes on, add or remove tokens, and add rooms, doors and features the heroes have just discovered. " +
+        `Changes the current map in place: move ${many} and enemies as a fight goes on, add or remove tokens, and add rooms, doors and features the ${many} have just discovered. ` +
           "Send only what changes. A token is found by its id or name; give x and y to move it. A token that is not on the map yet is added (it then needs a name).",
         {
           tokens: z.array(token).optional().describe("Tokens to move or add."),

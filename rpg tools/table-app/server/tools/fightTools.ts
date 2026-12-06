@@ -5,11 +5,11 @@
 import { tool } from "@anthropic-ai/claude-agent-sdk";
 import { z } from "zod";
 import { amountArg, listWords, startArg, type SceneDef } from "../../shared/scene.ts";
-import type { GmFightCall } from "../fightBoard.ts";
+import { HERO_WORDS, type GmFightCall, type PartyWords } from "../fightBoard.ts";
 
 type Fight = (call: GmFightCall) => Promise<{ ok: boolean; text: string }>;
 
-export function makeFightTools(s: SceneDef, fight: Fight) {
+export function makeFightTools(s: SceneDef, fight: Fight, party: PartyWords = HERO_WORDS) {
   const said = (out: { ok: boolean; text: string }) => ({ content: [{ type: "text" as const, text: out.text }], isError: !out.ok });
   const l = listWords(s);
   const scored = s.order.kind === "score";
@@ -26,7 +26,7 @@ export function makeFightTools(s: SceneDef, fight: Fight) {
   for (const k of s.tags) if (k.start && k.owners.includes("fighter")) one[k.start] = z.array(z.string().max(k.length)).max(k.per).optional();
   if (s.sides) {
     one.side = z.enum(["opponent", "ally", "owned"]).optional().describe("opponent when left out; owned: it belongs to a player's character (give owner)");
-    one.owner = z.string().max(80).optional().describe("The hero or companion an owned one belongs to");
+    one.owner = z.string().max(80).optional().describe(`The ${party.character} or companion an owned one belongs to`);
   }
   if (s.zones) one.zone = z.string().max(30).optional().describe("The zone it stands in");
   const fighter = z.object(one);
@@ -108,7 +108,7 @@ export function makeFightTools(s: SceneDef, fight: Fight) {
     update.new_round = z.boolean().optional().describe("Nobody is above zero: a new round begins with everyone at zero; send the new scores with it");
   }
   update.round = z.number().int().min(1).max(99).optional();
-  if (s.zones) update.zones = z.array(z.object({ who: z.string().max(40), zone: z.string().max(30).describe('The zone they stand in now; "" for none') })).optional().describe("Who moved where, heroes too, by name");
+  if (s.zones) update.zones = z.array(z.object({ who: z.string().max(40), zone: z.string().max(30).describe('The zone they stand in now; "" for none') })).optional().describe(`Who moved where, ${party.characters} too, by name`);
   if (s.counters?.length) {
     const ids = s.counters.map((c) => c.id) as [string, ...string[]];
     const kept = s.counters.filter((c) => c.gmKept).map((c) => c.name);

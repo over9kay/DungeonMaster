@@ -46,7 +46,7 @@ test("a saga from before the packs is played as Barbarians of Lemuria, and nothi
   const table = makeTable();
   await table.handle({ type: "hello" });
   expect(last("campaigns")!.campaigns).toEqual([expect.objectContaining({ folder: SAGA, system: "bol", systemName: "Barbarians of Lemuria" })]);
-  expect(last("campaigns")!.systems).toEqual([{ id: "bol", name: "Barbarians of Lemuria", campaign: "saga", character: "hero", characters: "heroes", look: "torchlit", badge: "Lemuria", about: expect.any(String), dice: expect.any(String), box: ["LB", "HP"] }, { id: "fate", name: "Fate Core", campaign: "campaign", character: "character", characters: "characters", look: "lantern", badge: "Fate", about: expect.any(String), dice: expect.any(String), box: ["FP", "P", "M"] }]);
+  expect(last("campaigns")!.systems).toEqual([{ id: "bol", name: "Barbarians of Lemuria", campaign: "saga", character: "hero", characters: "heroes", look: "torchlit", badge: "Lemuria", about: expect.any(String), dice: expect.any(String), box: ["LB", "HP"] }, { id: "fate", name: "Fate Core", campaign: "campaign", character: "character", characters: "characters", look: "lantern", badge: "Fate", about: expect.any(String), dice: expect.any(String), box: ["FP", "P", "M"] }, { id: "shadowrun-5", name: "Shadowrun", campaign: "campaign", character: "runner", characters: "runners", look: "neon", badge: "Shadowrun", about: expect.any(String), dice: expect.any(String), box: ["ED", "P", "S"] }]);
   await table.handle(start());
   expect(last("evening")).toBeDefined();
   gms[0].turn("You stand before the gate.", "aaaaaaaa-0001");
@@ -100,7 +100,7 @@ test("a pack with a mistake is said on the start page, its campaigns cannot be s
   const table = tableWith(systemsDir);
   await table.handle({ type: "hello" });
   const problem = 'The rules pack "bol" cannot be used: its table.md has nothing under the heading "Fights".';
-  expect(last("campaigns")!.systems).toEqual([{ id: "bol", problem }, expect.objectContaining({ id: "fate", name: "Fate Core" })]);
+  expect(last("campaigns")!.systems).toEqual([{ id: "bol", problem }, expect.objectContaining({ id: "fate", name: "Fate Core" }), expect.objectContaining({ id: "shadowrun-5", name: "Shadowrun" })]);
   expect(last("campaigns")!.campaigns[0]).toMatchObject({ folder: SAGA, system: "bol", problem });
   await table.handle(start());
   expect(gms).toEqual([]);

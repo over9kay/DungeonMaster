@@ -103,8 +103,9 @@ export async function goBack(host: GoBackHost, e: Evening | null, itemId: unknow
       e.store.setLanes(lanes);
     }
     // What a waiting roll was paid for since that point is back on the sheet: the roll is as it stood before it.
-    const again = (rolls: typeof state.pendingRolls) => rolls.map((r) => unpaidAgain(r, pointsBefore, point.id));
-    if (e.store.state && e.store.state.pendingRolls.some((r) => r.after)) e.store.setPendingRolls(again(e.store.state.pendingRolls));
+    // A roll that was paid for when it was made, since then, is gone: its payment is back on the sheet.
+    const again = (rolls: typeof state.pendingRolls) => rolls.flatMap((r) => unpaidAgain(r, pointsBefore, point.id) ?? []);
+    if (e.store.state && e.store.state.pendingRolls.some((r) => r.after || r.paid !== undefined)) e.store.setPendingRolls(again(e.store.state.pendingRolls));
     if (e.store.state) {
       // A roll the GM had read and that still stood open: with the round that carried it undone, it was never read.
       // It comes back below as it was before it was sent.

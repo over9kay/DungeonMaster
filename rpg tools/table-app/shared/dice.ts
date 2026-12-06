@@ -26,10 +26,28 @@ const word = z.string().regex(/^[\p{L}](?:[\p{L} '-]{0,29}[\p{L}])?$/u, "must be
 const groupId = z.string().regex(/^[a-z][A-Za-z0-9]{0,23}$/, "must be the id of a group of the sheet's ratings");
 const yes = z.literal(true, { error: "can only be true: leave the entry out otherwise" });
 
-/** The range of the number a player may add (sum, fate). A pool has none: its number is how many dice it rolls. */
+/**
+ * The range of the number a player may add (sum, fate), or of the dice added to a pool or taken off it. `penalties`:
+ * penalty names of the sheet's count boxes ("Wounds"); the tray starts the number at their sum, and the player may
+ * step it or clear it.
+ */
 const modifier = z
-  .strictObject({ min: z.int().min(-99).max(0), max: z.int().min(0).max(99) })
+  .strictObject({
+    min: z.int().min(-99).max(0),
+    max: z.int().min(0).max(99),
+    penalties: z.array(word).min(1).max(4).optional(),
+  })
   .describe("the lowest and highest number a player may add");
+
+/**
+ * What a payment from the sheet is: points of one of its trackers (a counter or a pool), 1 when no amount is given.
+ * `once`: a roll that was paid from that tracker once (before or after it was rolled) takes no other payment from it.
+ */
+const trackerPay = {
+  tracker: groupId.describe("the id of a tracker of the sheet"),
+  amount: z.int().min(1).max(3).optional(),
+  once: z.literal(true).optional(),
+};
 
 /**
  * Numbers of the sheet a roll may add, as one or two rows of buttons in the dice tray.
@@ -130,10 +148,27 @@ const poolRoll = z.strictObject({
     /** "ones": more than half of the dice showing 1 is flagged as a glitch, and with no hit as a critical glitch. */
     glitch: z.literal("ones").optional(),
   }),
-  /** The hits may be capped by a number the player sets; its name in the tray ("Limit"). */
-  limit: z.strictObject({ name, max: z.int().min(1).max(99) }).optional(),
-  /** The player may roll so that every die showing the highest face is rolled again; its name ("Rule of Six"). */
-  explode: z.strictObject({ name }).optional(),
+  /**
+   * The hits may be capped by a number the player sets; its name in the tray ("Limit"). `from`: a group of the sheet's
+   * ratings whose values the tray offers as buttons ("Physical 7"); the Table reads the value off the sheet.
+   */
+  limit: z.strictObject({ name, max: z.int().min(1).max(99), from: groupId.optional() }).optional(),
+  /**
+   * The player may roll so that every die showing the highest face is rolled again; its name ("Rule of Six").
+   * `pays`: it costs points of a tracker, taken when the roll is made. `dice: "trackerMax"`: that tracker's maximum
+   * is added in dice. `noLimit`: a limit set with it is ignored.
+   */
+  explode: z
+    .strictObject({
+      name,
+      pays: z.strictObject(trackerPay).optional(),
+      dice: z.literal("trackerMax").optional(),
+      noLimit: yes.optional(),
+    })
+    .superRefine((x, ctx) => {
+      if (x.dice && !x.pays) ctx.addIssue({ code: "custom", message: "adds the paying tracker's maximum in dice, but is not paid from a tracker", path: ["dice"] });
+    })
+    .optional(),
 });
 
 export const rollSchema = z
@@ -144,7 +179,6 @@ export const rollSchema = z
   // "gm" is the kind of the Game Master's own rolls.
   if (r.id === "gm") ctx.addIssue({ code: "custom", message: 'cannot be called "gm": that name is for the rolls of the Game Master', path: ["id"] });
   if (r.kind === "gm") ctx.addIssue({ code: "custom", message: 'cannot be of the kind "gm": that kind is for the rolls of the Game Master', path: ["kind"] });
-  if (r.engine === "pool" && r.modifier) ctx.addIssue({ code: "custom", message: "is a pool and has no modifier: its number is how many dice are rolled (dice.max)", path: ["modifier"] });
   if (r.engine !== "pool" && r.adds && !r.modifier) ctx.addIssue({ code: "custom", message: "adds numbers of the sheet but has no modifier to add them to", path: ["adds"] });
   if (r.engine === "sum") {
     // Extra dice are for a roll that counts all its dice: they bring their own "keep the highest" or "lowest".
@@ -174,8 +208,13 @@ const afterRoll = z
     name,
     /** The rolls it may follow, by id. */
     on: z.array(rollId).min(1).max(12),
-    /** "add": the amount is added to the total. "reroll": fate dice are all rolled again. "rerollMisses": a pool's dice that are no hits are rolled again, once. */
-    does: z.enum(["add", "reroll", "rerollMisses"]),
+    /**
+     * "add": the amount is added to the total. "reroll": fate dice are all rolled again. "rerollMisses": a pool's dice
+     * that are no hits are rolled again, once. "pushAfter": the paying tracker's maximum is rolled in more dice, only
+     * those roll their highest face again, and the limit is lifted. "closeCall": a glitch is taken away (a critical one
+     * becomes a plain one); offered only on a roll that glitched.
+     */
+    does: z.enum(["add", "reroll", "rerollMisses", "pushAfter", "closeCall"]),
     /** For "add": the number added (2). */
     amount: z.int().min(1).max(20).optional(),
     /** How often one roll can have it (1 when left out). */
@@ -187,8 +226,9 @@ const afterRoll = z
      */
     pays: z
       .strictObject({
-        tracker: groupId.describe("the id of a tracker of the sheet").optional(),
-        amount: z.int().min(1).max(3).optional(),
+        tracker: trackerPay.tracker.optional(),
+        amount: trackerPay.amount,
+        once: trackerPay.once,
         tag: groupId.describe("the id of a kind of tag of the scene that carries a count").optional(),
       })
       .optional(),
@@ -201,6 +241,8 @@ const afterRoll = z
   .superRefine((a, ctx) => {
     if (a.pays && (a.pays.tracker === undefined) === (a.pays.tag === undefined)) ctx.addIssue({ code: "custom", message: "is paid from one thing: a tracker of the sheet, or a kind of tag", path: ["pays"] });
     if (a.pays?.tag !== undefined && a.pays.amount !== undefined) ctx.addIssue({ code: "custom", message: "is paid from a tag's count, which is always one", path: ["pays", "amount"] });
+    if (a.pays?.tag !== undefined && a.pays.once) ctx.addIssue({ code: "custom", message: "is paid from a tag's count: once is only for a tracker of the sheet", path: ["pays", "once"] });
+    if ((a.does === "pushAfter" || a.does === "closeCall") && a.pays?.tracker === undefined) ctx.addIssue({ code: "custom", message: `"${a.does}" must be paid from a tracker of the sheet`, path: ["pays"] });
     if ((a.does === "add") !== (a.amount !== undefined)) ctx.addIssue({ code: "custom", message: a.does === "add" ? "adds a number but has no amount" : "has an amount but does not add a number", path: ["amount"] });
   });
 
@@ -246,13 +288,14 @@ export const diceSchema = z
     d.rolls.forEach((r, i) => {
       if (i !== main && r.adds) ctx.addIssue({ code: "custom", message: `gives the roll "${r.id}" numbers of the sheet to add, but only the main roll (the first one without a group) can have them`, path: ["rolls", i, "adds"] });
     });
-    const FITS = { add: ["sum", "fate"], reroll: ["fate"], rerollMisses: ["pool"] } as const;
+    const FITS = { add: ["sum", "fate"], reroll: ["fate"], rerollMisses: ["pool"], pushAfter: ["pool"], closeCall: ["pool"] } as const;
     (d.after ?? []).forEach((a, i) => {
       if ((d.after ?? []).findIndex((x) => x.id === a.id) !== i) ctx.addIssue({ code: "custom", message: `names the follow-up "${a.id}" twice`, path: ["after", i, "id"] });
       for (const id of a.on) {
         const roll = d.rolls.find((r) => r.id === id);
         if (!roll) ctx.addIssue({ code: "custom", message: `follows the roll "${id}", but there is no roll with that id`, path: ["after", i, "on"] });
         else if (!(FITS[a.does] as readonly string[]).includes(roll.engine)) ctx.addIssue({ code: "custom", message: `cannot follow the roll "${id}": "${a.does}" is for ${a.does === "add" ? "sum and fate dice" : a.does === "reroll" ? "fate dice" : "a pool"}`, path: ["after", i, "on"] });
+        else if (a.does === "closeCall" && roll.engine === "pool" && !roll.dice.glitch) ctx.addIssue({ code: "custom", message: `cannot follow the roll "${id}": "closeCall" takes away a glitch, and that roll has none`, path: ["after", i, "on"] });
       }
     });
     if (d.gm.task && !mainOf(d.rolls)?.marksOrNothing) ctx.addIssue({ code: "custom", message: "describes a task switch, but the main roll has no special results to show", path: ["gm", "task"] });
@@ -305,6 +348,66 @@ export function afterFor(dice: DiceDef | null | undefined, rollId: string | unde
 /** The trackers of the sheet a pack's follow-ups are paid from; the pack's sheet must have each of them. */
 export function payTrackers(dice: DiceDef): string[] {
   return [...new Set((dice.after ?? []).flatMap((a) => (a.pays?.tracker !== undefined ? [a.pays.tracker] : [])))];
+}
+
+/** The trackers of the sheet a pack's rolls are paid from when they are made (a paid explode); the sheet must have each. */
+export function rollPayTrackers(dice: DiceDef): string[] {
+  return [...new Set(dice.rolls.flatMap((r) => (r.engine === "pool" && r.explode?.pays ? [r.explode.pays.tracker] : [])))];
+}
+
+/** The trackers whose maximum is rolled in dice (a paid explode with `dice: "trackerMax"`, a "pushAfter"): each must be a pool. */
+export function maxTrackers(dice: DiceDef): string[] {
+  const before = dice.rolls.flatMap((r) => (r.engine === "pool" && r.explode?.dice === "trackerMax" && r.explode.pays ? [r.explode.pays.tracker] : []));
+  return [...new Set([...before, ...(dice.after ?? []).flatMap((a) => (a.does === "pushAfter" && a.pays?.tracker !== undefined ? [a.pays.tracker] : []))])];
+}
+
+/** The groups of ratings a pack's limits are read from (`limit.from`); the pack's sheet must have each, of whole numbers. */
+export function limitGroups(dice: DiceDef): string[] {
+  return [...new Set(dice.rolls.flatMap((r) => (r.engine === "pool" && r.limit?.from ? [r.limit.from] : [])))];
+}
+
+/** The penalty names a pack's rolls take into their number (`modifier.penalties`); each must be a penalty of the sheet's count boxes. */
+export function penaltyNames(dice: DiceDef): string[] {
+  return [...new Set(dice.rolls.flatMap((r) => r.modifier?.penalties ?? []))];
+}
+
+/**
+ * The payments a roll has had from the sheet's trackers: the roll's own when it was made (a paid explode), and its
+ * paid follow-ups, by the pack's follow-up each step is. `once`: that payment was marked once.
+ */
+export function paidTrackers(dice: DiceDef | null | undefined, roll: PaidRoll): { tracker: string; once: boolean }[] {
+  const out: { tracker: string; once: boolean }[] = [];
+  const def = dice ? rollById(dice, roll.roll) : undefined;
+  if (roll.paid !== undefined && def?.engine === "pool" && def.explode?.pays) out.push({ tracker: def.explode.pays.tracker, once: def.explode.pays.once === true });
+  let s = roll.after;
+  for (let i = 0; s && typeof s === "object" && i < MAX_AFTER; i++, s = s.before?.after) {
+    if (s.paid === undefined) continue;
+    const pays = dice?.after?.find((a) => a.id === s!.id)?.pays;
+    if (pays?.tracker !== undefined) out.push({ tracker: pays.tracker, once: pays.once === true });
+  }
+  return out;
+}
+
+/** What paidTrackers reads of a roll. */
+export interface PaidRoll {
+  roll?: string;
+  paid?: string;
+  after?: PaidStep;
+}
+interface PaidStep {
+  id: string;
+  paid?: string;
+  before?: { after?: PaidStep };
+}
+
+/**
+ * Whether a follow-up's payment is barred on this roll: the roll was paid from the same tracker already, and either
+ * payment is marked `once` (one point of Edge per test).
+ */
+export function onceBarred(dice: DiceDef | null | undefined, roll: PaidRoll, after: AfterDef): boolean {
+  const t = after.pays?.tracker;
+  if (t === undefined) return false;
+  return paidTrackers(dice, roll).some((p) => p.tracker === t && (p.once || after.pays?.once === true));
 }
 
 /** The kinds of scene tags a pack's follow-ups are paid from; the pack's scene must have each, with a count. */
