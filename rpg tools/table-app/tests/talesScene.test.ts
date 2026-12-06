@@ -142,7 +142,7 @@ test("the order by score: the highest acts, then the next; a pass ends, scores d
   // A new round: everyone at zero and still listed; the new scores come with it, and the highest acts.
   b = gm(b, "update", { new_round: true, scores: [{ who: "Tobin", score: 30 }, { who: "Warden", score: 11 }] });
   expect(b.fight).toMatchObject({ round: 2, pass: 1, turn: "Tobin" });
-  expect(b.fight!.scores!.map((x) => `${x.name} ${x.score}`)).toEqual(["Mirela 0", "Warden 11", "Tobin 30", "Gate Crowd 0"]);
+  expect(b.fight!.scores!.map((x) => `${x.name} ${x.score}`)).toEqual(["Mirela 0", "Gate Crowd 0", "Tobin 30", "Warden 11"]);
 });
 
 test("a score can change at any moment, someone can go first whatever the scores, and one who leaves is out of the order", () => {
@@ -228,12 +228,29 @@ test("what the Game Master keeps from the players never leaves for a window, and
   // The file and the Game Master have everything.
   expect(b.counters).toEqual({ alarm: 2, watch: 7 });
   expect(describeBoard(S, b)).toContain("Alarm 2. The Watch 7 (kept from the players).");
-  // A click that names the hidden words changes nothing and tells nothing.
-  for (const on of [true, false]) {
-    const r = click(b, { op: "tag", kind: "feature", target: { scene: true }, text: "the floor is wired", on });
-    expect(r.board).toEqual(b);
-    expect(r.untold).toEqual([]);
-  }
+  // For a player the hidden words are not there. Taking them off changes nothing; putting them on puts the player's
+  // own beside the hidden one, as with any other words, so a guess is never answered.
+  const off = click(b, { op: "tag", kind: "feature", target: { scene: true }, text: "the floor is wired", on: false });
+  expect(off.board).toEqual(b);
+  expect(off.untold).toEqual([]);
+  const guess = click(b, { op: "tag", kind: "feature", target: { scene: true }, text: "the floor is wired", on: true });
+  expect(forPlayers(guess.board, S).tags.map((t) => t.text)).toEqual(["Shaken", "Fog off the river", "the floor is wired"]);
+  expect(guess.board.tags.filter((t) => t.hidden).map((t) => t.text)).toEqual(["The floor is wired"]);
+  // The player takes their own off again: the hidden one is untouched. Both are kept in the file.
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "tales-hidden-"));
+  saveBoard(dir, guess.board);
+  expect(loadBoard(dir, S).tags).toEqual(guess.board.tags);
+  fs.rmSync(dir, { recursive: true, force: true });
+  expect(click(guess.board, { op: "tag", kind: "feature", target: { scene: true }, text: "The floor is wired", on: false }).board).toEqual(b);
+  // Shown by the Game Master, the hidden one takes the place of the player's.
+  const shownNow = gm(guess.board, "update", { features_on: [{ feature: "The floor is wired", hidden: false }] });
+  expect(shownNow.tags.filter((t) => t.kind === "feature").map((t) => t.text)).toEqual(["The floor is wired", "Fog off the river"]);
+  // Hidden ones do not count against what a player may put on, and no refusal tells how many there are.
+  let full = gm(b, "update", { features_on: [1, 2, 3].map((n) => ({ feature: `Secret ${n}`, hidden: true })) });
+  expect(full.tags.filter((t) => t.kind === "feature" && t.on === null)).toHaveLength(5);
+  for (const text of ["Mud", "Smoke", "Ice", "Dust"]) full = click(full, { op: "tag", kind: "feature", target: { scene: true }, text, on: true }).board;
+  expect(applyClick(S, full, { op: "tag", kind: "feature", target: { scene: true }, text: "Rain", on: true }, names)).toEqual({ ok: false, error: "The scene already has 5 features; take one off first." });
+  expect(forPlayers(full, S).tags.filter((t) => t.kind === "feature")).toHaveLength(5);
   expect(applyClick(S, b, { op: "tagCount", kind: "feature", target: { scene: true }, text: "The floor is wired", delta: 1 }, names)).toEqual({ ok: false, error: "That is not on the screen any more." });
   expect(applyClick(S, b, { op: "counter", id: "watch", delta: 1 }, names)).toEqual({ ok: false, error: "Not a click." });
   // The players' own counter.
@@ -448,4 +465,93 @@ test("a round that has just begun waits for its scores: it cannot be begun twice
   b = gm(b, "update", { scores: [{ who: "Mirela", score: 8 }, { who: "Warden", score: 3 }] });
   expect(b.fight).toMatchObject({ round: 2, turn: "Mirela" });
   expect(nextStep(PAGE, b.fight!, false)).toMatchObject({ op: "nextTurn", disabled: false });
+});
+
+test("by score, a step that already moves the turn is not followed by next_turn in the same call", () => {
+  const two = () => gm(emptyBoard(S), "start", { others: [{ name: "Warden", kind: "named", grit: 12, strain: 3 }, { name: "Thug", kind: "drone", grit: 4 }], scores: [{ who: "Warden", score: 22 }, { who: "Mirela", score: 14 }, { who: "Thug", score: 12 }] });
+  // New scores with next_turn: the highest acts, and has not acted yet.
+  let b = gm(emptyBoard(S), "start", { others: [{ name: "Warden", kind: "named", grit: 12, strain: 3 }] });
+  b = gm(b, "update", { scores: [{ who: "Tobin", score: 10 }, { who: "Warden", score: 8 }], next_turn: true });
+  expect(b.fight).toMatchObject({ turn: "Tobin", acted: [] });
+  // The turn-holder leaves: the turn is on the next one.
+  b = gm(two(), "update", { remove_others: ["Warden"], next_turn: true });
+  expect(b.fight).toMatchObject({ turn: "Mirela", acted: [] });
+  // A new pass.
+  b = two();
+  for (let i = 0; i < 3; i++) b = gm(b, "update", { next_turn: true });
+  expect(b.fight!.turn).toBeNull();
+  b = gm(b, "update", { next_pass: true, next_turn: true });
+  expect(b.fight).toMatchObject({ pass: 2, turn: "Warden", acted: [] });
+});
+
+test("a round the players began is not begun again by the Game Master, and removing the last one above zero does not look like a new round", () => {
+  let b = gm(emptyBoard(S), "start", { others: [{ name: "Warden", kind: "named", grit: 12, strain: 3 }], scores: [{ who: "Warden", score: 6 }, { who: "Mirela", score: 4 }] });
+  b = gm(b, "update", { next_turn: true });
+  b = gm(b, "update", { next_turn: true });
+  b = click(b, { op: "newRound" }).board;
+  expect(b.fight).toMatchObject({ round: 2, fresh: true });
+  // The file keeps that the round waits.
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "tales-fresh-"));
+  saveBoard(dir, b);
+  expect(loadBoard(dir, S).fight).toMatchObject({ round: 2, fresh: true });
+  fs.rmSync(dir, { recursive: true, force: true });
+  b = gm(b, "update", { new_round: true, scores: [{ who: "Mirela", score: 9 }, { who: "Warden", score: 9 }] });
+  expect(b.fight).toMatchObject({ round: 2, pass: 1, turn: "Mirela" });
+  expect(b.fight!.fresh).toBeUndefined();
+  // Equal scores act as they were given this time, not as in the first round.
+  expect(describeBoard(S, b)).toContain("Tempo: Mirela 9, Warden 9.");
+
+  // The only one above zero leaves in the first pass: the round is over, not waiting for scores.
+  let c = gm(emptyBoard(S), "start", { others: [{ name: "Warden", kind: "named", grit: 12, strain: 3 }], scores: [{ who: "Warden", score: 12 }, { who: "Mirela", score: 0 }] });
+  c = gm(c, "update", { remove_others: ["Warden"] });
+  expect(c.fight!.turn).toBeNull();
+  expect(describeBoard(S, c)).toContain("The round is over: new_round, then scores.");
+  expect(nextStep(PAGE, c.fight!, false)).toMatchObject({ op: "newRound", disabled: false });
+});
+
+test("a score is only for someone in the scene, under the name they are known by", () => {
+  let b = clash();
+  expect(refused(b, "update", { scores: [{ who: "Wardn", score: 7 }] })).toBe('Nothing was changed. Nobody called "Wardn" is known. Known are: Gate Crowd, Warden, Sweeper, Old Ferryman, Signal Box, Mirela, Tobin.');
+  b = gm(b, "update", { scores: [{ who: "warden", score: 7 }, { who: "TOBIN", score: 3 }] });
+  expect(b.fight!.scores!.map((x) => x.name)).toEqual(["Mirela", "Gate Crowd", "Warden", "Tobin"]);
+  // Who has left the party is out of the order at the next scores.
+  const r = applyGmFight(S, b, { op: "update", args: { scores: [{ who: "Warden", score: 8 }] } }, ["Mirela"]);
+  expect(r.ok && r.board.fight!.scores!.map((x) => x.name)).toEqual(["Mirela", "Gate Crowd", "Warden"]);
+});
+
+test("a pack's words that would break the tools are refused, and each counter answers to its own id", () => {
+  const raw = JSON.parse(fs.readFileSync(path.join(TALES_PACK, "system.json"), "utf8")).scene;
+  const problem = (change: (s: any) => void): string => {
+    const s = structuredClone(raw);
+    change(s);
+    const r = sceneSchema.safeParse(s);
+    return r.success ? "(accepted)" : r.error.issues.map((i) => i.message).join(" | ");
+  };
+  expect(problem(() => {})).toBe("(accepted)");
+  expect(problem((s) => (s.words = { title: "Clash", one: "count", many: "counts" }))).toContain("count");
+  expect(problem((s) => (s.words = { title: "Clash", one: "amount", many: "amounts" }))).toContain("amount");
+  expect(problem((s) => (s.tracks[1].changes[0].arg = "constructor"))).toContain("cannot use");
+  expect(problem((s) => { s.tracks[0].id = "valueOf"; s.kinds[0].tracks = ["valueOf"]; })).toContain("cannot use");
+  // A counter whose name is another's id.
+  const twin: SceneDef = { ...S, counters: [{ id: "doom", name: "Alarm", max: 6 }, { id: "alarm", name: "Bell", max: 6 }] };
+  const r = applyGmFight(twin, emptyBoard(twin), { op: "update", args: { counters: [{ counter: "alarm", by: 2 }] } }, names);
+  expect(r.ok && r.board.counters).toEqual({ doom: 0, alarm: 2 });
+});
+
+test("a file anyone could have edited: tags where their kind cannot lie are dropped, an old file under this game gets an empty order, a tag on someone gone can be taken off", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "tales-file-"));
+  const file = path.join(dir, "fight.json");
+  fs.writeFileSync(file, JSON.stringify({ format: 2, fight: null, tags: [{ kind: "mark", text: "Dazed", on: null }, { kind: "mark", text: "Dazed", on: { zone: "Gate" } }, { kind: "mark", text: "Pinned", on: { hero: "Gone" } }, { kind: "feature", text: "Fog", on: null }], counters: {} }));
+  let b = loadBoard(dir, S);
+  expect(b.tags).toEqual([{ kind: "mark", text: "Pinned", on: { hero: "Gone" } }, { kind: "feature", text: "Fog", on: null }]);
+  // Gone is not in the party any more; the mark can still be taken off, by a click and by the Game Master.
+  expect(click(b, { op: "tag", kind: "mark", target: { hero: "gone" }, text: "Pinned", on: false }).board.tags).toHaveLength(1);
+  expect(applyClick(S, b, { op: "tag", kind: "mark", target: { hero: "gone" }, text: "Dazed", on: true }, names)).toEqual({ ok: false, error: "That fighter is not on the screen." });
+  expect(gm(b, "update", { marks_off: [{ who: "Gone", mark: "Pinned" }] }).tags).toHaveLength(1);
+  // A file without a format number, under a game whose order is by score.
+  fs.writeFileSync(file, JSON.stringify({ fight: { round: 1, turn: null, order: [], foes: [{ id: "x", name: "X", kind: "thing", conditions: [] }] }, heroConditions: {} }));
+  b = loadBoard(dir, S);
+  expect(b.fight).toMatchObject({ scores: [], pass: 1, acted: [] });
+  expect(gm(b, "update", { scores: [{ who: "X", score: 5 }] }).fight!.turn).toBe("X");
+  fs.rmSync(dir, { recursive: true, force: true });
 });

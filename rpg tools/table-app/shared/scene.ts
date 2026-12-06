@@ -7,9 +7,11 @@ import { z } from "zod";
 //
 // docs\DEVELOPING.md, "Scenes from the pack", has an example.
 
-const id = z.string().regex(/^[a-z][A-Za-z0-9]{0,23}$/, "must be a name of at most 24 letters and digits that starts with a small letter");
+// A word every object already has ("constructor") would be found where nothing was given.
+const free = (x: string) => !(x in {});
+const id = z.string().regex(/^[a-z][A-Za-z0-9]{0,23}$/, "must be a name of at most 24 letters and digits that starts with a small letter").refine(free, "is a word the Table cannot use");
 /** A name of a setting of the Game Master's fight tools: "damage", "conditions_on". */
-const arg = z.string().regex(/^[a-z][a-z0-9_]{1,29}$/, "must be a tool word in small letters, digits and _");
+const arg = z.string().regex(/^[a-z][a-z0-9_]{1,29}$/, "must be a tool word in small letters, digits and _").refine(free, "is a word the Table cannot use");
 const name = z
   .string()
   .trim()
@@ -188,6 +190,8 @@ function toolWords(s: SceneDef): string[] {
   const inside = ["name", "kind", "zone", "side", "owner", ...s.tracks.map(startArg), ...s.tags.flatMap((g) => (g.start ? [g.start] : []))];
   const again = inside.find((x, i) => inside.indexOf(x) !== i);
   if (again) return [again, again];
+  // The word for one opponent stands beside "count" or "amount" in a change.
+  if (["count", "amount"].includes(s.words.one)) return [s.words.one, s.words.one];
   // A tag's text field may not hide one of the fields beside it.
   for (const g of s.tags) if (["who", "zone", "count", "hidden", "by"].includes(g.text)) return [g.text, g.text];
   return top;
@@ -253,6 +257,8 @@ export interface Fight {
   scores?: { name: string; score: number }[];
   acted?: string[];
   first?: string | null;
+  /** A round by score that has just begun and waits for its scores. */
+  fresh?: true;
   /** The zones of heroes and companions (an opponent's zone is on the fighter). */
   zones?: Record<string, string>;
 }
@@ -301,9 +307,9 @@ export function sameOn(a: TagOn, b: TagOn): boolean {
   return "zone" in b && same(a.zone, b.zone);
 }
 
-/** A round by score that has just begun: everyone is at zero and nobody has acted, until the scores are given. */
+/** A round by score that has just begun: everyone is at zero, until the scores are given. */
 export function awaitsScores(fight: Fight): boolean {
-  return (fight.pass ?? 1) === 1 && !(fight.acted ?? []).length && (fight.scores ?? []).every((s) => s.score <= 0);
+  return fight.fresh === true;
 }
 
 /** The order by score as it is acted: who goes first, then the highest score; equal scores as they were given. */

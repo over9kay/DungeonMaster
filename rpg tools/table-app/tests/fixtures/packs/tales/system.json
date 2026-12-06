@@ -91,7 +91,7 @@
     "gm": {
       "start": "Puts a clash on the players' screen: the others, what is counted on them, and everyone's Tempo. Crowds are counted by heads; named ones have Grit and Strain boxes; machines have Grit; things have nothing.",
       "update": "Changes the clash on screen. Send only what changed; amounts are changes, never new totals. Marks lie on fighters, features on the scene, a zone or a fighter. The answer shows everything as it now stands.",
-      "end": "Takes the clash off the screen. Marks on kids, features and the counters stay unless cleared.",
+      "end": "Takes the clash off the screen. Marks on kids and features stay unless cleared; the counters stay as they are.",
       "name": "As the players call them",
       "order": "Everyone's Tempo for this round, kids and others by name",
       "who": "One of the others, or a kid by name",

@@ -63,7 +63,8 @@ export function makeFightTools(s: SceneDef, fight: Fight) {
     const onList = z.array(z.object(on)).optional();
     const offList = z.array(z.object({ ...where, ...text })).optional();
     const places = k.owners.filter((o) => o !== "fighter");
-    const hint = onlyFighters ? "" : `With who it lies on that fighter${places.includes("zone") ? ", with zone on that zone" : ""}${places.includes("scene") ? ", with neither on the scene" : ""}.`;
+    const lies = [k.owners.includes("fighter") ? "with who it lies on that fighter" : "", places.includes("zone") ? "with zone on that zone" : "", places.includes("scene") ? (k.owners.length > 1 ? "with neither on the scene" : "it lies on the scene") : ""].filter(Boolean).join(", ");
+    const hint = onlyFighters ? "" : `${lies.charAt(0).toUpperCase()}${lies.slice(1)}.`;
     tagArgs[k.on] = hint ? onList.describe(hint) : onList;
     tagArgs[k.off] = offList;
     if (k.counts) {

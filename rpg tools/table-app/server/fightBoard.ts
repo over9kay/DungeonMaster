@@ -107,7 +107,7 @@ function fromOldBoard(raw: any, s: SceneDef): Board | null {
     const name = str(foe.name, MAX_NAME + 4);
     const kind = typeof foe.kind === "string" ? kindOf(s, foe.kind) : undefined;
     const conditions = texts(foe.conditions);
-    if (!id || !name || !kind || !conditions) return null;
+    if (!id || !name || !kind || !conditions || who.some((x) => x.id === id)) return null;
     const tracks: Fighter["tracks"] = {};
     for (const trackId of kind.tracks) {
       const def = trackOf(s, trackId)!;
@@ -127,7 +127,10 @@ function fromOldBoard(raw: any, s: SceneDef): Board | null {
   if (order.some((o: string | null) => o === null) || order.length > MAX_ORDER) return null;
   const turn = f.turn === null || f.turn === undefined ? null : str(f.turn, MAX_NAME);
   if (f.turn && turn === null) return null;
-  return { ...b, fight: { round: f.round, turn, order, who }, tags: [...tags, ...heroTags] };
+  const fight: Fight = { round: f.round, turn, order, who };
+  // An old file under a game whose order is by score: the order is given anew.
+  if (s.order.kind === "score") Object.assign(fight, { order: [], scores: [], pass: 1, acted: [], first: null });
+  return { ...b, fight, tags: [...tags, ...heroTags] };
 }
 
 function cleanOn(raw: any, fight: Fight | null): TagOn | undefined {
@@ -180,6 +183,7 @@ function cleanFight(f: any, s: SceneDef): Fight | null {
     fight.pass = isInt(f.pass, 1, 99) ? f.pass : 1;
     fight.acted = (Array.isArray(f.acted) ? f.acted : []).map((a: unknown) => str(a, MAX_NAME)).filter((a: string | null): a is string => a !== null).slice(0, MAX_FIGHTERS);
     fight.first = str(f.first, MAX_NAME);
+    if (f.fresh === true) fight.fresh = true;
     fight.order = [];
   }
   if (s.zones && f.zones && typeof f.zones === "object" && !Array.isArray(f.zones)) {
@@ -210,10 +214,15 @@ function cleanBoard(raw: any, s: SceneDef): Board | null {
     const on = cleanOn(t?.on, b.fight);
     if (!kind || !text) return null;
     // A tag on a fighter who is gone, or doubled, is dropped; the rest of the board is still good.
-    if (on === undefined || b.tags.some((x) => x.kind === kind.id && sameOn(x.on, on) && same(x.text, text))) continue;
+    if (on === undefined) continue;
+    // So is one that lies where its kind cannot lie.
+    const place = on === null ? "scene" : "zone" in on ? "zone" : "fighter";
+    if (!kind.owners.includes(place) || (place === "zone" && !s.zones)) continue;
     const tag: Tag = { kind: kind.id, text, on };
     if (kind.counts && isInt(t.count, 1, kind.counts.max)) tag.count = t.count;
     if (kind.hide && t.hidden === true) tag.hidden = true;
+    // (A hidden one and one the players put there themselves may have the same words.)
+    if (b.tags.some((x) => x.kind === kind.id && sameOn(x.on, on) && same(x.text, text) && !!x.hidden === !!tag.hidden)) continue;
     b.tags.push(tag);
   }
   if (raw.counters && typeof raw.counters === "object") {
@@ -311,8 +320,14 @@ function unknownFighter(s: SceneDef, fight: Fight, q: string): string {
 function findWho(board: Board, q: string, names: string[]): { on: TagOn & object; name: string } | null {
   const fighter = board.fight ? findFighter(board.fight, q) : undefined;
   if (fighter) return { on: { fighter: fighter.id }, name: fighter.name };
-  const hero = names.find((n) => same(n, q));
+  const hero = names.find((n) => same(n, q)) ?? storedHero(board, q);
   return hero ? { on: { hero }, name: hero } : null;
+}
+
+/** A hero or companion who is no longer in the party but still has a tag: it can still be taken off. */
+function storedHero(board: Board, q: string): string | undefined {
+  for (const t of board.tags) if (t.on && "hero" in t.on && same(t.on.hero, q)) return t.on.hero;
+  return undefined;
 }
 
 const ownerName = (board: Board, on: TagOn): string => {
@@ -326,12 +341,15 @@ const tagLength = (kind: TagKindDef) => `${/^[aeiou]/i.test(kind.name) ? "An" : 
 type TagChange = { error: string } | { changed: boolean; name: string; text: string; tag?: Tag };
 
 /** Puts a tag on or takes it off. Returns the error, or whether anything changed. */
-function setTag(board: Board, kind: TagKindDef, on: TagOn, raw: unknown, put: boolean, more: { count?: unknown; hidden?: unknown } = {}): TagChange {
+function setTag(board: Board, kind: TagKindDef, on: TagOn, raw: unknown, put: boolean, more: { count?: unknown; hidden?: unknown } = {}, player = false): TagChange {
   const text = str(raw, kind.length);
   if (!text) return { error: tagLength(kind) };
   const name = ownerName(board, on);
   // Hero tags are kept under the party's spelling.
-  const at = board.tags.findIndex((t) => t.kind === kind.id && sameOn(t.on, on) && same(t.text, text));
+  // For a player a hidden tag is not there: not found, not counted, not touched. One of the same words may lie beside it.
+  const seen = (t: Tag) => t.kind === kind.id && sameOn(t.on, on) && !(player && t.hidden);
+  const mine = (t: Tag) => seen(t) && same(t.text, text);
+  const at = board.tags.findIndex(mine);
   const stored = at === -1 ? text : board.tags[at].text;
   let changed = false;
   if (put) {
@@ -339,7 +357,7 @@ function setTag(board: Board, kind: TagKindDef, on: TagOn, raw: unknown, put: bo
     if (more.hidden !== undefined && !(kind.hide && typeof more.hidden === "boolean")) return { error: kind.hide ? "hidden is true or false." : `${kind.name}: these cannot be hidden.` };
     let tag: Tag;
     if (at === -1) {
-      if (board.tags.filter((t) => t.kind === kind.id && sameOn(t.on, on)).length >= kind.per) return { error: `${name} already has ${kind.per} ${kind.plural}; take one off first.` };
+      if (board.tags.filter(seen).length >= kind.per) return { error: `${name} already has ${kind.per} ${kind.plural}; take one off first.` };
       if (board.tags.length >= MAX_TAGS) return { error: `At most ${MAX_TAGS} ${kind.plural} fit on the screen.` };
       tag = { kind: kind.id, text, on };
       board.tags.push(tag);
@@ -357,10 +375,13 @@ function setTag(board: Board, kind: TagKindDef, on: TagOn, raw: unknown, put: bo
       else delete tag.hidden;
       changed = true;
     }
+    // Shown by the Game Master, it takes the place of one the players put beside it.
+    if (!player && !tag.hidden) board.tags = board.tags.filter((t) => t === tag || !mine(t));
     return { changed, name, text: stored, tag };
   }
   if (at !== -1) {
-    board.tags.splice(at, 1);
+    if (player) board.tags.splice(at, 1);
+    else board.tags = board.tags.filter((t) => !mine(t));
     changed = true;
   }
   return { changed, name, text: stored };
@@ -487,6 +508,7 @@ function newRound(s: SceneDef, fight: Fight): string | null {
   fight.first = null;
   fight.scores = (fight.scores ?? []).map((x) => ({ name: x.name, score: 0 }));
   fight.turn = null;
+  fight.fresh = true;
   return null;
 }
 
@@ -535,6 +557,8 @@ function quietWords(s: SceneDef): string {
   return parts.length <= 1 ? parts.join("") : `${parts.slice(0, -1).join(", ")} and ${parts.at(-1)}`;
 }
 
+const TOO_MANY_TAGS = `That is more than fits on the screen (at most ${MAX_TAGS} texts on fighters and the scene together).`;
+
 /** A GM tool call on the board. All or nothing: on any error nothing changes. */
 export function applyGmFight(s: SceneDef, board: Board, call: GmFightCall, names: string[]): { ok: true; board: Board } | { ok: false; error: string } {
   let b = clone(board);
@@ -556,18 +580,27 @@ export function applyGmFight(s: SceneDef, board: Board, call: GmFightCall, names
     if (s.order.kind !== "score") return;
     const max = s.order.max;
     for (const x of list(args.scores)) {
-      const name = str(x?.who, MAX_NAME);
-      if (!name) errors.push(`Each score needs who, a name of at most ${MAX_NAME} letters.`);
+      const asked = str(x?.who, MAX_NAME);
+      // Only those in the scene have a score, under the name they are known by: a slip of the pen is not a new actor.
+      const name = asked ? findWho(b, asked, names)?.name : undefined;
+      if (!asked) errors.push(`Each score needs who, a name of at most ${MAX_NAME} letters.`);
+      else if (!name) errors.push(`Nobody called "${asked}" is known. Known are: ${knownNames(b.fight, names)}.`);
       else if (!isInt(x.score, 0, max)) errors.push(`score is a whole number from 0 to ${max}.`);
       else {
-        const at = fight.scores!.findIndex((y) => same(y.name, name));
-        if (at !== -1) fight.scores![at].score = x.score;
-        else if (fight.scores!.length >= MAX_FIGHTERS) errors.push(`At most ${MAX_FIGHTERS} names fit in the order.`);
-        else fight.scores!.push({ name, score: x.score });
+        // Equal scores act as they were given: a score given again goes to the end.
+        const rest = fight.scores!.filter((y) => !same(y.name, name));
+        if (rest.length >= MAX_FIGHTERS) errors.push(`At most ${MAX_FIGHTERS} names fit in the order.`);
+        else fight.scores = [...rest, { name, score: x.score }];
+        delete fight.fresh;
       }
     }
+    // Who has left the party is out of the order.
+    fight.scores = fight.scores!.filter((y) => findWho(b, y.name, names));
+    const known = (q: unknown) => (typeof q === "string" ? (findWho(b, q, names)?.name ?? q) : undefined);
     for (const x of list(args.score_changes)) {
-      const entry = typeof x?.who === "string" ? fight.scores!.find((y) => same(y.name, x.who)) : undefined;
+      const who = known(x?.who);
+      const entry = who ? fight.scores!.find((y) => same(y.name, who)) : undefined;
+      if (entry && isInt(x.by, -max, max) && x.by !== 0) delete fight.fresh;
       if (!entry) errors.push(`"${String(x?.who ?? "")}" has no score yet; give it with scores.`);
       else if (!isInt(x.by, -max, max) || x.by === 0) errors.push(`by is a whole number from -${max} to ${max}, not 0.`);
       else entry.score = Math.max(0, Math.min(max, entry.score + x.by));
@@ -575,7 +608,8 @@ export function applyGmFight(s: SceneDef, board: Board, call: GmFightCall, names
     if (args.first !== undefined) {
       if (args.first === "" || args.first === null) fight.first = null;
       else {
-        const entry = typeof args.first === "string" ? fight.scores!.find((y) => same(y.name, args.first)) : undefined;
+        const who = known(args.first);
+        const entry = who ? fight.scores!.find((y) => same(y.name, who)) : undefined;
         if (!entry) errors.push(`first: "${String(args.first)}" has no score yet; give it with scores.`);
         else fight.first = entry.name;
       }
@@ -652,7 +686,8 @@ export function applyGmFight(s: SceneDef, board: Board, call: GmFightCall, names
   };
   const counters = () => {
     for (const c of list(args.counters)) {
-      const def = (s.counters ?? []).find((d) => d.id === c?.counter || (typeof c?.counter === "string" && same(d.name, c.counter)));
+      const all = s.counters ?? [];
+      const def = all.find((d) => d.id === c?.counter) ?? (typeof c?.counter === "string" ? all.find((d) => same(d.name, c.counter)) : undefined);
       if (!def) {
         errors.push(`counter must be ${orList((s.counters ?? []).map((d) => d.id))}.`);
         continue;
@@ -697,6 +732,7 @@ export function applyGmFight(s: SceneDef, board: Board, call: GmFightCall, names
     const fight: Fight = { round, turn, order, who: made.who };
     b.fight = fight;
     b.tags.push(...made.tags);
+    if (b.tags.length > MAX_TAGS) return { ok: false, error: TOO_MANY_TAGS };
     if (scored) {
       fight.scores = [];
       fight.pass = 1;
@@ -714,7 +750,8 @@ export function applyGmFight(s: SceneDef, board: Board, call: GmFightCall, names
     // Tags on heroes, zones and the scene, and the counters, outlast a fight, so they can change without one; nothing else can.
     const given = (k: string) => args[k] !== undefined && args[k] !== false && !(Array.isArray(args[k]) && args[k].length === 0);
     const needs = fightOnly(s).filter(given);
-    if (needs.length) return { ok: false, error: `No ${title} is on screen, so only ${quietWords(s)} can change now. Start a ${title} with start_fight before you change: ${needs.join(", ")}.` };
+    const quietly = quietWords(s);
+    if (needs.length) return { ok: false, error: `No ${title} is on screen${quietly ? `, so only ${quietly} can change now` : ""}. Start a ${title} with start_fight before you change: ${needs.join(", ")}.` };
     const quiet = [...s.tags.flatMap((k) => [k.on, k.off, ...(k.counts ? [k.counts.arg] : [])]), ...(s.counters?.length ? ["counters"] : [])];
     if (!quiet.some(given)) return { ok: false, error: noFight(s) };
     tags();
@@ -729,6 +766,7 @@ export function applyGmFight(s: SceneDef, board: Board, call: GmFightCall, names
     else {
       fight.who.push(...made.who);
       b.tags.push(...made.tags);
+      if (b.tags.length > MAX_TAGS) errors.push(TOO_MANY_TAGS);
     }
   }
   for (const track of s.tracks) {
@@ -757,20 +795,31 @@ export function applyGmFight(s: SceneDef, board: Board, call: GmFightCall, names
       removed.push(f);
     }
   }
+  // By score, a step that already puts the turn on the next one (the turn-holder leaves, a new pass, a new round,
+  // new scores) is not followed by next_turn in the same call: nobody loses a turn they did not have.
+  let placed = false;
+  const held = fight.turn;
   if (removed.length) leaveOrder(s, fight, removed);
   if (scored) {
+    if (held !== fight.turn) placed = true;
+    // A round the players have already begun is not begun again.
     if (args.new_round === true) {
-      const err = newRound(s, fight);
+      const err = fight.fresh ? null : newRound(s, fight);
       if (err) errors.push(err);
+      placed = true;
     }
     if (args.next_pass === true) {
       const err = nextPass(s, fight);
       if (err) errors.push(err);
+      placed = true;
     }
     const before = fight.turn;
     scores(fight);
     // New scores at the start of a pass: the highest of them acts.
-    if (before === null && !(fight.acted ?? []).length && args.turn === undefined && (args.scores !== undefined || args.score_changes !== undefined || args.first !== undefined)) fight.turn = nextByScore(fight);
+    if (before === null && !(fight.acted ?? []).length && args.turn === undefined && (args.scores !== undefined || args.score_changes !== undefined || args.first !== undefined)) {
+      fight.turn = nextByScore(fight);
+      placed = true;
+    }
   } else if (args.order !== undefined) {
     const order = cleanOrder(args.order);
     if ("error" in order) errors.push(order.error);
@@ -783,7 +832,7 @@ export function applyGmFight(s: SceneDef, board: Board, call: GmFightCall, names
     if (!turn) errors.push(`turn is a name of at most ${MAX_NAME} letters.`);
     else fight.turn = turn;
   }
-  if (args.next_turn === true) {
+  if (args.next_turn === true && !placed) {
     const err = advanceTurn(s, fight);
     if (err) errors.push(err);
   }
@@ -823,7 +872,7 @@ export function applyClick(s: SceneDef, board: Board, click: FightClick, names: 
     let on: TagOn | undefined;
     if (typeof t.fighter === "string") on = b.fight?.who.some((f) => f.id === t.fighter) && kind.owners.includes("fighter") ? { fighter: t.fighter } : undefined;
     else if (typeof t.hero === "string") {
-      const hero = names.find((n) => same(n, t.hero));
+      const hero = names.find((n) => same(n, t.hero)) ?? (c.op === "tag" && c.on === false ? storedHero(b, t.hero) : undefined);
       on = hero && kind.owners.includes("fighter") ? { hero } : undefined;
     } else if (typeof t.zone === "string") {
       const zone = str(t.zone, MAX_ZONE);
@@ -849,10 +898,8 @@ export function applyClick(s: SceneDef, board: Board, click: FightClick, names: 
       return { ok: true, board: b, untold: from === to ? [] : [{ key: `tagcount:${kind.id}:${JSON.stringify(on)}:${lower(tag.text)}`, label, from: String(from), to: String(to), kind: "change" }] };
     }
     if (typeof c.on !== "boolean") return bad;
-    // The players cannot touch what is kept from them: a hidden tag of the same words stays as it is.
-    const text = str(c.text, kind.length);
-    if (text && b.tags.some((x) => x.kind === kind.id && x.hidden && sameOn(x.on, on!) && same(x.text, text))) return { ok: true, board: b, untold: [] };
-    const r = setTag(b, kind, on, c.text, c.on);
+    // The players cannot touch what is kept from them, and nothing they do tells them it is there.
+    const r = setTag(b, kind, on, c.text, c.on, {}, true);
     if ("error" in r) return { ok: false, error: r.error };
     if (!r.changed) return { ok: true, board: b, untold: [] };
     // A state of a fighter reads as "Bear is now stunned"; anything else is named with its kind.
