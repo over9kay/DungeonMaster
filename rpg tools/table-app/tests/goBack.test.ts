@@ -10,6 +10,7 @@ import { buildTableNote } from "../server/round.ts";
 import { pointFor } from "../shared/goBack.ts";
 import type { ChatItem } from "../shared/protocol.ts";
 import { applyServer, initialState } from "../web/store.ts";
+import { bolGame } from "./tableHelpers.ts";
 
 const gm = (id: string, text = id): ChatItem => ({ kind: "gm", id, text, done: true });
 const players = (id: string, text = id): ChatItem => ({ kind: "players", id, entries: [{ laneId: 1, label: "Bear", text }] });
@@ -265,7 +266,7 @@ test("the GM can neither read nor change the record of what was undone, and is t
     expect(isPathAllowed(tool, "Saga/UNDONE.MD", access)).toBe(false);
     expect(isPathAllowed(tool, "Saga\\party.md", access)).toBe(true);
   }
-  expect(buildTableNote({ campaignFolder: "Saga", lanes: [] })).toMatch(/`undone\.md`.*did not happen\. Never read it/);
+  expect(buildTableNote({ game: bolGame, campaignFolder: "Saga", lanes: [] })).toMatch(/`undone\.md`.*did not happen\. Never read it/);
 });
 
 test("the window learns the points, and gets the players' words back into empty boxes only", () => {

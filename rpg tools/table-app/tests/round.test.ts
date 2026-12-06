@@ -1,6 +1,7 @@
 import { expect, test } from "vitest";
 import type { TableRoll } from "../shared/protocol.ts";
 import { buildTableNote, formatRound, openingPrompt } from "../server/round.ts";
+import { bolGame } from "./tableHelpers.ts";
 
 const bear = { id: 1, label: "Bear", heroName: "Bear", playerName: null };
 const wolf = { id: 2, label: "Wolf", heroName: "Wolf", playerName: null };
@@ -27,7 +28,7 @@ test("formatRound drops empty entries and returns null for an empty round", () =
 });
 
 test("table note names the campaign folder, the dice tool and the spoiler file", () => {
-  const note = buildTableNote({ campaignFolder: "The Dreamwine of Urceb", lanes: [] });
+  const note = buildTableNote({ game: bolGame, campaignFolder: "The Dreamwine of Urceb", lanes: [] });
   expect(note).toContain("The Dreamwine of Urceb");
   expect(note).toContain("use exactly this one, and never create or pick another");
   expect(note).toContain("roll_dice");
@@ -35,47 +36,47 @@ test("table note names the campaign folder, the dice tool and the spoiler file",
 });
 
 test("table note lists heroes and heroless players", () => {
-  const note = buildTableNote({ campaignFolder: "X", lanes: [bear, anna] });
+  const note = buildTableNote({ game: bolGame, campaignFolder: "X", lanes: [bear, anna] });
   expect(note).toContain("- Bear");
   expect(note).toContain("- Anna (no hero yet");
   expect(note).toContain("(player: <name>)");
 });
 
 test("openingPrompt for resume", () => {
-  expect(openingPrompt({ resume: true, lanes: [bear], isNewSaga: false })).toBe(
+  expect(openingPrompt({ campaign: "saga", resume: true, lanes: [bear], isNewSaga: false })).toBe(
     "We are back at the table. Continue where we stopped.",
   );
 });
 
 test("openingPrompt adds the hero conditions still on screen as one sentence", () => {
   const conditions = "Wolf Poisoned; Izzara Stunned";
-  expect(openingPrompt({ resume: true, lanes: [bear], isNewSaga: false, conditions })).toBe(
+  expect(openingPrompt({ campaign: "saga", resume: true, lanes: [bear], isNewSaga: false, conditions })).toBe(
     "We are back at the table. Continue where we stopped. Conditions still on screen from before: Wolf Poisoned; Izzara Stunned.",
   );
-  expect(openingPrompt({ resume: false, lanes: [bear, wolf], isNewSaga: false, conditions })).toBe(
+  expect(openingPrompt({ campaign: "saga", resume: false, lanes: [bear, wolf], isNewSaga: false, conditions })).toBe(
     "Continue our saga. At the table today: Bear, Wolf. Give us the recap and open the scene. Conditions still on screen from before: Wolf Poisoned; Izzara Stunned.",
   );
-  expect(openingPrompt({ resume: false, lanes: [bear], isNewSaga: false, conditions: null })).not.toContain("still on screen");
+  expect(openingPrompt({ campaign: "saga", resume: false, lanes: [bear], isNewSaga: false, conditions: null })).not.toContain("still on screen");
 });
 
 test("openingPrompt for a new saga names the table and asks for session zero", () => {
-  const p = openingPrompt({ resume: false, lanes: [bear, anna], isNewSaga: true });
+  const p = openingPrompt({ campaign: "saga", resume: false, lanes: [bear, anna], isNewSaga: true });
   expect(p).toContain("At the table: Bear, Anna.");
   expect(p).toContain("session zero");
 });
 
 test("openingPrompt for continuing a saga names who is at the table today", () => {
-  expect(openingPrompt({ resume: false, lanes: [bear, wolf], isNewSaga: false })).toBe(
+  expect(openingPrompt({ campaign: "saga", resume: false, lanes: [bear, wolf], isNewSaga: false })).toBe(
     "Continue our saga. At the table today: Bear, Wolf. Give us the recap and open the scene.",
   );
 });
 
 test("the GM is told to picture new important things unasked, with whatever makes pictures here", () => {
-  const withPainter = buildTableNote({ campaignFolder: "Saga", lanes: [], pictures: true });
+  const withPainter = buildTableNote({ game: bolGame, campaignFolder: "Saga", lanes: [], pictures: true });
   expect(withPainter).toContain("12. Show new things without being asked.");
   expect(withPainter).toContain("with `paint` (or `draw_picture` while pictures are switched to your own drawings)");
   expect(withPainter).toMatch(/a character who matters.*a notable item.*a new area/s);
-  const without = buildTableNote({ campaignFolder: "Saga", lanes: [] });
+  const without = buildTableNote({ game: bolGame, campaignFolder: "Saga", lanes: [] });
   expect(without).toContain("10. Show new things without being asked.");
   expect(without).toContain("into the same reply with `draw_picture`:");
   expect(without).not.toContain("`paint`");
@@ -83,30 +84,30 @@ test("the GM is told to picture new important things unasked, with whatever make
 
 test("a new saga starts in English without the question", () => {
   for (const pictures of [true, false]) {
-    expect(buildTableNote({ campaignFolder: "Saga", lanes: [], pictures })).toMatch(/Start a new saga in English, without asking which language to play in\. If the players write in another language, simply carry on in theirs/);
+    expect(buildTableNote({ game: bolGame, campaignFolder: "Saga", lanes: [], pictures })).toMatch(/Start a new saga in English, without asking which language to play in\. If the players write in another language, simply carry on in theirs/);
   }
 });
 
 test("openingPrompt for a resume without the GM's memory asks for a recap from the saga's files", () => {
-  expect(openingPrompt({ resume: true, noMemory: true, lanes: [bear], isNewSaga: false })).toBe(
+  expect(openingPrompt({ campaign: "saga", resume: true, noMemory: true, lanes: [bear], isNewSaga: false })).toBe(
     "We are back at the table, on another PC or after a break: your memory of our last evening is not available here. Read the saga's chronicle and party, and the newest transcript in its transcripts folder that is not empty, give us a short recap, then continue where we stopped.",
   );
   // The evening that was stopped is named, since resuming starts a new, empty transcript.
-  expect(openingPrompt({ resume: true, noMemory: true, lastTranscript: "transcripts/2026-11-27-1957.md", lanes: [bear], isNewSaga: false })).toContain(
+  expect(openingPrompt({ campaign: "saga", resume: true, noMemory: true, lastTranscript: "transcripts/2026-11-27-1957.md", lanes: [bear], isNewSaga: false })).toContain(
     "the transcript of that evening (transcripts/2026-11-27-1957.md in the saga's folder)",
   );
   // The flag only matters when resuming.
-  expect(openingPrompt({ resume: false, noMemory: true, lanes: [bear, wolf], isNewSaga: false })).toBe(
+  expect(openingPrompt({ campaign: "saga", resume: false, noMemory: true, lanes: [bear, wolf], isNewSaga: false })).toBe(
     "Continue our saga. At the table today: Bear, Wolf. Give us the recap and open the scene.",
   );
-  expect(openingPrompt({ resume: true, noMemory: false, lanes: [bear], isNewSaga: false })).toBe(
+  expect(openingPrompt({ campaign: "saga", resume: true, noMemory: false, lanes: [bear], isNewSaga: false })).toBe(
     "We are back at the table. Continue where we stopped.",
   );
 });
 
 test("the note asks for labelled character lines and a hidden voice hint, after the fight rule", () => {
   for (const pictures of [false, true]) {
-    const note = buildTableNote({ campaignFolder: "Saga", lanes: [], pictures });
+    const note = buildTableNote({ game: bolGame, campaignFolder: "Saga", lanes: [], pictures });
     const n = pictures ? 15 : 13;
     expect(note).toContain(`
 ${n}. Your replies are read aloud, and the people of the story (not the heroes) can speak in voices of their own.`);
@@ -139,15 +140,15 @@ test("formatRound puts a player's Table dice after their words, or alone", () =>
 });
 
 test("openingPrompt without the GM's memory tells it the fight on screen", () => {
-  const p = openingPrompt({ resume: true, noMemory: true, lanes: [bear], isNewSaga: false, board: "Fight, round 2, turn: Chief." });
+  const p = openingPrompt({ campaign: "saga", resume: true, noMemory: true, lanes: [bear], isNewSaga: false, board: "Fight, round 2, turn: Chief." });
   expect(p.endsWith("continue where we stopped. The fight on screen now: Fight, round 2, turn: Chief.")).toBe(true);
-  expect(openingPrompt({ resume: true, noMemory: false, lanes: [bear], isNewSaga: false, board: "Fight" })).toBe("We are back at the table. Continue where we stopped.");
-  expect(openingPrompt({ resume: true, noMemory: true, lanes: [bear], isNewSaga: false, board: null })).not.toContain("fight");
+  expect(openingPrompt({ campaign: "saga", resume: true, noMemory: false, lanes: [bear], isNewSaga: false, board: "Fight" })).toBe("We are back at the table. Continue where we stopped.");
+  expect(openingPrompt({ campaign: "saga", resume: true, noMemory: true, lanes: [bear], isNewSaga: false, board: null })).not.toContain("fight");
 });
 
 test("the note explains the Table dice, button changes to party.md and the fight tools", () => {
   for (const pictures of [false, true]) {
-    const note = buildTableNote({ campaignFolder: "Saga", lanes: [], pictures });
+    const note = buildTableNote({ game: bolGame, campaignFolder: "Saga", lanes: [], pictures });
     expect(note).toContain("5. For your own rolls (NPCs, creatures, damage) use the `roll_dice` tool");
     expect(note).toContain("Give each roll a short `for`");
     expect(note).toContain("Mark a Task Roll with `task: true`; only then do the players see a natural 12 or 2 on your roll.");
@@ -163,7 +164,7 @@ test("the note explains the Table dice, button changes to party.md and the fight
 });
 
 test("the note tells the GM about secret rolls and modifiers that already hold the sheet's numbers", () => {
-  const note = buildTableNote({ campaignFolder: "Saga", lanes: [] });
+  const note = buildTableNote({ game: bolGame, campaignFolder: "Saga", lanes: [] });
   expect(note).toContain("`secret: true`");
   expect(note).toContain("the players see only that you rolled");
   expect(note).toContain("e.g. `Task Roll: Strength + Melee, +6`");

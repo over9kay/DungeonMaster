@@ -6,7 +6,7 @@ import { EveningStore } from "../server/eveningStore.ts";
 import { buildTableNote, soundRule } from "../server/round.ts";
 import { makeTableToolServer } from "../server/tools/tableTools.ts";
 import { SCENES, type SceneId } from "../shared/ambience.ts";
-import { gms, last, makeTable, resetTable, root, SAGA, sent, start } from "./tableHelpers.ts";
+import { gms, last, makeTable, resetTable, root, SAGA, sent, start, bolGame } from "./tableHelpers.ts";
 
 // The background sound on the server: kept with the evening, set by the GM's set_sound or the players' Sound panel.
 
@@ -137,7 +137,7 @@ test("set_sound is always offered, takes every scene or none, and answers in a f
 
 test("the sound rule is the note's last rule (14, or 16 with pictures) and names every sound", () => {
   for (const pictures of [false, true]) {
-    const note = buildTableNote({ campaignFolder: "Saga", lanes: [], pictures });
+    const note = buildTableNote({ game: bolGame, campaignFolder: "Saga", lanes: [], pictures });
     const n = pictures ? 16 : 14;
     expect(note.endsWith(`\n${n}. ${soundRule()}`)).toBe(true);
     expect(note.indexOf(`\n${n - 1}. Your replies are read aloud`)).toBeGreaterThan(0);
@@ -149,7 +149,7 @@ test("the sound rule is the note's last rule (14, or 16 with pictures) and names
 });
 
 test("with the skill's backup copy, the sound rule still comes before the Game Master instructions", () => {
-  const note = buildTableNote({ campaignFolder: "Saga", lanes: [], pictures: false, skillText: "SKILL TEXT" });
+  const note = buildTableNote({ game: bolGame, campaignFolder: "Saga", lanes: [], pictures: false, skillText: "SKILL TEXT" });
   expect(note.indexOf("14. Set the background sound")).toBeGreaterThan(0);
   expect(note.indexOf("14. Set the background sound")).toBeLessThan(note.indexOf("# Game Master instructions"));
   expect(note.endsWith("SKILL TEXT")).toBe(true);

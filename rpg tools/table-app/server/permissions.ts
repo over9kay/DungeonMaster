@@ -6,6 +6,7 @@ import { INSTALLER_FOLDER, TOOLS_FOLDER } from "./config.ts";
 import { UNDONE_FILE } from "./history.ts";
 import { FIGHT_FILE } from "./fightBoard.ts";
 import { CAST_FILE } from "./cast.ts";
+import { CAMPAIGN_FILE } from "./systems/campaignFile.ts";
 
 /** Built-in tools the GM may use. */
 export const BUILTIN_TOOLS = ["Skill", "Read", "Write", "Edit", "Glob", "Grep"];
@@ -33,8 +34,10 @@ export interface GmAccess {
   workFolder: string;
   /** The folder of the campaign being played (a full path): the only place the GM may write. */
   campaignDir: string;
-  /** Claude's skills folder: read only. */
+  /** Where the GM's instructions lie, read only: Claude's skills folder, or the pack of the game being played. */
   skillsDir: string;
+  /** True when the GM's instructions are handed to it by the Table: then no skill may be loaded. */
+  noSkills?: boolean;
   /** More folders the GM may read and never write: the rulebooks. */
   readOnlyDirs?: string[];
   /** Folders the GM may never touch even when they lie inside the campaign (the Table's program and data, the backups). */
@@ -115,6 +118,8 @@ export function isPathAllowed(toolName: string, filePath: string, access: GmAcce
   if (WRITE_TOOLS.has(toolName) && [resolved, real].some((p) => mayBeNamed(p, FIGHT_FILE))) return false;
   // The characters' voices are the players' and the Table's; the GM only labels who speaks.
   if (WRITE_TOOLS.has(toolName) && [resolved, real].some((p) => mayBeNamed(p, CAST_FILE))) return false;
+  // Which game the campaign is played with is the Table's to say, set once when the campaign is made.
+  if (WRITE_TOOLS.has(toolName) && [resolved, real].some((p) => mayBeNamed(p, CAMPAIGN_FILE))) return false;
   const realWork = canonical(access.workFolder);
   const realPrivate = privateDirs.map(canonical);
   const within = (dir: string) => insideOpen(resolved, dir, access.workFolder, privateDirs) && insideOpen(real, canonical(dir), realWork, realPrivate);
@@ -144,6 +149,7 @@ function isContainedPattern(pattern: unknown): boolean {
 /** The one decision. Returns null when the call may go ahead, otherwise the reason it may not. */
 function denyReason(toolName: string, input: Record<string, unknown>, access: GmAccess): string | null {
   if (!ALLOWED_TOOLS.includes(toolName)) return DENIED;
+  if (toolName === "Skill" && access.noSkills) return DENIED;
   if (FILE_TOOLS.has(toolName)) {
     const target = input.file_path;
     if (typeof target !== "string" || target.length === 0) return DENIED;

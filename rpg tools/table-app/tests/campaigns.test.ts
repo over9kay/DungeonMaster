@@ -60,7 +60,7 @@ test("listCampaigns finds only folders with party.md and skips rpg tools", () =>
   fs.writeFileSync(path.join(root, "rpg tools", "party.md"), "# Party\n");
   const list = listCampaigns(root);
   expect(list).toHaveLength(1);
-  expect(list[0]).toEqual({ folder: "Real Saga", saga: "Real Saga", heroes: ["Bear"], hasSavedEvening: false });
+  expect(list[0]).toEqual({ folder: "Real Saga", saga: "Real Saga", heroes: ["Bear"], hasSavedEvening: false, system: "bol" });
 });
 
 test("listCampaigns skips the Installer folder, whatever its case", () => {

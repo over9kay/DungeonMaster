@@ -5,7 +5,7 @@ import { applyServer, initialState } from "../web/store.ts";
 const lanes = [{ id: 1, label: "Bear", heroName: "Bear", playerName: null }];
 const party = { tableRules: "", heroes: [], companions: [] };
 const evening = { type: "evening", folder: "Saga", saga: "Saga", lanes, chat: [], party, busy: false, speech: { status: "ready", reason: "" }, pictures: null, voices: null, model: null } as ServerMsg;
-const campaigns: ServerMsg = { type: "campaigns", campaigns: [], settings: { sendImmediately: false }, speech: { status: "off", reason: "" }, pictures: null, voices: null, model: null };
+const campaigns: ServerMsg = { type: "campaigns", campaigns: [], systems: [], settings: { sendImmediately: false }, speech: { status: "off", reason: "" }, pictures: null, voices: null, model: null };
 
 test("no background sound at first", () => {
   expect(initialState.scene).toBeNull();

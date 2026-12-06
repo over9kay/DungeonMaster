@@ -1,0 +1,49 @@
+import { z } from "zod";
+
+// One game's pack: a folder in "rpg tools\GMSkill\systems" that holds everything about that game. system.json is its
+// data half, for the Table; the .md files beside it are its prose half, for the Game Master.
+//
+// Only what the Table reads today is described here. A file that says more than this is refused, so a pack written
+// for a later Table is reported in plain words instead of being half understood.
+
+/** A pack's folder name, and what a campaign's campaign.json names: "bol". */
+export const SYSTEM_ID = /^[a-z][a-z0-9-]{0,30}$/;
+
+/** The format of system.json this Table reads. */
+export const SYSTEM_FORMAT = 1;
+
+const word = z.string().regex(/^[\p{L}][\p{L} '-]{0,30}$/u, "must be a plain word");
+const proseFile = z.string().regex(/^[a-z][a-z0-9-]{0,40}\.md$/, "must be the name of an .md file of the pack, in small letters");
+
+export const systemSchema = z.strictObject({
+  format: z.literal(SYSTEM_FORMAT),
+  /** The same as the pack's folder name. */
+  id: z.string().regex(SYSTEM_ID),
+  /** The game's name as people say it: "Barbarians of Lemuria". */
+  name: z.string().trim().min(1).max(80),
+  /** Which edition or printing the pack follows: "Mythic+ Edition". */
+  edition: z.string().trim().min(1).max(80).optional(),
+  /** Counted up whenever the pack changes, so two PCs can tell whether they play by the same pack. */
+  version: z.string().regex(/^\d{1,4}\.\d{1,4}\.\d{1,4}$/, "must look like 1.0.0"),
+  /** What this game calls things, in small letters, as they stand in the middle of a sentence. */
+  words: z.strictObject({
+    /** One whole story: "saga". */
+    campaign: word,
+    /** A player's character: "hero". */
+    character: word,
+    /** More than one of them: "heroes". */
+    characters: word,
+    /** The numbers on the sheet that change during play and are shown live: "Lifeblood and Hero Point" (… changes). */
+    liveNumbers: z.string().trim().min(1).max(80),
+  }),
+  /** The pack's prose. */
+  prose: z.strictObject({
+    /** The files handed to the Game Master when an evening starts, in this order; rules.md is always the first. */
+    start: z.array(proseFile).min(1).max(12),
+  }),
+});
+
+export type System = z.infer<typeof systemSchema>;
+
+/** The words of a pack, as the Table's notes for the Game Master use them. */
+export type SystemWords = System["words"];

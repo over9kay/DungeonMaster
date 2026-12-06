@@ -59,7 +59,11 @@ export function SetupScreen({ state, send, speech }: { state: UiState; send: (ms
   const picked = heroes.filter((h) => available.includes(h));
   const total = picked.length + players.length;
   const tooMany = total > MAX_LANES;
-  const problem = tooMany
+  /** A campaign whose game cannot be told, or whose rules pack cannot be used: it can be exported or deleted, not played. */
+  const unplayable = isNew ? undefined : campaigns.find((c) => c.folder === choice)?.problem;
+  const problem = unplayable
+    ? `This campaign cannot be started. ${unplayable}`
+    : tooMany
     ? `The table seats at most ${MAX_LANES} players.`
     : total === 0
       ? "Pick at least one hero or add a player."
@@ -176,15 +180,21 @@ export function SetupScreen({ state, send, speech }: { state: UiState; send: (ms
         </p>
       )}
 
+      {state.systems.filter((s) => s.problem).map((s) => (
+        <p class="setup-warning" role="status" key={s.id}>
+          {s.problem}
+        </p>
+      ))}
+
       <section class="panel">
         <h2>Saga</h2>
         <div class="saga-list">
           {campaigns.map((c) => (
             <div class={`saga-row ${deleting === c.folder ? "is-deleting" : ""}`} key={c.folder}>
-              <label class={`saga ${choice === c.folder ? "is-picked" : ""}`}>
+              <label class={`saga ${choice === c.folder ? "is-picked" : ""} ${c.problem ? "is-unplayable" : ""}`}>
                 <input type="radio" name="saga" checked={choice === c.folder} onChange={() => pick(c.folder)} />
                 <span class="saga-name">{c.saga}</span>
-                <span class="saga-meta">{c.heroes.length ? c.heroes.join(", ") : "no heroes yet"}</span>
+                <span class="saga-meta">{c.problem ?? (c.heroes.length ? c.heroes.join(", ") : "no heroes yet")}</span>
               </label>
               {deleting === c.folder ? (
                 <div class="saga-confirm" role="alertdialog" aria-label={`Delete ${c.saga}?`}>
@@ -303,7 +313,7 @@ export function SetupScreen({ state, send, speech }: { state: UiState; send: (ms
                   }}
                 >
                   <option value="">nobody, new heroes</option>
-                  {campaigns.map((c) => (
+                  {campaigns.filter((c) => !c.problem).map((c) => (
                     <option value={c.folder} key={c.folder}>
                       {c.saga}
                     </option>
@@ -364,7 +374,7 @@ export function SetupScreen({ state, send, speech }: { state: UiState; send: (ms
       {(state.setupError || problem) && <p class={`setup-problem ${state.setupError ? "is-error" : ""}`}>{state.setupError ?? problem}</p>}
 
       <div class="setup-actions">
-        {!isNew && campaigns.find((c) => c.folder === choice)?.hasSavedEvening && (
+        {!isNew && !unplayable && campaigns.find((c) => c.folder === choice)?.hasSavedEvening && (
           <button type="button" class="btn" disabled={starting} onClick={() => start(true)}>
             Resume last evening
           </button>

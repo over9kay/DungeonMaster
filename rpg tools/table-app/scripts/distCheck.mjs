@@ -9,6 +9,10 @@ export const REQUIRED = [
   "build/server.mjs",
   "dist/index.html",
   "gm-skill/SKILL.md",
+  // The pack every campaign from before the packs is played with.
+  "gm-skill/systems/bol/system.json",
+  "gm-skill/systems/bol/rules.md",
+  "gm-skill/systems/bol/table.md",
   "THIRD-PARTY-NOTICES.txt",
   "tools/uv.exe",
   "speech/service.py",

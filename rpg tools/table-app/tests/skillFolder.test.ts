@@ -1,0 +1,85 @@
+// The Game Master's skill folder: how it is copied into Setup, and that the split into a core and a Lemuria pack
+// lost nothing of the single skill.
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { expect, test } from "vitest";
+// @ts-expect-error plain JavaScript build script, without type declarations
+import { copySkill, skillFiles } from "../scripts/skillCopy.mjs";
+// @ts-expect-error plain JavaScript build script, without type declarations
+import { check, units } from "../scripts/check-skill-split.mjs";
+import { loadPacks } from "../server/systems/registry.ts";
+
+const GMSKILL = path.resolve(import.meta.dirname, "..", "..", "GMSkill");
+
+function skillFolder() {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "skill-folder-"));
+  const put = (rel: string, text: string) => (fs.mkdirSync(path.dirname(path.join(dir, rel)), { recursive: true }), fs.writeFileSync(path.join(dir, rel), text));
+  put("SKILL.md", "the skill");
+  put("SKILL.new.md", "a draft that is not the skill yet");
+  put("notes.txt", "not part of the skill");
+  put("systems/index.md", "about the packs");
+  put("systems/bol/system.json", "{}");
+  put("systems/bol/rules.md", "rules\r\nwith Windows line ends\r\n");
+  put("systems/bol/table.md", "table");
+  put("systems/bol/cover.png", "not text");
+  return dir;
+}
+
+test("Setup gets the skill's SKILL.md and the packs, byte for byte, and nothing else from that folder", () => {
+  const source = skillFolder();
+  const target = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "skill-copy-")), "gm-skill");
+  // What an older build left there is cleared away first.
+  fs.mkdirSync(path.join(target, "systems", "gone"), { recursive: true });
+  fs.writeFileSync(path.join(target, "systems", "gone", "rules.md"), "a pack that no longer exists");
+  const files = copySkill(source, target);
+  expect(files).toEqual(["SKILL.md", "systems/bol/rules.md", "systems/bol/system.json", "systems/bol/table.md", "systems/index.md"]);
+  expect(skillFiles(target)).toEqual(files);
+  for (const rel of files) expect(fs.readFileSync(path.join(target, rel)).equals(fs.readFileSync(path.join(source, rel))), rel).toBe(true);
+  expect(fs.existsSync(path.join(target, "systems", "gone"))).toBe(false);
+  expect(fs.existsSync(path.join(target, "SKILL.new.md"))).toBe(false);
+});
+
+test("a skill folder without its SKILL.md or without a pack is not copied, and what was there before stays", () => {
+  for (const missing of ["SKILL.md", "systems"]) {
+    const source = skillFolder();
+    fs.rmSync(path.join(source, missing), { recursive: true });
+    const target = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "skill-copy-")), "gm-skill");
+    fs.mkdirSync(target);
+    fs.writeFileSync(path.join(target, "SKILL.md"), "the last good copy");
+    expect(() => copySkill(source, target), missing).toThrow(/The GM skill/);
+    expect(fs.readFileSync(path.join(target, "SKILL.md"), "utf8")).toBe("the last good copy");
+  }
+});
+
+test("the skill folder beside the program is one Setup can carry: every pack in it is whole", () => {
+  const files: string[] = skillFiles(GMSKILL);
+  expect(files).toContain("SKILL.md");
+  for (const name of ["system.json", "rules.md", "table.md"]) expect(files).toContain(`systems/bol/${name}`);
+  for (const [id, state] of loadPacks(path.join(GMSKILL, "systems"))) expect(state.ok ? null : state.problem, id).toBeNull();
+});
+
+test("the skill is cut into sentences, bullets, table rows and code lines for the check", () => {
+  expect(units("---\nname: x\n---\n# Title\n\nOne sentence. Another one! A third?\n\n- A bullet. With two.\n1. A step\n\n| a | b |\n|---|---|\n| 1 | 2 |\n\n```\ncode. Not cut.\n```\n")).toEqual([
+    "# Title",
+    "One sentence.",
+    "Another one!",
+    "A third?",
+    "A bullet.",
+    "With two.",
+    "A step",
+    "| a | b |",
+    "| 1 | 2 |",
+    "code. Not cut.",
+  ]);
+});
+
+// A proof for the moment of the split: it holds while the new core still waits beside the single skill (SKILL.new.md).
+// Once the core has replaced the single skill, the skill's text is changed on purpose from then on, and the proof is history.
+test.skipIf(!fs.existsSync(path.join(GMSKILL, "SKILL.new.md")))("the split of the single Lemuria skill into the core and the Lemuria pack lost nothing and doubled nothing", () => {
+  const result = check();
+  expect(result.problems).toEqual([]);
+  // The whole of the single skill was looked at, and every exception still names text that is really there.
+  expect(result.oldUnits).toBeGreaterThan(450);
+  expect(result.files).toEqual(["core", "systems/index.md", "systems/bol/adventures.md", "systems/bol/characters.md", "systems/bol/magic.md", "systems/bol/opposition.md", "systems/bol/rules.md", "systems/bol/world.md"]);
+});

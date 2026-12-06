@@ -76,6 +76,9 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .saga-list { display: grid; gap: 0.5rem; }
 .saga { display: grid; grid-template-columns: auto 1fr; column-gap: 0.7rem; align-items: baseline; padding: 0.6rem 0.8rem; border: 1px solid transparent; border-radius: 4px; background: var(--stone-2); cursor: pointer; }
 .saga.is-picked { border-color: var(--bronze); }
+/* A campaign that cannot be played now: its one line says why. */
+.saga.is-unplayable .saga-name { color: var(--parchment-dim); }
+.saga.is-unplayable .saga-meta { color: var(--parchment); }
 .saga-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.5rem; align-items: center; }
 .saga-row.is-deleting { grid-template-columns: minmax(0, 1fr); }
 .saga-delete { color: var(--parchment-dim); background: none; }

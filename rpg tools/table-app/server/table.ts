@@ -5,7 +5,7 @@ import type { PictureRequest } from "./pictures/cloudflare.ts";
 import { listGallery } from "./pictures/gallery.ts";
 import type { DescribeHeroArgs, PaintArgs, PictureHooks, PictureOutcome } from "./tools/tableTools.ts";
 import { isSceneId, type SceneId } from "../shared/ambience.ts";
-import { GROUP_LANE, type RoundEntry, type ChatItem, type ClientMsg, type Lane, type PictureSource, type PicturesInfo, type ServerMsg, type AccountsInfo, type SpeechInfo, type GmModelInfo, type StraySagas, type VoiceLang, type VoicesInfo } from "../shared/protocol.ts";
+import { GROUP_LANE, type RoundEntry, type CampaignInfo, type ChatItem, type ClientMsg, type Lane, type PictureSource, type PicturesInfo, type ServerMsg, type AccountsInfo, type SpeechInfo, type GmModelInfo, type StraySagas, type SystemInfo, type VoiceLang, type VoicesInfo } from "../shared/protocol.ts";
 import { SpeechStream, type Utterance } from "./speechStream.ts";
 import { Cast, castOptions, normalizeName } from "./cast.ts";
 import { createCampaign, listCampaigns, setAsideCampaign } from "./campaigns.ts";
@@ -13,7 +13,9 @@ import { EveningStore } from "./eveningStore.ts";
 import type { GmSkillSource } from "./skill.ts";
 import type { GmOptions, GmSession } from "./gm.ts";
 import { matchLanes, readParty } from "./party.ts";
-import { buildTableNote, formatRound, openingPrompt } from "./round.ts";
+import { buildTableNote, formatRound, openingPrompt, type NoteGame } from "./round.ts";
+import { DEFAULT_SYSTEM, readCampaignFile, type CampaignRead } from "./systems/campaignFile.ts";
+import { laterProse, loadPacks, packFor, startProse, type PackState } from "./systems/registry.ts";
 import { describeBoard, describeHeroConditions, loadBoard, saveBoard } from "./fightBoard.ts";
 import type { Rng } from "./tools/dice.ts";
 import { untoldLine } from "./untold.ts";
@@ -40,6 +42,8 @@ export interface TableDeps {
   /** Folders the GM may never touch even when they lie inside the campaign it plays (the program, the data folder). */
   privateDirs?: string[];
   skillsDir: string;
+  /** The folder of the games' packs ("systems" in the Table's skill folder). */
+  systemsDir: string;
   settings: { model: string | null; sendImmediately: boolean };
   makeGm: (opts: GmOptions) => GmSession;
   broadcast: (msg: ServerMsg) => void;
@@ -58,7 +62,7 @@ export interface TableDeps {
     save: (msg: Extract<ClientMsg, { type: "saveKey" }>) => Promise<AccountsInfo>;
     remove: (service: unknown) => Promise<AccountsInfo>;
   };
-  /** Where the GM's instructions come from: the installed skill, or its backup copy. Without it the installed skill is assumed. */
+  /** Where the GM's instructions come from: the Table's own core and pack, or the single skill of before. Without it the installed single skill is assumed. */
   gmSkill?: () => GmSkillSource;
   /** Ends the program (the Quit button). Without it, Quit only says goodbye to the windows. */
   quit?: () => void;
@@ -85,8 +89,8 @@ type StartMsg = Extract<ClientMsg, { type: "startEvening" }>;
 export const LOST_MEMORY =
   "The Game Master's memory of the earlier play is no longer on this PC (Claude keeps it for a limited time). It now reads the saga's record and carries on from there. Nothing of the saga is lost; going back to an earlier point is possible again from its next reply.";
 /** Said to a GM that remembers the campaign's folder at another path. */
-const movedLine = (campaignPath: string) =>
-  `(Table: the saga's folder has moved since we last played. It is now \`${campaignPath}\` inside the working folder, and its old path no longer exists. Use the new path for every file from now on.)`;
+const movedLine = (campaignPath: string, campaign: string) =>
+  `(Table: the ${campaign}'s folder has moved since we last played. It is now \`${campaignPath}\` inside the working folder, and its old path no longer exists. Use the new path for every file from now on.)`;
 const MAX_LANES = 6;
 /** Labels that are the narrator speaking, never a character of the story. */
 const NARRATOR_LABELS = new Set(["gm", "game master", "narrator", "erzahler", "erzahlerin"]);
@@ -215,6 +219,7 @@ export class Table {
       return {
         type: "campaigns",
         campaigns,
+        systems: this.systems(),
         ...this.strays(campaigns.map((c) => c.folder)),
         settings: { sendImmediately: this.deps.settings.sendImmediately },
         speech: this.speech,
@@ -395,9 +400,16 @@ export class Table {
   }
 
   /** The campaigns folder may not exist yet (during the welcome) or be on a drive that is gone. */
-  private campaignsOrNone(): ReturnType<typeof listCampaigns> {
+  private campaignsOrNone(): CampaignInfo[] {
     try {
-      return listCampaigns(this.deps.root);
+      // Each campaign with its game's name, or with the reason it cannot be played (its pack is missing or has a mistake).
+      const packs = new Map<string, PackState>();
+      return listCampaigns(this.deps.root).map((c) => {
+        if (c.problem || !c.system) return c;
+        const state = packs.get(c.system) ?? packFor(this.deps.systemsDir, c.system);
+        packs.set(c.system, state);
+        return state.ok ? { ...c, systemName: state.pack.system.name } : { ...c, problem: state.problem };
+      });
     } catch {
       return [];
     }
@@ -413,6 +425,13 @@ export class Table {
     this.deps.workFolder = workFolder;
     this.deps.rulebooks = rulebooks;
     return true;
+  }
+
+  /** The games this Table has a pack for; one with a mistake is listed with what is wrong, so the start page can say so. */
+  private systems(): SystemInfo[] {
+    return [...loadPacks(this.deps.systemsDir).values()].map((state) =>
+      state.ok ? { id: state.pack.id, name: state.pack.system.name, campaign: state.pack.system.words.campaign } : { id: state.id, problem: state.problem },
+    );
   }
 
   /** Sagas lying directly in the working folder while the sagas have a folder of their own: the Table does not list them there. */
@@ -471,6 +490,26 @@ export class Table {
       return this.refuse("The campaign to copy heroes from was not found.");
     }
 
+    // Which game is played: a campaign says so itself (one without campaign.json is Barbarians of Lemuria); a new
+    // campaign is Barbarians of Lemuria for now, the only game with a pack.
+    const campaignFile: CampaignRead = isNewSaga ? { ok: true, file: { system: DEFAULT_SYSTEM }, written: false } : readCampaignFile(path.join(root, msg.folder!));
+    if (!campaignFile.ok) return this.refuse(`This campaign cannot be started. ${campaignFile.problem}`);
+    const packState = packFor(this.deps.systemsDir, campaignFile.file.system);
+    if (!packState.ok) return this.refuse(`This campaign cannot be started. ${packState.problem}`);
+    const pack = packState.pack;
+    const game: NoteGame = { name: pack.system.name, words: pack.system.words, table: pack.table };
+    // The GM's instructions: the Table's own core and this game's pack; or, while the skill folder still holds the
+    // single Lemuria skill, that skill as before (installed, or the Table's copy when it is not).
+    const skill: GmSkillSource = this.deps.gmSkill?.() ?? { from: "installed" };
+    if (skill.from !== "core" && pack.id !== DEFAULT_SYSTEM) {
+      return this.refuse(`This campaign cannot be started. It is played with ${pack.system.name}, and the Game Master's instructions on this PC still know Barbarians of Lemuria only.`);
+    }
+    // Characters are written in their game's own layout, so they are only brought along within one game.
+    if (isNewSaga && msg.copyHeroesFrom) {
+      const from = readCampaignFile(path.join(root, msg.copyHeroesFrom));
+      if (!from.ok || from.file.system !== pack.id) return this.refuse("Heroes can only be brought along from a campaign of the same game.");
+    }
+
     // Work out the table before anything is created on disk.
     const newPlayers = [...new Set(msg.newPlayers.map((p) => p.trim()).filter((p) => p.length > 0))];
     const resumeFolder = !isNewSaga && msg.resume ? msg.folder! : null;
@@ -491,7 +530,7 @@ export class Table {
     /** How the GM names the campaign's folder: its path from the working folder. */
     let campaignPath = "";
     try {
-      const folder = isNewSaga ? createCampaign(root, msg.newSaga!, msg.copyHeroesFrom) : msg.folder!;
+      const folder = isNewSaga ? createCampaign(root, msg.newSaga!, msg.copyHeroesFrom, pack.id) : msg.folder!;
       const dir = path.join(root, folder);
       const workFolder = this.deps.workFolder ?? root;
       campaignPath = path.relative(workFolder, dir) || folder;
@@ -531,8 +570,10 @@ export class Table {
           e.painting = turn.catch(() => {});
           return turn;
         };
-      // The GM's instructions: the installed skill, or the backup copy when that is missing.
-      const skill: GmSkillSource = this.deps.gmSkill?.() ?? { from: "installed" };
+      // The pack's words are read now, at the start of the evening: a corrected pack needs no restart.
+      const later = skill.from === "core" ? laterProse(pack) : [];
+      const instructions =
+        skill.from === "core" ? `${skill.text}\n\n# The pack for this game: ${pack.system.name}\n\n${startProse(pack)}` : skill.from === "backup" ? skill.text : null;
       skillNote =
         skill.from === "backup"
           ? "The GM skill is not installed on this PC, so the GM plays from the Table's backup copy of it."
@@ -552,11 +593,21 @@ export class Table {
       const gm = this.deps.makeGm({
         projectRoot: workFolder,
         campaignDir: dir,
-        skillsDir: this.deps.skillsDir,
+        // With the Table's own instructions the GM reads this game's pack and nothing of Claude's skills.
+        skillsDir: skill.from === "core" ? pack.dir : this.deps.skillsDir,
         readOnlyDirs: this.deps.rulebooks ? [this.deps.rulebooks] : [],
         privateDirs: this.deps.privateDirs ?? [],
-        tableNote: buildTableNote({ campaignFolder: campaignPath, lanes, pictures: canPaint, ...(skill.from === "backup" ? { skillText: skill.text } : {}) }),
+        tableNote: buildTableNote({
+          campaignFolder: campaignPath,
+          lanes,
+          pictures: canPaint,
+          game,
+          ...(campaignFile.file.language ? { language: campaignFile.file.language } : {}),
+          ...(instructions !== null ? { skillText: instructions } : {}),
+          ...(skill.from === "core" ? { ownSkill: true, ...(later.length ? { later: { folder: pack.dir, files: later } } : {}) } : {}),
+        }),
         useSkill: skill.from === "installed",
+        noSkills: skill.from === "core",
         sessionId: saved?.sessionId ?? undefined,
         resumeAt: saved?.resumeAt ?? null,
         model: this.deps.models ? this.deps.models.current() : this.deps.settings.model,
@@ -592,7 +643,7 @@ export class Table {
       if (!saved || saved.sessionId === null) store.setCampaignPath(campaignPath);
       // The characters' voices. Read here, not with the other files: going back leaves them as they are.
       const cast = Cast.load(dir);
-      evening = { folder, dir, lanes, party, store, gm, partial: new Map(), streams: new Map(), lang: "en", cast, saySeq: 0, painting: Promise.resolve(), picturesThisTurn: 0, picturesThisEvening: 0, finePicturesThisEvening: 0, map: null, mapVersion: 0, mapsThisTurn: 0, toldDrawn: saved ? null : false, canPaint, board, lostMemory: false, movedOwed: false, recapOwed: false, campaignPath };
+      evening = { folder, dir, lanes, party, store, gm, partial: new Map(), streams: new Map(), lang: "en", cast, saySeq: 0, painting: Promise.resolve(), picturesThisTurn: 0, picturesThisEvening: 0, finePicturesThisEvening: 0, map: null, mapVersion: 0, mapsThisTurn: 0, toldDrawn: saved ? null : false, canPaint, board, lostMemory: false, movedOwed: false, recapOwed: false, campaignPath, game };
       evening.map = restoreMap(evening);
       holder.evening = evening;
     } catch (err) {
@@ -629,7 +680,7 @@ export class Table {
     const board = o.noMemory && hasBoard ? describeBoard(e.board) : null;
     // Otherwise only the hero conditions left from before are named (the board text already has them).
     const conditions = board ? null : describeHeroConditions(e.board);
-    return openingPrompt({ resume: o.resume, noMemory: o.noMemory, lastTranscript: o.lastTranscript, lanes: e.lanes, isNewSaga: o.isNewSaga, board, conditions });
+    return openingPrompt({ resume: o.resume, noMemory: o.noMemory, lastTranscript: o.lastTranscript, lanes: e.lanes, isNewSaga: o.isNewSaga, board, conditions, campaign: e.game.words.campaign });
   }
 
   private wireGm(e: Evening): void {
@@ -717,7 +768,7 @@ export class Table {
       withoutMemory?.() ??
       `${this.openingFor(e, { resume: true, noMemory: true, lastTranscript: e.store.state?.recapFrom ?? (e.store.state?.transcriptFile || null), isNewSaga: false })}\n${prompt}`;
     try {
-      await e.gm.send(e.recapOwed ? recap() : (e.movedOwed ? `${movedLine(e.campaignPath)}\n` : "") + prompt);
+      await e.gm.send(e.recapOwed ? recap() : (e.movedOwed ? `${movedLine(e.campaignPath, e.game.words.campaign)}\n` : "") + prompt);
       if (!e.lostMemory || this.evening !== e) return;
       e.lostMemory = false;
       e.recapOwed = true;

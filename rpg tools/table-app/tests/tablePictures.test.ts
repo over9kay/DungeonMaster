@@ -5,7 +5,7 @@ import type { GmSession } from "../server/gm.ts";
 import { Table } from "../server/table.ts";
 import type { ChatItem } from "../shared/protocol.ts";
 import { resolvePicture } from "../server/pictures/files.ts";
-import { FakeGm, gms, JPEG, kennels, last, makeTable as makeTableWith, noFakes, painted, resetTable, root, SAGA, sent, start, tableWithSwitch } from "./tableHelpers.ts";
+import { FakeGm, gms, JPEG, kennels, last, makeTable as makeTableWith, noFakes, painted, resetTable, root, SAGA, sent, start, tableWithSwitch, SYSTEMS_DIR } from "./tableHelpers.ts";
 
 // The GM's pictures: painting, portraits, its own drawings, maps and the inventory sheet.
 
@@ -124,6 +124,7 @@ test("a table without a painter reports no picture choice", async () => {
     undoDir: path.join(root, "rpg tools", "undo-history"),
     deletedDir: path.join(root, "rpg tools", "deleted campaigns"),
     skillsDir: "C:\\skills",
+    systemsDir: SYSTEMS_DIR,
     settings: { model: null, sendImmediately: false },
     makeGm: (opts) => new FakeGm(opts) as unknown as GmSession,
     broadcast: (msg) => sent.push(structuredClone(msg)),
@@ -347,6 +348,7 @@ test("without a picture key the GM is not offered the picture tools", async () =
     undoDir: path.join(root, "rpg tools", "undo-history"),
     deletedDir: path.join(root, "rpg tools", "deleted campaigns"),
     skillsDir: "C:\\skills",
+    systemsDir: SYSTEMS_DIR,
     settings: { model: null, sendImmediately: false },
     painter: { available: false, generate: async () => JPEG },
     makeGm: (opts) => {
@@ -492,6 +494,7 @@ test("maps are available even without a painter", async () => {
     undoDir: path.join(root, "rpg tools", "undo-history"),
     deletedDir: path.join(root, "rpg tools", "deleted campaigns"),
     skillsDir: "C:\\skills",
+    systemsDir: SYSTEMS_DIR,
     settings: { model: null, sendImmediately: false },
     makeGm: (opts) => {
       const gm = new FakeGm(opts);
@@ -582,6 +585,7 @@ test("a picture that comes back as a PNG is saved as one, and a slow painter is 
     undoDir: path.join(root, "rpg tools", "undo-history"),
     deletedDir: path.join(root, "rpg tools", "deleted campaigns"),
     skillsDir: "C:\\skills",
+    systemsDir: SYSTEMS_DIR,
     settings: { model: null, sendImmediately: false },
     painter: { available: true, generate: async () => PNG_BYTES, waitNote: () => "ChatGPT is painting this one. It takes a minute or two.", metered: () => false },
     makeGm: (opts) => {

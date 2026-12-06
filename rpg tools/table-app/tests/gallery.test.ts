@@ -87,7 +87,7 @@ test("looking at an older picture is not interrupted by a map that moves, but by
 });
 
 test("on the start page only a refusal is shown as a problem", () => {
-  const setup = applyServer(initialState, { type: "campaigns", campaigns: [], settings: { sendImmediately: false }, speech: { status: "off", reason: "" }, pictures: null, voices: null, model: null });
+  const setup = applyServer(initialState, { type: "campaigns", campaigns: [], systems: [], settings: { sendImmediately: false }, speech: { status: "off", reason: "" }, pictures: null, voices: null, model: null });
   const info = applyServer(setup, { type: "notice", item: { kind: "notice", id: "1", level: "info", text: "The online voice is resting." } });
   expect(info.setupError).toBeNull();
   expect(info.setupNote).toBe("The online voice is resting.");

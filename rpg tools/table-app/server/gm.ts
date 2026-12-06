@@ -3,7 +3,7 @@ import { EventEmitter } from "node:events";
 import { query } from "@anthropic-ai/claude-agent-sdk";
 import path from "node:path";
 import { ALLOWED_TOOLS, BUILTIN_TOOLS, makeCanUseTool, makePreToolUseHook, type GmAccess } from "./permissions.ts";
-import { GM_SKILL } from "./skill.ts";
+import { LEGACY_SKILL } from "./skill.ts";
 import { makeTableToolServer, type PictureHooks } from "./tools/tableTools.ts";
 
 export type QueryFn = typeof query;
@@ -48,6 +48,11 @@ export interface GmOptions {
   tableNote: string;
   /** False when the GM skill is not installed: its text is then part of tableNote, and no skill is asked for. */
   useSkill?: boolean;
+  /**
+   * True when the GM's instructions are the Table's own (the core and the game's pack, in tableNote): Claude's
+   * installed skills are then switched off for the GM, so it can neither see nor load one.
+   */
+  noSkills?: boolean;
   sessionId?: string;
   /** The players went back in time: the session is resumed only up to this message. */
   resumeAt?: string | null;
@@ -156,6 +161,7 @@ export class GmSession extends EventEmitter<GmEvents> {
       // Without a campaign nothing in the working folder is open.
       campaignDir: this.opts.campaignDir ?? win.join(this.opts.projectRoot, NO_CAMPAIGN),
       skillsDir: this.opts.skillsDir,
+      noSkills: this.opts.noSkills === true,
       readOnlyDirs: this.opts.readOnlyDirs ?? [],
       privateDirs: this.opts.privateDirs ?? [],
     };
@@ -178,9 +184,10 @@ export class GmSession extends EventEmitter<GmEvents> {
         // No hooks from the PC's own Claude settings, and none of Claude's automatic notes: the working folder is also where
         // the Table is developed, and the GM must neither read a developer's notes nor leave its own there.
         settings: { disableAllHooks: true, autoMemoryEnabled: false, includeGitInstructions: false },
-        ...(this.opts.useSkill === false ? {} : { skills: [GM_SKILL] }),
-        tools: BUILTIN_TOOLS,
-        allowedTools: ALLOWED_TOOLS,
+        // An empty list is "no skill at all"; leaving the option out would let Claude's usual ones through.
+        ...(this.opts.noSkills ? { skills: [] } : this.opts.useSkill === false ? {} : { skills: [LEGACY_SKILL] }),
+        tools: this.opts.noSkills ? BUILTIN_TOOLS.filter((t) => t !== "Skill") : BUILTIN_TOOLS,
+        allowedTools: this.opts.noSkills ? ALLOWED_TOOLS.filter((t) => t !== "Skill") : ALLOWED_TOOLS,
         canUseTool: makeCanUseTool(access),
         hooks: { PreToolUse: [{ hooks: [makePreToolUseHook(access)] }] },
         mcpServers: {

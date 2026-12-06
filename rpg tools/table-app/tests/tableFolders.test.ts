@@ -6,7 +6,7 @@ import type { GmOptions, GmSession } from "../server/gm.ts";
 import { LOST_MEMORY, Table } from "../server/table.ts";
 import type { ServerMsg } from "../shared/protocol.ts";
 import { snapshotCampaign } from "../server/history.ts";
-import { FakeGm, fixture, SAGA, start } from "./tableHelpers.ts";
+import { FakeGm, fixture, SAGA, start, SYSTEMS_DIR } from "./tableHelpers.ts";
 
 // The sagas in a folder of their own (`Campaigns`) inside the GM's working folder, and an evening whose
 // memory Claude no longer has.
@@ -37,6 +37,7 @@ function makeTable(over: { gm?: new (opts: GmOptions) => FakeGm; flat?: boolean 
     undoDir: path.join(work, "data", "undo-history"),
     deletedDir: path.join(work, "data", "deleted campaigns"),
     skillsDir: "C:\\skills",
+    systemsDir: SYSTEMS_DIR,
     settings: { model: null, sendImmediately: false },
     makeGm: (opts) => {
       const gm = new Gm(opts);
@@ -239,6 +240,7 @@ test("the sagas directly in the working folder, named as the working folder too,
     undoDir: path.join(work, "data", "undo-history"),
     deletedDir: path.join(work, "data", "deleted campaigns"),
     skillsDir: "C:\\skills",
+    systemsDir: SYSTEMS_DIR,
     settings: { model: null, sendImmediately: false },
     makeGm: (opts) => new FakeGm(opts) as unknown as GmSession,
     broadcast: () => {},

@@ -1,9 +1,11 @@
 import { isSceneId, type SceneId } from "../shared/ambience.ts";
-import { GROUP_LANE, type CampaignInfo, type ChatItem, type Lane, type Party, type RoundEntry, type PicturesInfo, type ServerMsg, type SpeechInfo, type VoicesInfo, type GmModelInfo, type AccountsInfo, type GalleryItem, type AddonInfo, type WelcomeInfo, type SignInInfo, type BackupInfo, type Board, type TableRoll, type StraySagas } from "../shared/protocol.ts";
+import { GROUP_LANE, type CampaignInfo, type ChatItem, type Lane, type Party, type RoundEntry, type PicturesInfo, type ServerMsg, type SpeechInfo, type VoicesInfo, type GmModelInfo, type AccountsInfo, type GalleryItem, type AddonInfo, type WelcomeInfo, type SignInInfo, type BackupInfo, type Board, type TableRoll, type StraySagas, type SystemInfo } from "../shared/protocol.ts";
 
 export interface UiState {
   screen: "connecting" | "setup" | "table" | "closed";
   campaigns: CampaignInfo[];
+  /** The games' packs on this PC; one with a `problem` cannot be played until it is put right. */
+  systems: SystemInfo[];
   sendImmediately: boolean;
   setupError: string | null;
   /** Changes with every refusal, even when the text is the same. */
@@ -65,6 +67,7 @@ export interface UiState {
 export const initialState: UiState = {
   screen: "connecting",
   campaigns: [],
+  systems: [],
   sendImmediately: false,
   setupError: null,
   setupErrorId: null,
@@ -115,6 +118,7 @@ export function applyServer(state: UiState, msg: ServerMsg): UiState {
         ...initialState,
         screen: "setup",
         campaigns: msg.campaigns,
+        systems: msg.systems,
         strays: msg.strays && msg.strays.sagas.length ? msg.strays : null,
         sendImmediately: msg.settings.sendImmediately,
         speech: msg.speech,

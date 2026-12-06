@@ -44,7 +44,9 @@ beforeEach(() => {
   folder = path.join(base, "backups");
   for (const d of [program, appData, campaigns, path.join(tools, "GMSkill"), path.join(tools, "docs", "archive")]) fs.mkdirSync(d, { recursive: true });
   fs.writeFileSync(path.join(tools, "GMSkill", "SKILL.md"), "skill");
-  fs.writeFileSync(path.join(tools, "GMSkill", "other.md"), "not wanted");
+  // The skill is a whole folder: its core and one pack per game.
+  fs.mkdirSync(path.join(tools, "GMSkill", "systems", "bol"), { recursive: true });
+  fs.writeFileSync(path.join(tools, "GMSkill", "systems", "bol", "rules.md"), "the game's rules");
   fs.writeFileSync(path.join(tools, "docs", "STATUS.md"), "status");
   fs.writeFileSync(path.join(tools, "docs", "archive", "old plan.md"), "old");
   fs.writeFileSync(path.join(tools, "docs", "keys.env"), "KEY=1");
@@ -101,6 +103,7 @@ test("a backup holds every saga as a saga file, the two data files, the rpg tool
       "data/settings.json",
       "rpg-tools/CLAUDE.md",
       "rpg-tools/GMSkill/SKILL.md",
+      "rpg-tools/GMSkill/systems/bol/rules.md",
       "rpg-tools/Playing at a friend's place.md",
       "rpg-tools/Start the Table.cmd",
       "rpg-tools/docs/STATUS.md",
