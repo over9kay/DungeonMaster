@@ -182,8 +182,14 @@ export async function answerRulebooks(
     // Also a book that another window (or this one, before it lost contact) had the Table read: this page is told when that is done.
     const busy = first.books.some((book) => book.working);
     const read = await refreshing;
-    if (busy) await rulebooks.idle();
-    if (read || busy) answer(rulebooks.info());
+    if (!read && !busy) return;
+    // A reading asked for while this one was waited for is waited for too: the page is not left on "Reading…".
+    let last = rulebooks.info();
+    while (last.books.some((book) => book.working)) {
+      await rulebooks.idle();
+      last = rulebooks.info();
+    }
+    answer(last);
     return;
   }
   if (blocked) return answer(rulebooks.info(), { ok: false, text: blocked });
@@ -385,26 +391,41 @@ export class Rulebooks {
     if (typeof file !== "string" || !sourceFile(rules, file)) return { ok: false, text: "That file is not a PDF in the rulebooks folder." };
     const rel = path.relative(rules, path.resolve(rules, file));
     const name = path.basename(rel);
-    /** The file this book had before the choice. */
-    let had: string | null = null;
+    const put = (to: string | null) => this.deps.save(withChosen(this.deps.chosen(), pack.id, book.id, to));
+    /** The file this book had before the choice. Looked up once: until this choice is done only it changes the book's entry. */
+    let had: string | null | undefined;
+    /** True while the settings name the new file. */
+    let kept = false;
     const choice: Choice = {
       keep: () => {
-        had = chosenFile(this.deps.chosen(), pack.id, book.id);
-        return this.deps.save(withChosen(this.deps.chosen(), pack.id, book.id, rel));
+        if (had === undefined) had = chosenFile(this.deps.chosen(), pack.id, book.id);
+        if (!put(rel)) return false;
+        kept = true;
+        return true;
       },
-      // Only this book's entry goes back: another book may have been chosen or taken away meanwhile.
-      undo: () => void this.deps.save(withChosen(this.deps.chosen(), pack.id, book.id, had)),
+      // Only this book's entry goes back: another book may have been chosen or taken away meanwhile. When the
+      // settings cannot be written just now, the undo stays owed and is tried again at the next step.
+      undo: () => {
+        if (kept && put(had ?? null)) kept = false;
+      },
     };
+    /** Said after a failure when the choice could not be taken back either (the settings file could not be written twice over). */
+    const stuck = () => (kept ? ` The Table could not take the choice back, though: "${name}" is named as this book's file now. Choose the book again.` : "");
     try {
       const problem = await this.reading(`${pack.id}/${book.id}`, () => this.makeNow(rules, pack, book, rel, choice));
       if (problem?.later) {
         // The owner is at the table by now: a sentence that is true there and on this page after the evening.
-        return { ok: false, text: `"${name}" was not taken as a rulebook: an evening began while the Table was still reading it. Choose it again after the evening.`, overtaken: true };
+        const same = chosenFile(this.deps.chosen(), pack.id, book.id)?.toLowerCase() === rel.toLowerCase();
+        const text = same
+          ? `"${name}" was not read again: an evening began while the Table was still reading it. It is still this book's file. Look at Rulebooks after the evening.`
+          : `"${name}" was not taken as a rulebook: an evening began while the Table was still reading it. Choose it again after the evening.`;
+        return { ok: false, text: kept ? text + stuck() : text, overtaken: true };
       }
-      if (problem) return { ok: false, text: problem.text };
+      if (problem) return { ok: false, text: problem.text + stuck() };
     } catch (err) {
       console.error("Could not read a rulebook:", err);
-      return { ok: false, text: `"${name}" could not be turned into text. The Table's log says why.` };
+      choice.undo();
+      return { ok: false, text: `"${name}" could not be turned into text. The Table's log says why.${stuck()}` };
     }
     return { ok: true, text: `"${name}" is now "${book.title}, ${book.edition}". The Game Master can look things up in it from the next evening on.` };
   }
@@ -535,6 +556,8 @@ export class Rulebooks {
     for (let attempt = 1; ; attempt++) {
       // Reading took a while. An evening that began meanwhile gave its Game Master the pages as they are: they stay.
       // From this look to the end of the swap nothing waits, so an evening cannot begin in between.
+      // (An undo that could not be written after the last try is tried again first.)
+      choice?.undo();
       const why = this.deps.blocked?.();
       if (why) {
         this.discard(fresh);

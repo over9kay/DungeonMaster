@@ -151,6 +151,20 @@ test("a chosen rulebook that is not at hand is said once when the evening starts
   expect(notices()).toEqual([]);
 });
 
+test("a line said for the evening is kept in its record, so a window that connects later still shows it", async () => {
+  const table = makeTable();
+  // Without an evening it is only said.
+  table.note("Before the evening.");
+  expect(sent).toEqual([{ type: "notice", item: expect.objectContaining({ kind: "notice", level: "info", text: "Before the evening." }) }]);
+  await table.handle(start());
+  sent = [];
+  table.note("The book was not taken.");
+  expect(sent).toEqual([{ type: "notice", item: expect.objectContaining({ kind: "notice", level: "info", text: "The book was not taken." }) }]);
+  const snapshot = table.snapshot();
+  expect(snapshot.type === "evening" && snapshot.chat.some((item) => item.kind === "notice" && item.text === "The book was not taken.")).toBe(true);
+  expect(snapshot.type === "evening" && snapshot.chat.some((item) => item.kind === "notice" && item.text === "Before the evening.")).toBe(false);
+});
+
 test("without a folder of their own the sagas are where they always were, and the note names the saga's folder alone", async () => {
   saga(path.join(work, SAGA));
   const table = makeTable({ flat: true });

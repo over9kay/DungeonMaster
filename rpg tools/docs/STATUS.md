@@ -103,7 +103,7 @@ stage by stage, each on its own branch and pull request, merged only on the owne
   split check, the type check, 1147 tests and the build passed, and one throwaway evening was played on the real
   skill folder (the opening and one round of a fight with a roll from the Table's dice). Not tried: one of the
   owner's own saved evenings resumed after the switch (a throwaway one was, before the switch), and a new Setup.
-- **Stage 6 of the overhaul (2026-12-06):** type check, 1193 tests and `npm run build` passed on branch
+- **Stage 6 of the overhaul (2026-12-06):** type check, 1197 tests and `npm run build` passed on branch
   `claude/stage-6-rulebooks`. Tried live on a throwaway work folder with copies of the owner's two Lemuria PDFs and
   the real Claude: the Rulebooks page refused the other edition and took the right one, and the GM answered a rules
   question the pack's summary leaves out from the book's pages, naming the pages (on the single skill, and again on

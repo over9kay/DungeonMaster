@@ -98,7 +98,7 @@ export function attachSockets(server: http.Server, deps: SocketDeps): void {
           if (ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ type: "rulebooks", rulebooks: info, ...(said ? { said } : {}) } satisfies ServerMsg));
         };
         // A choice that an evening overtook is said at the table, where the owner is by then.
-        return void answerRulebooks(rulebooks, msg, blocked, answer, (text) => table.tell(text)).catch((e) => console.error("rulebooks error:", e));
+        return void answerRulebooks(rulebooks, msg, blocked, answer, (text) => table.note(text)).catch((e) => console.error("rulebooks error:", e));
       }
       // No saga starts before the campaigns folder is settled.
       if (msg.type === "startEvening" && welcome.active) return void table.tell("Finish the welcome first.");

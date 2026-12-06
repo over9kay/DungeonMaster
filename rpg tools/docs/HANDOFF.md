@@ -114,6 +114,13 @@ of them medium, the rest small. All are fixed, with tests:
 - The evening's notice gives a reason that holds in every case (the Table has no up-to-date text of the book).
 - A search that names a folder around a book's pages is told which folder to name.
 
+**A last look at those fixes** (two reviewers, each finding checked by a skeptic) found seven small points, all
+fixed: a choice that could not be taken back at once (the settings file refused the write) is taken back at the
+next step, and the answer says so when it cannot be; a page that looks is told when every reading is done, also
+one asked for while it waited; the line about an overtaken choice is kept in the evening's record (`Table.note`)
+and has a wording of its own when the file is the one the book already has; one test that did not prove what its
+name said was sharpened; the README no longer promises that opening the page always makes the text again.
+
 ## Stage 1: what changed
 
 Branch `claude/stage-1-rule-packs`, started from the stage-0 branch. How packs, `campaign.json` and the GM's

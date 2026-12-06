@@ -221,18 +221,19 @@ putting its pages in place, taking a book away):
   taking one away are refused, and opening the page shows the books as they are without looking at the files
   again. `blocked` in the deps (an evening only) is asked again right before the pages change places (and before a
   book is taken away): reading takes seconds, and an evening may have begun meanwhile. Its GM keeps the pages it
-  was given. A choice overtaken like that is answered with a sentence of its own and said at the table too
-  (`Outcome.overtaken`, `tell` in `answerRulebooks`).
+  was given. A choice overtaken like that is answered with a sentence of its own and said at the table too,
+  where it is kept in the evening's record (`Outcome.overtaken`, `tell` in `answerRulebooks`, `Table.note`).
 - **The choice is kept right before the pages change places**, and only when `save` says the settings file was
   written. A choice that cannot be kept changes nothing and says so. When the pages then cannot be put in place,
   this book's entry goes back to what it was at once, in the same turn: a choice is never held while the Table
-  waits to try a held folder again.
+  waits to try a held folder again. An undo that the settings file refuses stays owed and is tried again at the
+  next step; when it cannot be made at all, the answer says that the new file now stands.
 - **Only the Table's own folders are ever emptied:** one that carries the stamp, or holds nothing. The stamp is
   removed last, so a removal that stops half way leaves a folder still known as the Table's. What a reading that
   was cut off left behind (`.new`, `.old`) is cleared at the next reading and when the book is taken away.
 - **One look at a time** (`refresh`): a second caller gets the look that is under way. A file that cannot be the
   book is not read again until it, or the pack's numbers for the book, change; choosing it always reads it. The
-  page is answered at once, with the books being read marked, and again when the reading is done, also a reading
+  page is answered at once, with the books being read marked, and again when every reading is done, also one
   that another window asked for (`idle`).
 - A stamp that is not whole counts as no stamp: the copy is made again.
 

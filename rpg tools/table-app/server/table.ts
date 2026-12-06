@@ -484,6 +484,12 @@ export class Table {
     this.deps.broadcast({ type: "notice", item: { kind: "notice", id: randomUUID(), level: "info", text } });
   }
 
+  /** Says a line that belongs to the evening being played, and keeps it in the evening's record: a window that reloads still shows it. Without an evening it is only said. */
+  note(text: string): void {
+    if (this.evening) this.appendItem(this.evening, { kind: "notice", id: randomUUID(), level: "info", text });
+    else this.tell(text);
+  }
+
   refuse(text: string): void {
     this.deps.broadcast({ type: "notice", item: { kind: "notice", id: randomUUID(), level: "error", text } });
   }

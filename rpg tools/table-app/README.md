@@ -187,9 +187,10 @@ in a Setup. You can delete `Rules\.text` at any time: choosing the book again ma
 - When a chosen book is not at hand as an evening starts (its PDF was moved, renamed or
   replaced, its text was deleted, or the Table is still reading it), the evening says so in
   one line and the GM rules from the pack's summary that evening. Open the Rulebooks page
-  afterwards: that makes the text again.
-- When you start an evening while a book you just chose is still being read, the book is not
-  taken, and the table says so. Choose it again after the evening.
+  afterwards: the Table makes the text again when it can, and otherwise the page says why
+  not (a PDF that was moved or renamed has to be chosen again).
+- When you start an evening while the Table is still reading a file you just chose, that
+  file is not taken, and the table says so. Choose it again after the evening.
 - When you replace the PDF with another file of the same name, the Table notices at its next
   start, or when you open the Rulebooks page, and reads it again.
 - Which file is which book is kept in this PC's settings, so another PC chooses its own.

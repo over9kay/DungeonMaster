@@ -593,8 +593,13 @@ test("a choice that fails takes back only its own book, in its own turn: a book 
   await books({ openPdf: pagesOf(four("first")) }).choose("tales", "core", PDF);
   fs.writeFileSync(path.join(rules, "second.pdf"), "x");
   const real = fs.renameSync;
+  /** True: another game's book is chosen in the moment between the choice being kept and taken back. */
+  let meanwhile = false;
   vi.spyOn(fs, "renameSync").mockImplementation((from, to) => {
-    if (String(from).endsWith(".new")) throw fails("EIO");
+    if (String(from).endsWith(".new")) {
+      if (meanwhile) chosen = { ...chosen, other: { core: "Other.pdf" } };
+      throw fails("EIO");
+    }
     return real(from, to);
   });
   vi.spyOn(console, "error").mockImplementation(() => {});
@@ -609,13 +614,8 @@ test("a choice that fails takes back only its own book, in its own turn: a book 
 
   // Another game's choice made meanwhile is not put back to what it was either.
   chosen = { tales: { core: PDF } };
-  const again = books({
-    openPdf: async (file) => {
-      chosen = { ...chosen, other: { core: "Other.pdf" } };
-      return pagesOf(four("second"))(file);
-    },
-  });
-  expect(await again.choose("tales", "core", "second.pdf")).toMatchObject({ ok: false });
+  meanwhile = true;
+  expect(await books({ openPdf: pagesOf(four("second")) }).choose("tales", "core", "second.pdf")).toMatchObject({ ok: false });
   expect(chosen).toEqual({ tales: { core: PDF }, other: { core: "Other.pdf" } });
 });
 
@@ -652,4 +652,88 @@ test("a page that asks while a book is being read for another window is told whe
   await answerRulebooks(books({ openPdf: pagesOf(["only one page"]) }), { type: "chooseBook", system: "tales", book: "core", file: "second.pdf" }, null, answer, (line) => void told.push(line));
   expect(answers[1].said).toMatchObject({ ok: false, text: expect.stringContaining("has 1 pages") });
   expect(told).toHaveLength(1);
+});
+
+test("a choice that could not be taken back at once is taken back at the next step, to the file the book had", async () => {
+  await books({ openPdf: pagesOf(four("first")) }).choose("tales", "core", PDF);
+  fs.writeFileSync(path.join(rules, "second.pdf"), "x");
+  const real = fs.renameSync;
+  let calls = 0;
+  vi.spyOn(fs, "renameSync").mockImplementation((from, to) => {
+    if (calls++ === 0) {
+      // The folder is held, and for this moment the settings cannot be written either.
+      canSave = false;
+      queueMicrotask(() => (canSave = true));
+      throw fails("EPERM");
+    }
+    if (String(from).endsWith(".new")) throw fails("EIO");
+    return real(from, to);
+  });
+  vi.spyOn(console, "error").mockImplementation(() => {});
+  const table = books({ openPdf: pagesOf(four("second")) });
+  expect(await table.choose("tales", "core", "second.pdf")).toEqual({ ok: false, text: '"second.pdf" could not be turned into text. The Table\'s log says why.' });
+  expect(calls).toBeGreaterThan(1);
+  expect(chosen).toEqual({ tales: { core: PDF } });
+  expect(text("p0001.txt")).toContain("first one");
+  expect(table.ready(pack())).toHaveLength(1);
+
+  // The settings stay unwritable: the answer says that the choice now stands, so that the owner is not told a half truth.
+  calls = 0;
+  vi.mocked(fs.renameSync).mockImplementation(() => {
+    canSave = false;
+    throw fails("EIO");
+  });
+  expect(await table.choose("tales", "core", "second.pdf")).toEqual({
+    ok: false,
+    text: '"second.pdf" could not be turned into text. The Table\'s log says why. The Table could not take the choice back, though: "second.pdf" is named as this book\'s file now. Choose the book again.',
+  });
+  expect(chosen).toEqual({ tales: { core: "second.pdf" } });
+});
+
+test("a page that looks is told when every reading is done, also one asked for while it waited", async () => {
+  // Two books, so that one can be read while the other waits.
+  const two = { format: 1, books: [BOOKS.books[0], { ...BOOKS.books[0], id: "companion", title: "Loop Road Companion" }] };
+  fs.writeFileSync(path.join(systemsDir, "tales", "books.json"), JSON.stringify(two));
+  let second: Promise<Outcome> | null = null;
+  const table: Rulebooks = books({
+    openPdf: async (file) => {
+      const pdf = await pagesOf(four("a book"))(file);
+      return {
+        ...pdf,
+        text: async (n) => {
+          // While the first book is being read, and the page already waits for it, another window chooses the second.
+          if (n === 2 && !second) {
+            await new Promise((resolve) => setTimeout(resolve, 10));
+            second = table.choose("tales", "companion", PDF);
+          }
+          return pdf.text(n);
+        },
+      };
+    },
+  });
+  const answers: RulebooksInfo[] = [];
+  const first = table.choose("tales", "core", PDF);
+  await answerRulebooks(table, { type: "getRulebooks" }, null, (info) => void answers.push(info));
+  expect(await first).toMatchObject({ ok: true });
+  expect(await second).toMatchObject({ ok: true });
+  expect(answers).toHaveLength(2);
+  expect(answers[0].books.map((b) => b.working)).toEqual([true, undefined]);
+  expect(answers[1].books.map((b) => [b.ready, b.working])).toEqual([[true, undefined], [true, undefined]]);
+});
+
+test("choosing again the file a book already has, overtaken by an evening, says that it is still the book's file", async () => {
+  await books({ openPdf: pagesOf(four("first")) }).choose("tales", "core", PDF);
+  const table = books({
+    openPdf: async (file) => {
+      playing = true;
+      return pagesOf(four("first"))(file);
+    },
+  });
+  expect(await table.choose("tales", "core", PDF)).toEqual({
+    ok: false,
+    text: '"Loop Road 2e.pdf" was not read again: an evening began while the Table was still reading it. It is still this book\'s file. Look at Rulebooks after the evening.',
+    overtaken: true,
+  });
+  expect(chosen).toEqual({ tales: { core: PDF } });
+  expect(table.ready(pack())).toHaveLength(1);
 });
