@@ -448,7 +448,7 @@ export function SetupScreen({ state, send, speech, online = true }: { state: UiS
                     }}
                   />
                   <h3 class="camp-name">Import a campaign</h3>
-                  <p class="camp-heroes">Bring a campaign file from another PC. Its rule system comes with it. (Export on a card saves that campaign as one file, for example on a USB stick.)</p>
+                  <p class="camp-heroes">Bring a campaign file from another PC. It stays the game it was. (Export on a card saves that campaign as one file, for example on a USB stick.)</p>
                   {importClash ? (
                     <div class="saga-confirm" role="alertdialog" aria-label={`${importClash.saga} is already here`}>
                       <p>
@@ -537,7 +537,7 @@ export function SetupScreen({ state, send, speech, online = true }: { state: UiS
               >
                 <label>
                   Name of the campaign
-                  <input ref={nameInput} type="text" value={sagaName} maxLength={80} placeholder="e.g. The Black Galleys of Zalut" onInput={(e) => setSagaName((e.target as HTMLInputElement).value)} />
+                  <input ref={nameInput} type="text" value={sagaName} maxLength={80} placeholder="e.g. The Long Road North" onInput={(e) => setSagaName((e.target as HTMLInputElement).value)} />
                 </label>
                 <p class="step-note">It gets its own folder; nothing existing is touched.</p>
                 <div class="setup-actions">
