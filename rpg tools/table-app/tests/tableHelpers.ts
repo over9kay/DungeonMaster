@@ -11,18 +11,7 @@ import { loadPack, type Pack } from "../server/systems/registry.ts";
 import type { NoteGame } from "../server/round.ts";
 
 /** The games' packs as they are in the skill folder beside the program. */
-const REAL_SYSTEMS = path.resolve(import.meta.dirname, "..", "..", "GMSkill", "systems");
-// WHILE STAGE 2B IS BUILT ONLY: the Lemuria pack in the skill folder is what the owner's shortcut plays, so it gets its
-// dice in the last commit. Until then the tests take the pack with fixtures\packs-nextol\system.json laid over it.
-const NEXT = path.join(import.meta.dirname, "fixtures", "packs-next");
-function systemsWithNext(): string {
-  if (!fs.existsSync(NEXT)) return REAL_SYSTEMS;
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "lemuria-systems-"));
-  fs.cpSync(REAL_SYSTEMS, dir, { recursive: true });
-  fs.cpSync(NEXT, dir, { recursive: true });
-  return dir;
-}
-export const SYSTEMS_DIR = systemsWithNext();
+export const SYSTEMS_DIR = path.resolve(import.meta.dirname, "..", "..", "GMSkill", "systems");
 const bol = loadPack(path.join(SYSTEMS_DIR, "bol"));
 if (!bol.ok) throw new Error(bol.problem);
 /** The Lemuria pack, and what the Table's notes need of it. */
