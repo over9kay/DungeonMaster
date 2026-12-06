@@ -5,7 +5,9 @@
 //   node scripts/check-skill-split.mjs            checks, and prints what is wrong
 //   node scripts/check-skill-split.mjs --notes    also writes rpg tools\docs\skill-split.md for the owner to read
 //
-// The single skill is read from rpg tools\GMSkill\SKILL.md while that is still the old file, and from git afterwards.
+// The single skill is read from git (the last commit in which it was the skill), since the core has replaced it in
+// rpg tools\GMSkill\SKILL.md. The check stays a test after the switch: a rule of the single skill that a later edit drops
+// or doubles is found, and a passage reworded on purpose is added to skill-split-exceptions.json with its reason.
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
@@ -17,13 +19,22 @@ const OLD_NAME = "name: barbarians-of-lemuria-dungeon-master";
 /** The last commit in which the single skill was the skill. */
 const OLD_COMMIT = "b4a397b";
 
+/** The single skill's text, or null where git cannot give it (a copy of the code outside its repository). */
+export function oldSkill() {
+  try {
+    return readOld();
+  } catch {
+    return null;
+  }
+}
+
 function readOld() {
   const onDisk = fs.readFileSync(path.join(SKILL, "SKILL.md"), "utf8");
   if (onDisk.includes(OLD_NAME)) return onDisk;
   return execFileSync("git", ["show", `${OLD_COMMIT}:rpg tools/GMSkill/SKILL.md`], { cwd: path.resolve(TOOLS, ".."), encoding: "utf8" });
 }
 
-/** The new skill's files, by the name they are shown under. The core is SKILL.new.md until it replaces SKILL.md. */
+/** The new skill's files, by the name they are shown under. The core was SKILL.new.md until it replaced SKILL.md. */
 function readNew() {
   const files = new Map();
   const core = fs.existsSync(path.join(SKILL, "SKILL.new.md")) ? "SKILL.new.md" : "SKILL.md";
@@ -125,7 +136,7 @@ function notes(result) {
     "",
     `The single skill has ${result.oldUnits} sentences, bullets, table rows and code lines. Every one of them is in exactly one file of the new skill, word for word, except the ${result.exceptions.length} passages below. In the core (the part for every game) \"Hero\" reads \"character\"; nothing else was changed without being listed here.`,
     "",
-    "The new files: " + result.files.map((f) => (f === "core" ? "the core (`SKILL.new.md`, later `SKILL.md`)" : `\`${f.replaceAll("/", "\\")}\``)).join(", ") + ".",
+    "The new files: " + result.files.map((f) => (f === "core" ? "the core (`SKILL.md`)" : `\`${f.replaceAll("/", "\\")}\``)).join(", ") + ".",
     "",
     "## Passages that were split or reworded",
     "",

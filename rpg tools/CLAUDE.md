@@ -12,10 +12,10 @@ the root is the GM's working folder, and a CLAUDE.md there would become the GM's
 - **Test only on throwaway folders** (set `LEMURIA_DATA`, `LEMURIA_CAMPAIGNS` and `LEMURIA_ADDONS`), never in a real
   saga, and keep **GM voice** off so nothing plays on the owner's speakers.
 - **Ask before large downloads** (Electron during `npm run dist`, uv, speech or picture add-ons, models).
-- **Never edit the GM skill** (anything in `rpg tools\GMSkill`: `SKILL.md`, the core waiting as `SKILL.new.md`, the
+- **Never edit the GM skill** (anything in `rpg tools\GMSkill`: `SKILL.md`, which is the core for every game, and the
   games' packs in `systems\`; the installed skill; `table-app\gm-skill`) without the owner's go-ahead. (The rules
-  quizzes in `GMSkill\quizzes` are checks, not instructions for the GM: a run's result may be added there.) The new core
-  replaces `SKILL.md` only on the owner's word (`docs\HANDOFF.md`, "The switch").
+  quizzes in `GMSkill\quizzes` are checks, not instructions for the GM: a run's result may be added there.) The core
+  replaced the single Lemuria skill on 2026-12-06, on the owner's word (`docs\HANDOFF.md`, "The switch").
 - **Node:** if `node`, `npm` or `npx` are not found, add `C:\Program Files\nodejs` to PATH.
 - **Git:** the whole project folder (`C:\AIProjects\BarbariansOfLemuria`) is one repository, with the sagas in it
   (`Campaigns\`, including each saga's saved evening). Its remote is the owner's private GitHub repository. So:
@@ -27,8 +27,8 @@ the root is the GM's working folder, and a CLAUDE.md there would become the GM's
     evening the owner has played since the last commit.
   - When printing a diff or a status, name the path (`-- "rpg tools"`), so no saga file names or contents scroll by.
 - **`Start the Table.cmd` builds and runs the code as it is checked out; the shortcut runs the last build.** While
-  a work branch is checked out (and built), the owner plays on that branch. Say so plainly when handing work over. (`main` itself still has the sagas beside
-  `rpg tools` until the branch that moved them is merged: until then, stay on a branch that has `Campaigns\`.)
+  a work branch is checked out (and built), the owner plays on that branch. Say so plainly when handing work over. (`main` has the sagas in
+  `Campaigns\` since 2026-12-06; a commit from before that, `b4a397b` or older, still has them beside `rpg tools`.)
 - **Where things are and how to build and test:** `docs\DEVELOPING.md`.
 - **What is built, decided and still open:** `docs\STATUS.md`. Old plans are in `docs\archive\` (history only).
 - **Latest handoff from the last session:** `docs\HANDOFF.md` (read it before continuing that work).

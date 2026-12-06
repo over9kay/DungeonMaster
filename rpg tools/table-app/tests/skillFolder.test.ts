@@ -7,7 +7,7 @@ import { expect, test } from "vitest";
 // @ts-expect-error plain JavaScript build script, without type declarations
 import { copySkill, skillFiles } from "../scripts/skillCopy.mjs";
 // @ts-expect-error plain JavaScript build script, without type declarations
-import { check, compare, units } from "../scripts/check-skill-split.mjs";
+import { check, compare, oldSkill, units } from "../scripts/check-skill-split.mjs";
 import { loadPacks } from "../server/systems/registry.ts";
 
 const GMSKILL = path.resolve(import.meta.dirname, "..", "..", "GMSkill");
@@ -74,9 +74,10 @@ test("the skill is cut into sentences, bullets, table rows and code lines for th
   ]);
 });
 
-// A proof for the moment of the split: it holds while the new core still waits beside the single skill (SKILL.new.md).
-// Once the core has replaced the single skill, the skill's text is changed on purpose from then on, and the proof is history.
-test.skipIf(!fs.existsSync(path.join(GMSKILL, "SKILL.new.md")))("the split of the single Lemuria skill into the core and the Lemuria pack lost nothing and doubled nothing", () => {
+// The proof of the split, kept after the core replaced the single skill: the single skill is read from git, so a later
+// edit cannot quietly lose one of its rules. A passage reworded on purpose is added to skill-split-exceptions.json.
+// Skipped only where git cannot give the single skill's text (a copy of the code outside its repository).
+test.skipIf(oldSkill() === null)("the split of the single Lemuria skill into the core and the Lemuria pack lost nothing and doubled nothing", () => {
   const result = check();
   expect(result.problems).toEqual([]);
   // The whole of the single skill was looked at, and every exception still names text that is really there.

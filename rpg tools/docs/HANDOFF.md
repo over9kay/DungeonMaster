@@ -16,8 +16,8 @@ before it, and **merged only when the owner says so**:
 
 | Stage | What | State |
 |---|---|---|
-| 0 | The Table finds the sagas again, backups hold them, lost memory is recovered | built and pushed; its pull request waits for the owner to sign in to GitHub in the app's browser pane (there is no `gh` on this PC) |
-| 1 | Rule systems as packs; Lemuria is the first pack; the skill is split into a core and a Lemuria pack | built and pushed; open its pull request (onto the stage-0 branch) if there is none yet. **The switch to the new skill waits for the owner's go-ahead** (see below) |
+| 0 | The Table finds the sagas again, backups hold them, lost memory is recovered | merged into `main` on 2026-12-06 on the owner's word (pull request https://github.com/over9kay/DungeonMaster/pull/2) |
+| 1 | Rule systems as packs; Lemuria is the first pack; the skill is split into a core and a Lemuria pack | built, **the switch to the new skill made** (see below), and merged into `main` on 2026-12-06 on the owner's word (pull request https://github.com/over9kay/DungeonMaster/pull/3) |
 | 6 | Rulebooks screen, a text copy of the books, lookups | next |
 | 2 | General sheets, dice and scenes (three pull requests) | |
 | 3 | The screen follows the game: colours, looks, the system step, a neutral name | |
@@ -25,17 +25,22 @@ before it, and **merged only when the owner says so**:
 | 5 | Shadowrun 5 pack at starter depth | |
 | 7 | Setup and second PC | |
 
-What still needs the owner's word before it happens: merging any pull request; the new core skill and the Lemuria
-pack replacing the current skill (show them first, stage 1); downloading new background sounds (stage 5); the 110 MB
-Electron download for a new Setup (stage 7).
+What still needs the owner's word before it happens: merging any pull request; a changed wording in the core or in
+a pack that is already played (show it first, and list it in the pull request; this matters in stage 4, which moves
+text between the Lemuria pack and the core); downloading new background sounds (stage 5); the 110 MB Electron
+download for a new Setup (stage 7).
+
+Pull requests are opened in the app's browser pane, where the owner is signed in to GitHub (there is no `gh` on this
+PC): `https://github.com/over9kay/DungeonMaster/compare/<base>...<branch>?expand=1`. The app cannot bind them to the
+session without `gh`, so their state is read in the browser.
 
 ## Stage 1: what changed
 
 Branch `claude/stage-1-rule-packs`, started from the stage-0 branch. How packs, `campaign.json` and the GM's
 instructions work is written up in `DEVELOPING.md`, "The GM skill and the games' packs". In short:
 
-- **The skill is split, and the old one still runs.** `GMSkill\SKILL.md` is untouched. Beside it wait the core for
-  every game (`GMSkill\SKILL.new.md`) and the Lemuria pack (`GMSkill\systems\bol`). Text was moved, not rewritten:
+- **The skill is split.** The single Lemuria skill became the core for every game (`GMSkill\SKILL.md` since the
+  switch, `SKILL.new.md` before it) and the Lemuria pack (`GMSkill\systems\bol`). Text was moved, not rewritten:
   a program proves that each of the 490 passages of the old skill is in exactly one new file, word for word, except
   31 listed ones (`docs\skill-split.md`, made by `table-app\scripts\check-skill-split.mjs --notes`).
 - **The Table reads the pack.** Its notes for the GM take the game's words and three passages (the GM's rolls, the
@@ -48,22 +53,33 @@ instructions work is written up in `DEVELOPING.md`, "The GM skill and the games'
 - **Backups and the Setup** take the whole skill folder (`server\backup.ts`, `scripts\skillCopy.mjs`).
 - **The start page** shows a campaign that cannot be played with the reason, and a pack with a mistake.
 
-### The switch, when the owner says go
+### The switch (made 2026-12-06, on the owner's word)
 
-The owner has been shown the new core, the pack and the 31 passages (a Claude Doc:
-https://claude.ai/artifact/BjAgAc6NrwiHfUSCXHUZpa). **Until they say yes, change nothing in `GMSkill\SKILL.md`, the
-installed skill or `table-app\gm-skill`.** On their yes:
+The owner was shown the new core, the pack and the 31 passages (a Claude Doc:
+https://claude.ai/artifact/BjAgAc6NrwiHfUSCXHUZpa) and said "replace the old skill". What was done, as the last
+commit of the stage-1 branch:
 
-1. `GMSkill\SKILL.new.md` replaces `GMSkill\SKILL.md` (the old text stays in git, commit `b4a397b`).
-2. Copy the folder (`SKILL.md` and `systems\`) to `%USERPROFILE%\.claude\skills\tabletop-game-master`, for
-   ordinary chats. Remove `%USERPROFILE%\.claude\skills\barbarians-of-lemuria-dungeon-master`, and ask the owner to
-   remove the plugin of the same name in the Claude app (a second copy of the old skill).
-3. Run `node scripts\check-skill-split.mjs` and the tests, `npm run build`, and play one throwaway evening.
-4. Update `CLAUDE.md`, `DEVELOPING.md`, `README.md` and `STATUS.md`, which still describe the wait.
+1. `GMSkill\SKILL.new.md` replaced `GMSkill\SKILL.md` (the old text stays in git, commit `b4a397b`). There is no
+   `SKILL.new.md` any more.
+2. The folder (`SKILL.md` and `systems\`) was copied to `%USERPROFILE%\.claude\skills\tabletop-game-master`, for
+   ordinary chats, and to the git-ignored build copy `table-app\gm-skill`. The old installed skill
+   (`%USERPROFILE%\.claude\skills\barbarians-of-lemuria-dungeon-master`) was removed, after a comparison showed it
+   was byte for byte the text of commit `b4a397b`. **Still the owner's to do:** remove the plugin of the same name
+   in the Claude app (a second copy of the old skill, which ordinary chats still offer beside the new one).
+3. The split check stays a test: it reads the single skill from git now, so a later edit cannot quietly drop one of
+   its rules (`tests\skillFolder.test.ts`; a passage reworded on purpose goes into
+   `scripts\skill-split-exceptions.json`).
+4. Checked after the switch: the split check (490 passages, 31 exceptions, 0 problems), the type check, 1147 tests,
+   `npm run build`, and one throwaway evening on the real skill folder with the real Claude (the opening, then one
+   round of a fight with a roll from the Table's dice: the fight came up on screen with the rabble as one group).
+
+The copy for ordinary chats is not kept current by anything: when a merged stage has changed the skill folder (a new
+pack, a list of books), copy it again (`copySkill` in `table-app\scripts\skillCopy.mjs`).
 
 Saved evenings of the owner's sagas were begun with the old skill. Resumed after the switch, the GM still remembers
-the old skill's text from that conversation and gets the new one as well. Tried live: it carried on without trouble
-(see below). The two texts say the same things, since one was cut from the other.
+the old skill's text from that conversation and gets the new one as well. Tried live on a throwaway evening before
+the switch: it carried on without trouble (see below). The two texts say the same things, since one was cut from
+the other.
 
 ## Stage 0: what changed
 
@@ -97,7 +113,7 @@ may read), so it listed no sagas any more, and its backups were empty.
 - Type check clean, all tests pass (see `STATUS.md` for the count), `npm run build` passes.
 - **Three live evenings on throwaway folders, with the real Claude**, all on the same small test saga
   (two heroes, a fight against six rabble and a villain):
-  - *Before:* the stage-0 program with today's installed skill. The reference.
+  - *Before:* the stage-0 program with the single skill that was installed then. The reference.
   - *New evening on the core and pack* (a copy of the skill folder in which the core is `SKILL.md`, reached with
     `LEMURIA_SKILL`): recap, sound, a map, the fight on screen with the rabble as a group and the villain's
     Lifeblood, every roll on its own code-style line with its sum, the GM's rolls shown with what they were for,
@@ -209,9 +225,10 @@ may read), so it listed no sagas any more, and its backups were empty.
 
 - **`Start the Table.cmd` builds and runs the checked-out code; the shortcut runs the last build** (`build\`,
   `dist\`). The stage-1 branch is checked out and was built on 2026-12-06, so both run stage 1, and that is what the
-  owner plays on. For Lemuria that is the same play as before: the old skill, the same notes. After changing code, run `npm run build`, or the shortcut still runs the older build. Do not
-  check out `main` until the stage-0 pull request is merged: `main` still has the sagas beside `rpg tools`, and
-  a checkout would move them back out of `Campaigns\`.
+  owner plays on. Since the switch that means the core and the Lemuria pack: the same rules as before, cut into two
+  texts, and the Table's notes word for word what they were. After changing code, run `npm run build`, or the shortcut still runs the older build. `main`
+  has the sagas in `Campaigns\` since stage 0 was merged (2026-12-06); never check out a commit from before that
+  (`b4a397b` or older), which would move them back out of `Campaigns\`.
 - **Never judge the Table's real settings from inside a Claude session in the desktop app.** The session sees a
   private, stale copy of `%APPDATA%\Lemuria Table`. The owner's real backups are in
   `Documents\Lemuria Table Backups`.

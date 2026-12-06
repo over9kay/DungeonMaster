@@ -117,23 +117,27 @@ chronicle, the GM's notes, the looks, the current map) as they were at that poin
   played before this was added. **Start a new evening** begins a new chat and clears the
   restore points of the last one; **Resume last evening** keeps them.
 
-## The GM skill and its backup
+## The GM skill
 
-The GM plays by the skill `barbarians-of-lemuria-dungeon-master`, installed for Claude on
-this PC (`C:\Users\<you>\.claude\skills\`). At the start of every evening the Table looks
-for it:
+The Game Master's instructions are the folder `rpg tools\GMSkill`: `SKILL.md` is the part
+for every game, and each game has its pack in `systems\` (next section). At the start of
+every evening the Table reads the folder and hands the GM the part for every game and the
+pack of the saga's game, as text. Skills installed for Claude on the PC play no part at the
+Table, so the GM and the screen always go by the same pack. An installed copy of the Table
+carries its own copy of the folder (made from `GMSkill` when the Setup is built).
 
-- **Installed:** the GM uses it, as always.
-- **Not installed** (a new PC, or it was removed): the Table takes the backup copy and hands
-  its instructions to the GM directly. On this PC the backup is `rpg tools\GMSkill\SKILL.md`;
-  an installed copy of the Table carries its own copy (made from `GMSkill` when the Setup is
-  built). The chat says so in one line at the start of the evening. Play is the same.
-- **Neither found:** the evening still starts, with a red warning that the GM plays
-  without its rules.
+- **Found:** play as always.
+- **Not found:** the evening still starts, with a red warning that the GM plays without
+  its rules.
 
-The backup is only read, never changed. When the skill is improved, copy the new
-`SKILL.md` into `rpg tools\GMSkill` yourself to keep the backup current. The next Setup that
-is built takes it along.
+The folder is only read by the Table, never changed. For ordinary chats with Claude, without
+the Table, the same folder is installed as the skill `tabletop-game-master` in
+`C:\Users\<you>\.claude\skills\`.
+
+Until 2026-12-06 the GM played by a single skill for Lemuria alone,
+`barbarians-of-lemuria-dungeon-master`. A skill folder that still holds that one (an old
+backup) is played as it was then: by the installed skill when there is one, otherwise by the
+folder's own text, which the chat says in one line at the start of the evening.
 
 ## The games' packs, and which game a saga is played with
 
