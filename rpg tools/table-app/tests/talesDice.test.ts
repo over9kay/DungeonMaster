@@ -35,6 +35,20 @@ const tobin = kids.find((h) => h.name === "Tobin")!;
 /** A game whose main roll is of fate dice, with a number of the sheet to add (in the made-up game the pool is the main roll). */
 const FATE_GAME: DiceDef = { rolls: [{ ...TALES.rolls.find((r) => r.id === "nerve")!, adds: [{ from: ["skills"], names: ["Skill"] }] }], ladder: TALES.ladder, gm: TALES.gm };
 const roll = (request: unknown, faces: number[], hero = tobin) => playerRoll(TALES, request, hero.name, 2, fixed(faces), at, hero);
+/**
+ * The made-up game as it was before its pool took a dice modifier and paid for its rolled-again sixes: a free switch,
+ * no modifier. (No pack of the Table's has that switch now; this keeps it tried.) Shadowrun's own fields are tried in
+ * shadowrunDice.test.ts.
+ */
+const FREE: DiceDef = {
+  ...TALES,
+  rolls: TALES.rolls.map((r) => {
+    if (r.engine !== "pool") return r;
+    const { modifier: _m, ...rest } = r;
+    return { ...rest, explode: { name: "Lucky Sixes" } };
+  }),
+};
+const freeRoll = (request: unknown, faces: number[], hero = tobin) => playerRoll(FREE, request, hero.name, 2, fixed(faces), at, hero);
 
 // ---- a player's pool ----
 test("a pool roll counts its hits; the sheet values picked name it", () => {
@@ -58,7 +72,7 @@ test("a pool's limit, its glitch and its dice rolled again are in the roll and i
   expect(glitch).toMatchObject({ total: 1, glitch: "glitch" });
   expect(rollLine(glitch)).toBe("Trouble Roll: 3d6 (1,1,5) = 1 hit, glitch");
   expect(roll({ roll: "trouble", dice: 3 }, [1, 1, 2])).toMatchObject({ total: 0, glitch: "critical" });
-  const again = roll({ roll: "trouble", dice: 2, explode: true, use: ["Wits", "Sums"] }, [6, 3, 5]);
+  const again = freeRoll({ roll: "trouble", dice: 2, explode: true, use: ["Wits", "Sums"] }, [6, 3, 5]);
   expect(again).toMatchObject({ label: "Trouble Roll: Wits + Sums, Lucky Sixes", dice: [6, 3, 5], kept: [6, 5], total: 2, text: "2d6 (6,3) + 1 more (5) = 2 hits" });
 });
 
@@ -73,11 +87,13 @@ test("what a pool cannot roll is refused", () => {
     { roll: "trouble", dice: 5, limit: -1 },
     { roll: "trouble", dice: 5, limit: 1.5 },
     { roll: "trouble", dice: 5, explode: "yes" },
-    { roll: "trouble", dice: 5, modifier: 2 },
+    { roll: "trouble", dice: 5, modifier: 11 },
     { roll: "task", extra: 0, modifier: 0 },
     { roll: "Trouble", dice: 5 },
   ];
   for (const request of bad) expect(() => roll(request, [3]), JSON.stringify(request)).toThrow(RangeError);
+  // A pool without a modifier takes none.
+  expect(() => freeRoll({ roll: "trouble", dice: 5, modifier: 2 }, [3])).toThrow(RangeError);
   // A limit of 0 is a limit; no limit at all is none.
   expect(roll({ roll: "trouble", dice: 2, limit: 0 }, [6, 6])).toMatchObject({ total: 0, limit: 0 });
 });
@@ -223,7 +239,7 @@ test("an evening of the made-up game: the windows get its dice, every kind is ro
 const lanes = [{ id: 1, label: "Mirela", heroName: "Mirela", playerName: null }];
 test("the largest roll of each kind of dice comes back from a saved evening as it was", () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "tales-saved-"));
-  const big = (request: unknown, faces: number[]) => playerRoll(TALES, request, "Mirela", 1, fixed(faces), at, kids[0]);
+  const big = (request: unknown, faces: number[]) => playerRoll(FREE, request, "Mirela", 1, fixed(faces), at, kids[0]);
   const rolls = [
     // Thirty dice that all show a six, each rolled again until the Table's most dice are on it; with a limit.
     big({ roll: "trouble", dice: 30, limit: 12, explode: true, use: ["Brawn", "Boat Handling"] }, [6]),
@@ -289,14 +305,14 @@ test("a pool and fate dice are drawn with their own faces, counts and news", () 
 });
 
 test("the tray of a game whose main roll is a pool: sheet values in two rows, the pool, the limit, dice rolled again, and the other rolls", () => {
-  const main = mainRoll(TALES);
+  const main = mainRoll(FREE);
   const plain = defaultDice(main);
-  expect(markup(DiceButtons({ dice: TALES, lane, settings: plain, open: false, onRoll: nothing, onToggle: nothing }))).toBe(
+  expect(markup(DiceButtons({ dice: FREE, lane, settings: plain, open: false, onRoll: nothing, onToggle: nothing }))).toBe(
     '<span class="dice-buttons"><button type="button" class="btn btn-small dice-roll " title="Trouble Roll: 1 die" aria-label="Trouble Roll for Tobin: 1 die"><span aria-hidden="true">🎲</span> Roll</button>' +
       '<button type="button" class="btn btn-small dice-more " aria-expanded="false" title="The dice pool, Nerve Roll, harm" aria-label="More dice for Tobin">▾</button></span>',
   );
   const set = { ...chooseSheetValue(plain, crossChoice(tobin, main.adds![0], "Wits", "Lock Work")!, main), limit: 3, explode: true };
-  const html = markup(DiceTrayBody({ dice: TALES, lane, hero: tobin, settings: set, firsts: { 0: "Wits" }, change: nothing, setFirst: nothing, roll: nothing }));
+  const html = markup(DiceTrayBody({ dice: FREE, lane, hero: tobin, settings: set, firsts: { 0: "Wits" }, change: nothing, setFirst: nothing, roll: nothing }));
   // Traits, then skills with the sum each makes with the trait picked; plain numbers, as a pool counts dice.
   expect(html).toContain('<span class="dice-row-name">Trait</span><button type="button" class="dice-pick " aria-pressed="false" title="Brawn 0: then choose a skill">Brawn <b>0</b></button><button type="button" class="dice-pick is-on" aria-pressed="true" title="Wits 3: then choose a skill">Wits <b>3</b></button>');
   expect(html).toContain('<button type="button" class="dice-pick is-on" aria-pressed="true" title="Wits + Lock Work = 5">Lock Work <b>5</b></button>');
@@ -308,7 +324,7 @@ test("the tray of a game whose main roll is a pool: sheet values in two rows, th
   expect(html).not.toContain(">Dice<");
   expect(html).not.toContain(">Modifier<");
   // A player without a character gets the pool, the limit and the buttons, and no sheet rows.
-  const bare = markup(DiceTrayBody({ dice: TALES, lane: { ...lane, label: "Sam" }, hero: null, settings: plain, firsts: {}, change: nothing, setFirst: nothing, roll: nothing }));
+  const bare = markup(DiceTrayBody({ dice: FREE, lane: { ...lane, label: "Sam" }, hero: null, settings: plain, firsts: {}, change: nothing, setFirst: nothing, roll: nothing }));
   expect(bare).not.toContain("Trait");
   expect(bare).toContain('<span class="dice-value">1 die</span>');
   expect(bare).toContain('<span class="dice-value">None</span>');

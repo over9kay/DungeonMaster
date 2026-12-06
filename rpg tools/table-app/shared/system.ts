@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { addGroups, diceSchema, payTags, payTrackers } from "./dice.ts";
+import { addGroups, diceSchema, limitGroups, maxTrackers, payTags, payTrackers, penaltyNames, rollPayTrackers } from "./dice.ts";
 import { LOOK_IDS } from "./looks.ts";
 import { sceneSchema } from "./scene.ts";
 import { sheetSchema } from "./sheet.ts";
@@ -88,6 +88,29 @@ export const systemSchema = z
       if (!tracker) ctx.addIssue({ code: "custom", message: `a follow-up is paid from "${id}", but the sheet has no tracker with that id`, path: ["dice", "after"] });
       else if ((tracker as { gmKept?: true }).gmKept) ctx.addIssue({ code: "custom", message: `a follow-up is paid from "${id}", but the Game Master keeps that number`, path: ["dice", "after"] });
       else if (tracker.kind !== "counter" && tracker.kind !== "pool") ctx.addIssue({ code: "custom", message: `a follow-up is paid from "${id}", but only a counter or a pool can pay`, path: ["dice", "after"] });
+    }
+    // So is a roll paid for when it is made (Push the Limit before the roll).
+    for (const id of rollPayTrackers(system.dice)) {
+      const tracker = system.sheet.trackers.find((t) => t.id === id);
+      if (!tracker) ctx.addIssue({ code: "custom", message: `a roll is paid from "${id}", but the sheet has no tracker with that id`, path: ["dice", "rolls"] });
+      else if ((tracker as { gmKept?: true }).gmKept) ctx.addIssue({ code: "custom", message: `a roll is paid from "${id}", but the Game Master keeps that number`, path: ["dice", "rolls"] });
+      else if (tracker.kind !== "counter" && tracker.kind !== "pool") ctx.addIssue({ code: "custom", message: `a roll is paid from "${id}", but only a counter or a pool can pay`, path: ["dice", "rolls"] });
+    }
+    // A maximum rolled in dice (Push the Limit's Edge rating) is the second number of a pool.
+    for (const id of maxTrackers(system.dice)) {
+      const tracker = system.sheet.trackers.find((t) => t.id === id);
+      if (tracker && tracker.kind !== "pool") ctx.addIssue({ code: "custom", message: `a roll adds the maximum of "${id}" in dice, but only a pool has a maximum`, path: ["dice"] });
+    }
+    // A limit read off the sheet comes from a group of whole numbers the sheet has.
+    for (const g of limitGroups(system.dice)) {
+      const group = groups.get(g);
+      if (!group) ctx.addIssue({ code: "custom", message: `a limit is read from "${g}", but the sheet has no ratings with that id`, path: ["dice", "rolls"] });
+      else if ((group as { decimals?: boolean }).decimals) ctx.addIssue({ code: "custom", message: `a limit is read from "${g}", but those may have decimals and a limit is a whole number`, path: ["dice", "rolls"] });
+    }
+    // A penalty a roll takes is worked out from the sheet's count boxes.
+    const penalties = new Set(system.sheet.trackers.flatMap((t) => (t.kind === "boxes" && t.mode === "count" && t.penalty ? [t.penalty.name] : [])));
+    for (const name of penaltyNames(system.dice)) {
+      if (!penalties.has(name)) ctx.addIssue({ code: "custom", message: `a roll takes the penalty "${name}", but no count boxes of the sheet give a penalty of that name`, path: ["dice", "rolls"] });
     }
     // Or from the count of a tag on the scene.
     for (const id of payTags(system.dice)) {

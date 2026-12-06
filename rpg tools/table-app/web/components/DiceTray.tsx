@@ -4,6 +4,15 @@ import { mainRoll, type AddDef, type DiceDef, type RollDef } from "../../shared/
 import type { ClientMsg, Hero, Lane, RollRequest, Tag } from "../../shared/protocol.ts";
 import { ratingValues } from "../../shared/sheet.ts";
 import {
+  adjustText,
+  chooseLimit,
+  clearAdjust,
+  clearLimit,
+  explodeCost,
+  hasAdjust,
+  limitChoices,
+  stepAdjust,
+  withPenalties,
   choiceName,
   chooseSheetValue,
   crossChoice,
@@ -140,6 +149,7 @@ export function DiceTrayBody({
   change,
   setFirst,
   roll,
+  trackerName,
 }: {
   dice: DiceDef;
   lane: Lane;
@@ -149,8 +159,13 @@ export function DiceTrayBody({
   change: (to: (s: DiceSettings) => DiceSettings) => void;
   setFirst: (index: number, name: string | null) => void;
   roll: (request: RollRequest) => void;
+  /** A tracker's name by its id, for what a paid roll costs when the character has no sheet. */
+  trackerName?: (id: string) => string | undefined;
 }) {
   const main = mainRoll(dice);
+  const adjust = hasAdjust(main) ? main.modifier! : null;
+  const limits = limitChoices(hero, main);
+  const cost = explodeCost(main, hero, trackerName);
   const range = numberRange(main);
   const extra = main.engine === "sum" ? main.extra : undefined;
   const pool = main.engine === "pool" ? main : null;
@@ -203,19 +218,63 @@ export function DiceTrayBody({
           </button>
         </div>
       )}
+      {adjust && (
+        <div class="dice-row">
+          <span class="dice-row-name">{pool ? "Dice" : "Penalty"}</span>
+          <button type="button" class="dice-step" title={pool ? "One die fewer" : "Modifier −1"} aria-label={pool ? "Dice modifier minus 1" : "Penalty minus 1"} disabled={(settings.adjust ?? 0) <= adjust.min} onClick={blurred(() => change((s) => stepAdjust(s, -1, main)))}>
+            −
+          </button>
+          <span class={`dice-value ${(settings.adjust ?? 0) < 0 ? "is-penalty" : (settings.adjust ?? 0) > 0 ? "is-bonus" : ""}`}>{adjustText(settings, main) ?? signed(0)}</span>
+          <button type="button" class="dice-step" title={pool ? "One die more" : "Modifier +1"} aria-label={pool ? "Dice modifier plus 1" : "Penalty plus 1"} disabled={(settings.adjust ?? 0) >= adjust.max} onClick={blurred(() => change((s) => stepAdjust(s, 1, main)))}>
+            +
+          </button>
+          {(settings.adjust ?? 0) !== 0 && (
+            <button type="button" class="dice-pick" title="Clear: add nothing" onClick={blurred(() => change((s) => clearAdjust(s)))}>
+              Clear
+            </button>
+          )}
+        </div>
+      )}
+      {pool?.limit && limits.length > 0 && (
+        <div class="dice-row">
+          <span class="dice-row-name">{pool.limit.name}</span>
+          {limits.map((v) => (
+            <button type="button" class={`dice-pick ${settings.limitUse === v.name ? "is-on" : ""}`} key={v.name} aria-pressed={settings.limitUse === v.name} title={`${pool.limit!.name}: ${v.name} ${v.value}`} onClick={blurred(() => change((s) => chooseLimit(s, v)))}>
+              {v.name} <b>{v.value}</b>
+            </button>
+          ))}
+          <button type="button" class={`dice-pick ${settings.limit === null ? "is-on" : ""}`} aria-pressed={settings.limit === null} title={`No ${pool.limit.name.toLowerCase()}`} onClick={blurred(() => change((s) => clearLimit(s)))}>
+            None
+          </button>
+        </div>
+      )}
       {pool?.limit && (
         <div class="dice-row">
           <span class="dice-row-name">{pool.limit.name}</span>
           <button type="button" class="dice-step" title={`${pool.limit.name} −1`} aria-label={`${pool.limit.name} minus 1`} disabled={settings.limit === null} onClick={blurred(() => change((s) => stepLimit(s, -1, main)))}>
             −
           </button>
-          <span class="dice-value">{settings.limit === null ? "None" : settings.limit}</span>
+          <span class="dice-value">{settings.limit === null ? "None" : settings.limitUse ? `${settings.limitUse} ${settings.limit}` : settings.limit}</span>
           <button type="button" class="dice-step" title={`${pool.limit.name} +1`} aria-label={`${pool.limit.name} plus 1`} disabled={settings.limit !== null && settings.limit >= pool.limit.max} onClick={blurred(() => change((s) => stepLimit(s, 1, main)))}>
             +
           </button>
         </div>
       )}
-      {pool?.explode && (
+      {pool?.explode && cost && (
+        <div class="dice-row">
+          <button
+            type="button"
+            class={`dice-pick ${settings.explode ? "is-on" : ""}`}
+            aria-pressed={settings.explode}
+            disabled={!cost.can}
+            title={`${pool.explode.name}: costs ${cost.amount} ${cost.what}${cost.dice > 0 ? `, ${cost.dice} more ${cost.dice === 1 ? "die" : "dice"}` : ""}, every die showing ${pool.dice.sides} is rolled again${pool.explode.noLimit ? ", no limit" : ""}${cost.can ? "" : ` (not enough ${cost.what})`}`}
+            onClick={blurred(() => change((s) => ({ ...s, explode: !s.explode })))}
+          >
+            {pool.explode.name} <b>{`${cost.amount} ${cost.what}`}</b>
+          </button>
+        </div>
+      )}
+      {pool?.explode && !cost && (
         <div class="dice-row">
           <button type="button" class={`dice-pick ${settings.explode ? "is-on" : ""}`} aria-pressed={settings.explode} title={`${pool.explode.name}: every die showing ${pool.dice.sides} is rolled again`} onClick={blurred(() => change((s) => ({ ...s, explode: !s.explode })))}>
             {pool.explode.name}
@@ -267,14 +326,19 @@ export function LaneDice({ lane, hero, state, send, dropped }: { lane: Lane; her
   }, [waitingKey]);
 
   if (!dice || !plain) return null;
-  const now = settings ?? plain;
+  const main = mainRoll(dice);
+  // The sheet's penalties fill the number, as long as the player has not set it by hand.
+  const now = withPenalties(settings ?? plain, main, hero);
+  const trackerName = (id: string) => state.blankTrackers.find((t) => t.id === id)?.name;
   const roll = (request: RollRequest) => {
     send({ type: "roll", laneId: lane.id, request });
     setOpen(false);
+    // A paid explode is paid for once, with the roll it was set for; the next roll is made without it.
+    if (request.explode && main.engine === "pool" && main.explode?.pays) setSettings((s) => (s ? { ...s, explode: false } : s));
   };
   return (
     <>
-      <DiceButtons dice={dice} lane={lane} settings={now} open={open} onRoll={() => roll(mainRequest(now, mainRoll(dice)))} onToggle={() => setOpen(!open)} />
+      <DiceButtons dice={dice} lane={lane} settings={now} open={open} onRoll={() => roll(mainRequest(now, main))} onToggle={() => setOpen(!open)} />
       {open && (
         <TrayBeside onClose={() => setOpen(false)}>
         <DiceTrayBody
@@ -283,7 +347,7 @@ export function LaneDice({ lane, hero, state, send, dropped }: { lane: Lane; her
           hero={hero}
           settings={now}
           firsts={firsts}
-          change={(to) => setSettings((s) => to(s ?? plain))}
+          change={(to) => setSettings((s) => to(withPenalties(s ?? plain, main, hero)))}
           setFirst={(index, name) =>
             setFirsts((f) => {
               const next = { ...f };
@@ -293,6 +357,7 @@ export function LaneDice({ lane, hero, state, send, dropped }: { lane: Lane; her
             })
           }
           roll={roll}
+          trackerName={trackerName}
         />
         </TrayBeside>
       )}

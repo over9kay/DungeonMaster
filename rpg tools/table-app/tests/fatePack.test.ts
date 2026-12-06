@@ -88,11 +88,11 @@ test("a conflict: aspects before it starts, opponents by kind, an invoke after t
   // The scene's aspects need no conflict.
   expect(await fight({ op: "update", args: { aspects_on: [{ aspect: "Fog Thick as Wool", count: 1 }, { aspect: "Slippery Planks" }, { aspect: "Something Under the Pier", hidden: true }], boosts_on: [{ who: "Zara Venn", boost: "Off Balance" }], counters: [{ counter: "gmFate", to: 2 }] } })).toEqual({
     ok: true,
-    text: "No conflict on screen. Heroes: Zara Venn Off Balance [boost] ×1. Scene: Fog Thick as Wool ×1, Slippery Planks, Something Under the Pier (hidden). GM fate points 2.",
+    text: "No conflict on screen. Characters: Zara Venn Off Balance [boost] ×1. Scene: Fog Thick as Wool ×1, Slippery Planks, Something Under the Pier (hidden). GM fate points 2.",
   });
   const started = await fight({ op: "start", args: { opponents: [{ name: "Silas Crane", kind: "main", physical: 3, mental: 3, consequences: 3, aspects: ["Smiling Knife"], zone: "Quay" }, { name: "Dock thugs", kind: "toughMob", heads: 4, stress: 1 }, { name: "Lookout", kind: "nameless" }], order: ["Zara Venn", "Silas Crane", "Brannoch", "Dock thugs", "Lookout"] } });
   expect(started.text).toBe(
-    "Conflict, round 1, turn: Zara Venn. Order: Zara Venn, Silas Crane, Brannoch, Dock thugs, Lookout. Silas Crane [in Quay] Physical stress [ ][ ][ ], Mental stress [ ][ ][ ], Consequences 2[ ] 4[ ] 6[ ] (Smiling Knife); Dock thugs 4 of 4 standing, Stress [ ]; Lookout. Heroes: Zara Venn Off Balance [boost] ×1. Scene: Fog Thick as Wool ×1, Slippery Planks, Something Under the Pier (hidden). GM fate points 2.",
+    "Conflict, round 1, turn: Zara Venn. Order: Zara Venn, Silas Crane, Brannoch, Dock thugs, Lookout. Silas Crane [in Quay] Physical stress [ ][ ][ ], Mental stress [ ][ ][ ], Consequences 2[ ] 4[ ] 6[ ] (Smiling Knife); Dock thugs 4 of 4 standing, Stress [ ]; Lookout. Characters: Zara Venn Off Balance [boost] ×1. Scene: Fog Thick as Wool ×1, Slippery Planks, Something Under the Pier (hidden). GM fate points 2.",
   );
   gms[0].turn("Crane smiles.", "aaaaaaaa-0001");
 

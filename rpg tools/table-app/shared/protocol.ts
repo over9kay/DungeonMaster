@@ -127,13 +127,18 @@ export interface RollRequest {
   roll: string;
   /** A sum with extra dice: +n bonus dice, -n penalty dice. */
   extra?: number;
-  /** A sum or fate dice with a modifier: the number added. */
+  /** A sum or fate dice with a modifier: the number added. A pool with one: the dice added to its size or taken off it. */
   modifier?: number;
-  /** A pool: how many dice. */
+  /** A pool: how many dice (before its modifier). */
   dice?: number;
   /** A pool with a limit: at most this many hits count. */
   limit?: number;
-  /** A pool that may: every die showing its highest face is rolled again. */
+  /**
+   * A pool whose limit is read from the sheet (`limit.from`): the name of the value used ("Physical"). The Table reads
+   * the number off the character's sheet. Not with `limit`.
+   */
+  limitUse?: string;
+  /** A pool that may: every die showing its highest face is rolled again. Paid for, where the pack says so, when the roll is made. */
   explode?: boolean;
   /**
    * The character's sheet values the player picked, one or two names as the pack's roll allows ("Strength", "Melee").
@@ -205,6 +210,10 @@ export interface TableRoll {
   text: string;
   /** What the player did to the roll after seeing it (an invoke, a reroll): the last such step, with the roll as it stood before. */
   after?: RollStep;
+  /** What the Table took from the sheet when the roll was made (a paid explode: "1 Edge"). Such a roll cannot be taken back. */
+  paid?: string;
+  /** With `paid`: the id of the newest point to go back to when it was paid (null: none yet). Going back to it or before takes the roll away. */
+  since?: string | null;
   /**
    * The Game Master has read this roll: it went out with a round, with this many steps. It still stands in the box
    * because something can be done to it late (the pack's `late` follow-ups). With more steps than this it goes to

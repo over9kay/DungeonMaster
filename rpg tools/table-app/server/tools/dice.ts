@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { tool } from "@anthropic-ai/claude-agent-sdk";
 import { z } from "zod";
-import { afterFor, extraWords, hitWords, kindOf, ladderName, mainRoll, rollById, MAX_AFTER, MAX_DICE, ROLL_TEXT_MAX, type DiceDef, type RollDef, type SumRollDef } from "../../shared/dice.ts";
+import { afterFor, extraWords, hitWords, kindOf, ladderName, mainRoll, onceBarred, rollById, MAX_AFTER, MAX_DICE, ROLL_TEXT_MAX, type DiceDef, type PoolRollDef, type RollDef, type SumRollDef } from "../../shared/dice.ts";
 import type { Hero, RollFace, RollStep, SheetValue, TableRoll } from "../../shared/protocol.ts";
 import { ratingValues } from "../../shared/sheet.ts";
 import { defaultRng, rollFate, rollHalved, rollPool, rollSum, type Rng, type RollResult, type SumSpec } from "./diceEngines.ts";
@@ -64,10 +64,41 @@ function setting(value: unknown, range: { min: number; max: number } | undefined
 }
 
 /**
- * A player's dice button, rolled by the Table: one of the rolls of the game's pack. Throws a RangeError on a request
- * it cannot roll. `hero`: the lane's character, for a roll from the sheet.
+ * What the Table took from the sheet for a roll or a follow-up: "1 Edge", the newest point to go back to then, and
+ * (a pool tracker) its maximum after the payment, for dice that roll the tracker's maximum.
  */
-export function playerRoll(dice: DiceDef, req: unknown, who: string, laneId: number, rng: Rng = defaultRng, now: () => Date = () => new Date(), hero: Hero | null = null): TableRoll {
+export interface RollPaid {
+  text: string;
+  since: string | null;
+  max?: number;
+}
+
+/** Whether a pool request asks for an explode the pack makes the player pay for (Push the Limit before the roll). */
+export function paidExplode(def: RollDef | undefined, req: unknown): def is PoolRollDef {
+  return def?.engine === "pool" && !!def.explode?.pays && (req as { explode?: unknown } | null)?.explode === true;
+}
+
+/** "sixes", "10s": the dice that are rolled again. */
+const highFaces = (sides: number) => (sides === 6 ? "sixes" : `${sides}s`);
+
+/**
+ * What a pool's dice modifier is called in its label: the sheet's penalties it was set from ("wounds -1"), or
+ * "dice +2" when the player set another number. The penalties are read off the sheet, never from the browser.
+ */
+function poolModifierWords(def: PoolRollDef, modifier: number, hero: Hero | null): string[] {
+  if (modifier === 0) return [];
+  const named = def.modifier?.penalties ?? [];
+  const pens = (hero?.penalties ?? []).filter((p) => named.includes(p.name) && p.value !== 0);
+  if (pens.length > 0 && pens.reduce((a, p) => a + p.value, 0) === modifier) return pens.map((p) => `${p.name.toLowerCase()} ${p.value}`);
+  return [`dice ${modifier < 0 ? "-" : "+"}${Math.abs(modifier)}`];
+}
+
+/**
+ * A player's dice button, rolled by the Table: one of the rolls of the game's pack. Throws a RangeError on a request
+ * it cannot roll. `hero`: the lane's character, for a roll from the sheet. `paid`: what the Table took from the
+ * sheet for a roll the pack makes the player pay for (a paid explode); such a roll is refused without it.
+ */
+export function playerRoll(dice: DiceDef, req: unknown, who: string, laneId: number, rng: Rng = defaultRng, now: () => Date = () => new Date(), hero: Hero | null = null, paid?: RollPaid): TableRoll {
   const r = req as Record<string, unknown> | null;
   if (!r || typeof r !== "object") throw new RangeError("not a roll");
   const def = rollById(dice, r.roll);
@@ -77,18 +108,44 @@ export function playerRoll(dice: DiceDef, req: unknown, who: string, laneId: num
 
   // Only a sum has extra dice; only a pool has a size, a limit and dice rolled again.
   if (def.engine !== "sum") setting(r.extra, undefined, "extra dice");
-  if (def.engine !== "pool" && (r.dice !== undefined || r.limit !== undefined || r.explode !== undefined)) throw new RangeError("this roll is no pool");
+  if (def.engine !== "pool" && (r.dice !== undefined || r.limit !== undefined || r.limitUse !== undefined || r.explode !== undefined)) throw new RangeError("this roll is no pool");
+  // Only a roll the pack makes the player pay for comes with a payment, and such a roll never comes without one.
+  if (paidExplode(def, r) !== (paid !== undefined)) throw new RangeError(paid ? "this roll is not paid for" : "this roll must be paid for first");
 
   if (def.engine === "pool") {
     const count = setting(r.dice, { min: 1, max: def.dice.max }, "dice");
-    if (r.modifier !== undefined && r.modifier !== 0) throw new RangeError("a pool has no modifier: send the dice");
-    const limit = r.limit === undefined ? undefined : setting(r.limit, def.limit ? { min: 0, max: def.limit.max } : undefined, "limit");
+    if (!def.modifier && r.modifier !== undefined && r.modifier !== 0) throw new RangeError("a pool has no modifier: send the dice");
+    const modifier = def.modifier && r.modifier !== undefined ? setting(r.modifier, def.modifier, "modifier") : 0;
+    if (r.limit !== undefined && r.limitUse !== undefined) throw new RangeError("one limit: set by hand or read from the sheet");
+    let limit = r.limit === undefined ? undefined : setting(r.limit, def.limit ? { min: 0, max: def.limit.max } : undefined, "limit");
+    // A limit read from the sheet: its number comes from the character's sheet, never from the browser.
+    let limitName: string | undefined;
+    if (r.limitUse !== undefined) {
+      if (!def.limit?.from) throw new RangeError("this roll reads no limit from the sheet");
+      const v = typeof r.limitUse === "string" && r.limitUse.length <= 40 ? findOn(ratingValues(hero?.ratings, def.limit.from), r.limitUse) : undefined;
+      if (!v || v.value < 0 || v.value > 999) throw new RangeError("that limit is not on the character's sheet");
+      limit = v.value;
+      limitName = `${v.name} ${v.value}`;
+    }
     if (r.explode !== undefined && typeof r.explode !== "boolean") throw new RangeError("explode must be true or false");
     if (r.explode === true && !def.explode) throw new RangeError("this roll cannot roll dice again");
     const explode = r.explode === true;
-    const res = rollPool({ count, sides: def.dice.sides, hit: def.dice.hit, ...(limit !== undefined && def.limit ? { limit } : {}), explode, glitch: def.dice.glitch === "ones", words: hitWords(def) }, rng);
-    const label = [pair ? `${def.name}: ${pair}` : def.name, ...(explode ? [def.explode!.name] : [])].join(", ");
-    return { ...base, label, dice: res.dice, kept: res.kept, modifier: 0, total: res.total, engine: "pool", ...(res.limit !== undefined ? { limit: res.limit } : {}), ...(res.glitch ? { glitch: res.glitch } : {}), text: res.text };
+    const ex = def.explode;
+    const noLimit = explode && !!ex?.noLimit;
+    // Paid for (Push the Limit): the paying tracker's maximum in more dice, and the pool may have shrunk to nothing.
+    const more = paid && ex?.dice === "trackerMax" ? Math.max(0, paid.max ?? 0) : 0;
+    const own = Math.min(count + modifier, def.dice.max);
+    const size = Math.min(MAX_DICE, Math.max(own, paid ? 0 : 1) + more);
+    if (size < 1) throw new RangeError("no dice to roll");
+    const capped = noLimit ? undefined : limit;
+    const res = rollPool({ count: size, sides: def.dice.sides, hit: def.dice.hit, ...(capped !== undefined && def.limit ? { limit: capped } : {}), explode, glitch: def.dice.glitch === "ones", words: hitWords(def) }, rng);
+    const exWords = !explode
+      ? []
+      : paid
+        ? [`${ex!.name} (${[...(more > 0 ? [`+${more} ${more === 1 ? "die" : "dice"}`] : []), `${highFaces(def.dice.sides)} explode`, ...(noLimit ? ["no limit"] : [])].join(", ")})`]
+        : [noLimit ? `${ex!.name} (no limit)` : ex!.name];
+    const label = [pair ? `${def.name}: ${pair}` : def.name, ...poolModifierWords(def, modifier, hero), ...(limitName && capped !== undefined ? [`limit ${limitName}`] : []), ...exWords].join(", ");
+    return { ...base, label, dice: res.dice, kept: res.kept, modifier: 0, total: res.total, engine: "pool", ...(res.limit !== undefined ? { limit: res.limit } : {}), ...(res.glitch ? { glitch: res.glitch } : {}), text: res.text, ...(paid ? { paid: paid.text, since: paid.since } : {}) };
   }
 
   const modifier = setting(r.modifier, def.modifier, "modifier");
@@ -150,12 +207,14 @@ export function before(r: TableRoll): TableRoll {
  * step and how it stood before; nothing is paid here (`paid`, `since`: what the Table took from the sheet for it).
  * Throws a RangeError when this roll cannot have that follow-up.
  */
-export function followUp(dice: DiceDef, roll: TableRoll, afterId: unknown, rng: Rng = defaultRng, paid?: { text: string; since: string | null }): TableRoll {
+export function followUp(dice: DiceDef, roll: TableRoll, afterId: unknown, rng: Rng = defaultRng, paid?: RollPaid): TableRoll {
   const def = rollById(dice, roll.roll);
   const after = typeof afterId === "string" ? afterFor(dice, def?.id).find((a) => a.id === afterId) : undefined;
   if (!def || !after) throw new RangeError("not a follow-up of this roll");
   const steps = stepsOf(roll);
   if (steps.length >= MAX_AFTER || steps.filter((s) => s.id === after.id).length >= (after.times ?? 1)) throw new RangeError("this roll has had that already");
+  // One payment from that tracker per roll, where the pack says so (one point of Edge per test).
+  if (onceBarred(dice, roll, after)) throw new RangeError("this roll was paid for from that already");
   const step: RollStep = { id: after.id, name: after.name, ...(paid ? { paid: paid.text, since: paid.since } : {}), before: faceOf(roll) };
   const { natural: _n, limit: _l, glitch: _g, ladder: _d, ...base } = roll;
   const signed = (n: number) => (n < 0 ? `-${-n}` : `+${n}`);
@@ -190,6 +249,28 @@ export function followUp(dice: DiceDef, roll: TableRoll, afterId: unknown, rng: 
     const glitch = roll.glitch === "critical" && kept.length > 0 ? "glitch" : roll.glitch;
     const text = `${roll.text}, ${after.name}: ${misses}d${def.dice.sides} (${again.join(",")}) = ${count(kept.length)}${roll.limit !== undefined && kept.length > roll.limit ? `, limit ${roll.limit} = ${count(total)}` : ""}${glitch !== roll.glitch ? ", no longer critical" : ""}`;
     next = { ...base, dice: diceNow, kept, total, ...(roll.limit !== undefined ? { limit: roll.limit } : {}), ...(glitch ? { glitch } : {}), text, after: step };
+  } else if (after.does === "pushAfter" && def.engine === "pool") {
+    // The paying tracker's maximum in more dice; only those roll their highest face again; the limit is lifted.
+    const n = Math.max(0, paid?.max ?? 0);
+    if (n < 1) throw new RangeError("there are no dice to add");
+    const sides = def.dice.sides;
+    const res = rollPool({ count: n, sides, hit: def.dice.hit, explode: true }, rng);
+    const first = res.dice.slice(0, n);
+    const more = res.dice.slice(n);
+    const diceNow = [...roll.dice, ...res.dice];
+    const kept = diceNow.filter((d) => d >= def.dice.hit);
+    const words = hitWords(def);
+    const count = (k: number) => `${k} ${k === 1 ? words[0] : words[1]}`;
+    // A glitch of the first roll stays; a critical one is no longer critical once there is a hit.
+    const glitch = roll.glitch === "critical" && kept.length > 0 ? "glitch" : roll.glitch;
+    const text = `${roll.text}, ${name}: +${n}d${sides} (${first.join(",")})${more.length > 0 ? ` + ${more.length} more (${more.join(",")})` : ""} = ${count(kept.length)}${roll.limit !== undefined ? ", no limit" : ""}${glitch !== roll.glitch ? ", no longer critical" : ""}`;
+    next = { ...base, dice: diceNow, kept, total: kept.length, ...(glitch ? { glitch } : {}), text, after: step };
+  } else if (after.does === "closeCall" && def.engine === "pool") {
+    // Only on a roll that glitched: a glitch is gone, a critical one becomes a plain one.
+    if (!roll.glitch) throw new RangeError("this roll did not glitch");
+    const glitch = roll.glitch === "critical" ? "glitch" : undefined;
+    const text = `${roll.text}, ${name}: ${glitch ? "critical glitch now a plain glitch" : "glitch removed"}`;
+    next = { ...base, ...(roll.limit !== undefined ? { limit: roll.limit } : {}), ...(glitch ? { glitch } : {}), text, after: step };
   } else {
     throw new RangeError("not a follow-up of this roll");
   }

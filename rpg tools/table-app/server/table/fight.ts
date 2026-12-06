@@ -85,7 +85,7 @@ export function onFightClick(host: TableHost, e: Evening, click: unknown): void 
 /** start_fight, update_fight or end_fight. The answer is the whole fight as it now stands, clicks included. */
 export function gmFight(host: TableHost, e: Evening, call: GmFightCall): { ok: boolean; text: string } {
   if (!e.scene) return { ok: false, text: "This game has no fights on screen. Carry on in words." };
-  const r = applyGmFight(e.scene, e.board, call, partyNames(e));
+  const r = applyGmFight(e.scene, e.board, call, partyNames(e), e.game.words);
   if (!r.ok) return { ok: false, text: r.error };
   try {
     saveBoard(e.dir, r.board);
@@ -95,5 +95,5 @@ export function gmFight(host: TableHost, e: Evening, call: GmFightCall): { ok: b
   }
   e.board = r.board;
   host.deps.broadcast({ type: "board", board: forPlayers(e.board, e.scene) });
-  return { ok: true, text: describeBoard(e.scene, e.board) };
+  return { ok: true, text: describeBoard(e.scene, e.board, e.game.words) };
 }

@@ -109,6 +109,8 @@ function cleanRoll(r: any): TableRoll | null {
     ...(r.glitch === "glitch" || r.glitch === "critical" ? { glitch: r.glitch } : {}),
     ...(typeof r.ladder === "string" && r.ladder.length <= 40 ? { ladder: r.ladder } : {}),
     text: r.text, ...(face.after ? { after: face.after } : {}),
+    // Paid for when it was made (a paid explode): what was paid, and the point it was paid after.
+    ...(typeof r.paid === "string" && r.paid.length <= 80 ? { paid: r.paid, since: typeof r.since === "string" && r.since.length <= 80 ? r.since : null } : {}),
     ...(Number.isInteger(r.sent) && r.sent >= 0 && r.sent <= 6 ? { sent: r.sent } : {}),
     at: r.at,
   };

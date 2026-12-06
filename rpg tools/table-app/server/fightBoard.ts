@@ -397,7 +397,20 @@ function setTag(board: Board, kind: TagKindDef, on: TagOn, raw: unknown, put: bo
 
 // ---------- the GM's tools ----------
 
-function makeFighters(s: SceneDef, board: Board, args: unknown, names: string[]): { who: Fighter[]; tags: Tag[] } | { error: string } {
+/**
+ * What the game calls a player's character, one and several ("hero", "heroes"; Shadowrun: "runner"), for what the
+ * Game Master reads. Lemuria's words when left out.
+ */
+export interface PartyWords {
+  character: string;
+  characters: string;
+}
+export const HERO_WORDS: PartyWords = { character: "hero", characters: "heroes" };
+/** "a hero", "an investigator" */
+const aWord = (w: string) => `${/^[aeiou]/i.test(w) ? "an" : "a"} ${w}`;
+const capital = (w: string) => w.charAt(0).toUpperCase() + w.slice(1);
+
+function makeFighters(s: SceneDef, board: Board, args: unknown, names: string[], party: PartyWords = HERO_WORDS): { who: Fighter[]; tags: Tag[] } | { error: string } {
   const w = s.words;
   if (!Array.isArray(args)) return { error: `${w.many} must be a list.` };
   const existing = board.fight?.who ?? [];
@@ -437,7 +450,7 @@ function makeFighters(s: SceneDef, board: Board, args: unknown, names: string[])
       fighter.side = a.side;
       if (a.side === "owned") {
         const owner = typeof a.owner === "string" ? names.find((n) => same(n, a.owner)) : undefined;
-        if (!owner) return { error: `${base}: an owned ${w.one} needs owner, the name of a hero or companion (${names.join(", ") || "none are known"}).` };
+        if (!owner) return { error: `${base}: an owned ${w.one} needs owner, the name of ${aWord(party.character)} or companion (${names.join(", ") || "none are known"}).` };
         fighter.owner = owner;
       }
     }
@@ -561,8 +574,8 @@ function fightOnly(s: SceneDef): string[] {
 }
 
 /** What can change without a fight on screen, in words: "conditions on heroes and companions". */
-function quietWords(s: SceneDef): string {
-  const parts = s.tags.map((k) => (k.owners.length === 1 && k.owners[0] === "fighter" ? `${k.plural} on heroes and companions` : k.plural));
+function quietWords(s: SceneDef, party: PartyWords = HERO_WORDS): string {
+  const parts = s.tags.map((k) => (k.owners.length === 1 && k.owners[0] === "fighter" ? `${k.plural} on ${party.characters} and companions` : k.plural));
   if (s.counters?.length) parts.push("the scene's counters");
   return parts.length <= 1 ? parts.join("") : `${parts.slice(0, -1).join(", ")} and ${parts.at(-1)}`;
 }
@@ -570,7 +583,7 @@ function quietWords(s: SceneDef): string {
 const TOO_MANY_TAGS = `That is more than fits on the screen (at most ${MAX_TAGS} texts on fighters and the scene together).`;
 
 /** A GM tool call on the board. All or nothing: on any error nothing changes. */
-export function applyGmFight(s: SceneDef, board: Board, call: GmFightCall, names: string[]): { ok: true; board: Board } | { ok: false; error: string } {
+export function applyGmFight(s: SceneDef, board: Board, call: GmFightCall, names: string[], party: PartyWords = HERO_WORDS): { ok: true; board: Board } | { ok: false; error: string } {
   let b = clone(board);
   const args: any = call?.args ?? {};
   const w = s.words;
@@ -732,7 +745,7 @@ export function applyGmFight(s: SceneDef, board: Board, call: GmFightCall, names
     if (!Array.isArray(given) || given.length === 0) return { ok: false, error: `A ${title} needs at least one ${w.one}.` };
     // A new fight replaces the old one, with the tags on its opponents.
     b = withoutFight(b);
-    const made = makeFighters(s, b, given, names);
+    const made = makeFighters(s, b, given, names, party);
     if ("error" in made) return { ok: false, error: made.error };
     const order = scored || args.order === undefined ? [] : cleanOrder(args.order);
     if ("error" in order) return { ok: false, error: order.error };
@@ -761,7 +774,7 @@ export function applyGmFight(s: SceneDef, board: Board, call: GmFightCall, names
     // Tags on heroes, zones and the scene, and the counters, outlast a fight, so they can change without one; nothing else can.
     const given = (k: string) => args[k] !== undefined && args[k] !== false && !(Array.isArray(args[k]) && args[k].length === 0);
     const needs = fightOnly(s).filter(given);
-    const quietly = quietWords(s);
+    const quietly = quietWords(s, party);
     if (needs.length) return { ok: false, error: `No ${title} is on screen${quietly ? `, so only ${quietly} can change now` : ""}. Start a ${title} with start_fight before you change: ${needs.join(", ")}.` };
     const quiet = [...s.tags.flatMap((k) => [k.on, k.off, ...(k.counts ? [k.counts.arg] : [])]), ...(s.counters?.length ? ["counters"] : [])];
     if (!quiet.some(given)) return { ok: false, error: noFight(s) };
@@ -772,7 +785,7 @@ export function applyGmFight(s: SceneDef, board: Board, call: GmFightCall, names
   }
 
   if (args[l.add] !== undefined) {
-    const made = makeFighters(s, b, args[l.add], names);
+    const made = makeFighters(s, b, args[l.add], names, party);
     if ("error" in made) errors.push(made.error);
     else {
       fight.who.push(...made.who);
@@ -1054,9 +1067,9 @@ export function describeStaying(s: SceneDef, board: Board): string | null {
 }
 
 /** The whole board in a few plain sentences, for the GM. */
-export function describeBoard(s: SceneDef, board: Board): string {
+export function describeBoard(s: SceneDef, board: Board, party: PartyWords = HERO_WORDS): string {
   const heroes = heroParts(s, board);
-  const heroText = heroes.length ? ` Heroes: ${heroes.join("; ")}.` : "";
+  const heroText = heroes.length ? ` ${capital(party.characters)}: ${heroes.join("; ")}.` : "";
   const sceneText = sceneParts(s, board, !!board.fight)
     .map((p) => ` ${p}.`)
     .join("");

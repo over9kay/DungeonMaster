@@ -22,6 +22,8 @@ const tales = () => JSON.parse(fs.readFileSync(path.join(TALES_PACK, "system.jso
 
 /** The made-up game with a Push that may come late, and a "Use the Scene" paid from a feature's free uses. */
 function lateGame(system: any): void {
+  // (A pack has at most six follow-ups: Close Shave makes room.)
+  system.dice.after = system.dice.after.filter((a: any) => a.id !== "close");
   system.dice.after.find((a: any) => a.id === "push").late = true;
   system.dice.after.push({ id: "scene", name: "Use the Scene", on: ["nerve"], does: "add", amount: 2, times: 3, pays: { tag: "feature" }, late: true });
 }
