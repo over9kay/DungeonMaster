@@ -1,4 +1,4 @@
-# Handoff: the overhaul to several games, stages 0, 1, 6, 2 and 3 merged, stage 4 built (2026-12-06)
+# Handoff: the overhaul to several games, stages 0, 1, 6, 2, 3 and 4 merged, stage 5 in work (2026-12-06)
 
 For the next Claude session. Read `rpg tools\CLAUDE.md` first (rules, and the git rules are new), then this, then
 `STATUS.md` (what is built, what is open) and `DEVELOPING.md` (where things are, how to build and test). The owner is
@@ -22,8 +22,8 @@ before it, and **merged only when the owner says so**:
 | 2 | General sheets, dice and scenes (three pull requests) | **merged** into `main` on 2026-12-06 on the owner's word (2a: pull request 6; 2b, the follow-up rolls: pull requests 7 and 8) |
 | 2c | Fights as scenes of the pack | **merged** into `main` on 2026-12-06 on the owner's word (pull request 9) |
 | 3 | The screen follows the game: colours, looks, the system step, a neutral name | **merged** into `main` on 2026-12-06 on the owner's word (pull request 10, https://github.com/over9kay/DungeonMaster/pull/10) |
-| 4 | Fate Core pack | **built** on branch `claude/stage-4-fate`, pull request against `main` open, waiting for the owner's word. See "Stage 4: what changed" below |
-| 5 | Shadowrun 5 pack at starter depth | |
+| 4 | Fate Core pack | **merged** into `main` on 2026-12-06 on the owner's word ("continue, i approve"; pull request 11, https://github.com/over9kay/DungeonMaster/pull/11); the skill folder was copied to the installed chat skill. See "Stage 4: what changed" below |
+| 5 | Shadowrun 5 pack at starter depth | **in work** on branch `claude/stage-5-shadowrun` (from `main` after stage 4); the pack's id is `shadowrun-5` |
 | 7 | Setup and second PC | |
 
 What still needs the owner's word before it happens: merging any pull request; a changed wording in the core or in
@@ -63,7 +63,7 @@ from stage 3 with `main` merged in.
 - **Not built**: an "Action" row in the dice tray (Overcome, Create an Advantage, Attack, Defend are words in the
   roll's label), aspects as chips on a player's box (they stand on the sheet and on the scene), campaign options on
   the new-campaign step.
-- **After the merge**: copy `GMSkill` to the installed chat skill (`~\.claude\skills\tabletop-game-master`).
+- **After the merge** (done 2026-12-06): copy `GMSkill` to the installed chat skill (`~\.claude\skills\tabletop-game-master`).
 
 ## Stage 3: what changed
 
