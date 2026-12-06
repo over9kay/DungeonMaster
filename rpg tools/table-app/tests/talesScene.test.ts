@@ -433,3 +433,19 @@ test("on the Table: a new evening takes the clash off and keeps what lies on the
   });
   expect(gms.at(-1)!.sent[0]).toContain("Conditions still on screen from before: Mirela Dazed; Scene: Fog off the river; Alarm 2.");
 });
+
+test("a round that has just begun waits for its scores: it cannot be begun twice", () => {
+  let b = gm(emptyBoard(S), "start", { others: [{ name: "Warden", kind: "named", grit: 12, strain: 3 }], scores: [{ who: "Mirela", score: 4 }, { who: "Warden", score: 6 }] });
+  b = gm(b, "update", { next_turn: true });
+  b = gm(b, "update", { next_turn: true });
+  expect(b.fight!.turn).toBeNull();
+  b = click(b, { op: "newRound" }).board;
+  expect(b.fight).toMatchObject({ round: 2, pass: 1, turn: null });
+  expect(describeBoard(S, b)).toContain("A new round: give scores.");
+  expect(nextStep(PAGE, b.fight!, false)).toMatchObject({ op: "newRound", disabled: true, title: "A new round: the GM gives everyone's Tempo" });
+  expect(applyClick(S, b, { op: "newRound" }, names)).toEqual({ ok: false, error: "The GM has not given this round's Tempo yet." });
+  // The scores come, and the round runs.
+  b = gm(b, "update", { scores: [{ who: "Mirela", score: 8 }, { who: "Warden", score: 3 }] });
+  expect(b.fight).toMatchObject({ round: 2, turn: "Mirela" });
+  expect(nextStep(PAGE, b.fight!, false)).toMatchObject({ op: "nextTurn", disabled: false });
+});

@@ -114,7 +114,8 @@ function cleanRoll(r: any): TableRoll | null {
 function cleanUntold(u: any): Untold | null {
   if (!u || typeof u !== "object" || !shortStr(u.key) || !shortStr(u.label) || !shortStr(u.from) || !shortStr(u.to)) return null;
   if (u.kind !== "change" && u.kind !== "condition") return null;
-  return { key: u.key, label: u.label, from: u.from, to: u.to, kind: u.kind };
+  // A change to an opponent's Lifeblood noted before fights became scenes of the pack had a key ending in ":lb".
+  return { key: u.key.replace(/^(foe:.+):lb$/, "$1:lifeblood"), label: u.label, from: u.from, to: u.to, kind: u.kind };
 }
 
 const kept = <T,>(raw: unknown, clean: (x: unknown) => T | null, max: number): T[] =>
