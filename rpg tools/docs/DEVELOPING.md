@@ -347,7 +347,8 @@ the payment in the line about changes made on screen.
 A roll that was paid for cannot be taken back with its ✕. `dice.takeBack: false` makes every waiting roll stand.
 When the table goes back in time, `party.md` is as it was at that point, so what was paid after it is back on the
 sheet: such steps are taken off the roll again (`unpaidAgain`; each paid step remembers the newest point there was
-when it was paid). A payment made before that point stays, and so does its step.
+when it was paid). A payment made before that point stays, and so does its step; if the round that carried
+such a roll is undone, the roll waits in its box again.
 
 **Not built yet for dice:** a follow-up on plain dice other than adding a number (a reroll of a `sum`), a follow-up
 the Game Master makes, free invokes counted on a scene's tags (they come with scenes, stage 2c), dice of several

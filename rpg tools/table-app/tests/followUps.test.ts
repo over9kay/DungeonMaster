@@ -73,7 +73,9 @@ describe("a follow-up changes the roll and keeps how it stood before", () => {
     const first = roll({ roll: "trouble", dice: 6, limit: 2 }, [1, 1, 1, 1, 2, 3]);
     expect(first).toMatchObject({ total: 0, glitch: "critical", text: "6d6 (1,1,1,1,2,3) = 0 hits, critical glitch" });
     const wind = followUp(TALES, first, "wind", fixed([5, 6, 5, 1, 2, 3]));
-    expect(wind).toMatchObject({ engine: "pool", dice: [5, 6, 5, 1, 2, 3], kept: [5, 6, 5], total: 2, limit: 2, glitch: "glitch", text: "6d6 (1,1,1,1,2,3) = 0 hits, critical glitch, Second Wind: 6d6 (5,6,5,1,2,3) = 3 hits, limit 2 = 2 hits" });
+    expect(wind).toMatchObject({ engine: "pool", dice: [5, 6, 5, 1, 2, 3], kept: [5, 6, 5], total: 2, limit: 2, glitch: "glitch", text: "6d6 (1,1,1,1,2,3) = 0 hits, critical glitch, Second Wind: 6d6 (5,6,5,1,2,3) = 3 hits, limit 2 = 2 hits, no longer critical" });
+    // Still no hit: it stays critical, and the text says nothing new.
+    expect(followUp(TALES, first, "wind", fixed([1, 2, 3, 4, 1, 2]))).toMatchObject({ total: 0, glitch: "critical", text: "6d6 (1,1,1,1,2,3) = 0 hits, critical glitch, Second Wind: 6d6 (1,2,3,4,1,2) = 0 hits" });
     // The hits there were stay; only the others are rolled.
     const some = roll({ roll: "trouble", dice: 4 }, [6, 2, 5, 4]);
     expect(followUp(TALES, some, "wind", fixed([5, 1]))).toMatchObject({ dice: [6, 5, 5, 1], kept: [6, 5, 5], total: 3, text: "4d6 (6,2,5,4) = 2 hits, Second Wind: 2d6 (5,1) = 3 hits" });
@@ -329,6 +331,44 @@ test("going back in time gives back what was paid since then, and the roll is as
   // She can pay again.
   await table.handle(then(1, first.id, "push"));
   expect(party()).toContain("Luck: 2 (refresh 3)");
+});
+
+test("a round that is undone gives back a roll whose payment still stands", async () => {
+  const table = talesTable();
+  await begin(table);
+  gms[0].turn("The lock gates groan.", "aaaaaaaa-0001");
+  tableDice.push(3, 2, 1, 2);
+  await table.handle(ask(1, { roll: "nerve", modifier: 1 }));
+  const first = waiting(table)[0];
+  await table.handle(then(1, first.id, "push"));
+  const pushed = structuredClone(waiting(table)[0]);
+  await table.handle({ type: "sendRound", entries: [{ laneId: 2, label: "Tobin", text: "I wait." }] });
+  const second = gms[0].turn("Nothing stirs.", "aaaaaaaa-0002");
+  await table.handle({ type: "sendRound", entries: [{ laneId: 1, label: "Mirela", text: "I hold." }] });
+  gms[0].turn("You hold.", "aaaaaaaa-0003");
+  expect(waiting(table)).toEqual([]);
+  // Back to the GM's second message: her round is undone. The Luck was paid before that point and stays paid,
+  // so her roll waits in her box again, with its Push.
+  await table.handle({ type: "goBack", itemId: second });
+  expect(party()).toContain("Luck: 2 (refresh 3)");
+  expect(waiting(table)).toEqual([pushed]);
+  // An unpaid roll of an undone round does not come back that way (only when the table goes back to that very message).
+  tableDice.push(4);
+  await table.handle(ask(2, { roll: "d6", modifier: 0 }));
+  await table.handle({ type: "sendRound", entries: [{ laneId: 2, label: "Tobin", text: "I strike." }] });
+  gms[0].turn("A hit.", "aaaaaaaa-0004");
+  await table.handle({ type: "goBack", itemId: second });
+  expect(waiting(table)).toEqual([pushed]);
+});
+
+test("a step without what was before it (a file somebody edited) breaks nothing", () => {
+  const first = roll({ roll: "nerve", modifier: 1 }, [3, 2, 1, 2]);
+  const broken = { ...first, after: { id: "push", name: "Push", paid: "1 Luck", since: "p1" } } as unknown as TableRoll;
+  expect(stepsOf(broken)).toHaveLength(1);
+  expect(unpaidAgain(broken, ["p1"], "p1")).not.toHaveProperty("after.id");
+  expect(rollSteps(broken)).toEqual([{ id: "push", name: "Push", paid: "1 Luck" }]);
+  expect(firstTotal(broken)).toBeNull();
+  expect(() => markup(RollCard({ roll: broken, size: "chip", dice: TALES }))).not.toThrow();
 });
 
 test("which steps going back takes away: the paid ones since that point, and what was done after them", () => {

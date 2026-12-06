@@ -168,7 +168,7 @@ export function mainRequest(s: DiceSettings, def: RollDef): RollRequest {
 /** The steps a roll has had after it was made (an invoke, a reroll), oldest first. */
 export function rollSteps(r: Pick<TableRoll, "after">): { id: string; name: string; paid?: string }[] {
   const out: { id: string; name: string; paid?: string }[] = [];
-  for (let s = r.after; s && out.length < MAX_AFTER; s = s.before.after) out.unshift({ id: s.id, name: s.name, ...(s.paid !== undefined ? { paid: s.paid } : {}) });
+  for (let s = r.after; s && out.length < MAX_AFTER; s = s.before?.after) out.unshift({ id: s.id, name: s.name, ...(s.paid !== undefined ? { paid: s.paid } : {}) });
   return out;
 }
 
@@ -176,7 +176,8 @@ export function rollSteps(r: Pick<TableRoll, "after">): { id: string; name: stri
 export function firstTotal(r: TableRoll): string | null {
   if (!r.after) return null;
   let face = r.after.before;
-  for (let i = 0; face.after && i < MAX_AFTER; i++) face = face.after.before;
+  for (let i = 0; face?.after?.before && i < MAX_AFTER; i++) face = face.after.before;
+  if (!face) return null;
   return totalText({ ...r, total: face.total });
 }
 

@@ -123,7 +123,7 @@ export function playerRoll(dice: DiceDef, req: unknown, who: string, laneId: num
 /** The steps a roll has had, newest first. */
 export function stepsOf(roll: Pick<TableRoll, "after">): RollStep[] {
   const out: RollStep[] = [];
-  for (let s = roll.after; s && out.length < MAX_AFTER; s = s.before.after) out.push(s);
+  for (let s = roll.after; s && typeof s === "object" && out.length < MAX_AFTER; s = s.before?.after) out.push(s);
   return out;
 }
 
@@ -140,6 +140,8 @@ function faceOf(r: TableRoll): RollFace {
 export function before(r: TableRoll): TableRoll {
   if (!r.after) return r;
   const { natural: _n, limit: _l, glitch: _g, ladder: _d, after, ...rest } = r;
+  // (A step without what was before it can only come from a file somebody edited: the roll stays as it shows.)
+  if (!after.before || typeof after.before !== "object") return { ...r, after: undefined };
   return { ...rest, ...after.before };
 }
 
@@ -184,7 +186,7 @@ export function followUp(dice: DiceDef, roll: TableRoll, afterId: unknown, rng: 
     const count = (n: number) => `${n} ${n === 1 ? words[0] : words[1]}`;
     // A glitch stays a glitch; a critical one is no longer critical once there is a hit.
     const glitch = roll.glitch === "critical" && kept.length > 0 ? "glitch" : roll.glitch;
-    const text = `${roll.text}, ${after.name}: ${misses}d${def.dice.sides} (${again.join(",")}) = ${count(kept.length)}${roll.limit !== undefined && kept.length > roll.limit ? `, limit ${roll.limit} = ${count(total)}` : ""}`;
+    const text = `${roll.text}, ${after.name}: ${misses}d${def.dice.sides} (${again.join(",")}) = ${count(kept.length)}${roll.limit !== undefined && kept.length > roll.limit ? `, limit ${roll.limit} = ${count(total)}` : ""}${glitch !== roll.glitch ? ", no longer critical" : ""}`;
     next = { ...base, dice: diceNow, kept, total, ...(roll.limit !== undefined ? { limit: roll.limit } : {}), ...(glitch ? { glitch } : {}), text, after: step };
   } else {
     throw new RangeError("not a follow-up of this roll");
