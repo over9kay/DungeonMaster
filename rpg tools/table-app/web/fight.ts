@@ -87,7 +87,7 @@ export function tagsWithoutLane(board: Board | null, kind: TagKindDef, laneHeroe
     if (!names.some((x) => same(x, n))) names.push(n);
   };
   for (const t of board?.tags ?? []) if (t.kind === kind.id && t.on && "hero" in t.on) add(t.on.hero);
-  if (!kind.onBox && board?.fight) party.forEach(add);
+  if (!kind.onBox && !kind.gmGives && board?.fight) party.forEach(add);
   return names
     .filter((name) => !kind.onBox || !laned.some((n) => same(n, name)))
     .map((name) => ({ name, tags: tagsOf(board, name, kind.id) }));

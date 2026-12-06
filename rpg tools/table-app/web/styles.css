@@ -430,6 +430,7 @@ a.btn { text-decoration: none; display: inline-block; }
 .guide-section p, .guide-section li { font-size: 0.95rem; line-height: 1.5; color: var(--text); }
 .guide-section ul { margin: 0; padding-left: 1.2rem; display: grid; gap: 0.25rem; }
 .guide-control { color: var(--accent-bright); font-weight: 600; }
+.world-text { padding-top: 0.7rem; border-top: 1px solid var(--edge); font-size: 0.98rem; line-height: 1.55; color: var(--text); }
 .guide-key { font-family: var(--font-ui); font-size: 0.75rem; padding: 0.05em 0.45em; border: 1px solid var(--edge); border-bottom-width: 2px; border-radius: 4px; background: var(--ground-2); color: var(--text); white-space: nowrap; }
 .addon-licences { margin: 0; padding-left: 1.1rem; font-size: 0.78rem; color: var(--text-dim); display: grid; gap: 0.2rem; }
 .addon-licences a { color: var(--accent-bright); }
@@ -572,7 +573,10 @@ section.lane .lane-head .fstat:hover .fstep, section.lane .lane-head .fstat:focu
 .players section.lane:has(.lane-stats.is-many) { flex-direction: row; flex-wrap: wrap; align-items: center; align-content: flex-start; column-gap: 0.35rem; }
 section.lane:has(.lane-stats.is-many) > .lane-head, section.lane:has(.lane-stats.is-many) > .lane-tools { display: contents; }
 section.lane:has(.lane-stats.is-many) .lane-head h3 { flex: 1 1 4em; }
-section.lane .lane-head .lane-stats.is-many { order: 8; flex: 1 0 100%; min-width: 0; margin-left: 0; flex-wrap: wrap; justify-content: flex-start; gap: 0.2rem 0.3rem; font-family: var(--font-ui); }
+section.lane .lane-head .lane-stats.is-many { order: 8; flex: 0 1 auto; min-width: 0; margin-left: 0; flex-wrap: wrap; justify-content: flex-start; gap: 0.2rem 0.3rem; font-family: var(--font-ui); }
+/* The numbers begin a line of their own (an empty piece of the full width stands before them), and the tags follow on it: the name's line is left to the name and the dice. */
+section.lane:has(.lane-stats.is-many)::before { content: ""; order: 7; flex: 1 0 100%; height: 0; margin-bottom: -0.4rem; }
+section.lane:has(.lane-stats.is-many) .lane-tools .lane-conds { order: 8; flex: 1 1 auto; }
 section.lane:has(.lane-stats.is-many) .lane-input { order: 20; flex: 1 0 100%; }
 /* The rolls that wait for the round get a line of their own, under the numbers. */
 section.lane:has(.lane-stats.is-many) .lane-rolls { order: 9; flex: 1 0 100%; }

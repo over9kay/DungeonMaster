@@ -192,7 +192,7 @@ test("two kinds of tags: marks on fighters only, features on the scene, a zone o
     { kind: "feature", text: "Knows the tunnels", on: { fighter: "warden" }, hidden: true },
     { kind: "feature", text: "The floor is wired", on: null, hidden: true },
   ]);
-  expect(describeBoard(S, b)).toContain("Warden Grit 12/12, Strain 0/3 (Shaken, Knows the tunnels (hidden));");
+  expect(describeBoard(S, b)).toContain("Warden Grit 12/12, Strain 0/3 (Shaken, Knows the tunnels [feature] (hidden));");
   expect(describeBoard(S, b)).toContain("Heroes: Tobin Pinned. Scene: Fog off the river ×2, The floor is wired (hidden). Zone Gate: Rusted shut.");
   // A count changes by steps; at nothing it is simply gone.
   b = gm(b, "update", { feature_uses: [{ feature: "fog off the river", by: -1 }] });

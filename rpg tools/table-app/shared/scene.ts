@@ -84,13 +84,26 @@ const tagKind = z.strictObject({
   /** The field of a new opponent that lists the ones it starts with: "conditions". */
   start: arg.optional(),
   /** A small number on each one (free invokes): its name and the tool word that changes it. */
-  counts: z.strictObject({ name, arg, max: z.int().min(1).max(9) }).optional(),
+  counts: z
+    .strictObject({
+      name,
+      arg,
+      max: z.int().min(1).max(9),
+      /** The count a new one has when none is given (a boost: 1). */
+      start: z.int().min(1).max(9).optional(),
+      /** One whose count is used up is taken off (a boost). */
+      gone: yes.optional(),
+    })
+    .refine((c) => c.start === undefined || c.start <= c.max, "starts above its highest count")
+    .optional(),
   /** The Game Master may keep one from the players. */
   hide: yes.optional(),
   /** The usual ones, offered in a list on screen. */
   offered: z.array(z.string().trim().min(1).max(60)).max(16).optional(),
   /** Each hero's are shown on the closed player box, with a button to add one. */
   onBox: yes.optional(),
+  /** Only the Game Master puts these on: the players get no button to add one, and can still use one up or take it off. */
+  gmGives: yes.optional(),
 });
 
 const counter = z.strictObject({
@@ -131,6 +144,8 @@ export const sceneSchema = z
     zones: yes.optional(),
     /** Beside opponents there are allies, and fighters that belong to a player (a drone, a spirit). */
     sides: yes.optional(),
+    /** What lies on the scene (its tags and counters) is shown above the opponents, not below them. */
+    sceneFirst: yes.optional(),
     /** What the Game Master's fight tools say, in the pack's words. */
     gm: z.strictObject({
       start: long,

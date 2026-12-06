@@ -132,10 +132,11 @@ function sceneHasSomething(scene: ScenePage, board: Board): boolean {
 /** What lies on the scene and its zones, and the scene's counters. During a fight tags can be added; outside one only what is there is shown. */
 function ScenePart({ scene, board, busy, click }: { scene: ScenePage; board: Board; busy: boolean; click: Click }): JSX.Element | null {
   const inFight = !!board.fight;
-  const sceneKinds = scene.tags.filter((k) => k.owners.includes("scene") && (inFight || tagsOn(board, null, k.id).length > 0));
+  const there = (k: TagKindDef, on: { zone: string } | null) => (inFight && !k.gmGives) || tagsOn(board, on, k.id).length > 0;
+  const sceneKinds = scene.tags.filter((k) => k.owners.includes("scene") && there(k, null));
   const zoneKinds = scene.tags.filter((k) => k.owners.includes("zone"));
   const zones = zonesOf(board)
-    .map((zone) => ({ zone, kinds: zoneKinds.filter((k) => inFight || tagsOn(board, { zone }, k.id).length > 0) }))
+    .map((zone) => ({ zone, kinds: zoneKinds.filter((k) => there(k, { zone })) }))
     .filter((z) => z.kinds.length > 0);
   const counters = (scene.counters ?? []).filter((c) => board.counters[c.id] !== undefined && (inFight || board.counters[c.id] !== counterRange(c).start));
   if (sceneKinds.length === 0 && zones.length === 0 && counters.length === 0) return null;
@@ -268,12 +269,13 @@ export function FightPanel({ state, send }: { state: UiState; send: Send }): JSX
         </button>
       </div>
       <Order scene={scene} board={board} busy={busy} click={click} />
+      {scene.sceneFirst && <ScenePart scene={scene} board={board} busy={busy} click={click} />}
       <ul class="foes">
         {fight.who.map((foe) => (
           <FoeRow key={foe.id} scene={scene} board={board} foe={foe} busy={busy} click={click} />
         ))}
       </ul>
-      <ScenePart scene={scene} board={board} busy={busy} click={click} />
+      {!scene.sceneFirst && <ScenePart scene={scene} board={board} busy={busy} click={click} />}
       <OthersConditions state={state} scene={scene} send={send} />
     </section>
   );

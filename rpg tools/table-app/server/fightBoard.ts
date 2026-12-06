@@ -340,6 +340,7 @@ const ownerName = (board: Board, on: TagOn): string => {
   return "hero" in on ? on.hero : on.zone;
 };
 
+const aKind = (kind: TagKindDef) => `${/^[aeiou]/i.test(kind.name) ? "an" : "a"} ${lower(kind.name)}`;
 const tagLength = (kind: TagKindDef) => `${/^[aeiou]/i.test(kind.name) ? "An" : "A"} ${lower(kind.name)} is ${kind.length <= 24 ? "a short word or two" : "a short phrase"} (at most ${kind.length} letters).`;
 
 type TagChange = { error: string } | { changed: boolean; name: string; text: string; tag?: Tag };
@@ -364,6 +365,7 @@ function setTag(board: Board, kind: TagKindDef, on: TagOn, raw: unknown, put: bo
       if (board.tags.filter(seen).length >= kind.per) return { error: `${name} already has ${kind.per} ${kind.plural}; take one off first.` };
       if (board.tags.length >= MAX_TAGS) return { error: `At most ${MAX_TAGS} ${kind.plural} fit on the screen.` };
       tag = { kind: kind.id, text, on };
+      if (kind.counts?.start !== undefined && more.count === undefined) tag.count = kind.counts.start;
       board.tags.push(tag);
       changed = true;
     } else {
@@ -374,6 +376,8 @@ function setTag(board: Board, kind: TagKindDef, on: TagOn, raw: unknown, put: bo
       else delete tag.count;
       changed = true;
     }
+    // One that is gone when used up cannot be put on already used up.
+    if (kind.counts?.gone && !tag.count) return { error: `${kind.name}: one with no ${kind.counts.name} left is not there; take it off instead.` };
     if (more.hidden !== undefined && !!tag.hidden !== more.hidden) {
       if (more.hidden) tag.hidden = true;
       else delete tag.hidden;
@@ -685,6 +689,7 @@ export function applyGmFight(s: SceneDef, board: Board, call: GmFightCall, names
         else {
           const count = Math.max(0, Math.min(kind.counts.max, (tag.count ?? 0) + c.by));
           if (count) tag.count = count;
+          else if (kind.counts.gone) b.tags = b.tags.filter((t) => t !== tag);
           else delete tag.count;
         }
       }
@@ -904,11 +909,13 @@ export function applyClick(s: SceneDef, board: Board, click: FightClick, names: 
       const from = tag.count ?? 0;
       const to = Math.max(0, Math.min(kind.counts.max, from + c.delta));
       if (to) tag.count = to;
+      else if (kind.counts.gone) b.tags = b.tags.filter((x) => x !== tag);
       else delete tag.count;
       const label = `${tag.text} (${where ?? ownerName(b, on)}) ${kind.counts.name}`;
       return { ok: true, board: b, untold: from === to ? [] : [{ key: `tagcount:${kind.id}:${JSON.stringify(on)}:${lower(tag.text)}`, label, from: String(from), to: String(to), kind: "change" }] };
     }
     if (typeof c.on !== "boolean") return bad;
+    if (c.on && kind.gmGives) return { ok: false, error: `Only the Game Master gives ${aKind(kind)}.` };
     // The players cannot touch what is kept from them, and nothing they do tells them it is there.
     const r = setTag(b, kind, on, c.text, c.on, {}, true);
     if ("error" in r) return { ok: false, error: r.error };
@@ -981,11 +988,17 @@ export function applyClick(s: SceneDef, board: Board, click: FightClick, names: 
 
 // ---------- telling the GM ----------
 
-const tagText = (t: Tag) => `${t.text}${t.count ? ` ×${t.count}` : ""}${t.hidden ? " (hidden)" : ""}`;
+/** "Off Balance ×1"; where several kinds of tag can lie in the same place, all but the first are named: "Off Balance [boost] ×1". */
+const tagTextOf = (s: SceneDef) => (t: Tag) => {
+  const place = t.on === null ? "scene" : "zone" in t.on ? "zone" : "fighter";
+  const first = s.tags.find((k) => k.owners.includes(place));
+  const kind = first && first.id !== t.kind ? tagKindOf(s, t.kind) : undefined;
+  return `${t.text}${kind ? ` [${lower(kind.name)}]` : ""}${t.count ? ` ×${t.count}` : ""}${t.hidden ? " (hidden)" : ""}`;
+};
 
 function fighterText(s: SceneDef, board: Board, f: Fighter): string {
   const tags = board.tags.filter((t) => t.on && "fighter" in t.on && t.on.fighter === f.id);
-  const cond = tags.length ? ` (${tags.map(tagText).join(", ")})` : "";
+  const cond = tags.length ? ` (${tags.map(tagTextOf(s)).join(", ")})` : "";
   const notes = [f.side === "ally" ? "ally" : f.side === "owned" ? `${f.owner ?? "a player"}'s` : "", f.zone ? `in ${f.zone}` : ""].filter(Boolean);
   const name = notes.length ? `${f.name} [${notes.join(", ")}]` : f.name;
   if (isDown(s, f)) return `${name} down${cond}`;
@@ -998,7 +1011,7 @@ function fighterText(s: SceneDef, board: Board, f: Fighter): string {
 }
 
 /** The heroes and companions with a tag or a zone: "Wolf Poisoned", "Bear [in Roof] Stunned, Prone". */
-function heroParts(board: Board): string[] {
+function heroParts(s: SceneDef, board: Board): string[] {
   const names: string[] = [];
   for (const t of board.tags) if (t.on && "hero" in t.on && !names.some((n) => same(n, (t.on as { hero: string }).hero))) names.push(t.on.hero);
   for (const n of Object.keys(board.fight?.zones ?? {})) if (!names.some((x) => same(x, n))) names.push(n);
@@ -1006,7 +1019,7 @@ function heroParts(board: Board): string[] {
     const tags = board.tags.filter((t) => t.on && "hero" in t.on && same(t.on.hero, name));
     const zoneKey = Object.keys(board.fight?.zones ?? {}).find((k) => same(k, name));
     const zone = zoneKey ? ` [in ${board.fight!.zones![zoneKey]}]` : "";
-    return `${name}${zone}${tags.length ? ` ${tags.map(tagText).join(", ")}` : ""}`;
+    return `${name}${zone}${tags.length ? ` ${tags.map(tagTextOf(s)).join(", ")}` : ""}`;
   });
 }
 
@@ -1014,6 +1027,7 @@ function heroParts(board: Board): string[] {
 function sceneParts(s: SceneDef, board: Board, all = true): string[] {
   const out: string[] = [];
   const scene = board.tags.filter((t) => t.on === null);
+  const tagText = tagTextOf(s);
   if (scene.length) out.push(`Scene: ${scene.map(tagText).join(", ")}`);
   const zones: string[] = [];
   for (const t of board.tags) if (t.on && "zone" in t.on && !zones.some((z) => same(z, (t.on as { zone: string }).zone))) zones.push(t.on.zone);
@@ -1030,13 +1044,13 @@ function sceneParts(s: SceneDef, board: Board, all = true): string[] {
 /** What stays on screen outside a fight, "Wolf Poisoned; Bear Stunned, Prone"; null when there is nothing. */
 export function describeStaying(s: SceneDef, board: Board): string | null {
   const quiet = { ...board, fight: null };
-  const parts = [...heroParts(quiet), ...sceneParts(s, quiet, false)];
+  const parts = [...heroParts(s, quiet), ...sceneParts(s, quiet, false)];
   return parts.length ? parts.join("; ") : null;
 }
 
 /** The whole board in a few plain sentences, for the GM. */
 export function describeBoard(s: SceneDef, board: Board): string {
-  const heroes = heroParts(board);
+  const heroes = heroParts(s, board);
   const heroText = heroes.length ? ` Heroes: ${heroes.join("; ")}.` : "";
   const sceneText = sceneParts(s, board, !!board.fight)
     .map((p) => ` ${p}.`)
