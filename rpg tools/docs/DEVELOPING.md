@@ -141,7 +141,7 @@ looks in `GMSkill` first and uses `gm-skill` only where `GMSkill` does not exist
 
 - `system.json`, for the Table: the game's name, its version, what it calls things (`words`: a campaign is a
   "saga", a character a "hero"), which of its files the GM is handed at the start (`prose.start`, `rules.md`
-  first), how its character sheets are read (`sheet`, below), what its dice are (`dice`, below) and what its fights are (`scene`, below). Its `format` is 4 since fights came from the pack;
+  first), how its character sheets are read (`sheet`, below), what its dice are (`dice`, below) and what its fights are (`scene`, below). Its `format` is 7 since stage 5 (4: fights from the pack, 5: looks, 6: Fate's late follow-ups and tag options, 7: Shadowrun's limits, penalties and paid Push the Limit);
   a pack of an older format is refused as made for an older Table. It is read strictly (`shared\system.ts`): an entry the Table does not know refuses the whole pack, so a
   pack made for a later Table is never half understood.
 - The `.md` files, for the GM: the rules in the pack author's own words. `table.md` is different: it holds the
@@ -298,7 +298,7 @@ to ask for this game's rolls. In a game that only has `sum` rolls the tool takes
 keep, modifier, and `task` if `gm.task` describes it). A game with Fate dice or a pool gets a `mode` setting
 (`"fate"`, `"pool"`), and for a pool `limit` and `explode`.
 
-What Shadowrun asked for (stage 5, all optional, format 6; `tests\shadowrunDice.test.ts` tries each with the
+What Shadowrun asked for (stage 5, all optional, format 7; `tests\shadowrunDice.test.ts` tries each with the
 made-up game):
 
 - `modifier.penalties`: penalty names of the sheet's count boxes (`penalty.name`). The Table reads their sum off
