@@ -76,6 +76,8 @@ export function TagEditor({ kind, tags, busy, onChange, onCount, label, compact 
   const offered = (kind.offered ?? []).filter((c) => !has(c));
   const counts = kind.counts;
   const one = aTag(kind);
+  // What only the Game Master gives has nothing to show until one is there.
+  if (kind.gmGives && tags.length === 0) return null;
   return (
     <div class="fconds" aria-label={`${tagsTitle(kind)} of ${label}`}>
       {tags.map((t) => (
@@ -89,14 +91,14 @@ export function TagEditor({ kind, tags, busy, onChange, onCount, label, compact 
                 −
               </button>
               <span class="fcond-n">{t.count ?? 0}</span>
-              <button type="button" class="fstep" disabled={busy || (t.count ?? 0) >= counts.max} title={busy ? BUSY_TITLE : `${counts.name} +1`} aria-label={`${t.text}: ${counts.name} +1`} onClick={pressed(() => onCount(t.text, 1))}>
+              {!kind.gmGives && <button type="button" class="fstep" disabled={busy || (t.count ?? 0) >= counts.max} title={busy ? BUSY_TITLE : `${counts.name} +1`} aria-label={`${t.text}: ${counts.name} +1`} onClick={pressed(() => onCount(t.text, 1))}>
                 +
-              </button>
+              </button>}
             </span>
           )}
         </Fragment>
       ))}
-      {!open && tags.length < kind.per && (
+      {!open && !kind.gmGives && tags.length < kind.per && (
         <button
           type="button"
           class="fcond-add"

@@ -8,6 +8,7 @@ import type { Ambience } from "../useAmbience.ts";
 import type { UiState } from "../store.ts";
 import type { Speech } from "../useSpeech.ts";
 import { GuidePanel, type GuideGame } from "./GuidePanel.tsx";
+import { WorldPanel } from "./WorldPanel.tsx";
 import { VoicePanel } from "./VoicePanel.tsx";
 
 interface Props {
@@ -34,6 +35,7 @@ export const KEYS_OPEN = "table-keys-open";
 export function OptionsBar({ state, send, speech, ambience, onKeys, children }: Props) {
   const [choosingVoices, setChoosingVoices] = useState(false);
   const [readingGuide, setReadingGuide] = useState(false);
+  const [readingWorld, setReadingWorld] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
   const settingsClose = useRef<HTMLButtonElement>(null);
@@ -137,6 +139,11 @@ export function OptionsBar({ state, send, speech, ambience, onKeys, children }: 
       <button type="button" class={`btn btn-small btn-toggle ${helpOpen || readingGuide ? "is-on" : ""}`} aria-expanded={helpOpen} title="The keys, and a short guide for your first evening" onClick={() => (setHelpOpen(!helpOpen), setSettingsOpen(false))}>
         Help
       </button>
+      {state.screen === "table" && state.world && (
+        <button type="button" class={`btn btn-small btn-toggle ${readingWorld ? "is-on" : ""}`} title={`What the table has settled about the world of this ${words.campaign}`} onClick={() => (setHelpOpen(false), setSettingsOpen(false), setReadingWorld(true))}>
+          World
+        </button>
+      )}
       {children}
       {settingsOpen && (
         <div class="voice-panel settings-panel" role="dialog" aria-label="Settings">
@@ -273,6 +280,7 @@ export function OptionsBar({ state, send, speech, ambience, onKeys, children }: 
         </div>
       )}
       {choosingVoices && state.voices && <VoicePanel voices={state.voices} send={send} onClose={() => setChoosingVoices(false)} />}
+      {readingWorld && state.world && <WorldPanel text={state.world} campaign={words.campaign} onClose={() => setReadingWorld(false)} />}
       {readingGuide && <GuidePanel games={state.screen === "table" ? (state.game ? [state.game] : []) : state.systems.filter((s) => !s.problem) as GuideGame[]} onClose={() => setReadingGuide(false)} />}
     </div>
   );

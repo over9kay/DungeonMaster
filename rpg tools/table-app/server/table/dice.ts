@@ -2,11 +2,12 @@ import { randomUUID } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { afterFor } from "../../shared/dice.ts";
+import { applyClick, forPlayers, saveBoard } from "../fightBoard.ts";
 import type { TableRoll } from "../../shared/protocol.ts";
 import { changeTracker, writePartyFile } from "../sheet/edit.ts";
 import { before, followUp, gmRoll, playerRoll, stepsOf, type GmRollArgs, type RollResult } from "../tools/dice.ts";
 import type { Evening, TableHost } from "./evening.ts";
-import { WAIT_FOR_GM } from "./fight.ts";
+import { partyNames, WAIT_FOR_GM } from "./fight.ts";
 
 // The Table's dice: the players' dice buttons, and the GM's rolls shown to everyone.
 
@@ -16,6 +17,10 @@ export const TOO_MANY_ROLLS = `Send the round first: at most ${MAX_ROLLS_PER_LAN
 export const ROLL_FAILED = "That roll could not be made.";
 export const AFTER_FAILED = "That could not be done with this roll.";
 export const CANNOT_PAY = "That could not be paid from the character sheet, so the roll stays as it is.";
+export const CANNOT_PAY_TAG = "That could not be paid from what lies on the scene, so the roll stays as it is.";
+
+/** A roll the GM has not read as it now stands: never sent, or changed since it was. */
+export const isNews = (r: TableRoll) => r.sent === undefined || stepsOf(r).length > r.sent;
 
 /** True for a roll the Table took something from the sheet for: it cannot be taken back. */
 export const wasPaid = (r: TableRoll) => stepsOf(r).some((s) => s.paid !== undefined);
@@ -30,7 +35,7 @@ export function onRoll(host: TableHost, e: Evening, laneId: unknown, request: un
   // A player's own box only, never Everyone.
   const lane = typeof laneId === "number" ? e.lanes.find((l) => l.id === laneId) : undefined;
   if (!lane) return host.refuse(ROLL_FAILED);
-  if (state.pendingRolls.filter((r) => r.laneId === lane.id).length >= MAX_ROLLS_PER_LANE) return host.refuse(TOO_MANY_ROLLS);
+  if (state.pendingRolls.filter((r) => r.laneId === lane.id && r.sent === undefined).length >= MAX_ROLLS_PER_LANE) return host.refuse(TOO_MANY_ROLLS);
   let roll;
   try {
     const hero = lane.heroName ? (e.party.heroes.find((h) => h.name === lane.heroName) ?? null) : null;
@@ -54,7 +59,7 @@ export function onDropRoll(host: TableHost, e: Evening, laneId: unknown, rollId:
   if (rest.length === state.pendingRolls.length) return;
   // Not where the game's pack says a roll stands, and never a roll that was paid for.
   const gone = state.pendingRolls.find((r) => r.laneId === laneId && r.id === rollId)!;
-  if (e.dice.takeBack === false || wasPaid(gone)) return;
+  if (e.dice.takeBack === false || wasPaid(gone) || gone.sent !== undefined) return;
   e.store.setPendingRolls(rest);
   host.deps.broadcast({ type: "pendingRolls", rolls: e.store.state!.pendingRolls });
 }
@@ -64,16 +69,39 @@ export function onDropRoll(host: TableHost, e: Evening, laneId: unknown, rollId:
  * character's sheet first; if that cannot be done, nothing is rolled. The GM reads the whole roll with the round,
  * and of the payment with the other changes made on screen.
  */
-export function onRollAfter(host: TableHost, e: Evening, laneId: unknown, rollId: unknown, afterId: unknown): void {
+export function onRollAfter(host: TableHost, e: Evening, laneId: unknown, rollId: unknown, afterId: unknown, tag?: unknown): void {
   const state = e.store.state;
   if (!state || typeof rollId !== "string") return;
   const lane = typeof laneId === "number" ? e.lanes.find((l) => l.id === laneId) : undefined;
   const roll = lane ? state.pendingRolls.find((r) => r.laneId === lane.id && r.id === rollId) : undefined;
   if (!lane || !roll) return host.refuse(AFTER_FAILED);
   const def = typeof afterId === "string" ? afterFor(e.dice, roll.roll).find((a) => a.id === afterId) : undefined;
-  if (!def) return host.refuse(AFTER_FAILED);
+  // A roll the GM has read takes only what the pack lets come late.
+  if (!def || (roll.sent !== undefined && !def.late)) return host.refuse(AFTER_FAILED);
   let next: TableRoll;
-  if (!def.pays) {
+  if (def.pays?.tag !== undefined) {
+    // Paid from the count of a tag on the scene: one the players see, of the kind the pack names, with something left.
+    const kind = e.scene?.tags?.find((k) => k.id === def.pays!.tag);
+    const t = tag as { target?: unknown; text?: unknown } | null | undefined;
+    if (!e.scene || !kind?.counts || !t || typeof t !== "object" || typeof t.text !== "string") return host.refuse(CANNOT_PAY_TAG);
+    if (e.gm.busy) return host.refuse(WAIT_FOR_GM);
+    const paid = applyClick(e.scene, e.board, { op: "tagCount", kind: kind.id, target: t.target, text: t.text, delta: -1 } as never, partyNames(e));
+    if (!paid.ok || paid.untold.length === 0) return host.refuse(CANNOT_PAY_TAG);
+    try {
+      next = followUp(e.dice, roll, def.id, host.deps.rng, { text: `"${t.text.trim().slice(0, 60)}"`, since: state.checkpoints.at(-1)?.id ?? null });
+    } catch {
+      return host.refuse(AFTER_FAILED);
+    }
+    try {
+      saveBoard(e.dir, paid.board);
+    } catch (err) {
+      console.error("Could not save fight.json:", err);
+      return host.refuse(CANNOT_PAY_TAG);
+    }
+    e.board = paid.board;
+    host.deps.broadcast({ type: "board", board: forPlayers(e.board, e.scene) });
+    e.store.addUntold(paid.untold);
+  } else if (!def.pays) {
     try {
       next = followUp(e.dice, roll, def.id, host.deps.rng);
     } catch {
@@ -96,7 +124,7 @@ export function onRollAfter(host: TableHost, e: Evening, laneId: unknown, rollId
     let to = "";
     let name = "";
     for (let i = 0; i < amount; i++) {
-      const r = changeTracker(text, lane.heroName, e.sheet, def.pays.tracker, { step: -1 });
+      const r = changeTracker(text, lane.heroName, e.sheet, def.pays.tracker!, { step: -1 });
       // A number that is not there, or that is at its lowest: it cannot pay.
       if (!r.ok || r.from === r.to) return host.refuse(CANNOT_PAY);
       from ??= r.from;

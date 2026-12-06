@@ -106,6 +106,10 @@ export async function goBack(host: GoBackHost, e: Evening | null, itemId: unknow
     const again = (rolls: typeof state.pendingRolls) => rolls.map((r) => unpaidAgain(r, pointsBefore, point.id));
     if (e.store.state && e.store.state.pendingRolls.some((r) => r.after)) e.store.setPendingRolls(again(e.store.state.pendingRolls));
     if (e.store.state) {
+      // A roll the GM had read and that still stood open: with the round that carried it undone, it was never read.
+      // It comes back below as it was before it was sent.
+      const unread = new Set(undone.flatMap((c) => (c.kind === "players" ? c.entries.flatMap((en) => (en.rolls ?? []).filter((r) => r.sent === undefined).map((r) => r.id)) : [])));
+      if (e.store.state.pendingRolls.some((r) => r.sent !== undefined && unread.has(r.id))) e.store.setPendingRolls(e.store.state.pendingRolls.filter((r) => !(r.sent !== undefined && unread.has(r.id))));
       const pending = e.store.state.pendingRolls;
       const laneHere = (id: number) => e.lanes.some((l) => l.id === id);
       // Gone back to before a players' message: their dice come back too, unless a player has rolled anew since.
@@ -116,7 +120,11 @@ export async function goBack(host: GoBackHost, e: Evening | null, itemId: unknow
       // Any round that is undone may have carried a roll paid for before this point: that payment still stands on
       // the sheet, so the roll waits in its box again as it did then.
       const known = new Set([...pending, ...back].map((r) => r.id));
-      const paid = undone.flatMap((c) => (c.kind === "players" ? c.entries.flatMap((en) => (laneHere(en.laneId) ? again(en.rolls ?? []) : [])) : [])).filter((r) => wasPaid(r) && !known.has(r.id));
+      // A roll may have gone with two undone rounds (sent, then changed late): it comes back once, as first sent.
+      const paid = undone
+        .flatMap((c) => (c.kind === "players" ? c.entries.flatMap((en) => (laneHere(en.laneId) ? again(en.rolls ?? []) : [])) : []))
+        .filter((r) => wasPaid(r) && !known.has(r.id) && (known.add(r.id), true))
+        .map((r) => (r.sent === undefined ? r : (({ sent: _s, ...rest }) => rest)(r)));
       if (back.length || paid.length) e.store.setPendingRolls([...pending, ...paid, ...back]);
     }
     host.deps.broadcast(host.snapshot());

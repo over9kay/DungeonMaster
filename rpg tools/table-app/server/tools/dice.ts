@@ -159,12 +159,14 @@ export function followUp(dice: DiceDef, roll: TableRoll, afterId: unknown, rng: 
   const step: RollStep = { id: after.id, name: after.name, ...(paid ? { paid: paid.text, since: paid.since } : {}), before: faceOf(roll) };
   const { natural: _n, limit: _l, glitch: _g, ladder: _d, ...base } = roll;
   const signed = (n: number) => (n < 0 ? `-${-n}` : `+${n}`);
+  // Paid from something on the scene, the roll names it: Free invoke "Fog Thick as Wool" +2.
+  const name = after.pays?.tag !== undefined && paid ? `${after.name} ${paid.text}` : after.name;
   let next: TableRoll;
   if (after.does === "add") {
     const total = roll.total + after.amount!;
     const fate = def.engine === "fate";
     const ladder = fate ? ladderName(dice, total) : undefined;
-    const text = `${roll.text}, ${after.name} ${signed(after.amount!)} = ${fate ? signed(total) : total}${ladder ? ` (${ladder})` : ""}`;
+    const text = `${roll.text}, ${name} ${signed(after.amount!)} = ${fate ? signed(total) : total}${ladder ? ` (${ladder})` : ""}`;
     next = { ...base, total, ...(roll.natural !== undefined ? { natural: roll.natural } : {}), ...(ladder ? { ladder } : {}), text, after: step };
   } else if (after.does === "reroll" && def.engine === "fate") {
     // What was added to the roll before (an invoke) stays added.
@@ -172,7 +174,7 @@ export function followUp(dice: DiceDef, roll: TableRoll, afterId: unknown, rng: 
     const res = rollFate({ count: def.dice.count, modifier: roll.modifier }, rng);
     const total = res.total + added;
     const ladder = ladderName(dice, total);
-    const text = `${roll.text}, ${after.name}: ${res.text}${added ? ` ${signed(added)} = ${signed(total)}` : ""}${ladder ? ` (${ladder})` : ""}`;
+    const text = `${roll.text}, ${name}: ${res.text}${added ? ` ${signed(added)} = ${signed(total)}` : ""}${ladder ? ` (${ladder})` : ""}`;
     next = { ...base, dice: res.dice, kept: res.kept, total, ...(ladder ? { ladder } : {}), text, after: step };
   } else if (after.does === "rerollMisses" && def.engine === "pool") {
     const hit = def.dice.hit;

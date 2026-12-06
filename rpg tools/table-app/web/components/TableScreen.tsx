@@ -97,7 +97,7 @@ export function TableScreen({ state, setState, send, speech, ambience }: Props) 
     const entries = roundEntries(now);
     const chosen = only === undefined ? entries : entries.filter((e) => e.laneId === only);
     if (chosen.length === 0) return;
-    if (!send({ type: "sendRound", entries: chosen })) return;
+    if (!send({ type: "sendRound", entries: chosen, ...(only === undefined ? {} : { only: true }) })) return;
     setState((s) => clearSent(s, chosen));
     // Sent: the keyboard goes back to the table, as after Esc, so the talk keys work at once.
     (document.activeElement as HTMLElement | null)?.blur?.();

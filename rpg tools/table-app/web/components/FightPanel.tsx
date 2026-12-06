@@ -2,7 +2,7 @@ import { gameWords } from "../words.ts";
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
 import type { ClientMsg, FightClick, Fighter } from "../../shared/protocol.ts";
-import { counterRange, kindName, scoreOrder, tagsOn, type Board, type ScenePage, type TagKindDef, type TagTarget } from "../../shared/scene.ts";
+import { boxLabel, counterRange, isTicked, kindName, scoreOrder, tagsOn, type Board, type ScenePage, type TagKindDef, type TagTarget } from "../../shared/scene.ts";
 import { foeLine, isDown, nextStep, same, stepTitles, stripText, tagsWithoutLane, turnText, zoneOf, zonesOf } from "../fight.ts";
 import { heroForLane } from "../sheet.ts";
 import type { UiState } from "../store.ts";
@@ -46,6 +46,25 @@ function FoeRow({ scene, board, foe, busy, click }: { scene: ScenePage; board: B
         {tracks.map(([trackId, v]) => {
           const [minus, plus] = stepTitles(scene, trackId);
           const def = scene.tracks.find((t) => t.id === trackId);
+          if (def?.kind === "ticked") {
+            // Boxes ticked one by one: each is its own button, with its number on it.
+            return (
+              <span class="foe-steps foe-ticks" key={trackId}>
+                <span class="foe-steps-name">{def.short ?? def.name}</span>
+                <span class="fticks">
+                  {Array.from({ length: v.max }, (_, box) => {
+                    const on = isTicked(v, box);
+                    const what = `${def.name} ${boxLabel(def, box)}`;
+                    return (
+                      <button type="button" class={`ftick ${on ? "is-on" : ""}`} key={box} disabled={busy} aria-pressed={on} title={title(on ? `Clear ${what}` : `Tick ${what}`)} aria-label={`${foe.name}: ${what}`} onClick={pressed(() => click({ op: "track", id: foe.id, track: trackId, delta: on ? -1 : 1, box }))}>
+                        {boxLabel(def, box)}
+                      </button>
+                    );
+                  })}
+                </span>
+              </span>
+            );
+          }
           return (
             // The server clamps too; greying out the end stops makes the limits visible.
             <span class="foe-steps" key={trackId}>
@@ -113,10 +132,11 @@ function sceneHasSomething(scene: ScenePage, board: Board): boolean {
 /** What lies on the scene and its zones, and the scene's counters. During a fight tags can be added; outside one only what is there is shown. */
 function ScenePart({ scene, board, busy, click }: { scene: ScenePage; board: Board; busy: boolean; click: Click }): JSX.Element | null {
   const inFight = !!board.fight;
-  const sceneKinds = scene.tags.filter((k) => k.owners.includes("scene") && (inFight || tagsOn(board, null, k.id).length > 0));
+  const there = (k: TagKindDef, on: { zone: string } | null) => (inFight && !k.gmGives) || tagsOn(board, on, k.id).length > 0;
+  const sceneKinds = scene.tags.filter((k) => k.owners.includes("scene") && there(k, null));
   const zoneKinds = scene.tags.filter((k) => k.owners.includes("zone"));
   const zones = zonesOf(board)
-    .map((zone) => ({ zone, kinds: zoneKinds.filter((k) => inFight || tagsOn(board, { zone }, k.id).length > 0) }))
+    .map((zone) => ({ zone, kinds: zoneKinds.filter((k) => there(k, { zone })) }))
     .filter((z) => z.kinds.length > 0);
   const counters = (scene.counters ?? []).filter((c) => board.counters[c.id] !== undefined && (inFight || board.counters[c.id] !== counterRange(c).start));
   if (sceneKinds.length === 0 && zones.length === 0 && counters.length === 0) return null;
@@ -237,7 +257,7 @@ export function FightPanel({ state, send }: { state: UiState; send: Send }): JSX
   const next = nextStep(scene, fight, busy);
   const title = scene.words.title;
   return (
-    <section class="fight-panel" aria-label={`The ${title.toLowerCase()}`}>
+    <section class={scene.sceneFirst ? "fight-panel is-tall" : "fight-panel"} aria-label={`The ${title.toLowerCase()}`}>
       <h2>
         {title} · Round {fight.round}
         {scene.order.kind === "score" && ` · Pass ${fight.pass ?? 1}`}
@@ -249,12 +269,13 @@ export function FightPanel({ state, send }: { state: UiState; send: Send }): JSX
         </button>
       </div>
       <Order scene={scene} board={board} busy={busy} click={click} />
+      {scene.sceneFirst && <ScenePart scene={scene} board={board} busy={busy} click={click} />}
       <ul class="foes">
         {fight.who.map((foe) => (
           <FoeRow key={foe.id} scene={scene} board={board} foe={foe} busy={busy} click={click} />
         ))}
       </ul>
-      <ScenePart scene={scene} board={board} busy={busy} click={click} />
+      {!scene.sceneFirst && <ScenePart scene={scene} board={board} busy={busy} click={click} />}
       <OthersConditions state={state} scene={scene} send={send} />
     </section>
   );

@@ -52,7 +52,8 @@ export interface EveningState {
 }
 
 const pathStr = (s: unknown): s is string => typeof s === "string" && s.length > 0 && s.length <= 400;
-const MAX_PENDING = 36;
+// Six players with six new rolls each, and as many read ones still open (a game with late follow-ups).
+const MAX_PENDING = 72;
 const MAX_UNTOLD = 50;
 const shortStr = (s: unknown): s is string => typeof s === "string" && s.length <= 200;
 /** The id of a pack's roll, or its kind ("task", "damage", "d6H"). */
@@ -107,7 +108,9 @@ function cleanRoll(r: any): TableRoll | null {
     ...(Number.isInteger(r.limit) && r.limit >= 0 && r.limit <= 999 ? { limit: r.limit } : {}),
     ...(r.glitch === "glitch" || r.glitch === "critical" ? { glitch: r.glitch } : {}),
     ...(typeof r.ladder === "string" && r.ladder.length <= 40 ? { ladder: r.ladder } : {}),
-    text: r.text, ...(face.after ? { after: face.after } : {}), at: r.at,
+    text: r.text, ...(face.after ? { after: face.after } : {}),
+    ...(Number.isInteger(r.sent) && r.sent >= 0 && r.sent <= 6 ? { sent: r.sent } : {}),
+    at: r.at,
   };
 }
 

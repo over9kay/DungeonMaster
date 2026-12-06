@@ -1,4 +1,5 @@
 import { isLook, type LookId } from "../shared/looks.ts";
+import { isNews } from "./dice.ts";
 import type { DiceDef } from "../shared/dice.ts";
 import type { GameNow } from "../shared/protocol.ts";
 import type { ScenePage } from "../shared/scene.ts";
@@ -82,6 +83,8 @@ export interface UiState {
   sceneDef: ScenePage | null;
   /** The background sound of the scene (shared by every window); null for silence. */
   scene: SceneId | null;
+  /** The campaign's world.md, for the players to read; null when it has none. */
+  world: string | null;
 }
 
 export const initialState: UiState = {
@@ -128,6 +131,7 @@ export const initialState: UiState = {
   board: null,
   sceneDef: null,
   scene: null,
+  world: null,
 };
 
 function upsertGm(chat: ChatItem[], id: string, change: (old: string) => string, done: boolean): ChatItem[] {
@@ -198,6 +202,7 @@ export function applyServer(state: UiState, msg: ServerMsg): UiState {
         board: msg.board ?? null,
         sceneDef: msg.sceneDef ?? null,
         scene: isSceneId(msg.scene) ? msg.scene : null,
+        world: typeof msg.world === "string" && msg.world ? msg.world : null,
         browsing: false,
         // After a reload: the current map if there is one, else the newest picture.
         focusPicture:
@@ -212,6 +217,8 @@ export function applyServer(state: UiState, msg: ServerMsg): UiState {
       return { ...state, busy: msg.busy };
     case "look":
       return isLook(msg.look) ? { ...state, look: msg.look, ownLook: msg.own === true } : state;
+    case "world":
+      return { ...state, world: typeof msg.world === "string" && msg.world ? msg.world : null };
     case "speech":
       return { ...state, speech: msg.speech };
     case "pictures":
@@ -326,7 +333,7 @@ export function setRoundText(state: UiState, laneId: number, text: string): UiSt
  * (their text may be empty). The rolls themselves are not put in: the Table attaches them.
  */
 export function roundEntries(state: UiState): RoundEntry[] {
-  const rolled = new Set(state.pendingRolls.map((r) => r.laneId));
+  const rolled = new Set(state.pendingRolls.filter(isNews).map((r) => r.laneId));
   // What the whole table said comes first, then each hero's own line.
   return [GROUP_LANE, ...state.lanes]
     .map((lane) => ({ laneId: lane.id, label: lane.label, text: (state.round[lane.id] ?? "").trim() }))

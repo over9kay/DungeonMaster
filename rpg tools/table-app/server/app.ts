@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import http from "node:http";
 import path from "node:path";
+import { WORLD_FILE } from "./worldFile.ts";
 import express from "express";
 import { WebSocket } from "ws";
 import type { ServerMsg } from "../shared/protocol.ts";
@@ -349,27 +350,35 @@ export async function startTable(opts: StartOptions): Promise<RunningTable> {
   const server = http.createServer(app);
   attachSockets(server, { sockets, port: () => port, paths, configStatus, welcome, signIn, table, addons, backupInfo, runBackup, rulebooks, broadcast, copyText: opts.copyText });
 
-  // Watch the active campaign's party.md so sheets and lane numbers stay live.
-  let watched = "";
-  let lastStamp = 0;
+  // Watch the active campaign's party.md so sheets and lane numbers stay live, and its world.md so the players
+  // read it as the Game Master last wrote it.
+  const watching = [
+    { name: "party.md", file: "", stamp: 0, changed: () => table.onPartyFileChanged() },
+    { name: WORLD_FILE, file: "", stamp: 0, changed: () => table.onWorldFileChanged() },
+  ];
   const watcher = setInterval(() => {
     const dir = table.campaignDir;
-    if (!dir) return void (watched = "");
-    const file = path.join(dir, "party.md");
-    let stamp = 0;
-    try {
-      stamp = fs.statSync(file).mtimeMs;
-    } catch {
-      stamp = 0;
-    }
-    if (file !== watched) {
-      watched = file;
-      lastStamp = stamp;
-      return;
-    }
-    if (stamp !== lastStamp) {
-      lastStamp = stamp;
-      table.onPartyFileChanged();
+    for (const w of watching) {
+      if (!dir) {
+        w.file = "";
+        continue;
+      }
+      const file = path.join(dir, w.name);
+      let stamp = 0;
+      try {
+        stamp = fs.statSync(file).mtimeMs;
+      } catch {
+        stamp = 0;
+      }
+      if (file !== w.file) {
+        w.file = file;
+        w.stamp = stamp;
+        continue;
+      }
+      if (stamp !== w.stamp) {
+        w.stamp = stamp;
+        w.changed();
+      }
     }
   }, 400);
 

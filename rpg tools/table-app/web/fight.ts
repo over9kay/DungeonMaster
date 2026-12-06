@@ -1,5 +1,5 @@
 // The fight overview on screen, as the game's pack describes it (shared\scene.ts). Pure logic, no DOM.
-import { awaitsScores, isDown as fighterDown, same, scoreOrder, tagsOn, trackOf, type Board, type Fight, type Fighter, type ScenePage, type Tag, type TagKindDef } from "../shared/scene.ts";
+import { awaitsScores, isDown as fighterDown, same, scoreOrder, tagsOn, tickedText, trackOf, type Board, type Fight, type Fighter, type ScenePage, type Tag, type TagKindDef } from "../shared/scene.ts";
 
 export { same };
 
@@ -41,9 +41,11 @@ export function foeLine(scene: ScenePage, f: Fighter): string {
   const parts = Object.entries(f.tracks).map(([id, v]) => {
     const def = trackOf(scene as never, id);
     if (def?.kind === "count") return `${v.current} of ${v.max} left`;
+    // Boxes ticked one by one are drawn as boxes beside the name, not said in it.
+    if (def?.kind === "ticked") return "";
     return `${def?.short ?? def?.name ?? id} ${v.current}/${v.max}`;
   });
-  return [f.name, ...parts].join(" · ");
+  return [f.name, ...parts.filter(Boolean)].join(" · ");
 }
 
 /** The words on a track's two buttons. */
@@ -62,8 +64,11 @@ export function stripText(scene: ScenePage, board: Board): string {
   const turn = turnText(fight.turn);
   if (turn) parts.push(turn);
   for (const f of fight.who) {
-    const n = Object.values(f.tracks)
-      .map((v) => `${v.current}/${v.max}`)
+    const n = Object.entries(f.tracks)
+      .map(([id, v]) => {
+        const def = trackOf(scene as never, id);
+        return def?.kind === "ticked" ? `${def.short ?? def.name} ${tickedText(def, v)}` : `${v.current}/${v.max}`;
+      })
       .join(" ");
     parts.push(isDown(scene, f) ? `${f.name} down` : n ? `${f.name} ${n}` : f.name);
   }
@@ -82,7 +87,7 @@ export function tagsWithoutLane(board: Board | null, kind: TagKindDef, laneHeroe
     if (!names.some((x) => same(x, n))) names.push(n);
   };
   for (const t of board?.tags ?? []) if (t.kind === kind.id && t.on && "hero" in t.on) add(t.on.hero);
-  if (!kind.onBox && board?.fight) party.forEach(add);
+  if (!kind.onBox && !kind.gmGives && board?.fight) party.forEach(add);
   return names
     .filter((name) => !kind.onBox || !laned.some((n) => same(n, name)))
     .map((name) => ({ name, tags: tagsOf(board, name, kind.id) }));

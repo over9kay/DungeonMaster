@@ -80,7 +80,8 @@ export function makeFightTools(s: SceneDef, fight: Fight) {
   const changes: Record<string, z.ZodType> = {};
   for (const t of s.tracks) {
     for (const c of t.changes) {
-      const entry = z.array(z.object({ [l.one]: z.string().max(44), [amountArg(t)]: z.number().int().min(1).max(t.max) })).optional();
+      const amount = z.number().int().min(1).max(t.max);
+      const entry = z.array(z.object({ [l.one]: z.string().max(44), [amountArg(t)]: t.kind === "ticked" ? amount.describe("Which box, counted from 1") : amount })).optional();
       changes[c.arg] = c.says ? entry.describe(c.says) : entry;
     }
   }

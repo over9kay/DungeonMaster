@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { addGroups, diceSchema, payTrackers } from "./dice.ts";
+import { addGroups, diceSchema, payTags, payTrackers } from "./dice.ts";
 import { LOOK_IDS } from "./looks.ts";
 import { sceneSchema } from "./scene.ts";
 import { sheetSchema } from "./sheet.ts";
@@ -14,7 +14,7 @@ import { sheetSchema } from "./sheet.ts";
 export const SYSTEM_ID = /^[a-z][a-z0-9-]{0,30}$/;
 
 /** The format of system.json this Table reads. */
-export const SYSTEM_FORMAT = 5;
+export const SYSTEM_FORMAT = 6;
 
 const word = z.string().regex(/^[\p{L}][\p{L} '-]{0,30}$/u, "must be a plain word");
 /** One line of plain text that can stand in the middle of a sentence of the Game Master's notes. */
@@ -88,6 +88,12 @@ export const systemSchema = z
       if (!tracker) ctx.addIssue({ code: "custom", message: `a follow-up is paid from "${id}", but the sheet has no tracker with that id`, path: ["dice", "after"] });
       else if ((tracker as { gmKept?: true }).gmKept) ctx.addIssue({ code: "custom", message: `a follow-up is paid from "${id}", but the Game Master keeps that number`, path: ["dice", "after"] });
       else if (tracker.kind !== "counter" && tracker.kind !== "pool") ctx.addIssue({ code: "custom", message: `a follow-up is paid from "${id}", but only a counter or a pool can pay`, path: ["dice", "after"] });
+    }
+    // Or from the count of a tag on the scene.
+    for (const id of payTags(system.dice)) {
+      const kind = system.scene?.tags?.find((t) => t.id === id);
+      if (!kind) ctx.addIssue({ code: "custom", message: `a follow-up is paid from tags of the kind "${id}", but the scene has no such kind`, path: ["dice", "after"] });
+      else if (!kind.counts) ctx.addIssue({ code: "custom", message: `a follow-up is paid from tags of the kind "${id}", but those carry no count`, path: ["dice", "after"] });
     }
   });
 

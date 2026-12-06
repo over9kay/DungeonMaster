@@ -115,7 +115,7 @@ export function useSpeech(state: UiState, setState: SetState, send: (msg: Client
       if (now.sendImmediately && !now.busy) {
         const lane = t.laneId === GROUP_LANE.id ? GROUP_LANE : now.lanes.find((l) => l.id === t.laneId);
         const full = `${(now.round[t.laneId] ?? "").trim()} ${text}`.trim();
-        if (lane && send({ type: "sendRound", entries: [{ laneId: lane.id, label: lane.label, text: full }] })) {
+        if (lane && send({ type: "sendRound", entries: [{ laneId: lane.id, label: lane.label, text: full }], only: true })) {
           setState((s) => ({ ...s, round: { ...s.round, [t.laneId]: "" } }));
         }
       }

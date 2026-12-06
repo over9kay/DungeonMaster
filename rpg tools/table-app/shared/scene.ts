@@ -1,5 +1,8 @@
 import { z } from "zod";
 
+/** Boxes ticked one by one on an opponent: at most this many. */
+export const MAX_TICKED_BOXES = 12;
+
 // What a pack says about its fights and scenes (the "scene" part of system.json): which kinds of opponents there
 // are and what is counted on each, how the order of action is kept, which short notes ("tags": conditions, aspects)
 // can lie on a fighter, a zone or the scene, and which counters the scene has. The Table shows and counts them. It
@@ -29,15 +32,19 @@ const yes = z.literal(true, { error: "can only be true: leave the entry out othe
  *   count   a group by heads: 4 of 6 standing; gone at 0
  *   pool    a number that goes down: Lifeblood 6/10; gone at 0
  *   boxes   boxes that fill up: Stress 2/3; gone when full
+ *   ticked  boxes ticked one by one, each with its number on it: Stress [1][2][3], or the pack's own numbers
+ *           (`values`: [2, 4, 6]). Nobody is "gone" by it: the Game Master says when someone is taken out.
  */
 const track = z.strictObject({
   id,
   name,
   /** On the narrow lines of the screen: "LB". */
   short: z.string().trim().min(1).max(6).regex(/^[^\r\n\t`·]+$/).optional(),
-  kind: z.enum(["count", "pool", "boxes"]),
-  /** The highest it can start at. */
+  kind: z.enum(["count", "pool", "boxes", "ticked"]),
+  /** The highest it can start at (ticked: the most boxes, at most 12). */
   max: z.int().min(1).max(99),
+  /** Ticked only: what is printed on the boxes, first box first, one for each of the most boxes. Without it: 1, 2, 3. */
+  values: z.array(z.int().min(0).max(99)).min(1).max(MAX_TICKED_BOXES).optional(),
   /** The tool word a new opponent's number is given with; the track's id when left out. */
   arg: arg.optional(),
   /** What the Game Master's tool says about that word: "Toughs and villains: their Lifeblood". */
@@ -77,13 +84,27 @@ const tagKind = z.strictObject({
   /** The field of a new opponent that lists the ones it starts with: "conditions". */
   start: arg.optional(),
   /** A small number on each one (free invokes): its name and the tool word that changes it. */
-  counts: z.strictObject({ name, arg, max: z.int().min(1).max(9) }).optional(),
+  counts: z
+    .strictObject({
+      name,
+      arg,
+      max: z.int().min(1).max(9),
+      /** The count a new one has when none is given (a boost: 1). */
+      start: z.int().min(1).max(9).optional(),
+      /** One whose count is used up is taken off (a boost). */
+      gone: yes.optional(),
+    })
+    .refine((c) => c.start === undefined || c.start <= c.max, "starts above its highest count")
+    .refine((c) => !c.gone || c.start !== undefined, "is taken off when used up, so a new one needs a count to start with (start)")
+    .optional(),
   /** The Game Master may keep one from the players. */
   hide: yes.optional(),
   /** The usual ones, offered in a list on screen. */
   offered: z.array(z.string().trim().min(1).max(60)).max(16).optional(),
   /** Each hero's are shown on the closed player box, with a button to add one. */
   onBox: yes.optional(),
+  /** Only the Game Master puts these on: the players get no button to add one, and can still use one up or take it off. */
+  gmGives: yes.optional(),
 });
 
 const counter = z.strictObject({
@@ -124,6 +145,8 @@ export const sceneSchema = z
     zones: yes.optional(),
     /** Beside opponents there are allies, and fighters that belong to a player (a drone, a spirit). */
     sides: yes.optional(),
+    /** What lies on the scene (its tags and counters) is shown above the opponents, not below them. */
+    sceneFirst: yes.optional(),
     /** What the Game Master's fight tools say, in the pack's words. */
     gm: z.strictObject({
       start: long,
@@ -156,6 +179,11 @@ export const sceneSchema = z
       if (again) issue(`names the track "${again}" twice`, ["kinds", i, "tracks"]);
     });
     for (const tr of scene.tracks) if (!scene.kinds.some((kd) => kd.tracks.includes(tr.id))) issue(`no kind has the track "${tr.id}"`, ["tracks"]);
+    scene.tracks.forEach((tr, i) => {
+      if (tr.kind === "ticked" && tr.max > MAX_TICKED_BOXES) issue(`"${tr.id}" has boxes that are ticked one by one: at most ${MAX_TICKED_BOXES} of them`, ["tracks", i, "max"]);
+      if (tr.values && tr.kind !== "ticked") issue(`"${tr.id}" has numbers for its boxes, but only boxes ticked one by one carry numbers`, ["tracks", i, "values"]);
+      else if (tr.values && tr.values.length !== tr.max) issue(`"${tr.id}" needs one number for each of its ${tr.max} boxes`, ["tracks", i, "values"]);
+    });
     if (scene.tags.some((x) => x.owners.includes("zone")) && !scene.zones) issue("a tag can lie on a zone, but the scene has no zones", ["tags"]);
     for (const cn of scene.counters ?? []) {
       const lo = cn.min ?? 0;
@@ -190,16 +218,30 @@ function toolWords(s: SceneDef): string[] {
   const inside = ["name", "kind", "zone", "side", "owner", ...s.tracks.map(startArg), ...s.tags.flatMap((g) => (g.start ? [g.start] : []))];
   const again = inside.find((x, i) => inside.indexOf(x) !== i);
   if (again) return [again, again];
-  // The word for one opponent stands beside "count" or "amount" in a change.
-  if (["count", "amount"].includes(s.words.one)) return [s.words.one, s.words.one];
+  // The word for one opponent stands beside "count", "amount" or "box" in a change.
+  if (["count", "amount", "box"].includes(s.words.one)) return [s.words.one, s.words.one];
   // A tag's text field may not hide one of the fields beside it.
   for (const g of s.tags) if (["who", "zone", "count", "hidden", "by"].includes(g.text)) return [g.text, g.text];
   return top;
 }
 
 export const startArg = (t: TrackDef): string => t.arg ?? t.id;
-/** The field that holds how much: "count" for heads, "amount" for everything else. */
-export const amountArg = (t: TrackDef): string => (t.kind === "count" ? "count" : "amount");
+/** The field that holds how much: "count" for heads, "box" for which box of ticked ones (the first is 1), "amount" for everything else. */
+export const amountArg = (t: TrackDef): string => (t.kind === "count" ? "count" : t.kind === "ticked" ? "box" : "amount");
+
+/**
+ * Boxes ticked one by one are kept as one whole number, a bit for each box (the first box is bit 0), in the place
+ * where the other tracks keep their count.
+ */
+export const isTicked = (v: TrackValue, box: number): boolean => ((v.current >> box) & 1) === 1;
+export const withTick = (v: TrackValue, box: number, on: boolean): number => (on ? v.current | (1 << box) : v.current & ~(1 << box));
+/** What is printed on a ticked track's boxes: the pack's numbers, or 1, 2, 3. */
+export const boxLabel = (def: Pick<TrackDef, "values"> | undefined, box: number): number => def?.values?.[box] ?? box + 1;
+/** "[x][ ][ ]", or with the pack's own numbers "2[x] 4[ ] 6[ ]". */
+export function tickedText(def: Pick<TrackDef, "values"> | undefined, v: TrackValue): string {
+  const boxes = Array.from({ length: v.max }, (_, i) => `${def?.values ? boxLabel(def, i) : ""}[${isTicked(v, i) ? "x" : " "}]`);
+  return boxes.join(def?.values ? " " : "");
+}
 export const trackOf = (s: SceneDef, trackId: string): TrackDef | undefined => s.tracks.find((t) => t.id === trackId);
 export const kindOf = (s: SceneDef, kindId: string): KindDef | undefined => s.kinds.find((k) => k.id === kindId);
 export const tagKindOf = (s: SceneDef, kindId: string): TagKindDef | undefined => s.tags.find((k) => k.id === kindId);
@@ -274,7 +316,8 @@ export interface Board {
 
 export type TagTarget = { fighter: string } | { hero: string } | { zone: string } | { scene: true };
 export type FightClick =
-  | { op: "track"; id: string; track: string; delta: 1 | -1 }
+  /** `box`: for boxes ticked one by one, which box (the first is 0); delta 1 ticks it, -1 clears it. */
+  | { op: "track"; id: string; track: string; delta: 1 | -1; box?: number }
   | { op: "tag"; kind: string; target: TagTarget; text: string; on: boolean }
   | { op: "tagCount"; kind: string; target: TagTarget; text: string; delta: 1 | -1 }
   | { op: "counter"; id: string; delta: 1 | -1 }
@@ -287,6 +330,7 @@ export const same = (a: string, b: string): boolean => a.trim().toLowerCase() ==
 
 /** A track at its end: nobody standing, nothing left, every box full. */
 export function trackOut(def: TrackDef, v: TrackValue): boolean {
+  if (def.kind === "ticked") return false;
   return def.kind === "boxes" ? v.current >= v.max : v.current <= 0;
 }
 /** Out of the fight: one of the fighter's tracks is at its end. */

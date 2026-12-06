@@ -13,6 +13,7 @@ import { EveningStore } from "./eveningStore.ts";
 import type { GmSkillSource } from "./skill.ts";
 import type { GmOptions, GmSession } from "./gm.ts";
 import { matchLanes, readParty } from "./party.ts";
+import { readWorld } from "./worldFile.ts";
 import { blankTracker } from "./sheet/read.ts";
 import { statusWords } from "../shared/sheet.ts";
 import { statusPattern } from "./speechFilter.ts";
@@ -23,9 +24,10 @@ import { laterProse, loadPacks, packFor, startProse, type Pack, type PackState }
 import { notAtHandNote, type EveningBook } from "./rulebooks.ts";
 import { describeBoard, describeStaying, forPlayers, hasAnything, loadBoard, saveBoard, withoutFight } from "./fightBoard.ts";
 import { scenePage } from "../shared/scene.ts";
-import type { Rng } from "./tools/dice.ts";
+import { stepsOf, type Rng } from "./tools/dice.ts";
+import { afterFor } from "../shared/dice.ts";
 import { untoldLine } from "./untold.ts";
-import { gmRolled, onDropRoll, onRoll, onRollAfter } from "./table/dice.ts";
+import { gmRolled, isNews, onDropRoll, onRoll, onRollAfter } from "./table/dice.ts";
 import { gmFight, onFightClick, onTracker } from "./table/fight.ts";
 import type { Evening } from "./table/evening.ts";
 import { describeHero, drawInventory, drawMap, drawnByGm, drawPicture, NOW_DRAWN, NOW_PAINTED, paint, PAINT_FAILED, restoreMap, updateMap } from "./table/pictures.ts";
@@ -294,6 +296,7 @@ export class Table {
       pendingRolls: e.store.state?.pendingRolls ?? [],
       board: forPlayers(e.board, e.scene),
       scene: e.store.state?.scene ?? null,
+      world: readWorld(e.dir),
     };
   }
 
@@ -305,7 +308,7 @@ export class Table {
       case "startEvening":
         return this.startEvening(msg);
       case "sendRound":
-        return this.sendRound(msg.entries);
+        return this.sendRound(msg.entries, msg.only === true);
       case "stopGm":
         this.evening?.gm.stop();
         return;
@@ -322,7 +325,7 @@ export class Table {
         if (this.evening) onDropRoll(this.host, this.evening, msg.laneId, msg.rollId);
         return;
       case "rollAfter":
-        if (this.evening) onRollAfter(this.host, this.evening, msg.laneId, msg.rollId, msg.after);
+        if (this.evening) onRollAfter(this.host, this.evening, msg.laneId, msg.rollId, msg.after, msg.tag);
         return;
       case "tracker":
         if (this.evening) onTracker(this.host, this.evening, msg);
@@ -421,6 +424,11 @@ export class Table {
 
   onPartyFileChanged(): void {
     if (this.evening) this.partyChanged(this.evening);
+  }
+
+  /** The campaign's world.md was written, changed or removed: every window is shown it as it is now. */
+  onWorldFileChanged(): void {
+    if (this.evening) this.deps.broadcast({ type: "world", world: readWorld(this.evening.dir) });
   }
 
   /** party.md changed (the GM, the +/- buttons, or by hand): read again and shown to every window. */
@@ -894,7 +902,7 @@ export class Table {
     }
   }
 
-  private async sendRound(entries: Extract<ClientMsg, { type: "sendRound" }>["entries"]): Promise<void> {
+  private async sendRound(entries: Extract<ClientMsg, { type: "sendRound" }>["entries"], only = false): Promise<void> {
     const e = this.evening;
     if (!e) return;
     // Labels come from the server's own lanes, never from the browser; so do the dice (each lane's waiting rolls, once).
@@ -904,7 +912,8 @@ export class Table {
       const lane = entry?.laneId === GROUP_LANE.id ? GROUP_LANE : e.lanes.find((l) => l.id === entry?.laneId);
       if (!lane) return [];
       const text = typeof entry?.text === "string" ? entry.text.trim() : "";
-      const rolls = lane.id !== GROUP_LANE.id && !withRolls.has(lane.id) ? pending.filter((r) => r.laneId === lane.id) : [];
+      // (A roll the GM has read and that still stands open goes again only when something was done to it since.)
+      const rolls = lane.id !== GROUP_LANE.id && !withRolls.has(lane.id) ? pending.filter((r) => r.laneId === lane.id && isNews(r)) : [];
       if (rolls.length) withRolls.add(lane.id);
       if (!text && !rolls.length) return [];
       return [{ laneId: lane.id, label: lane.label, text, ...(rolls.length ? { rolls } : {}) }];
@@ -921,8 +930,20 @@ export class Table {
       return;
     }
     this.appendItem(e, { kind: "players", id: randomUUID(), entries: clean });
-    if (withRolls.size) {
-      e.store.setPendingRolls(pending.filter((r) => r.laneId === null || !withRolls.has(r.laneId)));
+    // What stays in the boxes: rolls of players who sent nothing, and, where the game lets something be done to a roll
+    // late (an invoke once the GM has named the opposition), the rolls just sent, marked as read. A roll that was read
+    // before is gone with this round, changed (it went again) or not. A round sent for one player alone (send at
+    // once) leaves the others' read rolls open: their window ends with a round of their own or of the whole table.
+    const left = pending.flatMap((r) => {
+      if (r.laneId === null || !withRolls.has(r.laneId)) {
+        const mine = r.laneId !== null && clean.some((en) => en.laneId === r.laneId);
+        return r.sent !== undefined && !isNews(r) && (!only || mine) ? [] : [r];
+      }
+      if (r.sent !== undefined) return [];
+      return afterFor(e.dice, r.roll).some((a) => a.late) ? [{ ...r, sent: stepsOf(r).length }] : [];
+    });
+    if (left.length !== pending.length || left.some((r, i) => r !== pending[i])) {
+      e.store.setPendingRolls(left);
       this.deps.broadcast({ type: "pendingRolls", rolls: e.store.state?.pendingRolls ?? [] });
     }
     // Changes made with the buttons since the GM's last reply.

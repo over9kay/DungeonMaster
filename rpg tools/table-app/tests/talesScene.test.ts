@@ -93,7 +93,9 @@ test("each track changes with its own words: heads fall, a pool goes down, boxes
   expect(b.fight!.who[0].tracks.heads).toEqual({ current: 4, max: 6 });
   expect(b.fight!.who[1].tracks).toEqual({ grit: { current: 7, max: 12 }, strain: { current: 2, max: 3 } });
   b = gm(b, "update", { rally: [{ other: "Gate Crowd", count: 9 }], mend: [{ other: "Warden", amount: 1 }], ease: [{ other: "Warden", amount: 1 }] });
-  expect(b.fight!.who[0].tracks.heads.current).toBe(6);
+  // More can join a group than it started with (up to the track's most, 20).
+  expect(b.fight!.who[0].tracks.heads).toEqual({ current: 13, max: 13 });
+  expect(gm(b, "update", { rally: [{ other: "Gate Crowd", count: 20 }] }).fight!.who[0].tracks.heads).toEqual({ current: 20, max: 20 });
   expect(b.fight!.who[1].tracks).toEqual({ grit: { current: 8, max: 12 }, strain: { current: 1, max: 3 } });
   // Full boxes take a fighter out, as an empty pool does.
   b = gm(b, "update", { strain: [{ other: "Warden", amount: 5 }] });
@@ -192,7 +194,7 @@ test("two kinds of tags: marks on fighters only, features on the scene, a zone o
     { kind: "feature", text: "Knows the tunnels", on: { fighter: "warden" }, hidden: true },
     { kind: "feature", text: "The floor is wired", on: null, hidden: true },
   ]);
-  expect(describeBoard(S, b)).toContain("Warden Grit 12/12, Strain 0/3 (Shaken, Knows the tunnels (hidden));");
+  expect(describeBoard(S, b)).toContain("Warden Grit 12/12, Strain 0/3 (Shaken, Knows the tunnels [feature] (hidden));");
   expect(describeBoard(S, b)).toContain("Heroes: Tobin Pinned. Scene: Fog off the river ×2, The floor is wired (hidden). Zone Gate: Rusted shut.");
   // A count changes by steps; at nothing it is simply gone.
   b = gm(b, "update", { feature_uses: [{ feature: "fog off the river", by: -1 }] });
