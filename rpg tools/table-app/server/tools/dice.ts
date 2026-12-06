@@ -179,10 +179,14 @@ export function rollForGm(args: GmRollArgs, dice: DiceDef | undefined, rng: Rng 
   }
   const def = dice?.rolls.find((r) => r.engine === mode);
   if (!def) throw new RangeError(`this game has no ${mode} dice`);
+  // What the other kinds of dice do not have is refused, not dropped: the roll shown must be the roll asked for.
+  if (args.keep !== undefined || args.keepCount !== undefined) throw new RangeError(`${mode} dice have no keep or keepCount`);
   if (def.engine === "fate") return rollFate({ count: args.count ?? def.dice.count, modifier: args.modifier }, rng);
   if (def.engine === "pool") {
     if (args.count === undefined) throw new RangeError("count is needed: how many dice are in the pool");
-    return rollPool({ count: args.count, sides: args.sides ?? def.dice.sides, hit: def.dice.hit, limit: args.limit, explode: args.explode === true, glitch: def.dice.glitch === "ones", words: hitWords(def) }, rng);
+    if (args.sides !== undefined && args.sides !== def.dice.sides) throw new RangeError(`this game's pool is of d${def.dice.sides}: leave sides out`);
+    if (args.modifier !== undefined && args.modifier !== 0) throw new RangeError("a pool has no modifier: change count");
+    return rollPool({ count: args.count, sides: def.dice.sides, hit: def.dice.hit, limit: args.limit, explode: args.explode === true, glitch: def.dice.glitch === "ones", words: hitWords(def) }, rng);
   }
   throw new RangeError("not a roll");
 }

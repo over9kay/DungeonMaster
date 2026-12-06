@@ -45,8 +45,7 @@
       {
         "id": "nerve", "name": "Nerve Roll", "engine": "fate",
         "dice": { "count": 4 },
-        "modifier": { "min": -4, "max": 8 },
-        "adds": [{ "from": ["skills"], "names": ["Skill"] }]
+        "modifier": { "min": -4, "max": 8 }
       },
       { "id": "d6", "name": "Harm d6", "kind": "harm", "group": "Harm", "button": "d6", "engine": "sum", "dice": { "count": 1, "sides": 6 }, "modifier": { "min": -4, "max": 8 } },
       { "id": "worst", "name": "Harm 2d6L", "kind": "harm", "group": "Harm", "button": "2d6L", "engine": "sum", "dice": { "count": 2, "sides": 6, "keep": "lowest" } }

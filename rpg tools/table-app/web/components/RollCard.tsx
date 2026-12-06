@@ -1,6 +1,6 @@
 import type { DiceDef } from "../../shared/dice.ts";
 import type { TableRoll } from "../../shared/protocol.ts";
-import { diceFaces, faceText, rollNews, secretRollText, signed, totalText } from "../dice.ts";
+import { diceFaces, faceText, poolUnit, rollNews, secretRollText, signed, totalText } from "../dice.ts";
 
 /** A chip shows a roll's dice only up to this many: a large pool keeps its count and its hits. */
 const CHIP_DICE = 12;
@@ -27,7 +27,7 @@ export function RollCard({ roll, size, dice }: { roll: TableRoll; size: "big" | 
     </span>
   );
   /** What a pool's number counts, and a fate total's word. */
-  const unit = roll.engine === "pool" ? `of ${roll.dice.length}` : roll.ladder;
+  const unit = roll.engine === "pool" ? poolUnit(roll) : roll.ladder;
   if (size === "chip") {
     return (
       <span class={`roll-chip ${newsClass}`} title={`${roll.label ? `${roll.label}: ` : ""}${roll.text}`}>

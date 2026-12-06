@@ -24,7 +24,7 @@ const SYSTEM = {
     lists: ["Gear"],
   },
   dice: {
-    rolls: [{ id: "roll", name: "Roll", engine: "sum", dice: { count: 2, sides: 6 }, adds: [{ from: ["traits"], names: ["Trait"] }] }],
+    rolls: [{ id: "roll", name: "Roll", engine: "sum", dice: { count: 2, sides: 6 }, modifier: { min: -5, max: 5 }, adds: [{ from: ["traits"], names: ["Trait"] }] }],
     gm: { examples: "Example: 2d6 -> {count:2,sides:6}." },
   },
 };

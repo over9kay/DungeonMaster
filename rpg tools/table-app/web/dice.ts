@@ -165,6 +165,16 @@ export function mainRequest(s: DiceSettings, def: RollDef): RollRequest {
   return { roll: def.id, ...(extraMax(def) > 0 ? { extra: s.extra } : {}), ...(def.modifier ? { modifier: s.modifier } : {}), ...use };
 }
 
+/** What a pool's number is counted from: "of 9", and "of 9, limit 2" when the limit took hits away. */
+export function poolUnit(r: Pick<TableRoll, "dice" | "kept" | "limit">): string {
+  return `of ${r.dice.length}${r.limit !== undefined && r.kept.length > r.limit ? `, limit ${r.limit}` : ""}`;
+}
+
+/** The number the tray gives the game's other rolls: its modifier, but not a pool's size (that is no modifier). */
+export function sideModifier(s: DiceSettings, main: RollDef): number {
+  return main.engine === "pool" ? 0 : s.modifier;
+}
+
 /** One of the game's other rolls (a damage die), with the tray's modifier where that roll takes one. */
 export function sideRequest(def: RollDef, modifier: number): RollRequest {
   if (def.engine === "pool") return { roll: def.id, dice: clamp(modifier, 1, def.dice.max) };

@@ -4,7 +4,9 @@
 import fs from "node:fs";
 import path from "node:path";
 import { expect, test } from "vitest";
+import { loadPack } from "../server/systems/registry.ts";
 import { recordLemuriaDice } from "./lemuriaDice.ts";
+import { LEMURIA_DICE } from "./lemuriaSheets.ts";
 
 const file = path.join(import.meta.dirname, "fixtures", "lemuria-dice.golden.json");
 
@@ -17,4 +19,9 @@ test("Lemuria's dice are as they were", async () => {
   const golden = JSON.parse(fs.readFileSync(file, "utf8").replaceAll('"refused: unknown damage die"', '"refused: not a roll"'));
   for (const part of Object.keys(golden)) expect(now[part], part).toEqual(golden[part]);
   expect(Object.keys(now)).toEqual(Object.keys(golden));
+});
+
+test("the dice that record is made with are the ones in Lemuria's pack", () => {
+  const state = loadPack(path.join(import.meta.dirname, "..", "..", "GMSkill", "systems", "bol"));
+  expect(state.ok && state.pack.system.dice).toEqual(LEMURIA_DICE);
 });

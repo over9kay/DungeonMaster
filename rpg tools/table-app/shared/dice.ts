@@ -26,7 +26,7 @@ const word = z.string().regex(/^[\p{L}](?:[\p{L} '-]{0,29}[\p{L}])?$/u, "must be
 const groupId = z.string().regex(/^[a-z][A-Za-z0-9]{0,23}$/, "must be the id of a group of the sheet's ratings");
 const yes = z.literal(true, { error: "can only be true: leave the entry out otherwise" });
 
-/** The range of the number a player may add (sum, fate) or of the dice added to or taken from a pool. */
+/** The range of the number a player may add (sum, fate). A pool has none: its number is how many dice it rolls. */
 const modifier = z
   .strictObject({ min: z.int().min(-99).max(0), max: z.int().min(0).max(99) })
   .describe("the lowest and highest number a player may add");
@@ -141,6 +141,19 @@ export const rollSchema = z
   .superRefine((r, ctx) => {
   if (r.engine === "pool" && r.dice.hit > r.dice.sides) ctx.addIssue({ code: "custom", message: "has a hit number above its dice's sides", path: ["dice", "hit"] });
   if ((r.group === undefined) !== (r.button === undefined)) ctx.addIssue({ code: "custom", message: "needs group and button together", path: ["button"] });
+  // "gm" is the kind of the Game Master's own rolls.
+  if (r.id === "gm") ctx.addIssue({ code: "custom", message: 'cannot be called "gm": that name is for the rolls of the Game Master', path: ["id"] });
+  if (r.kind === "gm") ctx.addIssue({ code: "custom", message: 'cannot be of the kind "gm": that kind is for the rolls of the Game Master', path: ["kind"] });
+  if (r.engine === "pool" && r.modifier) ctx.addIssue({ code: "custom", message: "is a pool and has no modifier: its number is how many dice are rolled (dice.max)", path: ["modifier"] });
+  if (r.engine !== "pool" && r.adds && !r.modifier) ctx.addIssue({ code: "custom", message: "adds numbers of the sheet but has no modifier to add them to", path: ["adds"] });
+  if (r.engine === "sum") {
+    // Extra dice are for a roll that counts all its dice: they bring their own "keep the highest" or "lowest".
+    if (r.extra && r.dice.keep) ctx.addIssue({ code: "custom", message: "has extra dice on a roll that already keeps its highest or lowest dice", path: ["extra"] });
+    if (r.extra && r.dice.halved) ctx.addIssue({ code: "custom", message: "has extra dice on a halved die", path: ["extra"] });
+    if (r.extra && r.dice.count + r.extra.max > 10) ctx.addIssue({ code: "custom", message: "makes more than 10 dice with its extra dice", path: ["extra", "max"] });
+    if (r.marks && r.dice.halved) ctx.addIssue({ code: "custom", message: "has special results on a halved die", path: ["marks"] });
+    if (r.dice.halved && r.dice.sides % 2 !== 0) ctx.addIssue({ code: "custom", message: "halves a die with an odd number of sides", path: ["dice", "sides"] });
+  }
 });
 
 export const diceSchema = z
@@ -176,6 +189,11 @@ export const diceSchema = z
       if (ids.indexOf(id) !== i) ctx.addIssue({ code: "custom", message: `names the roll "${id}" twice`, path: ["rolls", i, "id"] });
     });
     if (!d.rolls.some((r) => r.group === undefined)) ctx.addIssue({ code: "custom", message: "has no main roll (every roll is in a group)", path: ["rolls"] });
+    // The tray has rows for the numbers of the sheet only for the main roll.
+    const main = d.rolls.findIndex((r) => r.group === undefined);
+    d.rolls.forEach((r, i) => {
+      if (i !== main && r.adds) ctx.addIssue({ code: "custom", message: `gives the roll "${r.id}" numbers of the sheet to add, but only the main roll (the first one without a group) can have them`, path: ["rolls", i, "adds"] });
+    });
     if (d.gm.task && !mainOf(d.rolls)?.marksOrNothing) ctx.addIssue({ code: "custom", message: "describes a task switch, but the main roll has no special results to show", path: ["gm", "task"] });
   });
 

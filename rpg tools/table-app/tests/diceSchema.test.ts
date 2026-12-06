@@ -43,9 +43,11 @@ describe("what a pack may say", () => {
   });
 
   test("the sheet values a roll may add: one group, two groups any with any, or named pairs", () => {
-    expect(told(dice([sum({ adds: [{ from: ["skills"], names: ["Skill"] }] })]))).toBe("accepted");
-    expect(told(dice([sum({ adds: [{ from: ["traits", "skills"], names: ["Trait", "Skill"] }] })]))).toBe("accepted");
-    expect(told(dice([sum({ adds: [{ from: ["traits", "skills"], names: ["Fight"], pairs: [{ first: "Brawn", second: "Brawling", note: "bare hands only" }] }] })]))).toBe("accepted");
+    expect(told(dice([sum({ adds: [{ from: ["skills"], names: ["Skill"] }], modifier: { min: -5, max: 5 } })]))).toBe("accepted");
+    expect(told(dice([sum({ adds: [{ from: ["traits", "skills"], names: ["Trait", "Skill"] }], modifier: { min: -5, max: 5 } })]))).toBe("accepted");
+    expect(told(dice([sum({ adds: [{ from: ["traits", "skills"], names: ["Fight"], pairs: [{ first: "Brawn", second: "Brawling", note: "bare hands only" }] }], modifier: { min: -5, max: 5 } })]))).toBe("accepted");
+    // A pool needs no modifier for them: the numbers picked are its size.
+    expect(told(dice([pool({ adds: [{ from: ["traits", "skills"], names: ["Trait", "Skill"] }] })]))).toBe("accepted");
   });
 });
 
@@ -67,6 +69,16 @@ describe("what a pack is told about a mistake", () => {
     ["keepCount without keep", dice([sum({ dice: { count: 3, sides: 6, keepCount: 2 } })]), "rolls.0.dice.keepCount: has keepCount without keep"],
     ["keeping every die", dice([sum({ dice: { count: 2, sides: 6, keep: "highest", keepCount: 2 } })]), "rolls.0.dice.keep: keeps as many dice as it rolls"],
     ["keeping the one die there is", dice([sum({ dice: { count: 1, sides: 6, keep: "lowest" } })]), "rolls.0.dice.keep: keeps as many dice as it rolls"],
+    ["extra dice on a roll that keeps", dice([sum({ dice: { count: 3, sides: 6, keep: "highest", keepCount: 2 }, extra: { max: 2, bonus: "boon", penalty: "bane" } })]), "rolls.0.extra: has extra dice on a roll that already keeps its highest or lowest dice"],
+    ["extra dice on a halved die", dice([sum({ dice: { count: 1, sides: 6, halved: true }, extra: { max: 2, bonus: "boon", penalty: "bane" } })]), "rolls.0.extra: has extra dice on a halved die"],
+    ["special results on a halved die", dice([sum({ dice: { count: 1, sides: 6, halved: true }, marks: [{ when: "highest", text: "A triumph", tone: "good" }] })]), "rolls.0.marks: has special results on a halved die"],
+    ["a halved die with odd sides", dice([sum({ dice: { count: 1, sides: 5, halved: true } })]), "rolls.0.dice.sides: halves a die with an odd number of sides"],
+    ["more than ten dice with the extra ones", dice([sum({ dice: { count: 8, sides: 6 }, extra: { max: 3, bonus: "boon", penalty: "bane" } })]), "rolls.0.extra.max: makes more than 10 dice with its extra dice"],
+    ["a modifier on a pool", dice([pool({ modifier: { min: -3, max: 3 } })]), "rolls.0.modifier: is a pool and has no modifier: its number is how many dice are rolled (dice.max)"],
+    ["sheet numbers with nothing to add them to", dice([fate({ adds: [{ from: ["skills"], names: ["Skill"] }] })]), "rolls.0.adds: adds numbers of the sheet but has no modifier to add them to"],
+    ["sheet numbers on a roll that is not the main one", dice([sum(), sum({ id: "other", name: "Other", modifier: { min: 0, max: 5 }, adds: [{ from: ["skills"], names: ["Skill"] }] })]), 'rolls.1.adds: gives the roll "other" numbers of the sheet to add, but only the main roll (the first one without a group) can have them'],
+    ["a roll called gm", dice([sum({ id: "gm" })]), 'rolls.0.id: cannot be called "gm": that name is for the rolls of the Game Master'],
+    ["a roll of the kind gm", dice([sum({ kind: "gm" })]), 'rolls.0.kind: cannot be of the kind "gm": that kind is for the rolls of the Game Master'],
     ["two dice halved", dice([sum({ dice: { count: 2, sides: 6, halved: true } })]), "rolls.0.dice.halved: can only be halved when it is one die"],
     ["halved: false", dice([sum({ dice: { count: 1, sides: 6, halved: false } })]), "rolls.0.dice.halved: can only be true: leave the entry out otherwise"],
     ["too many dice", dice([sum({ dice: { count: 11, sides: 6 } })]), /^rolls\.0\.dice\.count: /],
@@ -97,20 +109,25 @@ describe("what a pack is told about a mistake", () => {
 });
 
 test("a roll may only add numbers of a group the pack's sheet has", () => {
-  const system = (rolls: Entry[]) => ({
+  const system = (rolls: Entry[], sheet: unknown = LEMURIA_SHEET) => ({
     format: 3,
     id: "bol",
     name: "Barbarians of Lemuria",
     version: "1.0.0",
     words: { campaign: "saga", character: "hero", characters: "heroes", liveNumbers: "Lifeblood" },
     prose: { start: ["rules.md"] },
-    sheet: LEMURIA_SHEET,
+    sheet,
     dice: dice(rolls),
   });
-  expect(systemSchema.safeParse(system([sum({ adds: [{ from: ["attributes", "careers"], names: ["Attribute", "Career"] }] })])).success).toBe(true);
-  const wrong = systemSchema.safeParse(system([sum({ adds: [{ from: ["attributes", "spells"], names: ["Attribute", "Spell"] }] })]));
+  expect(systemSchema.safeParse(system([sum({ adds: [{ from: ["attributes", "careers"], names: ["Attribute", "Career"] }], modifier: { min: -5, max: 5 } })])).success).toBe(true);
+  const wrong = systemSchema.safeParse(system([sum({ adds: [{ from: ["attributes", "spells"], names: ["Attribute", "Spell"] }], modifier: { min: -5, max: 5 } })]));
   expect(wrong.success).toBe(false);
   expect(wrong.error!.issues[0]).toMatchObject({ path: ["dice", "rolls"], message: 'a roll adds numbers from "spells", but the sheet has no ratings with that id' });
+  // Dice take whole numbers only: a group whose numbers may have decimals cannot be added.
+  const halves = { ...LEMURIA_SHEET, ratings: LEMURIA_SHEET.ratings.map((r) => (r.id === "careers" ? { ...r, decimals: true } : r)) };
+  const fractions = systemSchema.safeParse(system([sum({ adds: [{ from: ["attributes", "careers"], names: ["Attribute", "Career"] }], modifier: { min: -5, max: 5 } })], halves));
+  expect(fractions.success).toBe(false);
+  expect(fractions.error!.issues[0]).toMatchObject({ path: ["dice", "rolls"], message: 'a roll adds numbers from "careers", but those may have decimals and dice only take whole numbers' });
 });
 
 test("the small readers of a pack's dice", () => {

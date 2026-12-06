@@ -53,9 +53,12 @@ export const systemSchema = z
 })
   .superRefine((system, ctx) => {
     // A roll may only add numbers of a group the sheet has.
-    const groups = new Set(system.sheet.ratings.map((r) => r.id));
+    const groups = new Map(system.sheet.ratings.map((r) => [r.id, r]));
     for (const g of addGroups(system.dice)) {
-      if (!groups.has(g)) ctx.addIssue({ code: "custom", message: `a roll adds numbers from "${g}", but the sheet has no ratings with that id`, path: ["dice", "rolls"] });
+      const group = groups.get(g);
+      if (!group) ctx.addIssue({ code: "custom", message: `a roll adds numbers from "${g}", but the sheet has no ratings with that id`, path: ["dice", "rolls"] });
+      // Dice only take whole numbers.
+      else if ((group as { decimals?: boolean }).decimals) ctx.addIssue({ code: "custom", message: `a roll adds numbers from "${g}", but those may have decimals and dice only take whole numbers`, path: ["dice", "rolls"] });
     }
   });
 

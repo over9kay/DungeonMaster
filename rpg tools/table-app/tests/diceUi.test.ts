@@ -21,6 +21,8 @@ import {
   roundTookRolls,
   secretRollText,
   setText,
+  poolUnit,
+  sideModifier,
   sideRequest,
   sideRolls,
   signed,
@@ -297,8 +299,17 @@ test("the other rolls of a game stand beside the main one: the ungrouped first, 
   expect(sideRequest(NERVE, 9)).toEqual({ roll: "nerve", modifier: 8 });
   expect(sideRequest(rollById(TALES, "d6")!, -9)).toEqual({ roll: "d6", modifier: -4 });
   expect(sideRequest(rollById(TALES, "worst")!, 3)).toEqual({ roll: "worst" });
-  expect(singleChoices(KID, NERVE.adds![0])).toEqual([{ names: ["Sneak"], value: 2 }, { names: ["Tinker"], value: 5 }]);
+  expect(singleChoices(KID, { from: ["skills"], names: ["Skill"] })).toEqual([{ names: ["Sneak"], value: 2 }, { names: ["Tinker"], value: 5 }]);
   expect(rollSummary(DEFAULT_DICE, NERVE)).toBe("+0");
+  // Beside a pool they get no number from the tray: the pool's size is no modifier.
+  const nine = { ...defaultDice(POOL), modifier: 9 };
+  expect(sideRequest(NERVE, sideModifier(nine, POOL))).toEqual({ roll: "nerve", modifier: 0 });
+  expect(sideRequest(rollById(TALES, "d6")!, sideModifier(defaultDice(POOL), POOL))).toEqual({ roll: "d6", modifier: 0 });
+  expect(sideModifier({ ...DEFAULT_DICE, modifier: 4 }, TASK)).toBe(4);
+  // A pool's card says when the limit took hits away.
+  expect(poolUnit({ dice: [6, 5, 5, 6, 2, 1, 3, 5, 4], kept: [6, 5, 5, 6, 5], limit: 2 })).toBe("of 9, limit 2");
+  expect(poolUnit({ dice: [6, 5, 1], kept: [6, 5], limit: 2 })).toBe("of 3");
+  expect(poolUnit({ dice: [6, 5, 1], kept: [6, 5] })).toBe("of 3");
 });
 
 test("fate dice show plus, minus and blank and a signed total; a pool shows its hits, and a glitch as bad news", () => {

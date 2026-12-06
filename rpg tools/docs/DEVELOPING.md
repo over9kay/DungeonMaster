@@ -276,10 +276,15 @@ A roll has an `id` (what a dice button asks for), a `name` (on screen and in wha
   `limit` lets the player cap the hits, `explode` lets them roll every highest face again; each has the name it
   goes by in the tray.
 
-Every roll may have a `modifier` (the range of the number a player may add; for a pool, dice added or taken) and
-`adds`, the numbers of the sheet that may be added, as rows in the tray: one group of the sheet's `ratings`
+A `sum` or `fate` roll may have a `modifier`: the range of the number a player may add. A pool has none; its
+number is how many dice are rolled, up to `dice.max`. The main roll may have `adds`, the numbers of the sheet that may
+be added (for a pool: that make up its size), as rows in the tray: one group of the sheet's `ratings`
 (`{ "from": ["skills"], "names": ["Skill"] }`), any of one group with any of another (two names), or only the pairs
-listed (`pairs`, one row). A group named there must be in the pack's `sheet.ratings`, or the pack is refused.
+listed (`pairs`, one row). A group named there must be in the pack's `sheet.ratings` and hold whole numbers.
+
+What does not fit together is refused when the pack is read, in one plain sentence: `adds` on another roll than the
+main one, `adds` on a sum or fate roll without a `modifier`, extra dice on a roll that keeps its highest or lowest or
+is halved, more than ten dice with the extra ones, a roll called `gm`.
 
 The first roll without a `group` is the main roll: the Roll button on a player's box makes it. Rolls with the same
 `group` stand in one row of the tray under that name, each as a small button (`button`). `kind` says which rolls
@@ -289,6 +294,10 @@ belong together (Lemuria's four damage dice are all "damage").
 to ask for this game's rolls. In a game that only has `sum` rolls the tool takes what it always took (count, sides,
 keep, modifier, and `task` if `gm.task` describes it). A game with Fate dice or a pool gets a `mode` setting
 (`"fate"`, `"pool"`), and for a pool `limit` and `explode`.
+
+Beside a pool, the tray's other rolls are made without a number (a pool's size is no modifier). The GM's tool
+refuses what a kind of dice does not have (a modifier or other sides for a pool, `keep` for Fate dice) instead of
+dropping it.
 
 Two short examples (Lemuria's whole list is in `GMSkill\systems\bol\system.json`, the made-up game's in
 `tests\fixtures\packs\tales\system.json`):

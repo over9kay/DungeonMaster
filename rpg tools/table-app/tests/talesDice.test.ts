@@ -32,6 +32,8 @@ const fixed = (faces: number[]) => {
 };
 const kids = parseParty(TALES_PARTY, TALES_SHEET).heroes;
 const tobin = kids.find((h) => h.name === "Tobin")!;
+/** A game whose main roll is of fate dice, with a number of the sheet to add (in the made-up game the pool is the main roll). */
+const FATE_GAME: DiceDef = { rolls: [{ ...TALES.rolls.find((r) => r.id === "nerve")!, adds: [{ from: ["skills"], names: ["Skill"] }] }], ladder: TALES.ladder, gm: TALES.gm };
 const roll = (request: unknown, faces: number[], hero = tobin) => playerRoll(TALES, request, hero.name, 2, fixed(faces), at, hero);
 
 // ---- a player's pool ----
@@ -82,7 +84,9 @@ test("what a pool cannot roll is refused", () => {
 
 // ---- fate dice and the plain dice beside the pool ----
 test("fate dice add the number and name the total on the pack's ladder", () => {
-  const r = roll({ roll: "nerve", modifier: 2, use: ["Lock Work"] }, [3, 2, 3, 1]);
+  const r = playerRoll(FATE_GAME, { roll: "nerve", modifier: 2, use: ["Lock Work"] }, "Tobin", 2, fixed([3, 2, 3, 1]), at, tobin);
+  // In the made-up game the Nerve Roll stands beside the pool and has no numbers of the sheet: names sent with it are not shown.
+  expect(roll({ roll: "nerve", modifier: 2, use: ["Lock Work"] }, [3, 2, 3, 1]).label).toBe("Nerve Roll");
   expect(r).toMatchObject({ kind: "nerve", roll: "nerve", label: "Nerve Roll: Lock Work, +2", engine: "fate", dice: [1, 0, 1, -1], kept: [1, 0, 1, -1], modifier: 2, total: 3, ladder: "Great", text: "4dF (+,0,+,-) = +1 +2 = +3 (Great)" });
   expect(rollLine(r)).toBe("Nerve Roll: Lock Work, +2: 4dF (+,0,+,-) = +1 +2 = +3 (Great)");
   // A total past the ladder's ends has no word.
@@ -121,10 +125,16 @@ test("the Game Master's tool offers this game's kinds of dice and its examples, 
   const pool = await t.handler({ mode: "pool", count: 6, limit: 2 }, {});
   expect(pool.content[0].text).toMatch(/^6d6 \((\d,){5}\d\) = \d hits?/);
   expect(seen.map(([result]) => result.engine)).toEqual(["fate", "pool"]);
+  // What a kind of dice does not have is refused, never dropped: the roll shown is the roll asked for.
+  for (const args of [{ mode: "pool", count: 5, sides: 10 }, { mode: "pool", count: 5, modifier: -2 }, { mode: "pool", count: 5, keep: "highest" }, { mode: "fate", keep: "lowest" }, { mode: "fate", keepCount: 2 }]) {
+    expect((await t.handler({ ...args, for: "x" }, {})).isError, JSON.stringify(args)).toBe(true);
+  }
+  expect((await t.handler({ mode: "pool", count: 5, sides: 6, modifier: 0, for: "x" }, {})).isError).toBeFalsy();
+  expect(seen.length).toBe(3);
   // A sum still needs its dice; a pool its size.
   expect((await t.handler({ modifier: 1 }, {})).isError).toBe(true);
   expect((await t.handler({ mode: "pool" }, {})).isError).toBe(true);
-  expect(seen.length).toBe(2);
+  expect(seen.length).toBe(3);
   // A game with plain dice only has no mode at all (Lemuria's tool is held to its record elsewhere).
   const plain = makeRollDiceTool(undefined, { rolls: [TALES.rolls[2]], gm: TALES.gm }) as any;
   expect(Object.keys(plain.inputSchema)).toEqual(["count", "sides", "keep", "keepCount", "modifier", "for", "secret"]);
@@ -185,14 +195,14 @@ test("an evening of the made-up game: the windows get its dice, every kind is ro
   expect((gms[0].opts as any).dice).toEqual(TALES);
   tableDice.push(6, 5, 1, 1, 2, 3, 1, 2, 3, 4);
   await table.handle(ask(1, { roll: "trouble", dice: 5, limit: 1, use: ["Brawn", "Boat Handling"] }));
-  await table.handle(ask(2, { roll: "nerve", modifier: 2, use: ["Sums"] }));
+  await table.handle(ask(2, { roll: "nerve", modifier: 2 }));
   await table.handle(ask(3, { roll: "d6", modifier: 0 }));
   // Lemuria's roll is no roll of this game, and a pool larger than the pack allows is none either.
   await table.handle(ask(3, { roll: "task", extra: 0, modifier: 0 }));
   await table.handle(ask(3, { roll: "trouble", dice: 31 }));
   expect(waiting(table).map((r) => `${r.who}: ${rollLine(r)}`)).toEqual([
     "Mirela: Trouble Roll: Brawn + Boat Handling: 5d6 (6,5,1,1,2) = 2 hits, limit 1 = 1 hit",
-    "Tobin: Nerve Roll: Sums, +2: 4dF (+,-,0,+) = +1 +2 = +3 (Great)",
+    "Tobin: Nerve Roll: 4dF (+,-,0,+) = +1 +2 = +3 (Great)",
     "Sam: Harm d6: 1d6 (4) = 4",
   ]);
   expect(sent.filter((m) => m.type === "notice" && m.item.kind === "notice").length).toBe(2);
@@ -200,7 +210,7 @@ test("an evening of the made-up game: the windows get its dice, every kind is ro
   await table.handle({ type: "sendRound", entries: [{ laneId: 1, label: "Mirela", text: "I pole us off the bank." }, { laneId: 2, label: "Tobin", text: "" }, { laneId: 3, label: "Sam", text: "" }] });
   const told = gms[0].sent.at(-1) ?? "";
   expect(told).toContain("Mirela: I pole us off the bank. [Table dice: Trouble Roll: Brawn + Boat Handling: 5d6 (6,5,1,1,2) = 2 hits, limit 1 = 1 hit]");
-  expect(told).toContain("Tobin: [Table dice: Nerve Roll: Sums, +2: 4dF (+,-,0,+) = +1 +2 = +3 (Great)]");
+  expect(told).toContain("Tobin: [Table dice: Nerve Roll: 4dF (+,-,0,+) = +1 +2 = +3 (Great)]");
   expect(told).toContain("Sam: [Table dice: Harm d6: 1d6 (4) = 4]");
   expect(waiting(table)).toEqual([]);
   // The GM's own pool, as the chat gets it.
@@ -218,7 +228,7 @@ test("the largest roll of each kind of dice comes back from a saved evening as i
     // Thirty dice that all show a six, each rolled again until the Table's most dice are on it; with a limit.
     big({ roll: "trouble", dice: 30, limit: 12, explode: true, use: ["Brawn", "Boat Handling"] }, [6]),
     big({ roll: "trouble", dice: 30 }, [1]),
-    big({ roll: "nerve", modifier: 8, use: ["Boat Handling"] }, [3]),
+    big({ roll: "nerve", modifier: 8 }, [3]),
     big({ roll: "nerve", modifier: -4 }, [1]),
     big({ roll: "d6", modifier: 8 }, [6]),
     big({ roll: "worst" }, [6, 6]),

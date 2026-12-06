@@ -19,6 +19,7 @@ import {
   roundTookRolls,
   samePick,
   setText,
+  sideModifier,
   sideRequest,
   sideRolls,
   signed,
@@ -224,7 +225,7 @@ export function DiceTrayBody({
           <>
             {row.name && <span class="dice-row-name">{row.name}</span>}
             {row.rolls.map((def) => (
-              <button type="button" class="btn btn-small dice-damage" key={def.id} title={`${def.name}${def.modifier && !pool && settings.modifier !== 0 ? ` ${signed(settings.modifier)}` : ""}`} onClick={blurred(() => roll(sideRequest(def, settings.modifier)))}>
+              <button type="button" class="btn btn-small dice-damage" key={def.id} title={`${def.name}${def.modifier && !pool && settings.modifier !== 0 ? ` ${signed(settings.modifier)}` : ""}`} onClick={blurred(() => roll(sideRequest(def, sideModifier(settings, main))))}>
                 {def.button ?? def.name}
               </button>
             ))}
