@@ -122,7 +122,7 @@ export async function goBack(host: GoBackHost, e: Evening | null, itemId: unknow
     host.deps.broadcast(host.snapshot());
     // Gone back to before a players' message: their words are in their boxes again, to change or send anew.
     if (item.kind === "players") host.deps.broadcast({ type: "roundText", entries: item.entries.filter((en) => en.laneId === GROUP_LANE.id || e.lanes.some((l) => l.id === en.laneId)) });
-    host.tell("The table went back to this point. What came after is undone (and noted in undone.md); Lifeblood, Hero Points and the fight are as they were then.");
+    host.tell("The table went back to this point. What came after is undone (and noted in undone.md); the numbers on the sheets and the fight are as they were then.");
   } catch (err) {
     console.error("going back failed:", err);
     host.refuse("Going back did not work. Nothing was undone in the chat; look at the black window for details.");

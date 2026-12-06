@@ -189,6 +189,25 @@ test("portrait files are safe and distinct for unusual names", () => {
   expect(portraitFile("CON")).not.toBe("pictures/heroes/CON.jpg");
 });
 
+test("a campaign that names no style has its game's, and a character without a handle is called by the game's word", () => {
+  const game = { style: "Soft watercolour, late summer light.", character: "kid" };
+  expect(readLooks(dir, game).style).toBe("Soft watercolour, late summer light.");
+  expect(setHeroLook(dir, "Mirela", { label: "Mirela", looks: "A tall girl with a red bicycle.", portrait: null }, ["Mirela"], game).label).toBe("kid number 1");
+  // The game's style is not copied into the campaign: it keeps following its game.
+  expect(JSON.parse(fs.readFileSync(path.join(dir, "looks.json"), "utf8")).style).toBeUndefined();
+  expect(readLooks(dir, { style: "Another line.", character: "kid" }).style).toBe("Another line.");
+  fs.writeFileSync(path.join(dir, "looks.json"), JSON.stringify({ heroes: { Tobin: { looks: "A small boy in a raincoat." } } }));
+  expect(readLooks(dir, game).heroes.Tobin.label).toBe("the kid");
+});
+
+test("a campaign's own style wins over its game's and is kept when a look is saved", () => {
+  fs.writeFileSync(path.join(dir, "looks.json"), JSON.stringify({ style: "Ink and wash.", heroes: {} }));
+  const game = { style: "Soft watercolour.", character: "kid" };
+  expect(readLooks(dir, game).style).toBe("Ink and wash.");
+  setHeroLook(dir, "Oksa", { label: "the girl with the braid", looks: "A girl with a long braid.", portrait: null }, [], game);
+  expect(JSON.parse(fs.readFileSync(path.join(dir, "looks.json"), "utf8")).style).toBe("Ink and wash.");
+});
+
 test("a broken looks file falls back to defaults without being overwritten", () => {
   fs.writeFileSync(path.join(dir, "looks.json"), "{oops");
   expect(readLooks(dir)).toEqual({ style: DEFAULT_STYLE, heroes: {} });

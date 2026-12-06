@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "preact/hooks";
 
 /** The small panel that says which keys do what. */
-export function KeysPanel({ micOn, onClose }: { micOn: boolean; onClose: () => void }) {
+export function KeysPanel({ micOn, character = "character", onClose }: { micOn: boolean; /** What the game calls a player's character: "hero". */ character?: string; onClose: () => void }) {
   const closeButton = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     closeButton.current?.focus();
@@ -15,7 +15,7 @@ export function KeysPanel({ micOn, onClose }: { micOn: boolean; onClose: () => v
     ["Tab", "Moves to the next player's box."],
     ["Esc", "Leaves the text box, so the talk keys work again. Also closes a picture or a panel."],
     ["Hold Space", `Talk for the whole table${micOn ? "" : " (switch the Mic on first)"}.`],
-    ["Hold 1 to 6", `Talk as your hero: the number next to your name${micOn ? "" : " (switch the Mic on first)"}.`],
+    ["Hold 1 to 6", `Talk as your ${character}: the number next to your name${micOn ? "" : " (switch the Mic on first)"}.`],
     ["← and →", "In a picture opened large: the one before and the one after."],
   ];
   return (

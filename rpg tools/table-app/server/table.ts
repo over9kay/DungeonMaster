@@ -17,7 +17,8 @@ import { blankTracker } from "./sheet/read.ts";
 import { statusWords } from "../shared/sheet.ts";
 import { statusPattern } from "./speechFilter.ts";
 import { buildTableNote, formatRound, openingPrompt, type NoteGame } from "./round.ts";
-import { DEFAULT_SYSTEM, readCampaignFile, type CampaignRead } from "./systems/campaignFile.ts";
+import { campaignLook, DEFAULT_SYSTEM, readCampaignFile, setCampaignLook, type CampaignRead } from "./systems/campaignFile.ts";
+import { DEFAULT_LOOK, isLook, type LookId } from "../shared/looks.ts";
 import { laterProse, loadPacks, packFor, startProse, type Pack, type PackState } from "./systems/registry.ts";
 import { notAtHandNote, type EveningBook } from "./rulebooks.ts";
 import { describeBoard, describeStaying, forPlayers, hasAnything, loadBoard, saveBoard, withoutFight } from "./fightBoard.ts";
@@ -95,9 +96,36 @@ export interface TableDeps {
 }
 
 type StartMsg = Extract<ClientMsg, { type: "startEvening" }>;
+
+/** A name cut to what a badge holds: whole words while they fit. */
+function shortName(name: string): string {
+  let kept = "";
+  for (const word of name.split(" ")) {
+    if (!kept) kept = word.slice(0, 16);
+    else if (`${kept} ${word}`.length <= 16) kept = `${kept} ${word}`;
+    else break;
+  }
+  return kept;
+}
+
+/** A game as the start page shows it. A pack that says nothing of its look has the torchlit one and its name as its badge. */
+export function gameInfo(pack: Pack): Extract<SystemInfo, { problem?: undefined }> {
+  const { system } = pack;
+  return {
+    id: pack.id,
+    name: system.name,
+    campaign: system.words.campaign,
+    character: system.words.character,
+    characters: system.words.characters,
+    look: system.look?.theme ?? DEFAULT_LOOK,
+    badge: system.look?.badge ?? shortName(system.name),
+    ...(system.look ? { about: system.look.about, dice: system.look.dice } : {}),
+    box: system.sheet.trackers.flatMap((t) => ("onBox" in t && t.onBox && t.short ? [t.short] : [])),
+  };
+}
 /** Said to the players when Claude no longer has its memory of the saved evening. */
 export const LOST_MEMORY =
-  "The Game Master's memory of the earlier play is no longer on this PC (Claude keeps it for a limited time). It now reads the saga's record and carries on from there. Nothing of the saga is lost; going back to an earlier point is possible again from its next reply.";
+  "The Game Master's memory of the earlier play is no longer on this PC (Claude keeps it for a limited time). It now reads the campaign's record and carries on from there. Nothing of the campaign is lost; going back to an earlier point is possible again from its next reply.";
 /** Said to a GM that remembers the campaign's folder at another path. */
 const movedLine = (campaignPath: string, campaign: string) =>
   `(Table: the ${campaign}'s folder has moved since we last played. It is now \`${campaignPath}\` inside the working folder, and its old path no longer exists. Use the new path for every file from now on.)`;
@@ -247,6 +275,9 @@ export class Table {
       type: "evening",
       folder: e.folder,
       saga: e.folder,
+      game: { id: e.gameId, name: e.game.name, badge: e.badge, character: e.game.words.character, characters: e.game.words.characters, campaign: e.game.words.campaign, look: e.gameLook, ...e.about },
+      look: e.look,
+      ownLook: e.ownLook,
       lanes: e.lanes,
       chat: e.store.state?.chat ?? [],
       party: e.party,
@@ -311,6 +342,8 @@ export class Table {
         return;
       case "deleteCampaign":
         return this.deleteCampaign(msg.folder);
+      case "setCampaignLook":
+        return this.chooseLook(msg.folder, msg.look);
       case "setVoice": {
         if (!this.deps.voices) return;
         if ((msg.lang === "de" || msg.lang === "en") && typeof msg.voice === "string") {
@@ -420,6 +453,21 @@ export class Table {
     this.deps.broadcast(this.snapshot());
   }
 
+  /** A campaign chooses a look of its own, or (null) takes its game's again. Written into its campaign.json; nothing else of it changes. */
+  private chooseLook(folder: unknown, look: unknown): void {
+    if (look !== null && !isLook(look)) return this.refuse("This Table does not have that look.");
+    // Only a folder the Table itself lists as a campaign, named exactly, never a path.
+    const known = listCampaigns(this.deps.root).find((c) => c.folder === folder);
+    if (!known) return this.refuse("That campaign was not found, so its look stays as it is.");
+    if (!setCampaignLook(path.join(this.deps.root, known.folder), look)) return this.refuse(`Could not keep the look of "${known.folder}". Its campaign.json could not be read or written.`);
+    const e = this.evening;
+    if (e && e.folder === known.folder) {
+      e.look = look ?? e.gameLook;
+      e.ownLook = look !== null;
+      this.deps.broadcast({ type: "look", look: e.look, own: e.ownLook });
+    } else if (!e) this.deps.broadcast(this.snapshot());
+  }
+
   /** The campaigns folder may not exist yet (during the welcome) or be on a drive that is gone. */
   private campaignsOrNone(): CampaignInfo[] {
     try {
@@ -450,7 +498,7 @@ export class Table {
   /** The games this Table has a pack for; one with a mistake is listed with what is wrong, so the start page can say so. */
   private systems(): SystemInfo[] {
     return [...loadPacks(this.deps.systemsDir).values()].map((state) =>
-      state.ok ? { id: state.pack.id, name: state.pack.system.name, campaign: state.pack.system.words.campaign } : { id: state.id, problem: state.problem },
+      state.ok ? gameInfo(state.pack) : { id: state.id, problem: state.problem },
     );
   }
 
@@ -513,12 +561,15 @@ export class Table {
       return this.refuse("That campaign folder was not found.");
     }
     if (isNewSaga && msg.copyHeroesFrom && !known.includes(msg.copyHeroesFrom)) {
-      return this.refuse("The campaign to copy heroes from was not found.");
+      return this.refuse("The campaign to copy characters from was not found.");
     }
 
     // Which game is played: a campaign says so itself (one without campaign.json is Barbarians of Lemuria); a new
-    // campaign is Barbarians of Lemuria for now, the only game with a pack.
-    const campaignFile: CampaignRead = isNewSaga ? { ok: true, file: { system: DEFAULT_SYSTEM }, written: false } : readCampaignFile(path.join(root, msg.folder!));
+    // campaign is played with the game chosen for it (none named: Barbarians of Lemuria). Whether this Table has a
+    // pack for that game, and whether the pack is sound, is looked up below as for any campaign.
+    const chosen = msg.system === undefined ? DEFAULT_SYSTEM : msg.system;
+    if (isNewSaga && typeof chosen !== "string") return this.refuse("This campaign cannot be started. No game was chosen for it.");
+    const campaignFile: CampaignRead = isNewSaga ? { ok: true, file: { system: chosen }, written: false } : readCampaignFile(path.join(root, msg.folder!));
     if (!campaignFile.ok) return this.refuse(`This campaign cannot be started. ${campaignFile.problem}`);
     const packState = packFor(this.deps.systemsDir, campaignFile.file.system);
     if (!packState.ok) return this.refuse(`This campaign cannot be started. ${packState.problem}`);
@@ -533,7 +584,7 @@ export class Table {
     // Characters are written in their game's own layout, so they are only brought along within one game.
     if (isNewSaga && msg.copyHeroesFrom) {
       const from = readCampaignFile(path.join(root, msg.copyHeroesFrom));
-      if (!from.ok || from.file.system !== pack.id) return this.refuse("Heroes can only be brought along from a campaign of the same game.");
+      if (!from.ok || from.file.system !== pack.id) return this.refuse("Characters can only be brought along from a campaign of the same game.");
     }
 
     // Work out the table before anything is created on disk.
@@ -547,7 +598,7 @@ export class Table {
       const available = sourceFolder ? readParty(path.join(root, sourceFolder)).heroes.map((h) => h.name) : [];
       const chosen = available.filter((name) => msg.heroes.includes(name));
       const total = chosen.length + newPlayers.length;
-      if (total === 0) return this.refuse("Nobody is at the table. Pick at least one hero or add a player.");
+      if (total === 0) return this.refuse("Nobody is at the table. Pick at least one character or add a player.");
       if (total > MAX_LANES) return this.refuse(`The table seats at most ${MAX_LANES} players.`);
     }
 
@@ -691,7 +742,7 @@ export class Table {
       if (!saved || saved.sessionId === null) store.setCampaignPath(campaignPath);
       // The characters' voices. Read here, not with the other files: going back leaves them as they are.
       const cast = Cast.load(dir);
-      evening = { folder, dir, sheet: pack.system.sheet, dice: pack.system.dice, scene: sceneDef, lanes, party, store, gm, partial: new Map(), streams: new Map(), lang: "en", cast, saySeq: 0, painting: Promise.resolve(), picturesThisTurn: 0, picturesThisEvening: 0, finePicturesThisEvening: 0, map: null, mapVersion: 0, mapsThisTurn: 0, toldDrawn: saved ? null : false, canPaint, board, lostMemory: false, movedOwed: false, recapOwed: false, campaignPath, game };
+      evening = { folder, dir, sheet: pack.system.sheet, dice: pack.system.dice, scene: sceneDef, lanes, party, store, gm, partial: new Map(), streams: new Map(), lang: "en", cast, saySeq: 0, painting: Promise.resolve(), picturesThisTurn: 0, picturesThisEvening: 0, finePicturesThisEvening: 0, map: null, mapVersion: 0, mapsThisTurn: 0, toldDrawn: saved ? null : false, canPaint, board, lostMemory: false, movedOwed: false, recapOwed: false, campaignPath, game, gameId: pack.id, badge: gameInfo(pack).badge, gameLook: gameInfo(pack).look, pictures: { character: pack.system.words.character, ...(pack.system.look?.pictures ? { style: pack.system.look.pictures } : {}) }, ...(pack.system.look ? { about: { about: pack.system.look.about, dice: pack.system.look.dice } } : {}), look: campaignLook(campaignFile.file) ?? gameInfo(pack).look, ownLook: campaignLook(campaignFile.file) !== undefined };
       evening.map = restoreMap(evening);
       holder.evening = evening;
     } catch (err) {

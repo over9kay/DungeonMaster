@@ -2,15 +2,15 @@ import { useEffect, useRef } from "preact/hooks";
 import type { HistoryEntry } from "../store.ts";
 
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-/** "2026-11-26" as "26 November 2026"; the portraits' folder as "Heroes". */
-function groupLabel(group: string): string {
-  if (group === "heroes") return "Heroes";
+/** "2026-11-26" as "26 November 2026"; the portraits' folder (always called "heroes" on disk) by what the game calls its characters: "Heroes". */
+function groupLabel(group: string, character: string): string {
+  if (group === "heroes") return `${character.charAt(0).toUpperCase()}${character.slice(1)} portraits`;
   const m = group.match(/^(\d{4})-(\d{2})-(\d{2})$/);
   return m && MONTHS[Number(m[2]) - 1] ? `${Number(m[3])} ${MONTHS[Number(m[2]) - 1]} ${m[1]}` : group || "Other";
 }
 
 /** The Map & pictures panel: the chosen picture large, and below it everything posted so far. */
-export function PicturePanel({ history, shown, onChoose, onZoom }: { history: HistoryEntry[]; shown: HistoryEntry | null; onChoose: (id: string | null) => void; onZoom: (id: string) => void }) {
+export function PicturePanel({ history, shown, onChoose, onZoom, character = "character" }: { /** What the game calls a player's character: "hero". */ character?: string; history: HistoryEntry[]; shown: HistoryEntry | null; onChoose: (id: string | null) => void; onZoom: (id: string) => void }) {
   const at = shown ? history.findIndex((h) => h.id === shown.id) : -1;
   const strip = useRef<HTMLDivElement>(null);
   // The chosen picture's small copy is kept in view in the list.
@@ -21,7 +21,7 @@ export function PicturePanel({ history, shown, onChoose, onZoom }: { history: Hi
     return (
       <div class="side-empty">
         <p>No picture yet.</p>
-        <p class="hint">Ask the GM for a map of where you are, or to paint a scene, a place or your hero.</p>
+        <p class="hint">Ask the GM for a map of where you are, or to paint a scene, a place or your {character}.</p>
       </div>
     );
   }
@@ -57,7 +57,7 @@ export function PicturePanel({ history, shown, onChoose, onZoom }: { history: Hi
       <div class="history" ref={strip} aria-label="Everything posted so far">
         {groups.map((g, i) => (
           <section key={`${g.name}-${i}`}>
-            <h3>{groupLabel(g.name)}</h3>
+            <h3>{groupLabel(g.name, character)}</h3>
             <div class="thumbs">
               {g.entries.map((entry) => (
                 <button

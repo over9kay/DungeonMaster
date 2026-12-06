@@ -7,7 +7,7 @@ import zlib from "node:zlib";
 import { describe, expect, test } from "vitest";
 import { readZip, writeZip, ZipError, type ZipEntry } from "../server/sagaZip.ts";
 
-const DAMAGED = "This file is not a saga from the Lemuria Table, or it is damaged.";
+const DAMAGED = "This file is not a campaign from the Table, or it is damaged.";
 
 // ---------- a raw ZIP builder that does no checks, so tests can make bad files ----------
 

@@ -59,7 +59,8 @@ export const penaltyText = (p: SheetPenalty): string => `${p.name} ${p.value < 0
 
 /**
  * True when a closed box holds anything but one or two pools (a third number, a counter, boxes, a penalty): its
- * row may then wrap, and its buttons stand beside the numbers instead of floating over the neighbours.
+ * numbers then get a line of their own under the name, and their −/+ show under a number while the mouse or the
+ * keyboard is on it, instead of floating over the name (styles.css, "A box with more than two plain numbers").
  */
 export function isCrowded(trackers: readonly Tracker[], penalties: readonly SheetPenalty[] | undefined): boolean {
   const plain = (t: Tracker) => t.kind === "pool" || (t.kind === "none" && t.of === "pool");

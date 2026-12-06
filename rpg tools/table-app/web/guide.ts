@@ -25,8 +25,8 @@ export const GUIDE: GuideSection[] = [
     id: "what",
     heading: "What the Table is",
     blocks: [
-      p("Up to six people play Barbarians of Lemuria together at one screen and one keyboard. Claude is the Game Master (GM): it tells the story, plays everyone you meet and runs the rules."),
-      p("You say what your heroes do, by typing or by speaking. The GM answers, and shows pictures and maps along the way."),
+      p("Up to six people play a roleplaying game together at one screen and one keyboard. Claude is the Game Master (GM): it tells the story, plays everyone you meet and runs the rules of the game the campaign is played with."),
+      p("You say what your characters do, by typing or by speaking. The GM answers, and shows pictures and maps along the way."),
       p("Write or speak in German or English, and the GM answers in your language."),
     ],
   },
@@ -34,21 +34,21 @@ export const GUIDE: GuideSection[] = [
     id: "start",
     heading: "Starting an evening",
     blocks: [
-      p("On the start page, choose your saga, or choose **Begin a new saga** and give it a name."),
-      p("Tick the heroes who play tonight. Someone without a hero types their name and presses **Add player**; the GM makes the hero with them."),
+      p("The start page shows every campaign as a card, with its game, its characters and when it was last played."),
       list(
-        "**Start a new evening** begins with a short recap of the story so far.",
-        "**Resume last evening** carries on exactly where you stopped. It is there only when an evening was left unfinished.",
-        "For a new saga the button is **Begin the saga**.",
+        "**Resume** carries on exactly where you stopped. It is there only when an evening was left unfinished.",
+        "**New evening** asks who is playing tonight, and then begins with a short recap of the story so far.",
+        "**+ New campaign** takes three steps: its name, its rule system, and who is playing. The rule system cannot be changed afterwards.",
       ),
-      p("The bar at the top (**Mic**, **GM voice**, **Pictures**, **GM**) works on the start page too, so everything can be set before you begin."),
+      p("Tick the characters who play tonight. Someone without one types their name and presses **Add player**; the GM makes the character with them. Then press **Start the evening**. (For a new campaign the button is named after the game, for example \"Begin the saga\".)"),
+      p("The bar at the top (**Mic**, **GM voice**, **Settings**) works on the start page too, so everything can be set before you begin."),
     ],
   },
   {
     id: "boxes",
     heading: "Your box, and sending a round",
     blocks: [
-      p("At the table every player has a box with their name and number. Type what your hero says or does."),
+      p("At the table every player has a box with their name and number. Type what your character says or does."),
       list(
         "[Tab] moves to the next player's box.",
         "[Shift+Enter] starts a new line.",
@@ -56,7 +56,7 @@ export const GUIDE: GuideSection[] = [
         "[Enter] sends the round: everything in all the boxes goes to the GM at once. **Send to GM** does the same.",
       ),
       p("A Table can also be set to send each player's line on its own, as soon as they press [Enter] or finish speaking."),
-      p("After sending, the keyboard leaves the box by itself, so the talk keys work at once. **Keys** at the top of the table lists every key."),
+      p("After sending, the keyboard leaves the box by itself, so the talk keys work at once. **Help** at the top of the table has **Keys**, the list of every key."),
     ],
   },
   {
@@ -78,7 +78,7 @@ export const GUIDE: GuideSection[] = [
     id: "voice",
     heading: "The GM's voice",
     blocks: [
-      p("**GM voice** in the top bar makes the GM read the story aloud, in German or English to match the text. The slider next to it sets how fast it speaks, and **Voices** chooses the narrator."),
+      p("**GM voice** in the top bar makes the GM read the story aloud, in German or English to match the text. Under **Settings**, the slider sets how fast it speaks, and **Voices** chooses the narrator."),
       p("Holding a talk key pauses the GM's voice; it carries on when you let go."),
     ],
   },
@@ -89,7 +89,7 @@ export const GUIDE: GuideSection[] = [
       p("The GM shows important people, places and things by itself, and draws a map where positions matter. You can always ask in your own words: \"show us the monster\", \"draw a map of this place\"."),
       p("They appear in the story and in the Map & pictures panel on the right. Click one to see it large; the arrow keys go through them, and [Esc] closes it. In a narrow window, **Pictures** at the top opens them."),
       p("If a picture misses the scene, say what is wrong and the GM makes it again. Maps are drawn by the Table itself, cost nothing and have no limit."),
-      p("**Pictures** in the top bar chooses who paints:"),
+      p("**Pictures** under **Settings** chooses who paints:"),
       list(
         "**GM's own drawings**: the GM draws simple storybook pictures itself. Always there, at once, no limit.",
         "**Automatic**: the painters that are set up on this PC (see **Accounts & keys**).",
@@ -103,15 +103,16 @@ export const GUIDE: GuideSection[] = [
     blocks: [
       p("Move the mouse over a message in the story and press **↶ Go back to here**. The story returns to that point: everything after it is undone, also in the GM's memory."),
       p("On one of your own messages, its words are put back into your boxes, to change and send again."),
-      p("The Table asks once more before it goes back. While the GM is answering it waits: press **Stop** first. What was undone is written down in the saga's folder, so nothing is lost for good."),
+      p("The Table asks once more before it goes back. While the GM is answering it waits: press **Stop** first. What was undone is written down in the campaign's folder, so nothing is lost for good."),
     ],
   },
   {
     id: "sheets",
     heading: "Character sheets",
     blocks: [
-      p("Click a hero's name in their box to open their character sheet. [Esc] closes it."),
-      p("The sheet and the numbers beside each name, Lifeblood (LB) and Hero Points (HP), update by themselves when the GM changes them. Move the mouse over a number to show its − and + buttons."),
+      p("Click a character's name in their box to open their character sheet. [Esc] closes it."),
+      p("The sheet and the numbers beside each name update by themselves when the GM changes them. Which numbers those are depends on the game. Move the mouse over a number to show its − and + buttons."),
+      p("**Roll** in your box rolls the game's usual dice. The arrow beside it opens a tray next to the box with everything else the game rolls."),
     ],
   },
   {
@@ -125,17 +126,17 @@ export const GUIDE: GuideSection[] = [
     blocks: [
       p("Everything is saved while you play, so nothing is lost, even in the middle of a scene."),
       list(
-        "**Leave table** goes back to the start page. Next time choose the saga and press **Resume last evening**.",
+        "**Leave table** goes back to the start page. Next time press **Resume** on the campaign's card.",
         "**Quit** on the start page closes the Table. In the Table's own window, closing the window does the same. When the Table runs in a web browser instead, use **Quit**: closing the browser tab leaves the Table running.",
       ),
     ],
   },
   {
     id: "sagas",
-    heading: "Where your sagas are kept",
+    heading: "Where your campaigns are kept",
     blocks: [
-      p("Each saga has its own folder inside the campaigns folder you chose when the Table first started. It holds the heroes, the chronicle, the pictures and a transcript of every evening."),
-      p("To remove a saga, press **Delete** next to it on the start page. Its folder is moved aside, not destroyed, in case you want it back."),
+      p("Each campaign has its own folder inside the campaigns folder you chose when the Table first started. It holds the characters, the chronicle, the pictures and a transcript of every evening."),
+      p("To remove a campaign, open the menu at the top of its card (the three dots) and press **Delete…**. Its folder is moved aside, not destroyed, in case you want it back. The same menu changes the campaign's **Look**."),
     ],
   },
   {
@@ -164,7 +165,7 @@ export const GUIDE: GuideSection[] = [
     heading: "Claude's usage limit",
     blocks: [
       p("The GM runs on this PC's Claude plan, which has a usage limit. If the limit is reached, the Table says so in the story. Everything is saved; continue when the limit resets."),
-      p("In the **GM** menu, bigger models tell richer stories but use the limit up faster; smaller ones are quicker and use less."),
+      p("In the **GM** menu under **Settings**, bigger models tell richer stories but use the limit up faster; smaller ones are quicker and use less."),
     ],
   },
 ];

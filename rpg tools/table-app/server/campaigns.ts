@@ -3,7 +3,7 @@ import path from "node:path";
 import type { CampaignInfo } from "../shared/protocol.ts";
 import { INSTALLER_FOLDER, TOOLS_FOLDER } from "./config.ts";
 import { parseParty } from "./party.ts";
-import { DEFAULT_SYSTEM, readCampaignFile, writeCampaignFile } from "./systems/campaignFile.ts";
+import { campaignLook, DEFAULT_SYSTEM, readCampaignFile, writeCampaignFile } from "./systems/campaignFile.ts";
 
 const STATE_FILE = "table-state.json";
 
@@ -77,12 +77,24 @@ export function listCampaigns(root: string): CampaignInfo[] {
     }
     // Which game it is played with. A campaign.json that cannot be read is said so: it never counts as any game.
     const game = readCampaignFile(dir);
+    const look = game.ok ? campaignLook(game.file) : undefined;
+    // What the card says: when an evening was last played. A campaign nobody played yet says nothing.
+    let playedAt = 0;
+    for (const name of ["chronicle.md", STATE_FILE]) {
+      try {
+        playedAt = Math.max(playedAt, Math.round(fs.statSync(path.join(dir, name)).mtimeMs));
+      } catch {
+        // not there
+      }
+    }
     out.push({
       info: {
         folder: entry.name,
         saga: entry.name,
         heroes,
         hasSavedEvening: fs.existsSync(path.join(dir, STATE_FILE)),
+        ...(playedAt ? { played: playedAt } : {}),
+        ...(look ? { look } : {}),
         ...(game.ok ? { system: game.file.system } : { problem: game.problem }),
       },
       played,

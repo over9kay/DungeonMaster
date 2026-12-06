@@ -1,3 +1,4 @@
+import { gameWords } from "../words.ts";
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
 import type { ClientMsg, FightClick, Fighter } from "../../shared/protocol.ts";
@@ -88,7 +89,7 @@ function OthersConditions({ state, scene, send, tagged = false }: { state: UiSta
   const click: Click = (c) => send({ type: "fightClick", click: c });
   return (
     <div class="fight-others">
-      <h3>Heroes &amp; companions</h3>
+      <h3>{gameWords(state).Characters} &amp; companions</h3>
       <ul>
         {others.map(({ name, kinds }) => (
           <li key={name}>

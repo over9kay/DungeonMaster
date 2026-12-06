@@ -23,8 +23,17 @@ export const DEFAULT_STYLE =
 const FILE = "looks.json";
 const PORTRAIT_PATH = /^pictures\/heroes\/[A-Za-z0-9 _-]+\.jpg$/;
 
-export function readLooks(campaignDir: string): Looks {
-  const fallback: Looks = { style: DEFAULT_STYLE, heroes: {} };
+/** What a campaign's pictures take from its game: the style line of a campaign that names none, and the game's word for a character. */
+export interface PictureGame {
+  style?: string;
+  /** "hero": the handle of a character whose own label is no use ("the hero", "hero number 2"). */
+  character?: string;
+}
+
+export function readLooks(campaignDir: string, game: PictureGame = {}): Looks {
+  const style = game.style ?? DEFAULT_STYLE;
+  const character = game.character ?? "hero";
+  const fallback: Looks = { style, heroes: {} };
   try {
     const raw = JSON.parse(fs.readFileSync(path.join(campaignDir, FILE), "utf8"));
     const heroes: Record<string, HeroLook> = {};
@@ -32,16 +41,25 @@ export function readLooks(campaignDir: string): Looks {
       const v = value as Partial<HeroLook>;
       if (typeof v?.looks !== "string" || !v.looks.trim()) continue;
       heroes[name] = {
-        label: typeof v.label === "string" && v.label.trim() ? v.label.trim() : `the hero`,
+        label: typeof v.label === "string" && v.label.trim() ? v.label.trim() : `the ${character}`,
         looks: v.looks.trim(),
         // Only a portrait in the heroes folder is accepted: this file can be edited by hand or by the GM,
         // and whatever it names is read and sent to the picture service.
         portrait: typeof v.portrait === "string" && PORTRAIT_PATH.test(v.portrait) ? v.portrait : null,
       };
     }
-    return { style: typeof raw?.style === "string" && raw.style.trim() ? raw.style.trim() : DEFAULT_STYLE, heroes };
+    return { style: typeof raw?.style === "string" && raw.style.trim() ? raw.style.trim() : style, heroes };
   } catch {
     return fallback;
+  }
+}
+
+function hasOwnStyle(campaignDir: string): boolean {
+  try {
+    const raw = JSON.parse(fs.readFileSync(path.join(campaignDir, FILE), "utf8"));
+    return typeof raw?.style === "string" && raw.style.trim().length > 0;
+  } catch {
+    return false;
   }
 }
 
@@ -71,16 +89,17 @@ function withoutNames(text: string, names: string[]): string {
  * model word for word, and a name there brings back the problem the label exists to avoid
  * ("Bear" grows bear ears, "Wolf" turns people into wolves).
  */
-export function setHeroLook(campaignDir: string, hero: string, look: HeroLook, allNames: string[] = []): HeroLook {
-  const looks = readLooks(campaignDir);
+export function setHeroLook(campaignDir: string, hero: string, look: HeroLook, allNames: string[] = [], game: PictureGame = {}): HeroLook {
+  const looks = readLooks(campaignDir, game);
   const names = [...new Set([hero, ...allNames])];
   let label = withoutNames(look.label, names).replace(/[.!?]+$/, "").trim();
-  if (label.length < 3 || containsWord(label, hero)) label = `hero number ${Object.keys({ ...looks.heroes, [hero]: 1 }).indexOf(hero) + 1}`;
+  if (label.length < 3 || containsWord(label, hero)) label = `${game.character ?? "hero"} number ${Object.keys({ ...looks.heroes, [hero]: 1 }).indexOf(hero) + 1}`;
   const stored: HeroLook = { label, looks: withoutNames(look.looks, names), portrait: look.portrait };
   looks.heroes[hero] = stored;
   const file = path.join(campaignDir, FILE);
   const tmp = `${file}.tmp`;
-  fs.writeFileSync(tmp, JSON.stringify(looks, null, 2));
+  // The style is written only when the campaign has one of its own: otherwise it keeps following its game.
+  fs.writeFileSync(tmp, JSON.stringify(hasOwnStyle(campaignDir) ? looks : { heroes: looks.heroes }, null, 2));
   fs.renameSync(tmp, file);
   return stored;
 }

@@ -1,0 +1,82 @@
+/* The torchlit look: warm stone, bronze and old blood. Barbarians of Lemuria's own, and the look of a page that has none. */
+:root, [data-look="torchlit"] {
+  color-scheme: dark;
+
+  /* The ground, from the darkest to the lightest, and the glow at the top of the page. */
+  --ground-0: #0f0c09;
+  --ground-1: #17120d;
+  --ground-2: #211a13;
+  --ground-3: #2e241a;
+  --ground-glow: #241b12;
+  --ground-on: #33261a;
+  --ground-talking: #201410;
+  --edge: #46382a;
+  --veil: rgb(8 6 4 / 0.78);
+  --shadow: #000b;
+  --shadow-deep: #000c;
+
+  /* Text. */
+  --text: #ecdfc6;
+  --text-dim: #b8a88c;
+  --text-faint: #7c6e5a;
+  --text-strong: #fff3dc;
+  --text-soft: #f1e2c2;
+
+  /* The accent: what is picked, what is yours, what shines. */
+  --accent: #c9953f;
+  --accent-bright: #e8b964;
+  --accent-hover: #ffd58a;
+  --accent-glow: #e8b96455;
+  --accent-glow-soft: #e8b96433;
+
+  /* The main button of a page. */
+  --primary: #b23a2a;
+  --primary-bright: #e0563f;
+  --primary-edge: #ffb9a8;
+  --on-primary: #fff3e6;
+  --on-primary-bright: #fff;
+
+  /* Someone is talking right now. */
+  --live: #e0563f;
+  --live-edge: #ffb9a8;
+  --on-live: #fff;
+
+  /* Danger and harm: wounds, refusals, what cannot be undone. */
+  --danger: #b23a2a;
+  --danger-bright: #e0563f;
+  --danger-edge: #ffb9a8;
+  --danger-glow: #e0563f55;
+  --danger-ground: #3a1712;
+  --danger-ground-deep: #2a1310;
+  --danger-text: #ffd9d0;
+  --danger-text-soft: #ffc9bd;
+  --on-danger: #fff3e6;
+  --on-danger-bright: #fff;
+
+  /* The calm colour: the players' own words, what went well. */
+  --calm: #6fa39a;
+  --calm-bright: #a9d6cc;
+  --calm-ground: #1d2a26;
+  --calm-text: #d7e4df;
+
+  /* The paper a character sheet is written on. */
+  --paper-top: #efe3c8;
+  --paper-bottom: #e2d2ae;
+  --paper-box: #f6ecd6;
+  --paper-step: #efe2c4;
+  --paper-white: #fffaf0;
+  --paper-edge: #a8926a;
+  --paper-edge-strong: #8b7550;
+  --paper-ink: #2a1f14;
+  --paper-dim: #5a4a36;
+  --paper-label: #7a5a22;
+  --paper-heading: #5c1a12;
+  --paper-mark: #8c2a1c;
+  --paper-mark-ground: #f6ddd4;
+  --paper-on-mark: #fff;
+
+  /* Type: the story, the controls, numbers in a row. */
+  --font-story: "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  --font-ui: "Segoe UI", system-ui, sans-serif;
+  --font-mono: Consolas, "Cascadia Mono", "Courier New", monospace;
+}

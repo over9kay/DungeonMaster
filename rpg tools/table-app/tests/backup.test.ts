@@ -122,7 +122,7 @@ test("a backup holds every saga as a saga file, the two data files, the rpg tool
   }
   expect(fs.readFileSync(path.join(away, "Ashes of Kroth", "gm-notes-SPOILERS.md"), "utf8")).toBe("SECRET");
   const readme = textOf(result.file, "README.txt")!;
-  expect(readme).toContain("Import a saga");
+  expect(readme).toContain("Import a campaign");
   // No code part here: the program folder is not a git repository.
   expect(readme).toMatch(/code was not included/i);
 });

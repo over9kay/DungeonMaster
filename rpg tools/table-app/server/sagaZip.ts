@@ -18,12 +18,12 @@ export interface ZipEntry {
   store?: boolean;
 }
 
-const DAMAGED = "This file is not a saga from the Lemuria Table, or it is damaged.";
-const LOCKED = "This saga file is locked with a password, and the Table can not open it.";
-const STRANGE_PACKING = "This saga file was packed in a way the Table can not open.";
-const TOO_BIG_TO_WRITE = "This saga is too big to put in one file (4 GB or more, or 65535 files or more).";
-const TOO_MANY = "This saga file has too many files in it.";
-const TOO_BIG = "This saga file is too big to open.";
+const DAMAGED = "This file is not a campaign from the Table, or it is damaged.";
+const LOCKED = "This campaign file is locked with a password, and the Table can not open it.";
+const STRANGE_PACKING = "This campaign file was packed in a way the Table can not open.";
+const TOO_BIG_TO_WRITE = "This campaign is too big to put in one file (4 GB or more, or 65535 files or more).";
+const TOO_MANY = "This campaign file has too many files in it.";
+const TOO_BIG = "This campaign file is too big to open.";
 
 const SIG_LOCAL = 0x04034b50;
 const SIG_CENTRAL = 0x02014b50;
@@ -82,7 +82,7 @@ export function zipNameOk(name: string): boolean {
 
 function checkName(name: string): void {
   const problem = nameProblem(name);
-  if (problem) throw new ZipError(`This saga file has ${problem}: "${shown(name)}".`);
+  if (problem) throw new ZipError(`This campaign file has ${problem}: "${shown(name)}".`);
 }
 
 const keyOf = (name: string) => name.normalize("NFC").toLowerCase();
@@ -93,13 +93,13 @@ function checkUnique(fileNames: string[]): void {
   const folders = new Set<string>();
   for (const name of fileNames) {
     const key = keyOf(name);
-    if (files.has(key) || folders.has(key)) throw new ZipError(`This saga file has the same name twice: "${shown(name)}".`);
+    if (files.has(key) || folders.has(key)) throw new ZipError(`This campaign file has the same name twice: "${shown(name)}".`);
     files.add(key);
     const segs = key.split("/");
     for (let i = 1; i < segs.length; i++) folders.add(segs.slice(0, i).join("/"));
   }
   for (const f of folders) {
-    if (files.has(f)) throw new ZipError(`This saga file has the same name twice: "${shown(f)}".`);
+    if (files.has(f)) throw new ZipError(`This campaign file has the same name twice: "${shown(f)}".`);
   }
 }
 

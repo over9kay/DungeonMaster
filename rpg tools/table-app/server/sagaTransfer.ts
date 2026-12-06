@@ -15,9 +15,9 @@ const TEMP_PREFIX = ".lemuria-import-";
 const LIMITS = { maxEntries: 65_535, maxTotalBytes: 1024 * 1024 * 1024 };
 /** The largest saga file the Table takes in (the import route has the same limit), so every export can be imported. */
 export const MAX_SAGA_FILE = 1024 * 1024 * 1024;
-const TOO_BIG_TO_EXPORT = "This saga is too big to be saved as one file (over 1 GB). Remove some old pictures from it first.";
+const TOO_BIG_TO_EXPORT = "This campaign is too big to be saved as one file (over 1 GB). Remove some old pictures from it first.";
 
-const NOT_A_SAGA = "This file is not a saga from The Lemuria Table.";
+const NOT_A_SAGA = "This file is not a campaign from the Table.";
 const MAX_MANIFEST_BYTES = 64 * 1024;
 const MAX_STATE_BYTES = 20 * 1024 * 1024;
 const MAX_DEPTH = 8;
@@ -41,8 +41,8 @@ export function sweepUnfinishedImports(root: string): void {
   }
 }
 const ODD_INSIDE = "This file has something odd inside it, so nothing was brought in.";
-const NO_HEROES = "This file has no heroes in it, so it is not a saga.";
-const PLAYING = "You are playing this saga right now. Leave the table first, then bring the file in again.";
+const NO_HEROES = "This file has no characters in it, so it is not a campaign.";
+const PLAYING = "You are playing this campaign right now. Leave the table first, then bring the file in again.";
 
 export type ImportResult = { status: "done"; folder: string; replaced?: string } | { status: "exists"; saga: string } | { status: "refused"; reason: string };
 

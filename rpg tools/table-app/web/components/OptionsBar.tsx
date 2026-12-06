@@ -1,11 +1,13 @@
 import type { ComponentChildren } from "preact";
-import { useState } from "preact/hooks";
+import { useEffect, useRef, useState } from "preact/hooks";
+import { isLook, LOOK_IDS, lookInfo } from "../../shared/looks.ts";
+import { gameWords } from "../words.ts";
 import { isSceneId, SCENES } from "../../shared/ambience.ts";
 import type { ClientMsg, PictureSource } from "../../shared/protocol.ts";
 import type { Ambience } from "../useAmbience.ts";
 import type { UiState } from "../store.ts";
 import type { Speech } from "../useSpeech.ts";
-import { GuidePanel } from "./GuidePanel.tsx";
+import { GuidePanel, type GuideGame } from "./GuidePanel.tsx";
 import { VoicePanel } from "./VoicePanel.tsx";
 
 interface Props {
@@ -14,17 +16,54 @@ interface Props {
   speech: Speech;
   /** The background sound; given at the table only. */
   ambience?: Ambience;
+  /** Opens the list of keys (at the table only): offered under Help. */
+  onKeys?: () => void;
   /** Buttons that belong to one screen only (Leave table, Accounts & keys). */
   children?: ComponentChildren;
 }
 
 /**
- * The options at the top of every screen: microphone, the GM's voice and its speed, the
- * narrator voices, where pictures come from, which Claude model plays the GM, and the guide.
+ * The options at the top of every screen. In the bar itself: microphone, the GM's voice, and the background sound
+ * with its scene. Behind Settings: the narrator voices, the voice's speed, the sound's volume, where pictures come
+ * from, which Claude model plays the GM, and the look. Behind Help: the keys and the guide.
  */
-export function OptionsBar({ state, send, speech, ambience, children }: Props) {
+/** Said on the window when a panel of the bar opens, and when the table's Keys panel does: each closes for the other. */
+export const PANEL_OPENS = "table-panel-opens";
+export const KEYS_OPEN = "table-keys-open";
+
+export function OptionsBar({ state, send, speech, ambience, onKeys, children }: Props) {
   const [choosingVoices, setChoosingVoices] = useState(false);
   const [readingGuide, setReadingGuide] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [helpOpen, setHelpOpen] = useState(false);
+  const settingsClose = useRef<HTMLButtonElement>(null);
+  const words = gameWords(state);
+  // Esc closes what is open; the Settings' Close button has the focus, as in the other panels.
+  useEffect(() => {
+    if (!settingsOpen && !helpOpen) return;
+    if (settingsOpen) settingsClose.current?.focus();
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && (setSettingsOpen(false), setHelpOpen(false));
+    // A press anywhere else closes them too: while one is open the talk keys rest, and play should not stall on it.
+    const onPress = (e: PointerEvent) => {
+      if (e.target instanceof Element && !e.target.closest(".voice-panel, .topbar-actions .btn-toggle")) (setSettingsOpen(false), setHelpOpen(false));
+    };
+    window.addEventListener("keydown", onKey);
+    window.addEventListener("pointerdown", onPress, true);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("pointerdown", onPress, true);
+    };
+  }, [settingsOpen, helpOpen]);
+  // One panel at a time: they all open in the same place. (The Keys panel is the table's; it listens too.)
+  useEffect(() => {
+    if (settingsOpen || helpOpen) setChoosingVoices(false);
+    if (settingsOpen || helpOpen || choosingVoices) window.dispatchEvent(new CustomEvent(PANEL_OPENS));
+  }, [settingsOpen, helpOpen, choosingVoices]);
+  useEffect(() => {
+    const onKeysPanel = () => (setSettingsOpen(false), setHelpOpen(false), setChoosingVoices(false));
+    window.addEventListener(KEYS_OPEN, onKeysPanel);
+    return () => window.removeEventListener(KEYS_OPEN, onKeysPanel);
+  }, []);
   const pictures = state.pictures;
   return (
     <div class="topbar-actions">
@@ -48,31 +87,6 @@ export function OptionsBar({ state, send, speech, ambience, children }: Props) {
       >
         GM voice: {speech.voiceOn ? "on" : "off"}
       </button>
-      {speech.ready && state.voices && state.voices.options.length > 0 && (
-        <button
-          type="button"
-          class={`btn btn-small btn-toggle ${choosingVoices ? "is-on" : ""}`}
-          aria-expanded={choosingVoices}
-          title="Choose the narrator's voice for German and for English"
-          onClick={() => setChoosingVoices(!choosingVoices)}
-        >
-          Voices
-        </button>
-      )}
-      {speech.voiceOn && (
-        <label class="speed" title="How fast the GM speaks">
-          <input
-            type="range"
-            min="0.7"
-            max="1.4"
-            step="0.05"
-            value={speech.speed}
-            aria-label="GM voice speed"
-            onInput={(e) => speech.setSpeed(Number((e.target as HTMLInputElement).value))}
-          />
-          <span>{speech.speed.toFixed(2).replace(/0$/, "")}×</span>
-        </label>
-      )}
       {ambience && state.screen === "table" && (
         <button
           type="button"
@@ -90,18 +104,6 @@ export function OptionsBar({ state, send, speech, ambience, children }: Props) {
       )}
       {ambience && ambience.on && state.screen === "table" && (
         <>
-          <label class="speed sound-volume" title="How loud the background sound is in this window">
-            <input
-              type="range"
-              min="0"
-              max="1"
-              step="0.05"
-              value={ambience.volume}
-              aria-label="Background sound volume"
-              onInput={(e) => ambience.setVolume(Number((e.target as HTMLInputElement).value))}
-            />
-            <span>{Math.round(ambience.volume * 100)}%</span>
-          </label>
           <label class="picture-source" title="Background sound for the scene. The GM sets it; you can change it here.">
             Scene
             <select
@@ -121,6 +123,70 @@ export function OptionsBar({ state, send, speech, ambience, children }: Props) {
             </select>
           </label>
         </>
+      )}
+      {!speech.ready && state.speech.status !== "off" && <span class="leave-note">{speech.reason}</span>}
+      <button
+        type="button"
+        class={`btn btn-small btn-toggle ${settingsOpen ? "is-on" : ""}`}
+        aria-expanded={settingsOpen}
+        title="Voices, voice speed, sound volume, where pictures come from, which Claude model plays the Game Master, and the look"
+        onClick={() => (setSettingsOpen(!settingsOpen), setHelpOpen(false))}
+      >
+        Settings
+      </button>
+      <button type="button" class={`btn btn-small btn-toggle ${helpOpen || readingGuide ? "is-on" : ""}`} aria-expanded={helpOpen} title="The keys, and a short guide for your first evening" onClick={() => (setHelpOpen(!helpOpen), setSettingsOpen(false))}>
+        Help
+      </button>
+      {children}
+      {settingsOpen && (
+        <div class="voice-panel settings-panel" role="dialog" aria-label="Settings">
+          <header>
+            <h2>Settings</h2>
+            <button type="button" class="btn btn-small" ref={settingsClose} onClick={() => setSettingsOpen(false)}>
+              Close
+            </button>
+          </header>
+          <div class="settings-rows">
+      {speech.ready && state.voices && state.voices.options.length > 0 && (
+        <button
+          type="button"
+          class={`btn btn-small btn-toggle ${choosingVoices ? "is-on" : ""}`}
+          aria-expanded={choosingVoices}
+          title="Choose the narrator's voice for German and for English"
+          onClick={() => (setChoosingVoices(true), setSettingsOpen(false))}
+        >
+          Voices
+        </button>
+      )}
+      {speech.ready && (
+        <label class="speed" title="How fast the GM speaks">
+          Voice speed
+          <input
+            type="range"
+            min="0.7"
+            max="1.4"
+            step="0.05"
+            value={speech.speed}
+            aria-label="GM voice speed"
+            onInput={(e) => speech.setSpeed(Number((e.target as HTMLInputElement).value))}
+          />
+          <span>{speech.speed.toFixed(2).replace(/0$/, "")}×</span>
+        </label>
+      )}
+      {ambience && state.screen === "table" && (
+          <label class="speed sound-volume" title="How loud the background sound is in this window">
+            Sound volume
+            <input
+              type="range"
+              min="0"
+              max="1"
+              step="0.05"
+              value={ambience.volume}
+              aria-label="Background sound volume"
+              onInput={(e) => ambience.setVolume(Number((e.target as HTMLInputElement).value))}
+            />
+            <span>{Math.round(ambience.volume * 100)}%</span>
+          </label>
       )}
       {pictures && (
         <label
@@ -171,19 +237,43 @@ export function OptionsBar({ state, send, speech, ambience, children }: Props) {
           </select>
         </label>
       )}
-      {!speech.ready && state.speech.status !== "off" && <span class="leave-note">{speech.reason}</span>}
-      {/* On every screen, so the guide is one click away on the start page and at the table. */}
-      <button
-        type="button"
-        class={`btn btn-small btn-toggle ${readingGuide ? "is-on" : ""}`}
-        title="A short guide for your first evening"
-        onClick={() => setReadingGuide(true)}
-      >
-        How to play
-      </button>
-      {children}
+      {state.screen === "table" && state.look && (
+        <label class="picture-source" title={`The look of this ${words.campaign}. It is kept with the ${words.campaign}; "As the game has it" follows the game's own look.`}>
+          Look
+          <select
+            value={state.game && !state.ownLook ? "" : state.look}
+            aria-label="The look of the page"
+            onChange={(e) => {
+              const value = (e.target as HTMLSelectElement).value;
+              send({ type: "setCampaignLook", folder: state.saga, look: isLook(value) ? value : null });
+            }}
+          >
+            {state.game && <option value="">As the game has it ({lookInfo(state.game.look).name})</option>}
+            {LOOK_IDS.map((id) => (
+              <option value={id} key={id} title={lookInfo(id).words}>
+                {lookInfo(id).name}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+          </div>
+        </div>
+      )}
+      {helpOpen && (
+        <div class="voice-panel help-menu" role="dialog" aria-label="Help">
+          {onKeys && (
+            <button type="button" class="btn btn-small" title="Which keys do what" onClick={() => (setHelpOpen(false), onKeys())}>
+              Keys
+            </button>
+          )}
+          <button type="button" class="btn btn-small" title="A short guide for your first evening" onClick={() => (setHelpOpen(false), setReadingGuide(true))}>
+            How to play
+          </button>
+        </div>
+      )}
       {choosingVoices && state.voices && <VoicePanel voices={state.voices} send={send} onClose={() => setChoosingVoices(false)} />}
-      {readingGuide && <GuidePanel onClose={() => setReadingGuide(false)} />}
+      {readingGuide && <GuidePanel games={state.screen === "table" ? (state.game ? [state.game] : []) : state.systems.filter((s) => !s.problem) as GuideGame[]} onClose={() => setReadingGuide(false)} />}
     </div>
   );
 }

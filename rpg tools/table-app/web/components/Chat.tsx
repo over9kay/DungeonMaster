@@ -6,6 +6,7 @@ import { pointFor } from "../../shared/goBack.ts";
 import { secretRollText } from "../dice.ts";
 import { gmHtml } from "../markdown.ts";
 import type { UiState } from "../store.ts";
+import { gameWords } from "../words.ts";
 import { GoBack } from "./GoBack.tsx";
 import { RollCard } from "./RollCard.tsx";
 
@@ -72,7 +73,7 @@ export function Chat({
       }}
     >
       {top && <div class="chat-top">{top}</div>}
-      {state.chat.length === 0 && !state.busy && <p class="chat-empty">The table is set. Say what your heroes do.</p>}
+      {state.chat.length === 0 && !state.busy && <p class="chat-empty">The table is set. Say what your {gameWords(state).characters} do.</p>}
       {state.chat.map((item) => {
         if (item.kind === "gm") return <GmMessage item={item} key={item.id} back={backFor(item)} />;
         if (item.kind === "players") {

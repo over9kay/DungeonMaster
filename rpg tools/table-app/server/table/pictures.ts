@@ -127,7 +127,7 @@ export function paint(host: TableHost, e: Evening, args: PaintArgs): Promise<Pic
   if (drawnByGm(host.deps)) return Promise.resolve({ ok: false, message: DRAW_INSTEAD, instead: true });
   const caption = args.caption.replace(/\s+/g, " ").trim().slice(0, 80) || "Picture";
   const party = readParty(e.dir).heroes.map((h) => h.name);
-  const { prompt, localPrompt, references } = buildPrompt(readLooks(e.dir), args.description, args.heroes ?? [], party, {
+  const { prompt, localPrompt, references } = buildPrompt(readLooks(e.dir, e.pictures), args.description, args.heroes ?? [], party, {
     ownLight: args.ownLight === true,
     // Portraits steer the whole picture towards posed figures, so they are used for close-ups only.
     portraits: args.closeUp !== false,
@@ -139,17 +139,18 @@ export function paint(host: TableHost, e: Evening, args: PaintArgs): Promise<Pic
 export async function describeHero(host: TableHost, e: Evening, args: DescribeHeroArgs): Promise<PictureOutcome> {
   const party = readParty(e.dir).heroes;
   const hero = party.find((h) => h.name.toLowerCase() === args.hero.trim().toLowerCase());
-  if (!hero) return { ok: false, message: `There is no hero called ${args.hero.trim().slice(0, 60)} in the party.` };
+  if (!hero) return { ok: false, message: `There is no ${e.game.words.character} called ${args.hero.trim().slice(0, 60)} in the party.` };
   // The written look is saved first, so it is kept even if the portrait cannot be painted right now.
   // An earlier portrait stays in place until a new one has actually been saved.
-  const earlier = readLooks(e.dir).heroes[hero.name]?.portrait ?? null;
+  const earlier = readLooks(e.dir, e.pictures).heroes[hero.name]?.portrait ?? null;
   const stored = setHeroLook(
     e.dir,
     hero.name,
     { label: args.label, looks: args.looks, portrait: earlier },
     party.map((h) => h.name),
+    e.pictures,
   );
-  const style = readLooks(e.dir).style;
+  const style = readLooks(e.dir, e.pictures).style;
   const file = portraitFile(hero.name);
   const out = await makePicture(host, e, {
     prompt: `${style} Head-and-shoulders portrait of ${stored.looks}. Plain dark background, face clearly lit.`.slice(0, 2000),

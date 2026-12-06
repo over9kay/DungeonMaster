@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { addGroups, diceSchema, payTrackers } from "./dice.ts";
+import { LOOK_IDS } from "./looks.ts";
 import { sceneSchema } from "./scene.ts";
 import { sheetSchema } from "./sheet.ts";
 
@@ -13,7 +14,7 @@ import { sheetSchema } from "./sheet.ts";
 export const SYSTEM_ID = /^[a-z][a-z0-9-]{0,30}$/;
 
 /** The format of system.json this Table reads. */
-export const SYSTEM_FORMAT = 4;
+export const SYSTEM_FORMAT = 5;
 
 const word = z.string().regex(/^[\p{L}][\p{L} '-]{0,30}$/u, "must be a plain word");
 /** One line of plain text that can stand in the middle of a sentence of the Game Master's notes. */
@@ -53,6 +54,24 @@ export const systemSchema = z
   dice: diceSchema,
   /** The game's fights and scenes: kinds of opponents, the order of action, tags and counters (scene.ts). Without it the game has no fight on screen. */
   scene: sceneSchema.optional(),
+  /** How the game shows itself on the Table's pages. Without it: the torchlit look, and a card that only names the game. */
+  look: z
+    .strictObject({
+      /** The look that is this game's own (shared\looks.ts); a campaign may choose another. */
+      theme: z.enum(LOOK_IDS),
+      /** A short name for the badge on a campaign's card: "Lemuria". */
+      badge: z.string().trim().min(1).max(16).regex(/^[^\r\n\t`]+$/, "must be one or two plain words"),
+      /** The game in a sentence or two, for someone choosing a game for a new campaign. */
+      about: z.string().trim().min(1).max(200).regex(/^[^\r\n\t`]+$/, "must be one line of plain text"),
+      /** Its dice in a few words: "2d6 + attribute + career". */
+      dice: line,
+      /**
+       * The style line put in front of every painted picture of this game, so that they look like one book. A
+       * campaign's own looks.json may name another. Without it: the Table's old sword-and-sorcery line.
+       */
+      pictures: z.string().trim().min(1).max(300).regex(/^[^\r\n\t`]+$/, "must be one line of plain text").optional(),
+    })
+    .optional(),
 })
   .superRefine((system, ctx) => {
     // A roll may only add numbers of a group the sheet has.

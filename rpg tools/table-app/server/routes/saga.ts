@@ -26,7 +26,7 @@ export function addSagaRoutes(api: express.Router, deps: SagaRouteDeps): void {
     const folder = req.body?.folder;
     const root = paths.campaigns;
     if (typeof folder !== "string" || !listCampaigns(root).some((c) => c.folder === folder)) {
-      return void res.status(404).json({ error: "That saga was not found." });
+      return void res.status(404).json({ error: "That campaign was not found." });
     }
     try {
       const { fileName, data } = exportSaga(root, folder);
@@ -36,7 +36,7 @@ export function addSagaRoutes(api: express.Router, deps: SagaRouteDeps): void {
       res.set({ "Content-Type": "application/octet-stream", "Content-Disposition": `attachment; filename*=UTF-8''${encoded}` }).send(data);
     } catch (err) {
       console.error("Could not pack the saga:", err);
-      res.status(500).json({ error: err instanceof ZipError ? err.message : "The saga could not be packed into a file." });
+      res.status(500).json({ error: err instanceof ZipError ? err.message : "The campaign could not be packed into a file." });
     }
   });
   api.post("/import-saga", express.raw({ type: () => true, limit: "1gb" }), (req, res) => {
@@ -44,9 +44,9 @@ export function addSagaRoutes(api: express.Router, deps: SagaRouteDeps): void {
     const body = req.body;
     if (mode !== "ask" && mode !== "replace" && mode !== "keepBoth") return void res.status(400).json({ error: "bad request" });
     // A saga must never land in a folder the welcome has not settled yet.
-    if (welcome.active) return void res.json({ status: "refused", reason: "Finish the welcome first, then bring the saga in." });
+    if (welcome.active) return void res.json({ status: "refused", reason: "Finish the welcome first, then bring the campaign in." });
     if (!Buffer.isBuffer(body) || body.length === 0) {
-      return void res.json({ status: "refused", reason: "This file is empty, so it is not a saga. Copy it onto the USB stick again." });
+      return void res.json({ status: "refused", reason: "This file is empty, so it is not a campaign. Copy it onto the USB stick again." });
     }
     try {
       const result = importSaga({
@@ -69,7 +69,7 @@ export function addSagaRoutes(api: express.Router, deps: SagaRouteDeps): void {
       res.json(result);
     } catch (err) {
       console.error("Could not bring in the saga:", err);
-      res.status(500).json({ error: "The saga could not be imported." });
+      res.status(500).json({ error: "The campaign could not be imported." });
     }
   });
 }

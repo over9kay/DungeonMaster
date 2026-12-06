@@ -46,7 +46,7 @@ test("a saga from before the packs is played as Barbarians of Lemuria, and nothi
   const table = makeTable();
   await table.handle({ type: "hello" });
   expect(last("campaigns")!.campaigns).toEqual([expect.objectContaining({ folder: SAGA, system: "bol", systemName: "Barbarians of Lemuria" })]);
-  expect(last("campaigns")!.systems).toEqual([{ id: "bol", name: "Barbarians of Lemuria", campaign: "saga" }]);
+  expect(last("campaigns")!.systems).toEqual([{ id: "bol", name: "Barbarians of Lemuria", campaign: "saga", character: "hero", characters: "heroes", look: "torchlit", badge: "Lemuria", about: expect.any(String), dice: expect.any(String), box: ["LB", "HP"] }]);
   await table.handle(start());
   expect(last("evening")).toBeDefined();
   gms[0].turn("You stand before the gate.", "aaaaaaaa-0001");
@@ -143,7 +143,7 @@ test("while the skill folder holds the single Lemuria skill, a campaign of anoth
   expect(gms[0].opts.tableNote).toContain("# The pack for this game: Tales of the Loop Road");
   // Heroes are not carried from one game into another.
   await table.handle(start({ folder: null, newSaga: "A Lemuria Saga", copyHeroesFrom: SAGA }));
-  expect(notices().at(-1)!.text).toBe("Heroes can only be brought along from a campaign of the same game.");
+  expect(notices().at(-1)!.text).toBe("Characters can only be brought along from a campaign of the same game.");
   expect(fs.existsSync(path.join(root, "A Lemuria Saga"))).toBe(false);
 });
 

@@ -143,8 +143,8 @@ function FolderStep({ w, send }: { w: WelcomeInfo; send: Send }) {
   useEffect(() => setTyping(false), [w.chosen]);
   return (
     <>
-      <h2>Where should your sagas be kept?</h2>
-      <p>This is your campaigns folder: each saga gets its own folder inside it (or inside its Campaigns folder, when it has one). The Game Master can only read and write in the saga being played.</p>
+      <h2>Where should your campaigns be kept?</h2>
+      <p>This is your campaigns folder: each campaign gets its own folder inside it (or inside its Campaigns folder, when it has one). The Game Master can only read and write in the campaign being played.</p>
       {w.chosen === null ? (
         <>
           <p class="welcome-path">{w.suggested}</p>
@@ -180,7 +180,7 @@ function RepairStep({ w, send }: { w: WelcomeInfo; send: Send }) {
     <>
       <h2>The campaigns folder cannot be found</h2>
       <p>
-        The Table keeps your sagas in <span class="welcome-path is-inline">{w.chosen ?? ""}</span>, but it cannot be found. If it is on a drive that is not
+        The Table keeps your campaigns in <span class="welcome-path is-inline">{w.chosen ?? ""}</span>, but it cannot be found. If it is on a drive that is not
         plugged in, plug it in and press Try again. Or choose another folder.
       </p>
       <div class="welcome-actions">
@@ -254,7 +254,7 @@ export function WelcomeScreen({ state, send }: { state: UiState; send: Send }) {
   return (
     <main class="welcome">
       <header class="welcome-head">
-        <h1>Welcome to the Lemuria Table</h1>
+        <h1>Welcome to the Table</h1>
         {!w.repair && <p class="welcome-step">Step {STEP_NUMBER[w.step]} of 3</p>}
       </header>
       <section class="panel welcome-panel">

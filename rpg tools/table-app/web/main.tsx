@@ -9,6 +9,10 @@ import { TableScreen } from "./components/TableScreen.tsx";
 import { WelcomeScreen } from "./components/WelcomeScreen.tsx";
 import { connect } from "./socket.ts";
 import { applyServer, initialState, type UiState } from "./store.ts";
+import { setPageLook } from "./look.ts";
+import "./themes/torchlit.css";
+import "./themes/lantern.css";
+import "./themes/neon.css";
 import "./styles.css";
 
 function App() {
@@ -34,8 +38,13 @@ function App() {
     if (state.screen === "closed") window.close();
   }, [state.screen]);
 
+  // The look of a running evening. Before one, the start page sets the look of the campaign that is picked.
   useEffect(() => {
-    document.title = state.saga ? `${state.saga} – The Lemuria Table` : "The Lemuria Table";
+    if (state.look) setPageLook(state.look);
+  }, [state.look]);
+
+  useEffect(() => {
+    document.title = state.saga ? `${state.saga} – The Table` : "The Table";
   }, [state.saga]);
 
   return (
@@ -47,13 +56,13 @@ function App() {
       )}
       {state.screen === "connecting" && (
         <div class="connecting">
-          <h1>The Lemuria Table</h1>
-          <p>Lighting the torches…</p>
+          <h1>The Table</h1>
+          <p>Setting the table…</p>
         </div>
       )}
       {state.screen === "closed" && (
         <div class="connecting">
-          <h1>The Lemuria Table</h1>
+          <h1>The Table</h1>
           <p>The Table is closed. You can close this tab.</p>
         </div>
       )}
