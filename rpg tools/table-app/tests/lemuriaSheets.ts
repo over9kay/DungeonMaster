@@ -3,6 +3,7 @@
 // lemuriaGolden.test.ts hold the general reader to it.
 import fs from "node:fs";
 import path from "node:path";
+import { diceSchema, type DiceDef } from "../shared/dice.ts";
 import { sheetSchema, type SheetDef } from "../shared/sheet.ts";
 
 export const SESSION_1 = fs.readFileSync(path.join(import.meta.dirname, "fixtures", "party-session1.md"), "utf8");
@@ -133,4 +134,44 @@ export const LEMURIA_SHEET: SheetDef = sheetSchema.parse({
   ],
   lists: ["Boons", "Flaws", "Weapons", "Languages"],
   statusWords: ["lifeblood", "hero point", "hero points", "LB", "HP"],
+});
+
+/** Lemuria's dice, as its pack says them. */
+export const LEMURIA_DICE: DiceDef = diceSchema.parse({
+  rolls: [
+    {
+      id: "task",
+      name: "Task Roll",
+      engine: "sum",
+      dice: { count: 2, sides: 6 },
+      extra: { max: 3, bonus: "bonus", penalty: "penalty" },
+      modifier: { min: -10, max: 15 },
+      marks: [
+        { when: "highest", text: "Natural 12 – always succeeds", tone: "good" },
+        { when: "lowest", text: "Natural 2 – always fails", tone: "bad" },
+      ],
+      adds: [
+        {
+          from: ["attributes", "combat"],
+          names: ["Fight"],
+          pairs: [
+            { first: "Mind", second: "Initiative" },
+            { first: "Agility", second: "Melee" },
+            { first: "Strength", second: "Melee", note: "brawling, grappling or an all-power blow" },
+            { first: "Agility", second: "Ranged" },
+          ],
+        },
+        { from: ["attributes", "careers"], names: ["Attribute", "Career"] },
+      ],
+    },
+    { id: "d3", name: "Damage d3", kind: "damage", group: "Damage", button: "d3", engine: "sum", dice: { count: 1, sides: 6, halved: true }, modifier: { min: -10, max: 15 } },
+    { id: "d6", name: "Damage d6", kind: "damage", group: "Damage", button: "d6", engine: "sum", dice: { count: 1, sides: 6 }, modifier: { min: -10, max: 15 } },
+    { id: "d6H", name: "Damage d6H", kind: "damage", group: "Damage", button: "d6H", engine: "sum", dice: { count: 2, sides: 6, keep: "highest" }, modifier: { min: -10, max: 15 } },
+    { id: "d6L", name: "Damage d6L", kind: "damage", group: "Damage", button: "d6L", engine: "sum", dice: { count: 2, sides: 6, keep: "lowest" }, modifier: { min: -10, max: 15 } },
+  ],
+  gm: {
+    examples:
+      "Examples: Task Roll 2d6 -> {count:2,sides:6,task:true}; bonus die -> {count:3,sides:6,keep:'highest',keepCount:2,task:true}; penalty die -> {count:3,sides:6,keep:'lowest',keepCount:2,task:true}; d6H -> {count:2,sides:6,keep:'highest'}; d6L -> {count:2,sides:6,keep:'lowest'}.",
+    task: "true when this is a Task Roll",
+  },
 });

@@ -1,3 +1,4 @@
+import { LEMURIA_DICE } from "./lemuriaSheets.ts";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -39,7 +40,7 @@ test("the gallery lists portraits first, then day by day, each with its caption"
   expect(items[3].url).toMatch(/^\/pictures\/2026-11-26\/210509-the-vault\.jpg\?v=\d+$/);
 });
 
-const base: ServerMsg = { type: "evening", folder: "S", saga: "S", lanes: [], chat: [], party: { tableRules: "", heroes: [], companions: [] }, blankTrackers: [], busy: false, speech: { status: "off", reason: "" }, pictures: null, voices: null, model: null };
+const base: ServerMsg = { type: "evening", folder: "S", saga: "S", lanes: [], chat: [], party: { tableRules: "", heroes: [], companions: [] }, blankTrackers: [], dice: LEMURIA_DICE, busy: false, speech: { status: "off", reason: "" }, pictures: null, voices: null, model: null };
 
 test("the history is earlier evenings and then tonight, with nothing twice", () => {
   const state = applyServer(initialState, {

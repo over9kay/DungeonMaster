@@ -250,6 +250,7 @@ export class Table {
       chat: e.store.state?.chat ?? [],
       party: e.party,
       blankTrackers: e.sheet.trackers.filter((t) => !t.optional).map(blankTracker),
+      dice: e.dice,
       busy: e.gm.busy,
       speech: this.speech,
       pictures: this.pictures(),
@@ -655,6 +656,7 @@ export class Table {
         drawInventory: withEvening<unknown>((e, raw) => drawInventory(this.host, e, raw)),
         drawPicture: withEvening<unknown>((e, raw) => drawPicture(this.host, e, raw)),
         // Not through withEvening: rolls and the fight must not wait for a picture being painted.
+        dice: pack.system.dice,
         onRoll: (result, args) => {
           const ev = holder.evening;
           if (ev && this.evening === ev) gmRolled(this.host, ev, result, args);
@@ -682,7 +684,7 @@ export class Table {
       if (!saved || saved.sessionId === null) store.setCampaignPath(campaignPath);
       // The characters' voices. Read here, not with the other files: going back leaves them as they are.
       const cast = Cast.load(dir);
-      evening = { folder, dir, sheet: pack.system.sheet, lanes, party, store, gm, partial: new Map(), streams: new Map(), lang: "en", cast, saySeq: 0, painting: Promise.resolve(), picturesThisTurn: 0, picturesThisEvening: 0, finePicturesThisEvening: 0, map: null, mapVersion: 0, mapsThisTurn: 0, toldDrawn: saved ? null : false, canPaint, board, lostMemory: false, movedOwed: false, recapOwed: false, campaignPath, game };
+      evening = { folder, dir, sheet: pack.system.sheet, dice: pack.system.dice, lanes, party, store, gm, partial: new Map(), streams: new Map(), lang: "en", cast, saySeq: 0, painting: Promise.resolve(), picturesThisTurn: 0, picturesThisEvening: 0, finePicturesThisEvening: 0, map: null, mapVersion: 0, mapsThisTurn: 0, toldDrawn: saved ? null : false, canPaint, board, lostMemory: false, movedOwed: false, recapOwed: false, campaignPath, game };
       evening.map = restoreMap(evening);
       holder.evening = evening;
     } catch (err) {

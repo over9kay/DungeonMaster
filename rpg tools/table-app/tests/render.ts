@@ -13,8 +13,13 @@ export function markup(node: unknown): string {
   if (typeof v.type !== "string") throw new Error("cannot draw this");
   let out = `<${v.type}`;
   for (const [key, value] of Object.entries(v.props)) {
-    if (key === "children" || key === "key" || key === "ref" || typeof value === "function" || value === null || value === undefined || value === false) continue;
-    out += value === true && !key.startsWith("aria-") ? ` ${key}=""` : ` ${key}="${attr(String(value))}"`;
+    if (key === "children" || key === "key" || key === "ref" || typeof value === "function" || value === null || value === undefined) continue;
+    // As a browser has them: aria-pressed="false", but disabled only when it is on.
+    if (typeof value === "boolean" && !key.startsWith("aria-")) {
+      if (value) out += ` ${key}=""`;
+      continue;
+    }
+    out += ` ${key}="${attr(String(value))}"`;
   }
   out += ">";
   if (VOID.has(v.type)) return out;

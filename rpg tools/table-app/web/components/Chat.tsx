@@ -84,7 +84,7 @@ export function Chat({
                   {e.rolls && e.rolls.length > 0 && (
                     <span class="msg-rolls">
                       {e.rolls.map((r) => (
-                        <RollCard roll={r} size="chip" key={r.id} />
+                        <RollCard roll={r} size="chip" dice={state.dice ?? undefined} key={r.id} />
                       ))}
                     </span>
                   )}
@@ -129,7 +129,7 @@ export function Chat({
               <div class="msg-who">
                 GM{r.label ? ` · ${r.label}` : ""}
               </div>
-              <RollCard roll={{ ...r, label: "" }} size="big" />
+              <RollCard roll={{ ...r, label: "" }} size="big" dice={state.dice ?? undefined} />
               <p class="msg-roll-text">{r.text}</p>
             </article>
           );

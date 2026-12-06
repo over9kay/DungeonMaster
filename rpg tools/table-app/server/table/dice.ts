@@ -23,7 +23,7 @@ export function onRoll(host: TableHost, e: Evening, laneId: unknown, request: un
   let roll;
   try {
     const hero = lane.heroName ? (e.party.heroes.find((h) => h.name === lane.heroName) ?? null) : null;
-    roll = playerRoll(request as never, lane.label, lane.id, host.deps.rng, host.deps.now, hero);
+    roll = playerRoll(e.dice, request, lane.label, lane.id, host.deps.rng, host.deps.now, hero);
   } catch {
     return host.refuse(ROLL_FAILED);
   }
@@ -48,5 +48,5 @@ export function onDropRoll(host: TableHost, e: Evening, laneId: unknown, rollId:
 /** The GM rolled with roll_dice: everyone sees it in the chat. */
 export function gmRolled(host: TableHost, e: Evening, result: RollResult, args: GmRollArgs): void {
   if (!e.store.state) return;
-  host.appendItem(e, { kind: "roll", id: randomUUID(), roll: gmRoll(result, args, host.deps.now) });
+  host.appendItem(e, { kind: "roll", id: randomUUID(), roll: gmRoll(result, args, host.deps.now, e.dice) });
 }

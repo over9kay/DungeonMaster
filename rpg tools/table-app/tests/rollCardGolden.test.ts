@@ -5,6 +5,7 @@ import path from "node:path";
 import { expect, test } from "vitest";
 import type { TableRoll } from "../shared/protocol.ts";
 import { RollCard } from "../web/components/RollCard.tsx";
+import { LEMURIA_DICE } from "./lemuriaSheets.ts";
 import { markup } from "./render.ts";
 
 const file = path.join(import.meta.dirname, "fixtures", "lemuria-rollcards.golden.json");
@@ -27,7 +28,7 @@ export const LEMURIA_ROLLS: Record<string, TableRoll> = {
 
 test("Lemuria's rolls are drawn as they were", () => {
   const now: Record<string, { big: string; chip: string }> = {};
-  for (const [name, roll] of Object.entries(LEMURIA_ROLLS)) now[name] = { big: markup(RollCard({ roll, size: "big" })), chip: markup(RollCard({ roll, size: "chip" })) };
+  for (const [name, roll] of Object.entries(LEMURIA_ROLLS)) now[name] = { big: markup(RollCard({ roll, size: "big", dice: LEMURIA_DICE })), chip: markup(RollCard({ roll, size: "chip", dice: LEMURIA_DICE })) };
   // (Only ever set by hand, once, on the code as it was: WRITE_DICE_RECORD=1.)
   if (process.env.WRITE_DICE_RECORD === "1" && !fs.existsSync(file)) fs.writeFileSync(file, JSON.stringify(now, null, 1) + "\n");
   expect(now).toEqual(JSON.parse(fs.readFileSync(file, "utf8")));

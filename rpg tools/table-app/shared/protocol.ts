@@ -1,5 +1,6 @@
 // Types shared by the server and the browser window.
 import type { SceneId } from "./ambience.ts";
+import type { DiceDef } from "./dice.ts";
 import type { RatingGroup, SheetPenalty, SheetValue, Tracker, TrackerChange } from "./sheet.ts";
 
 export type { RatingGroup, SheetPenalty, SheetValue, Tracker, TrackerChange };
@@ -33,18 +34,6 @@ export interface Hero {
   /** The block's original markdown. */
   raw: string;
 }
-
-/**
- * Which attribute goes with which combat ability, as the GM skill says: priority is 2d6 + mind + initiative;
- * an attack is 2d6 + agility + melee or ranged, and strength may replace agility for brawling, grappling or an
- * all-power blow. Defence is not rolled (the attacker subtracts it), so it has no entry.
- */
-export const COMBAT_ROLLS: readonly { attribute: string; ability: string; note?: string }[] = [
-  { attribute: "Mind", ability: "Initiative" },
-  { attribute: "Agility", ability: "Melee" },
-  { attribute: "Strength", ability: "Melee", note: "brawling, grappling or an all-power blow" },
-  { attribute: "Agility", ability: "Ranged" },
-];
 
 export interface Party {
   tableRules: string;
@@ -89,18 +78,30 @@ export interface RoundEntry {
 }
 
 // ---- dice ----
-export type DamageDie = "d3" | "d6" | "d6H" | "d6L";
-/** What a player's dice button asks for. The server rolls; dice never come from the browser. */
-export type RollRequest =
+/**
+ * What a player's dice button asks for: one of the rolls of the game's pack (shared\dice.ts), by its id. The server
+ * rolls; dice never come from the browser.
+ */
+export interface RollRequest {
+  /** The pack's roll: "task". */
+  roll: string;
+  /** A sum with extra dice: +n bonus dice, -n penalty dice. */
+  extra?: number;
+  /** A sum or fate dice with a modifier: the number added. */
+  modifier?: number;
+  /** A pool: how many dice. */
+  dice?: number;
+  /** A pool with a limit: at most this many hits count. */
+  limit?: number;
+  /** A pool that may: every die showing its highest face is rolled again. */
+  explode?: boolean;
   /**
-   * extra: whole number -3..3 (+n bonus dice, -n penalty dice); modifier: whole number -10..15.
-   * sheet: the hero's sheet values the player picked (an attribute plus a combat ability from COMBAT_ROLLS, or plus a
-   * career). The server checks the names against the hero's sheet and then labels the roll
-   * "Task Roll: Strength + Melee, +6"; names not on the sheet are left out of the label. The modifier is still the one sent.
+   * The character's sheet values the player picked, one or two names as the pack's roll allows ("Strength", "Melee").
+   * The server checks the names against the character's sheet and then labels the roll "Task Roll: Strength + Melee,
+   * +6"; names that do not fit are left out of the label. The number rolled with is still the one sent.
    */
-  | { kind: "task"; extra: number; modifier: number; sheet?: { attribute: string; with: string } }
-  /** modifier: whole number -10..15. */
-  | { kind: "damage"; die: DamageDie; modifier: number };
+  use?: string[];
+}
 
 /** One roll of the Table's dice: a player's dice button, or the GM's roll_dice. */
 export interface TableRoll {
@@ -109,18 +110,31 @@ export interface TableRoll {
   laneId: number | null;
   /** The lane's label ("Bear"), or "GM". */
   who: string;
-  kind: "task" | "damage" | "gm";
+  /** "gm", or the kind of the pack's roll: "task" | "damage". */
+  kind: string;
+  /** A player's roll: the id of the pack's roll. (Rolls saved before packs named their dice have none.) */
+  roll?: string;
   /** "Task Roll, 1 bonus die" | "Damage d6H" | the GM's `for` text ("" if none). */
   label: string;
-  /** Every die rolled (d3: the d6 rolled). */
+  /** Every die rolled (a halved die: the die rolled; fate dice: -1, 0 or 1; a pool: with the dice rolled again). */
   dice: number[];
-  /** The dice that count (d3: [ceil(d6/2)]). */
+  /** The dice that count (a halved die: its half; a pool: the hits). */
   kept: number[];
+  /** The number added (a pool: 0). */
   modifier: number;
+  /** The sum; a pool: the hits that count. */
   total: number;
-  /** Only when exactly two d6 are kept and they are 6+6 / 1+1. */
-  natural?: 12 | 2;
-  /** "3d6 (2,5,6) keep highest 2 = 11 +2 = 13" (the style of rollDice().text). */
+  /** A sum's special result, where the pack names one: the sum of the kept dice when all show their highest face or all show 1 (12, 2). */
+  natural?: number;
+  /** Fate dice or a pool; a sum has none. */
+  engine?: "fate" | "pool";
+  /** A pool: the limit that was set. */
+  limit?: number;
+  /** A pool: more than half of its dice showed 1; "critical" when there was no hit either. */
+  glitch?: "glitch" | "critical";
+  /** Fate dice: the total's word on the pack's ladder ("Great"). */
+  ladder?: string;
+  /** "3d6 (2,5,6) keep highest 2 = 11 +2 = 13" (the style of the engines' text). */
   text: string;
   /** ISO time. */
   at: string;
@@ -424,6 +438,8 @@ export type ServerMsg =
       lanes: Lane[];
       chat: ChatItem[];
       party: Party;
+      /** The game's dice, from its pack: what the dice buttons offer. */
+      dice: DiceDef;
       /** The live numbers every character of this game has, as dashes: what a player's box shows before there is a character. */
       blankTrackers: Tracker[];
       busy: boolean;

@@ -1,151 +1,151 @@
-import { randomInt, randomUUID } from "node:crypto";
+import { randomUUID } from "node:crypto";
 import { tool } from "@anthropic-ai/claude-agent-sdk";
 import { z } from "zod";
-import { COMBAT_ROLLS, type DamageDie, type Hero, type RollRequest, type SheetValue, type TableRoll } from "../../shared/protocol.ts";
+import { extraWords, hitWords, kindOf, ladderName, mainRoll, rollById, MAX_DICE, type DiceDef, type RollDef, type SumRollDef } from "../../shared/dice.ts";
+import type { Hero, SheetValue, TableRoll } from "../../shared/protocol.ts";
 import { ratingValues } from "../../shared/sheet.ts";
+import { defaultRng, rollFate, rollHalved, rollPool, rollSum, type Rng, type RollResult, type SumSpec } from "./diceEngines.ts";
 
-export interface RollSpec {
-  count: number;
-  sides: number;
-  keep?: "highest" | "lowest";
-  keepCount?: number;
-  modifier?: number;
-}
-
-export interface RollResult {
-  dice: number[];
-  kept: number[];
-  total: number;
-  text: string;
-}
+export type { Rng, RollResult } from "./diceEngines.ts";
+export type RollSpec = SumSpec;
+/** The sum engine under its old name. */
+export const rollDice = rollSum;
 
 const isInt = (n: unknown): n is number => typeof n === "number" && Number.isInteger(n);
 
-export function rollDice(spec: RollSpec, rng: (sides: number) => number = (s) => randomInt(1, s + 1)): RollResult {
-  const { count, sides, keep } = spec;
-  if (!isInt(count) || count < 1 || count > 10) throw new RangeError("count must be a whole number from 1 to 10");
-  if (!isInt(sides) || sides < 2 || sides > 100) throw new RangeError("sides must be a whole number from 2 to 100");
-  const keepCount = spec.keepCount ?? (keep ? 1 : count);
-  if (!isInt(keepCount) || keepCount < 1 || keepCount > count) {
-    throw new RangeError("keepCount must be a whole number from 1 to count");
-  }
-  const modifier = spec.modifier ?? 0;
-  if (!isInt(modifier)) throw new RangeError("modifier must be a whole number");
+/** How many dice of a sum count: all of them, or the ones it keeps. */
+const keptCount = (dice: SumRollDef["dice"]) => (dice.keep ? (dice.keepCount ?? 1) : dice.count);
 
-  const dice = Array.from({ length: count }, () => rng(sides));
-  let kept = dice;
-  if (keepCount < count) {
-    const sorted = [...dice].sort((a, b) => a - b);
-    kept = keep === "lowest" ? sorted.slice(0, keepCount) : sorted.slice(count - keepCount);
-  }
-  const sum = kept.reduce((a, b) => a + b, 0);
-  const total = sum + modifier;
-
-  let text = `${count}d${sides} (${dice.join(",")})`;
-  if (keepCount < count) text += ` keep ${keep === "lowest" ? "lowest" : "highest"} ${keepCount}`;
-  text += ` = ${sum}`;
-  if (modifier !== 0) text += ` ${modifier > 0 ? "+" : "-"}${Math.abs(modifier)} = ${total}`;
-  return { dice, kept, total, text };
-}
-
-/** A die roller: a whole number from 1 to `sides`. */
-export type Rng = (sides: number) => number;
-
-const defaultRng: Rng = (s) => randomInt(1, s + 1);
-
-/** 12 or 2 when exactly two d6 are kept and they are 6+6 or 1+1. */
-export function naturalOf(kept: number[], sides: number): 12 | 2 | undefined {
-  if (sides !== 6 || kept.length !== 2) return undefined;
-  if (kept[0] === 6 && kept[1] === 6) return 12;
-  if (kept[0] === 1 && kept[1] === 1) return 2;
-  return undefined;
-}
-
-const DAMAGE_DICE: readonly DamageDie[] = ["d3", "d6", "d6H", "d6L"];
-const okModifier = (n: unknown): n is number => isInt(n) && n >= -10 && n <= 15;
-const signedText = (sum: number, modifier: number) => (modifier !== 0 ? ` ${modifier > 0 ? "+" : "-"}${Math.abs(modifier)} = ${sum + modifier}` : "");
-
-function extraLabel(extra: number): string {
-  if (extra === 0) return "Task Roll";
-  const n = Math.abs(extra);
-  return `Task Roll, ${n} ${extra > 0 ? "bonus" : "penalty"} ${n === 1 ? "die" : "dice"}`;
+/**
+ * A sum's special result, where its pack names one: the sum of the dice that count when all of them show their
+ * highest face ("highest") or all show 1 ("lowest"). For Lemuria's Task Roll: 12 or 2.
+ */
+export function naturalOf(def: RollDef | undefined, kept: number[], sides: number): number | undefined {
+  if (!def || def.engine !== "sum" || !def.marks || def.dice.halved) return undefined;
+  if (sides !== def.dice.sides || kept.length !== keptCount(def.dice)) return undefined;
+  const when = kept.every((d) => d === sides) ? "highest" : kept.every((d) => d === 1) ? "lowest" : null;
+  if (!when || !def.marks.some((m) => m.when === when)) return undefined;
+  return kept.reduce((a, b) => a + b, 0);
 }
 
 const findOn = (list: SheetValue[] | undefined, name: string) => list?.find((v) => v.name.toLowerCase() === name.trim().toLowerCase());
+const same = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
 
 /**
- * "Strength + Melee" when the attribute and the combat ability or career the player picked are on this hero's sheet
- * (a combat ability only with the attribute the rules pair it with, see COMBAT_ROLLS); null otherwise. The names come
- * from the sheet, never from the browser.
+ * "Strength + Melee" when the sheet values the player picked are on this character's sheet and the pack's roll lets
+ * them be added (two values only as a pair the roll names, where it names pairs); null otherwise. The names come from
+ * the sheet, never from the browser.
  */
-export function sheetPair(hero: Hero | null | undefined, sheet: unknown): string | null {
-  if (!hero || !sheet || typeof sheet !== "object") return null;
-  const { attribute, with: other } = sheet as Record<string, unknown>;
-  if (typeof attribute !== "string" || typeof other !== "string" || attribute.length > 40 || other.length > 40) return null;
-  const attr = findOn(ratingValues(hero.ratings, "attributes"), attribute);
-  if (!attr) return null;
-  const combat = findOn(ratingValues(hero.ratings, "combat"), other);
-  if (combat) {
-    const ok = COMBAT_ROLLS.some((c) => c.attribute.toLowerCase() === attr.name.toLowerCase() && c.ability.toLowerCase() === combat.name.toLowerCase());
-    return ok ? `${attr.name} + ${combat.name}` : null;
+export function sheetPair(hero: Hero | null | undefined, def: RollDef, use: unknown): string | null {
+  if (!hero || !def.adds || !Array.isArray(use) || use.length < 1 || use.length > 2) return null;
+  if (!use.every((u): u is string => typeof u === "string" && u.length <= 40)) return null;
+  for (const add of def.adds) {
+    if (add.from.length !== use.length) continue;
+    const first = findOn(ratingValues(hero.ratings, add.from[0]), use[0]);
+    if (!first) continue;
+    if (use.length === 1) return first.name;
+    const second = findOn(ratingValues(hero.ratings, add.from[1]), use[1]);
+    if (!second) continue;
+    // A value of a group with named pairs goes only with its partner, even if another group has the same name.
+    if (add.pairs && !add.pairs.some((p) => same(p.first, first.name) && same(p.second, second.name))) return null;
+    return `${first.name} + ${second.name}`;
   }
-  const career = findOn(ratingValues(hero.ratings, "careers"), other);
-  return career ? `${attr.name} + ${career.name}` : null;
+  return null;
 }
 
-/** A player's dice button, rolled by the Table. Throws a RangeError on a request it cannot roll. `hero`: the lane's hero, for a roll from the sheet. */
-export function playerRoll(req: RollRequest, who: string, laneId: number, rng: Rng = defaultRng, now: () => Date = () => new Date(), hero: Hero | null = null): TableRoll {
-  const r = req as unknown as Record<string, unknown> | null;
+/** A whole number the request must carry when the roll has that setting, and may only carry as 0 (or not at all) when it has none. */
+function setting(value: unknown, range: { min: number; max: number } | undefined, what: string): number {
+  if (!range) {
+    if (value === undefined || value === 0) return 0;
+    throw new RangeError(`this roll has no ${what}`);
+  }
+  if (!isInt(value) || value < range.min || value > range.max) throw new RangeError(`${what} must be a whole number from ${range.min} to ${range.max}`);
+  return value;
+}
+
+/**
+ * A player's dice button, rolled by the Table: one of the rolls of the game's pack. Throws a RangeError on a request
+ * it cannot roll. `hero`: the lane's character, for a roll from the sheet.
+ */
+export function playerRoll(dice: DiceDef, req: unknown, who: string, laneId: number, rng: Rng = defaultRng, now: () => Date = () => new Date(), hero: Hero | null = null): TableRoll {
+  const r = req as Record<string, unknown> | null;
   if (!r || typeof r !== "object") throw new RangeError("not a roll");
-  if (!okModifier(r.modifier)) throw new RangeError("modifier must be a whole number from -10 to 15");
-  const modifier = r.modifier;
-  const base = { id: randomUUID(), laneId, who, modifier, at: now().toISOString() };
-  if (r.kind === "task") {
-    const extra = r.extra;
-    if (!isInt(extra) || extra < -3 || extra > 3) throw new RangeError("extra must be a whole number from -3 to 3");
-    const res = rollDice(extra === 0 ? { count: 2, sides: 6, modifier } : { count: 2 + Math.abs(extra), sides: 6, keep: extra > 0 ? "highest" : "lowest", keepCount: 2, modifier }, rng);
-    const natural = naturalOf(res.kept, 6);
-    const pair = sheetPair(hero, r.sheet);
-    const label = pair ? `${extraLabel(extra)}: ${pair}, ${modifier < 0 ? "-" : "+"}${Math.abs(modifier)}` : extraLabel(extra);
-    return { ...base, kind: "task", label, dice: res.dice, kept: res.kept, total: res.total, ...(natural ? { natural } : {}), text: res.text };
+  const def = rollById(dice, r.roll);
+  if (!def) throw new RangeError("not a roll");
+  const base = { id: randomUUID(), laneId, who, at: now().toISOString(), kind: kindOf(def), roll: def.id };
+  const pair = sheetPair(hero, def, r.use);
+
+  if (def.engine === "pool") {
+    const count = setting(r.dice, { min: 1, max: def.dice.max }, "dice");
+    if (r.modifier !== undefined && r.modifier !== 0) throw new RangeError("a pool has no modifier: send the dice");
+    const limit = r.limit === undefined ? undefined : setting(r.limit, def.limit ? { min: 0, max: def.limit.max } : undefined, "limit");
+    if (r.explode !== undefined && typeof r.explode !== "boolean") throw new RangeError("explode must be true or false");
+    if (r.explode === true && !def.explode) throw new RangeError("this roll cannot roll dice again");
+    const explode = r.explode === true;
+    const res = rollPool({ count, sides: def.dice.sides, hit: def.dice.hit, ...(limit !== undefined && def.limit ? { limit } : {}), explode, glitch: def.dice.glitch === "ones", words: hitWords(def) }, rng);
+    const label = [pair ? `${def.name}: ${pair}` : def.name, ...(explode ? [def.explode!.name] : [])].join(", ");
+    return { ...base, label, dice: res.dice, kept: res.kept, modifier: 0, total: res.total, engine: "pool", ...(res.limit !== undefined ? { limit: res.limit } : {}), ...(res.glitch ? { glitch: res.glitch } : {}), text: res.text };
   }
-  if (r.kind === "damage") {
-    const die = r.die as DamageDie;
-    if (!DAMAGE_DICE.includes(die)) throw new RangeError("unknown damage die");
-    if (die === "d3") {
-      const d = rng(6);
-      const k = Math.ceil(d / 2);
-      return { ...base, kind: "damage", label: "Damage d3", dice: [d], kept: [k], total: k + modifier, text: `d3 (${d}→${k}) = ${k}${signedText(k, modifier)}` };
-    }
-    const res = rollDice(die === "d6" ? { count: 1, sides: 6, modifier } : { count: 2, sides: 6, keep: die === "d6H" ? "highest" : "lowest", keepCount: 1, modifier }, rng);
-    return { ...base, kind: "damage", label: `Damage ${die}`, dice: res.dice, kept: res.kept, total: res.total, text: res.text };
+
+  const modifier = setting(r.modifier, def.modifier, "modifier");
+  const named = (label: string) => (pair ? `${label}: ${pair}, ${modifier < 0 ? "-" : "+"}${Math.abs(modifier)}` : label);
+
+  if (def.engine === "fate") {
+    const res = rollFate({ count: def.dice.count, modifier }, rng);
+    const ladder = ladderName(dice, res.total);
+    return { ...base, label: named(def.name), dice: res.dice, kept: res.kept, modifier, total: res.total, engine: "fate", ...(ladder ? { ladder } : {}), text: ladder ? `${res.text} (${ladder})` : res.text };
   }
-  throw new RangeError("not a roll");
+
+  const extra = setting(r.extra, def.extra ? { min: -def.extra.max, max: def.extra.max } : undefined, "extra");
+  const d = def.dice;
+  if (d.halved) {
+    const res = rollHalved(d.sides, modifier, rng);
+    return { ...base, label: named(def.name), dice: res.dice, kept: res.kept, modifier, total: res.total, text: res.text };
+  }
+  const keep = keptCount(d);
+  // Extra dice: more are rolled and as many count as before, the highest for a bonus, the lowest for a penalty.
+  const spec: SumSpec =
+    extra !== 0
+      ? { count: d.count + Math.abs(extra), sides: d.sides, keep: extra > 0 ? "highest" : "lowest", keepCount: keep, modifier }
+      : d.keep
+        ? { count: d.count, sides: d.sides, keep: d.keep, keepCount: keep, modifier }
+        : { count: d.count, sides: d.sides, modifier };
+  const res = rollSum(spec, rng);
+  const natural = naturalOf(def, res.kept, d.sides);
+  const label = named(extra !== 0 ? `${def.name}, ${extraWords(extra, def.extra!)}` : def.name);
+  return { ...base, label, dice: res.dice, kept: res.kept, modifier, total: res.total, ...(natural !== undefined ? { natural } : {}), text: res.text };
 }
 
 /** What the GM gave roll_dice. */
 export interface GmRollArgs {
-  count: number;
-  sides: number;
+  /** "sum" when left out. */
+  mode?: "sum" | "fate" | "pool";
+  count?: number;
+  sides?: number;
   keep?: "highest" | "lowest";
   keepCount?: number;
   modifier?: number;
+  /** A pool: at most this many hits count. */
+  limit?: number;
+  /** A pool: every die showing its highest face is rolled again. */
+  explode?: boolean;
   /** What the roll is for, shown to the players. */
   for?: string;
-  /** A Task Roll: only then is a 6+6 or 1+1 a natural 12 or 2. */
+  /** The game's main roll (Lemuria: a Task Roll): only then is its special result marked (a natural 12 or 2). */
   task?: boolean;
   /** Only the GM may know the result: the players see just that the GM rolled. */
   secret?: boolean;
 }
 
-/** A roll the GM made, as the players see it. */
-export function gmRoll(result: RollResult, args: GmRollArgs, now: () => Date = () => new Date()): TableRoll {
+/** A roll the GM made, as the players see it. `dice`: the game's pack, for its special results and its ladder. */
+export function gmRoll(result: RollResult, args: GmRollArgs, now: () => Date = () => new Date(), dice?: DiceDef): TableRoll {
   // A secret roll keeps nothing the players must not see: it is saved and shown like this everywhere.
   if (args.secret === true) {
     return { id: randomUUID(), laneId: null, who: "GM", kind: "gm", label: "", dice: [], kept: [], modifier: 0, total: 0, text: "", at: now().toISOString(), secret: true };
   }
   // A reaction or a random table on 2d6 is not a Task Roll, so 1+1 there is no "always fails".
-  const natural = args.task === true ? naturalOf(result.kept, args.sides) : undefined;
+  const natural = args.task === true && dice && !result.engine ? naturalOf(mainRoll(dice), result.kept, args.sides ?? 0) : undefined;
+  const ladder = result.engine === "fate" ? ladderName(dice, result.total) : undefined;
   return {
     id: randomUUID(),
     laneId: null,
@@ -154,42 +154,80 @@ export function gmRoll(result: RollResult, args: GmRollArgs, now: () => Date = (
     label: args.for?.trim() ?? "",
     dice: result.dice,
     kept: result.kept,
-    modifier: args.modifier ?? 0,
+    modifier: result.engine === "pool" ? 0 : (args.modifier ?? 0),
     total: result.total,
-    ...(natural ? { natural } : {}),
-    text: result.text,
+    ...(natural !== undefined ? { natural } : {}),
+    ...(result.engine ? { engine: result.engine } : {}),
+    ...(result.limit !== undefined ? { limit: result.limit } : {}),
+    ...(result.glitch ? { glitch: result.glitch } : {}),
+    ...(ladder ? { ladder } : {}),
+    text: ladder ? `${result.text} (${ladder})` : result.text,
     at: now().toISOString(),
   };
 }
 
-/** The GM's dice tool. `onRoll` hears of every roll it makes (the Table shows it to the players). */
-export function makeRollDiceTool(onRoll?: (result: RollResult, args: GmRollArgs) => void) {
+/** What the GM's dice roll for these arguments, by the game's pack. Throws a RangeError on arguments it cannot roll. */
+export function rollForGm(args: GmRollArgs, dice: DiceDef | undefined, rng: Rng = defaultRng): RollResult {
+  const mode = args.mode ?? "sum";
+  if (mode === "sum") {
+    if (args.count === undefined || args.sides === undefined) throw new RangeError("count and sides are needed");
+    return rollSum({ count: args.count, sides: args.sides, keep: args.keep, keepCount: args.keepCount, modifier: args.modifier }, rng);
+  }
+  const def = dice?.rolls.find((r) => r.engine === mode);
+  if (!def) throw new RangeError(`this game has no ${mode} dice`);
+  if (def.engine === "fate") return rollFate({ count: args.count ?? def.dice.count, modifier: args.modifier }, rng);
+  if (def.engine === "pool") {
+    if (args.count === undefined) throw new RangeError("count is needed: how many dice are in the pool");
+    return rollPool({ count: args.count, sides: args.sides ?? def.dice.sides, hit: def.dice.hit, limit: args.limit, explode: args.explode === true, glitch: def.dice.glitch === "ones", words: hitWords(def) }, rng);
+  }
+  throw new RangeError("not a roll");
+}
+
+/**
+ * The GM's dice tool. `onRoll` hears of every roll it makes (the Table shows it to the players). `dice`: the game's
+ * pack; its examples go into the description, and its other kinds of dice (fate dice, a pool) are offered only when
+ * it has them.
+ */
+export function makeRollDiceTool(onRoll?: (result: RollResult, args: GmRollArgs) => void, dice?: DiceDef) {
+  const engines = new Set(dice?.rolls.map((r) => r.engine) ?? []);
+  const others = (["fate", "pool"] as const).filter((e) => engines.has(e));
+  const plain = others.length === 0;
+  const count = z.number().int().min(1).max(plain ? 10 : MAX_DICE);
+  const sides = z.number().int().min(2).max(100);
+  const shape = {
+    ...(plain ? {} : { mode: z.enum(["sum", ...others]).optional().describe(`Which dice: sum (add dice up; the default)${engines.has("fate") ? ", fate (dice of plus, minus and blank, added to modifier)" : ""}${engines.has("pool") ? ", pool (count the hits among count dice)" : ""}`) }),
+    count: plain ? count.describe("How many dice to roll") : count.optional().describe("How many dice to roll (not needed for fate dice)"),
+    sides: plain ? sides.describe("Sides per die, 6 for a d6") : sides.optional().describe("Sides per die, 6 for a d6 (sum only)"),
+    keep: z.enum(["highest", "lowest"]).optional().describe("Keep only the highest or lowest dice"),
+    keepCount: z.number().int().min(1).max(10).optional().describe("How many dice to keep (default 1 when keep is set)"),
+    modifier: z.number().int().optional().describe("Flat number added to the kept dice"),
+    ...(engines.has("pool")
+      ? {
+          limit: z.number().int().min(0).max(99).optional().describe("Pool only: at most this many hits count"),
+          explode: z.boolean().optional().describe("Pool only: every die showing its highest face is rolled again"),
+        }
+      : {}),
+    for: z.string().max(80).optional().describe("What the roll is for, shown to the players with the dice, e.g. 'Chief attacks Bear'."),
+    ...(dice?.gm.task ? { task: z.boolean().optional().describe(dice.gm.task) } : {}),
+    secret: z.boolean().optional().describe("true for a roll the players must not see, e.g. a hidden trap check"),
+  };
   return tool(
     "roll_dice",
     "The Game Master's dice. Use it for every roll you make yourself: NPC and creature attacks, damage, random tables. " +
-      "Gives genuinely random results. Examples: Task Roll 2d6 -> {count:2,sides:6,task:true}; bonus die -> {count:3,sides:6,keep:'highest',keepCount:2,task:true}; " +
-      "penalty die -> {count:3,sides:6,keep:'lowest',keepCount:2,task:true}; d6H -> {count:2,sides:6,keep:'highest'}; d6L -> {count:2,sides:6,keep:'lowest'}. " +
+      "Gives genuinely random results. " +
+      (dice ? `${dice.gm.examples} ` : "") +
       "The players see every roll you make on their screen, with your `for` text. " +
       "For a roll they must not see (a hidden trap check, a lie noticed or not), add secret: true: you still get the whole result, they see only that you rolled. Never write a secret roll's dice, result or purpose in your reply.",
-    {
-      count: z.number().int().min(1).max(10).describe("How many dice to roll"),
-      sides: z.number().int().min(2).max(100).describe("Sides per die, 6 for a d6"),
-      keep: z.enum(["highest", "lowest"]).optional().describe("Keep only the highest or lowest dice"),
-      keepCount: z.number().int().min(1).max(10).optional().describe("How many dice to keep (default 1 when keep is set)"),
-      modifier: z.number().int().optional().describe("Flat number added to the kept dice"),
-      for: z.string().max(80).optional().describe("What the roll is for, shown to the players with the dice, e.g. 'Chief attacks Bear'."),
-      task: z.boolean().optional().describe("true when this is a Task Roll"),
-      secret: z.boolean().optional().describe("true for a roll the players must not see, e.g. a hidden trap check"),
-    },
+    shape as Record<string, z.ZodType>,
     async (args) => {
       let result: RollResult;
       try {
-        result = rollDice(args);
+        result = rollForGm(args as GmRollArgs, dice);
       } catch (e) {
         return { content: [{ type: "text", text: `Could not roll: ${(e as Error).message}` }], isError: true };
       }
       try {
-        onRoll?.(result, args);
+        onRoll?.(result, args as GmRollArgs);
       } catch (e) {
         console.error("Could not show the GM's roll:", e);
       }
@@ -198,5 +236,5 @@ export function makeRollDiceTool(onRoll?: (result: RollResult, args: GmRollArgs)
   );
 }
 
-/** The dice tool without anyone watching (kept for older callers). */
+/** The dice tool without anyone watching and without a game (kept for older callers). */
 export const rollDiceTool = makeRollDiceTool();

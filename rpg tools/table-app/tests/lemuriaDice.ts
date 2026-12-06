@@ -8,7 +8,7 @@ import { parseParty } from "../server/party.ts";
 import { formatRound, rollLine, rollsText } from "../server/round.ts";
 import { gmRoll, makeRollDiceTool, playerRoll, rollDice, type GmRollArgs } from "../server/tools/dice.ts";
 import type { ClientMsg, TableRoll } from "../shared/protocol.ts";
-import { LEMURIA_SHEET } from "./lemuriaSheets.ts";
+import { LEMURIA_DICE, LEMURIA_SHEET } from "./lemuriaSheets.ts";
 import { dice, fixture, gms, makeTable, resetTable, root, SAGA, sent, start } from "./tableHelpers.ts";
 
 /** The dice of the record: each list is handed out in turn, again and again (a 6 on a d3 is its 3). */
@@ -23,7 +23,27 @@ const rngOf = (seq: number[]) => {
   return (sides: number) => ((seq[i++ % seq.length] - 1) % sides) + 1;
 };
 const at = () => new Date("2026-12-06T20:00:00.000Z");
-const bare = (r: TableRoll) => ({ ...r, id: "(id)" });
+/**
+ * A roll as the record has it. The one thing a roll has now and had not then is the id of its pack's roll: it is
+ * checked here and left out of the comparison.
+ */
+const bare = (r: TableRoll) => {
+  const { roll, ...then } = r;
+  if (r.kind !== "gm" && (typeof roll !== "string" || !LEMURIA_DICE.rolls.some((d) => d.id === roll && (d.kind ?? d.id) === r.kind))) throw new Error(`a roll without its pack's roll: ${JSON.stringify(r)}`);
+  return { ...then, id: "(id)" };
+};
+
+/**
+ * The record's requests are written as the dice buttons sent them then ({ kind: "task", extra, modifier, sheet },
+ * { kind: "damage", die, modifier }). This is the same request as a window sends it now: the pack's roll by its id.
+ */
+export function asNow(then: unknown): unknown {
+  if (!then || typeof then !== "object") return then;
+  const { kind, die, sheet, ...rest } = then as Record<string, unknown>;
+  const use = sheet === undefined ? {} : { use: sheet && typeof sheet === "object" ? [(sheet as Record<string, unknown>).attribute, (sheet as Record<string, unknown>).with] : sheet };
+  if (kind === "damage") return { roll: die, ...rest, ...use };
+  return { ...(kind === undefined ? {} : { roll: kind }), ...rest, ...use };
+}
 
 /** Every request a window could send for a player's roll, good and bad. */
 export const PLAYER_REQUESTS: [string, unknown][] = [
@@ -133,7 +153,7 @@ function playerRolls() {
       for (const [whose, hero] of [["Bear's sheet", bear], ["no sheet", null]] as const) {
         // Without a sheet only the requests that name sheet values can differ.
         if (hero === null && !name.startsWith("sheet")) continue;
-        const roll = tried(() => playerRoll(request as never, "Bear", 1, rngOf(values), at, hero));
+        const roll = tried(() => playerRoll(LEMURIA_DICE, asNow(request), "Bear", 1, rngOf(values), at, hero));
         out[`${name} | ${seq} | ${whose}`] = typeof roll === "string" ? roll : { roll: bare(roll), line: rollLine(roll) };
       }
     }
@@ -146,8 +166,8 @@ function gmRolls() {
   for (const [name, args] of GM_ROLLS) {
     for (const [seq, values] of Object.entries(SEQUENCES)) {
       const made = tried(() => {
-        const result = rollDice(args, rngOf(values));
-        const roll = gmRoll(result, args, at);
+        const result = rollDice(args as never, rngOf(values));
+        const roll = gmRoll(result, args, at, LEMURIA_DICE);
         return { result, roll: bare(roll), line: rollLine(roll) };
       });
       out[`${name} | ${seq}`] = made;
@@ -158,7 +178,7 @@ function gmRolls() {
 
 async function tool() {
   const seen: unknown[] = [];
-  const t = makeRollDiceTool((result, args) => seen.push({ args, kept: result.kept.length })) as any;
+  const t = makeRollDiceTool((result, args) => seen.push({ args, kept: result.kept.length }), LEMURIA_DICE) as any;
   const entries: Record<string, unknown> = {};
   for (const key of Object.keys(t.inputSchema)) entries[key] = t.inputSchema[key].description ?? null;
   const probes = TOOL_PROBES.map(([key, value]) => `${key} = ${JSON.stringify(value) ?? "nothing"}: ${t.inputSchema[key].safeParse(value).success ? "taken" : "refused"}`);
@@ -176,9 +196,9 @@ async function tool() {
 
 function rounds() {
   const bear = parseParty(fixture, LEMURIA_SHEET).heroes.find((h) => h.name === "Bear")!;
-  const a = playerRoll({ kind: "task", extra: 1, modifier: 6, sheet: { attribute: "Strength", with: "Melee" } }, "Bear", 1, rngOf(SEQUENCES.high), at, bear);
-  const b = playerRoll({ kind: "damage", die: "d6H", modifier: 3 }, "Bear", 1, rngOf(SEQUENCES.mixed), at, bear);
-  const c = playerRoll({ kind: "task", extra: 0, modifier: 0 }, "Wolf", 2, rngOf(SEQUENCES.low), at, null);
+  const a = playerRoll(LEMURIA_DICE, asNow({ kind: "task", extra: 1, modifier: 6, sheet: { attribute: "Strength", with: "Melee" } }), "Bear", 1, rngOf(SEQUENCES.high), at, bear);
+  const b = playerRoll(LEMURIA_DICE, asNow({ kind: "damage", die: "d6H", modifier: 3 }), "Bear", 1, rngOf(SEQUENCES.mixed), at, bear);
+  const c = playerRoll(LEMURIA_DICE, asNow({ kind: "task", extra: 0, modifier: 0 }), "Wolf", 2, rngOf(SEQUENCES.low), at, null);
   return {
     "one roll": rollsText([a]),
     "two rolls": rollsText([a, b]),
@@ -196,7 +216,7 @@ async function evening() {
   fs.writeFileSync(path.join(root, SAGA, "party.md"), fixture);
   const table = makeTable();
   await table.handle(start({ heroes: ["Bear", "Wolf"], newPlayers: ["Cara"] }));
-  const roll = (laneId: number, request: unknown): ClientMsg => ({ type: "roll", laneId, request } as ClientMsg);
+  const roll = (laneId: number, request: unknown): ClientMsg => ({ type: "roll", laneId, request: asNow(request) } as ClientMsg);
   const notices = () => sent.flatMap((m) => (m.type === "notice" && m.item.kind === "notice" ? [m.item.text] : []));
   const waiting = () => ((table.snapshot() as any).pendingRolls as TableRoll[]).map((r) => `${r.who}: ${rollLine(r)}`);
   dice.push(6, 6, 2, 5, 1, 1, 4, 4, 3, 6, 2);

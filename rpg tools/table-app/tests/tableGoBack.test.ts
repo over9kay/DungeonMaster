@@ -236,14 +236,14 @@ test("going back to a players' message puts their dice back, but not into a box 
   const table = makeTable();
   await table.handle(start());
   gms[0].turn("You stand before the gate.", "aaaaaaaa-0001");
-  await table.handle({ type: "roll", laneId: 1, request: { kind: "task", extra: 0, modifier: 0 } });
-  await table.handle({ type: "roll", laneId: 2, request: { kind: "damage", die: "d6", modifier: 0 } });
+  await table.handle({ type: "roll", laneId: 1, request: { roll: "task", extra: 0, modifier: 0 } });
+  await table.handle({ type: "roll", laneId: 2, request: { roll: "d6", modifier: 0 } });
   await table.handle({ type: "sendRound", entries: [{ laneId: 1, label: "Bear", text: "I attack." }, { laneId: 2, label: "Wolf", text: "" }] });
   const sentRolls = readState().chat.at(-1).entries.map((e: any) => e.rolls[0].id);
   const id = playersId();
   gms[0].turn("Steel rings.", "aaaaaaaa-0002");
   // Wolf has rolled anew since.
-  await table.handle({ type: "roll", laneId: 2, request: { kind: "task", extra: 1, modifier: 0 } });
+  await table.handle({ type: "roll", laneId: 2, request: { roll: "task", extra: 1, modifier: 0 } });
   const wolfNew = last("pendingRolls")!.rolls[0].id;
   sent.length = 0;
   await table.handle({ type: "goBack", itemId: id });
