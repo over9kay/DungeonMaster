@@ -16,7 +16,7 @@ before it, and **merged only when the owner says so**:
 
 | Stage | What | State |
 |---|---|---|
-| 0 | The Table finds the sagas again, backups hold them, lost memory is recovered | built, pull request open |
+| 0 | The Table finds the sagas again, backups hold them, lost memory is recovered | built and pushed; open its pull request if there is none yet |
 | 1 | Rule systems as packs; Lemuria is the first pack; the skill is split into a core and a Lemuria pack | next |
 | 6 | Rulebooks screen, a text copy of the books, lookups | |
 | 2 | General sheets, dice and scenes (three pull requests) | |

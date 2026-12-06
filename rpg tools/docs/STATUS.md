@@ -79,7 +79,7 @@ stage by stage, each on its own branch and pull request, merged only on the owne
   `compact-player-lanes`. The layout was checked in a throwaway five-hero saga at 1400×850 and 900×800 (rolling,
   unfolding earlier rolls, taking a roll back, the −/+ on mouse-over). The talk key scrolling a box into view was not
   tried (the mic was off).
-- **Stage 0 of the overhaul (2026-12-06):** type check, 1094 tests and `npm run build` passed on branch
+- **Stage 0 of the overhaul (2026-12-06):** type check, 1095 tests and `npm run build` passed on branch
   `claude/stage-0-find-sagas`. Tried live on throwaway folders with the real Claude (see `HANDOFF.md`), and gone
   over twice by independent reviewers whose findings were each checked by a skeptic.
 - **Character voices (2026-11-29):** in a throwaway saga the GM marked its characters' lines and voice hints unasked;

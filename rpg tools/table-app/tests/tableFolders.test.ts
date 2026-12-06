@@ -524,3 +524,33 @@ test("a sitting that ended before the GM wrote a word does not become the transc
   expect(gms[2].sent[0]).toContain("your memory of our last evening is not available here");
   expect(gms[2].sent[0]).toContain("transcripts/2026-11-25-2000.md");
 });
+
+test("the transcript to recap from is kept through closing and reopening under the name the Table gave it", async () => {
+  const dir = path.join(campaigns, SAGA);
+  // An evening is played and closed.
+  const played = makeTable();
+  await played.handle(start());
+  gms[0].sessionId = "sess-played";
+  gms[0].emit("session", "sess-played");
+  gms[0].turn("The gate stands open.", "aaaaaaaa-1111-2222-3333-444444444444");
+  expect(state(dir).sessionId).toBe("sess-played");
+  const playedSitting = state(dir).transcriptFile as string;
+  played.close();
+
+  // It is resumed, the GM fails before a word, and the Table is closed again.
+  const broken = makeTable({ gm: StumblingGm });
+  await broken.handle(start({ resume: true, heroes: [] }));
+  const emptySitting = state(dir).transcriptFile as string;
+  expect(emptySitting).not.toBe(playedSitting);
+  expect(state(dir).recapFrom).toBe(playedSitting);
+  broken.close();
+
+  // Resumed once more, and the memory is gone: the recap is made from the evening that was played.
+  const last = makeTable({ gm: ForgetfulGm });
+  await last.handle(start({ resume: true, heroes: [] }));
+  expect(state(dir).recapFrom).toBe(playedSitting);
+  const recap = gms[2].sent[1];
+  expect(recap).toContain("give us a short recap");
+  expect(recap).toContain(playedSitting);
+  expect(recap).not.toContain(emptySitting);
+});
