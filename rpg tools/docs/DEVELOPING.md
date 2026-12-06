@@ -354,11 +354,14 @@ such a roll is undone, the roll waits in its box again.
 the GM with a round (marked `sent`), so the players can answer what the GM said about it (Fate: the GM names the
 opposition, then the players invoke). Only late follow-ups are offered on such a roll and it cannot be taken back.
 If one is taken, the roll goes to the GM again with the next round, marked "changed since you read it"; untouched,
-it is gone with the next round. Going back in time puts it back as it stood at that point.
+it is gone with the next round. A round sent at once for one player (the box's own send button or a spoken send,
+`sendRound` with `only: true`) leaves the other players' read rolls waiting, so they can still answer; a full
+round closes them. At most 72 rolls wait in an evening (`MAX_PENDING`). Going back in time puts it back as it stood
+at that point.
 
 **A follow-up paid from a tag on the scene** (`"pays": { "tag": "aspect" }`): the kind must carry a count. The
 player picks which tag pays (`rollAfter` carries `tag: { target, text }`), one is taken off its count, and the
-roll says which ("Free invoke +2 ..."), with the change in the GM's line about the screen. A tag the players do
+roll says which (`Free invoke "Fog Thick as Wool" +2`), with the change in the GM's line about the screen. A tag the players do
 not see never pays. `tests\lateFollowUps.test.ts` tries both with the made-up game.
 
 **Not built yet for dice:** a follow-up on
@@ -393,16 +396,18 @@ has no fight overview and the GM gets no fight tools. The parts:
   GM's words for putting one on and taking it off (`on`, `off`, `text`, `start`), the ones offered in the player's
   list (`offered`), whether the players' boxes show it (`onBox`), whether it carries a count (`counts`) and
   whether the GM may hide one from the players (`hide`). Since format 6 a count may say what a new tag starts with
-  (`start`) and that a tag is taken off when its count is used up (`gone`), and a kind may be one only the GM
-  gives (`gmGives`: no button to add one, nothing shown until one is there; a player can still use it up or take
-  it off). Fate's boosts are all three (`tests\tagOptions.test.ts`). Where several kinds can lie in the same
+  (`start`; a tag an opponent brings into the fight gets it too) and that a tag is taken off when its count is used
+up (`gone`, which needs a `start`), and a kind may be one only the GM
+  gives (`gmGives`: no button to add one or to raise its count, nothing shown until one is there; a player can
+  still use it up or take it off). Fate's boosts are all three (`tests\tagOptions.test.ts`). Where several kinds can lie in the same
   place, the GM reads the kind beside all but the first ("Off Balance [boost] ×1"). Tags on heroes and companions, on zones and on the scene
   belong to the scene, not the fight: they stay when a fight ends, until the GM clears them (`gm.clear`).
 - `counters`: numbers of the scene (`{ "id": "alarm", "name": "Alarm", "max": 6 }`). One marked `gmKept` is shown
   to the players only when the GM reveals it.
 - `zones: true`: each participant can stand in a named zone, shown beside the name. `sides: true`: an opponent
   entry can be an ally or belong to a player (`side`, `owner`). `sceneFirst: true` shows what lies on the scene
-  (its counters and tags) above the opponents instead of below them.
+  (its counters and tags) above the opponents instead of below them, and the panel may then take 60 % of the
+  pictures column instead of 45 % (`is-tall` in `web\fight.css`).
 - `gm`: the words the GM reads on the three tools (`start`, `update`, `end`) and on a few of their entries.
   The tools' names stay `start_fight`, `update_fight` and `end_fight` in every game.
 
