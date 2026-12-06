@@ -189,7 +189,7 @@ Fate's first evening is play, not homework (p. 17 and p. 29):
 
 ## Game terms
 
-Keep the rulebook's game terms so the sheets match the book. At an English table use the English terms. At a German table use the terms of the German book:
+Use the English game terms. The first time the players write in German, ask them once whether they want the terms of the German book instead; if they do, use the German terms from then on and note the choice under "How we play" in the campaign's `world.md`, so you do not ask again. Either way the keys of a sheet in `party.md` stay in English (the Table reads them), and you narrate in the players' language. The German book's terms:
 
 | English | German |
 |---|---|

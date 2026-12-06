@@ -11,7 +11,7 @@ import type { ClientMsg, TableRoll } from "../shared/protocol.ts";
 import { dice as tableDice, FakeGm, gms, resetTable, root, SAGA, sent, start, SYSTEMS_DIR } from "./tableHelpers.ts";
 
 /** Where the pack is. */
-export const FATE_PACK = path.join(import.meta.dirname, "fixtures", "packs", "fate");
+export const FATE_PACK = path.join(SYSTEMS_DIR, "fate");
 const PARTY = fs.readFileSync(path.join(import.meta.dirname, "fixtures", "fate-party.md"), "utf8");
 const loaded = loadPack(FATE_PACK);
 if (!loaded.ok) throw new Error(loaded.problem);
@@ -26,7 +26,6 @@ beforeEach(() => {
 function fateTable() {
   const systemsDir = fs.mkdtempSync(path.join(os.tmpdir(), "fate-systems-"));
   fs.cpSync(SYSTEMS_DIR, systemsDir, { recursive: true });
-  fs.cpSync(FATE_PACK, path.join(systemsDir, "fate"), { recursive: true });
   return new Table({
     root,
     undoDir: path.join(root, "rpg tools", "undo-history"),

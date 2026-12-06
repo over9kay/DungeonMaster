@@ -1,9 +1,9 @@
 {
-  "format": 5,
+  "format": 6,
   "id": "bol",
   "name": "Barbarians of Lemuria",
   "edition": "Mythic+ Edition",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "words": {
     "campaign": "saga",
     "character": "hero",

@@ -46,7 +46,7 @@ test("a saga from before the packs is played as Barbarians of Lemuria, and nothi
   const table = makeTable();
   await table.handle({ type: "hello" });
   expect(last("campaigns")!.campaigns).toEqual([expect.objectContaining({ folder: SAGA, system: "bol", systemName: "Barbarians of Lemuria" })]);
-  expect(last("campaigns")!.systems).toEqual([{ id: "bol", name: "Barbarians of Lemuria", campaign: "saga", character: "hero", characters: "heroes", look: "torchlit", badge: "Lemuria", about: expect.any(String), dice: expect.any(String), box: ["LB", "HP"] }]);
+  expect(last("campaigns")!.systems).toEqual([{ id: "bol", name: "Barbarians of Lemuria", campaign: "saga", character: "hero", characters: "heroes", look: "torchlit", badge: "Lemuria", about: expect.any(String), dice: expect.any(String), box: ["LB", "HP"] }, { id: "fate", name: "Fate Core", campaign: "campaign", character: "character", characters: "characters", look: "lantern", badge: "Fate", about: expect.any(String), dice: expect.any(String), box: ["FP", "P", "M"] }]);
   await table.handle(start());
   expect(last("evening")).toBeDefined();
   gms[0].turn("You stand before the gate.", "aaaaaaaa-0001");
@@ -81,11 +81,11 @@ test("a campaign whose campaign.json cannot be read is never taken for Lemuria: 
 });
 
 test("a campaign of a game whose pack is not on this PC is shown with the reason and cannot be started", async () => {
-  fs.writeFileSync(campaignFile(), '{ "system": "fate" }');
+  fs.writeFileSync(campaignFile(), '{ "system": "shadowrun" }');
   const table = makeTable();
   await table.handle({ type: "hello" });
   const listed = last("campaigns")!.campaigns[0];
-  expect(listed).toMatchObject({ system: "fate", problem: 'The rules pack "fate" is not on this PC. Packs come with the Table\'s Setup (install the newest one); a game that has no pack can only be played in an ordinary chat.' });
+  expect(listed).toMatchObject({ system: "shadowrun", problem: 'The rules pack "shadowrun" is not on this PC. Packs come with the Table\'s Setup (install the newest one); a game that has no pack can only be played in an ordinary chat.' });
   expect(listed.systemName).toBeUndefined();
   await table.handle(start());
   expect(gms).toEqual([]);
@@ -100,7 +100,7 @@ test("a pack with a mistake is said on the start page, its campaigns cannot be s
   const table = tableWith(systemsDir);
   await table.handle({ type: "hello" });
   const problem = 'The rules pack "bol" cannot be used: its table.md has nothing under the heading "Fights".';
-  expect(last("campaigns")!.systems).toEqual([{ id: "bol", problem }]);
+  expect(last("campaigns")!.systems).toEqual([{ id: "bol", problem }, expect.objectContaining({ id: "fate", name: "Fate Core" })]);
   expect(last("campaigns")!.campaigns[0]).toMatchObject({ folder: SAGA, system: "bol", problem });
   await table.handle(start());
   expect(gms).toEqual([]);
