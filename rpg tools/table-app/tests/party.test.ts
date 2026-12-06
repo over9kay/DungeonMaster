@@ -339,3 +339,16 @@ test("notes in brackets on a sheet line never become values of their own", () =>
     { name: "Hunter", value: 1 },
   ]);
 });
+
+// An evening saved before sheets became general named a character with words after the player note by another rule
+// ("Krongar , slayer"). Such a lane finds its character again by its player; so does one whose character was renamed.
+test("matchLanes links a lane again whose hero is no longer in party.md under that name", () => {
+  const party = parseParty("## Krongar (player: Tom), slayer of kings\n\n## Bear of Valgard (player: Anna)\n", LEMURIA_SHEET);
+  const lanes = [
+    { id: 1, label: "Krongar , slayer", heroName: "Krongar , slayer", playerName: "Tom" },
+    { id: 2, label: "Bear", heroName: "Bear", playerName: "Anna" },
+    { id: 3, label: "Gone", heroName: "Gone", playerName: null },
+    { id: 4, label: "Lost", heroName: "Lost", playerName: "Nobody" },
+  ];
+  expect(matchLanes(lanes, party)).toEqual([{ id: 1, label: "Krongar", heroName: "Krongar", playerName: "Tom" }, lanes[1], lanes[2], lanes[3]]);
+});

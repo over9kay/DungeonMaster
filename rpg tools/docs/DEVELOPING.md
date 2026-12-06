@@ -207,7 +207,7 @@ under a `## Name (player: X)` heading, which the GM edits. The pack says which o
   | --- | --- | --- |
   | `pool` | `Lifeblood: 13/15` (current/maximum, words may follow) | one step; `lowest` (a number, or `"-max"`), `highest` (above the written maximum, as Hero Points 99) |
   | `counter` | `Fate Points: 3 (refresh 3)` (one whole number, then free text; `bracket: "refresh"` shows the second number beside it) | one step; `lowest` (0 without it), `highest` |
-  | `boxes`, `mode: "count"` | `Physical: 2/11` (filled/size) | fill or clear one box; `group` draws rows, `penalty: { name, every }` works out minus 1 per `every` filled boxes, added up per name |
+  | `boxes`, `mode: "count"` | `Physical: 2/11` (filled/size) | fill or clear one box; `group` draws the boxes in groups (no pips above 60 boxes), `penalty: { name, every }` works out minus 1 per `every` filled boxes, added up per name |
   | `boxes`, `mode: "ticked"` | `Stress: [x][ ][ ]` (1 to 24 boxes) | tick or clear one box; `values: "position"` prints 1, 2, 3 on them |
   | `slots` | `Consequences: Mild (2): Twisted Ankle; Moderate (4): -` (one per `;`, `Name (value, restriction): text`, a trailing `[1]` is a count, `mark: "recovering"` marks a slot that ends with `(recovering)`) | none: the GM keeps them |
   | `tags` | `Aspects: Disgraced Inspector; Owes the Wrong People [1]` (one per `;`, a line may be repeated) | none |
@@ -215,13 +215,13 @@ under a `## Name (player: X)` heading, which the GM edits. The pack says which o
   `onBox: true` (needs `short`) puts a tracker on the closed player box; `optional: true` is for a line only some
   characters have (without it a missing line shows a dash); `gmKept: true` shows a number without buttons.
 - **Ratings** are groups of named numbers (`show: "signed"` prints +2; `split: "list"` reads one per comma or
-  semicolon; `decimals: true` reads 1.5). The dice still look for the groups `attributes`, `combat` and `careers`
+  semicolon, and a line without either word by word; `decimals: true` reads 1.5). The dice still look for the groups `attributes`, `combat` and `careers`
   by id (stage 2b makes the rolls the pack's too).
 - **Lists** are lines shown as bullet lists: one thing per semicolon when one stands outside round brackets,
   otherwise one per comma outside round brackets (`rope (tarred; 30 paces), hook` is two things). Every other line
   is shown as written.
 - **`statusWords`** keep a status line out of the GM's voice ("Lifeblood 13/15" beside one number pair). Without
-  it: the names and labels of the trackers written as a pair.
+  it: the names of the trackers written as a pair, and their labels of two letters or more.
 
 How it is read: a key is words of letters (of any alphabet), `/` or `-` with one space between them, the first
 with a capital letter, and it must match the pack's `line` exactly. Two or more spaces, or a tab, before another
@@ -230,7 +230,8 @@ a line the pack names does. For a pool, a counter, boxes and ratings the last li
 tags and lists gather every line. **Limits bind clicks only, never reading:** a number written above its limit is
 shown as written, and a click neither pushes it further nor pulls it back. A line that is not in its kind's form
 is shown as written and left to the GM: a counter that goes on as another number (`Nuyen: 12,500¥`, `12'500`,
-`3-4`, `1.5`), or a number of more than twelve digits (it could not be counted exactly). A pool's first number may
+`3-4`, `3 - 4`, `1.5`), a pair whose second number does (`950/1,500`, `7/9.5`), or a number of more than twelve
+digits (it could not be counted exactly). Every line the pack does not name is shown, as often as it is written. A pool's first number may
 have a minus, also the real minus sign. A byte order mark at the start of the file is no part of its first line.
 A click changes only the characters
 of that number or that one box (`changeTracker`): line ends, a BOM and everything else on the line stay byte for
@@ -247,9 +248,9 @@ A mistake in a pack's `sheet` refuses the pack with one plain sentence that name
 
 Lemuria is held to what the old, fixed reader made of its sheets: `tests\lemuriaGolden.test.ts` reads the record
 in `tests\fixtures\lemuria-sheets.golden.json` (numbers, sheet window and the whole file after every click) and
-lists the few differences that are meant. One more meant difference is not in that record, because none of its
-sheets has the case: a list with commas and a semicolon inside a bracket was shown as one thing and is now shown
-thing by thing (`tests\sheetRead.test.ts`). A made-up game with every kind of tracker is in
+lists the few differences that are meant. More meant differences are not in that record, because none of its
+sheets has the case (a list with commas and a semicolon inside a bracket is shown thing by thing, a line written
+twice is shown twice, and others): the last test of that file pins each, and `HANDOFF.md` lists them. A made-up game with every kind of tracker is in
 `tests\fixtures\packs\tales` (never put it into `GMSkill\systems`); `tests\talesTable.test.ts` plays it on the whole
 Table. To see it on screen, copy the packs folder and `SKILL.md` to a throwaway skill folder, add the `tales`
 folder to its `systems`, point `LEMURIA_SKILL` there and start a campaign whose `campaign.json` says

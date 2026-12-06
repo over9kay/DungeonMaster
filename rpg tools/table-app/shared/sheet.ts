@@ -83,7 +83,7 @@ const countBoxes = z.strictObject({
   kind: z.literal("boxes"),
   mode: z.literal("count"),
   gmKept,
-  /** Drawn in rows of this many. */
+  /** Drawn in groups of this many. */
   group: z.int().min(2).max(10).optional(),
   /** Minus 1 for every `every` filled boxes of this track; penalties of one name are added up and shown once. */
   penalty: z.strictObject({ name: word, every: z.int().min(1).max(100) }).optional(),

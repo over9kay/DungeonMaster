@@ -255,7 +255,7 @@ button.lane-key.group-key { width: auto; padding: 0 0.7em; }
 .slots, .tags { margin: 0.2rem 0 0; padding: 0; list-style: none; display: grid; gap: 0.2rem; }
 .slots li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.1rem 0.5rem; }
 .slot-name { min-width: 7rem; font-family: var(--sans); font-size: 0.75rem; color: #7a5a22; }
-.slots li.is-free .slot-text { font-style: italic; color: #9a8a6a; }
+.slots li.is-free .slot-text { font-style: italic; color: #5a4a36; }
 /* (On the sheet a chip is a small note on parchment, not the dark button it is elsewhere.) */
 .sheet .chip { margin-left: 0.3em; padding: 0 0.5em; font-family: var(--sans); font-size: 0.7rem; border: 1px solid #a8926a; border-radius: 999px; white-space: nowrap; background: #fffaf0; color: #5c1a12; cursor: default; }
 .sheet .chip.is-mark { border-color: #8c2a1c; color: #8c2a1c; background: #f6ddd4; }

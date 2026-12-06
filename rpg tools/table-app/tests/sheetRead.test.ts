@@ -1183,3 +1183,42 @@ describe("the made-up party", () => {
     }
   });
 });
+
+describe("found by the review of the whole change", () => {
+  test("a pair whose second number goes on as a group of digits or a decimal is no pair", () => {
+    for (const value of ["950/1,500", "950/1 500", "950/1.500", "7/9.5", "2/1'000"]) expect(readPairValue(value), value).toBeNull();
+    expect(tracker("Grit: 950/1,500", "grit")).toMatchObject({ kind: "none", written: "950/1,500" });
+    expect(tracker("Wounds: 2/1,000", "wounds")).toMatchObject({ kind: "none", written: "2/1,000" });
+  });
+
+  test("words, a bracket or another small number after a pair stay free text", () => {
+    expect(readPairValue("9/15 (winded)")).toMatchObject({ first: 9, second: 15 });
+    expect(readPairValue("13/15 2 temp")).toMatchObject({ first: 13, second: 15 });
+    expect(readPairValue("13/15, winded")).toMatchObject({ first: 13, second: 15 });
+    expect(readPairValue("13/15.")).toMatchObject({ first: 13, second: 15 });
+  });
+
+  test("a counter that goes on as another number after a space is no counter", () => {
+    for (const value of ["3 - 4", "3 – 4", "3 -4", "3 +1", `3 ${MINUS} 4`]) expect(readCounterValue(value), value).toBeNull();
+    for (const value of ["3 - spent some", "6 (total 23)", "4200¥", "99 silver, 2 owed to Brack", "12k"]) expect(readCounterValue(value), value).not.toBeNull();
+  });
+
+  test("a list of named numbers written without any comma is read word by word", () => {
+    const list = { split: "list" } as const;
+    expect(readRatings("Barbarian 2 Hunter 1 Mercenary 1 Sailor 0", list)).toStrictEqual([
+      { name: "Barbarian", value: 2 },
+      { name: "Hunter", value: 1 },
+      { name: "Mercenary", value: 1 },
+      { name: "Sailor", value: 0 },
+    ]);
+    expect(readRatings("Beast Tamer 1 / Sky-Pirate 2", list)).toStrictEqual([
+      { name: "Beast Tamer", value: 1 },
+      { name: "Sky-Pirate", value: 2 },
+    ]);
+    // With a comma, what follows a number in a part is still a note.
+    expect(readRatings("Barbarian 2 Hunter 1, Sailor 0", list)).toStrictEqual([
+      { name: "Barbarian", value: 2 },
+      { name: "Sailor", value: 0 },
+    ]);
+  });
+});

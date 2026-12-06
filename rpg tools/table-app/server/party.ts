@@ -116,10 +116,13 @@ export function readParty(campaignDir: string, sheet: SheetDef = NO_SHEET): Part
   }
 }
 
-/** A lane created for a player without a hero gets linked once a hero with "(player: X)" exists. */
+/**
+ * A lane created for a player without a hero gets linked once a hero with "(player: X)" exists. So does a lane
+ * whose hero is no longer in party.md under that name (renamed, or named by another rule in a saved evening).
+ */
 export function matchLanes(lanes: Lane[], party: Party): Lane[] {
   return lanes.map((lane) => {
-    if (lane.heroName || !lane.playerName) return lane;
+    if (!lane.playerName || (lane.heroName && party.heroes.some((h) => h.name === lane.heroName))) return lane;
     const wanted = lane.playerName.trim().toLowerCase();
     const hero = party.heroes.find((h) => h.player?.trim().toLowerCase() === wanted);
     return hero ? { ...lane, heroName: hero.name, label: hero.name } : lane;

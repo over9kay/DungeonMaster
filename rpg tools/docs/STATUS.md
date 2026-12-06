@@ -41,6 +41,7 @@ stage by stage, each on its own branch and pull request, merged only on the owne
 | 2026-12-06 | Overhaul stage 0 (branch `claude\stage-0-find-sagas`): the sagas live in `Campaigns\` and the rulebooks in `Rules\` inside the working folder; the GM reads and writes only the saga being played and reads the rulebooks; a saved evening whose Claude memory is gone opens with a recap instead of failing; backups read the new place, hold the whole project's history and are not made when no sagas are found; a saga left outside `Campaigns\` is named on the start page; Claude's automatic notes and git view are off for the GM |
 | 2026-12-06 | Overhaul stage 1 (branch `claude/stage-1-rule-packs`): each game is a pack (`GMSkill\systems\<game>`); Lemuria is the first, `bol`. A campaign says which game it is in `campaign.json` (none: Lemuria; unreadable: not played). The Table's notes for the GM take the game's words and its dice and fight passages from the pack. The GM skill is split into a core for every game and the Lemuria pack, proved by a program to have lost nothing; the core replaced the single skill on 2026-12-06, on the owner's word (`SKILL.md` is the core now; it is installed for ordinary chats as `tabletop-game-master`, and the old installed skill was removed). The start page shows a campaign or a pack that cannot be used, with the reason. Backups and the Setup take the whole skill folder |
 | 2026-12-06 | Overhaul stage 6 (branch `claude/stage-6-rulebooks`): a **Rulebooks** page on the start page. The owner says which PDF in `Rules` is which book of a game's pack (`books.json` in the pack names each book, its edition and how its PDF pages map to printed pages; Lemuria's Mythic+ book is the first). The Table reads the PDF itself and keeps its text page by page in `Rules\.text\<game>\<book>`; the GM gets only the chosen books of the game being played, is told how the pages are named, and names the page when it rules from the book. Another printing, a scan or an unreadable file is refused with the reason. Nothing is installed and nothing leaves the PC |
+| 2026-12-06 | Overhaul stage 2a (branch `claude/stage-2a-sheets`): **character sheets and live numbers come from the game's pack.** A pack's `system.json` (now format 2) says which lines of a sheet are live numbers (five kinds: a pool such as Lifeblood 13/15, a counter, boxes counted or ticked, slots, tags), which are groups of named numbers and which are lists. The Table reads `party.md` with that, shows the numbers on the player boxes and the sheet, and a click changes one number or one box and nothing else. Lemuria's pack says what the Table used to have built in, and Lemuria looks and plays as before. A made-up test game with every kind of number is in the tests. Dice and fights for other games come with 2b and 2c. |
 
 ## Decisions in force
 
@@ -111,6 +112,20 @@ stage by stage, each on its own branch and pull request, merged only on the owne
   a choice, an answer that arrives while the page is closed, taking the book away), and the GM's searches were
   checked on a throwaway git repository that ignores `Rules`, like the owner's. Not tried: the Rulebooks page on the owner's real Table (choosing the book is theirs to do),
   a book other than Lemuria's, and a new Setup with the PDF reader in it.
+- **Stage 2a of the overhaul (2026-12-06):** type check, 1606 tests and `npm run build` passed on branch
+  `claude/stage-2a-sheets`. Tried in the browser on throwaway folders with a pretend Game Master that uses no
+  Claude (the built server with `server\gm.ts` swapped out): a Lemuria evening (the closed boxes, clicks on
+  Lifeblood and Hero Points, the open sheet, a player without a character, what the GM is told with the next
+  round) and an evening of the made-up game with every kind of live number for five players (no sideways
+  scrollbar, clicks on a pool, a counter, counted and ticked boxes on the box and on the sheet; `party.md` changed
+  only in those characters). A read-only comparison of old and new code on the owner's three real `party.md`
+  files (ten characters, 355 comparisons, only counts printed) found one difference, which is meant: on three
+  characters a list with a semicolon inside a bracket is now shown thing by thing. Five reviewers read the whole
+  change and each finding was checked by another; what held was fixed or written down as meant (`HANDOFF.md`).
+  Not tried: the review's last fixes on screen (tests only), a real GM turn on this branch, one of the owner's
+  saved evenings resumed on it, and the window version. Seen and left for the new look (stage 3): on Lemuria's
+  closed box the hidden −/+ of the last number reach 8px past the box, which gives the players' column a sideways
+  scrollbar (the same on `main`).
 - **Character voices (2026-11-29):** in a throwaway saga the GM marked its characters' lines and voice hints unasked;
   a German test scene was listened to as a file.
 - **Background sound (2026-11-29):** in a throwaway saga (at 1 % volume) the GM set the campfire sound for its
@@ -122,7 +137,8 @@ stage by stage, each on its own branch and pull request, merged only on the owne
 
 - **Overhaul, waiting for the owner (2026-12-06):** removing the plugin copy of the old Lemuria skill in the Claude
   app, which ordinary chats would otherwise still offer beside the new skill (the Table is not touched by it).
-  Stages 0 and 1 are merged into `main` (pull requests 2 and 3 of https://github.com/over9kay/DungeonMaster).
+  Stages 0, 1 and 6 are merged into `main` (pull requests 2, 3 and 4 of https://github.com/over9kay/DungeonMaster).
+  The owner chose the Lemuria book on the Rulebooks page of their real Table on 2026-12-06 (234 pages copied).
 - **Overhaul, left for later stages on purpose:** a saga file that says its game and pack version, and a new
   format number for sagas of other games (stage 4 or 7); the program's and the packs' versions on the start page
   and in Help (stage 3 or 7); general table manners

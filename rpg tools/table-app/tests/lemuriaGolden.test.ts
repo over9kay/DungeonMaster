@@ -99,3 +99,34 @@ test("the sheet these tests read with is the one in Lemuria's pack", () => {
   const state = loadPack(path.join(import.meta.dirname, "..", "..", "GMSkill", "systems", "bol"));
   expect(state.ok && state.pack.system.sheet).toEqual(LEMURIA_SHEET);
 });
+
+// Meant differences the record has no sheet for (the old code is gone, so the record cannot grow): what the old
+// reader did is said in words, what the new one does is pinned.
+test("Lemuria's sheets: the meant differences outside the record", () => {
+  const hero = (lines: string) => parseParty(`## Bear of Valgard (player: Anna)\nAttributes: Strength 3 Agility 1 Mind 0 Appeal 0\n${lines}\n`, LEMURIA_SHEET).heroes[0];
+  const list = (h: ReturnType<typeof hero>, name: string) => h.lists.find((l) => l.name === name)?.items;
+  const rest = (h: ReturnType<typeof hero>) => h.rest.map((r) => [r.name, r.value]);
+  const pool = (h: ReturnType<typeof hero>, id: string) => h.trackers.find((t) => t.id === id);
+
+  // A comma list with a semicolon inside a bracket was one bullet; now it is shown thing by thing.
+  expect(list(hero("Boons: Hard-to-Kill (once a day; see notes), Strength Feat"), "Boons")).toEqual(["Hard-to-Kill (once a day; see notes)", "Strength Feat"]);
+  // A list line written twice: only the last line was shown; now both are gathered.
+  expect(list(hero("Weapons: sword d6\nWeapons: bow d6"), "Weapons")).toEqual(["sword d6", "bow d6"]);
+  // Another line written twice: it was shown once, with the last value; now every line is shown where it stands.
+  expect(rest(hero("Notes: hurt\nGold: 3\nNotes: healed"))).toEqual([["Notes", "hurt"], ["Gold", "3"], ["Notes", "healed"]]);
+  // Careers written without commas: the dice knew only the first; now the dice and the sheet know all of them.
+  expect(ratingValues(hero("Careers: Barbarian 2 Hunter 1 Mercenary 1 Sailor 0").ratings, "careers")?.map((v) => v.name)).toEqual(["Barbarian", "Hunter", "Mercenary", "Sailor"]);
+  // A tab between two pairs, and a "Key:" with nothing after it at the end of a line, start a pair of their own.
+  expect(pool(hero("Lifeblood: 13/13\tHero Points: 5/5"), "heroPoints")).toMatchObject({ kind: "pool", current: 5, max: 5 });
+  expect(list(hero("Boons: Night Sight  Flaws:"), "Boons")).toEqual(["Night Sight"]);
+  // A line whose name has letters outside a to z was not shown at all; now it is among the other lines.
+  expect(rest(hero("Ausrüstung: Seil"))).toEqual([["Ausrüstung", "Seil"]]);
+  // Lifeblood written with the real minus sign was a dash; now it is read.
+  expect(pool(hero(`Lifeblood: ${String.fromCharCode(0x2212)}3/12`), "lifeblood")).toMatchObject({ kind: "pool", current: -3, max: 12 });
+  // A Lifeblood line that is no number pair: the open sheet showed a dash; now it shows what is written (the closed box still shows a dash).
+  expect(pool(hero("Lifeblood: 12"), "lifeblood")).toMatchObject({ kind: "none", written: "12" });
+  // A byte order mark right before the first character's heading hid that character; now it is read.
+  expect(parseParty(`${String.fromCharCode(0xfeff)}## Bear of Valgard (player: Anna)\nLifeblood: 3/5\n`, LEMURIA_SHEET).heroes.map((h) => h.name)).toEqual(["Bear"]);
+  // Words after the player note were part of the name ("Krongar , slayer"); now they are a description.
+  expect(parseParty("## Krongar (player: Tom), slayer of kings\n", LEMURIA_SHEET).heroes[0]).toMatchObject({ name: "Krongar", title: "Krongar", description: "slayer of kings" });
+});

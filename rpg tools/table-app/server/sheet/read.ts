@@ -9,8 +9,9 @@ import type { Pair } from "./lines.ts";
 /**
  * A number pair at the start of a value: "13/15", "-2 / 15" (the minus may be the real minus sign). Group 1 is the
  * first number, group 2 the second. A number of more than twelve digits is none: it could not be counted exactly.
+ * Nor is a second number that goes on as a group of digits or a decimal ("950/1,500", "950/1 500", "7/9.5").
  */
-export const PAIR_VALUE = /^([-−]?\d{1,12})\s*\/\s*(\d{1,12})(?!\d)/;
+export const PAIR_VALUE = /^([-−]?\d{1,12})\s*\/\s*(\d{1,12})(?!\d|[.,'’]\d| \d{3}(?!\d))/;
 
 /** "13/15" (a pool's current and maximum, or a track's filled boxes and size). */
 export function readPairValue(value: string): { first: number; second: number; firstLength: number } | null {
@@ -29,6 +30,8 @@ export function readCounterValue(value: string): { value: number; length: number
   const after = value.slice(m[0].length);
   // A sign and a digit right after the number, a slash, or a digit after spaces: the number goes on.
   if (/^[^\s\p{L}\p{N}(\[]\d/u.test(after) || /^\s*[.,]\d/.test(after) || /^\s*\//.test(after) || /^\s+\d/.test(after)) return null;
+  // The same after spaces: a sign or a dash and a digit ("3 - 4", "3 +1").
+  if (/^\s+[-+−–—]\s*\d/.test(after)) return null;
   return { value: Number(m[0]), length: m[0].length };
 }
 
@@ -130,7 +133,8 @@ const sheetNumber = (s: string) => Number(s.replace("−", "-").replace("+", "")
 export function readRatings(value: string, def: Pick<RatingDef, "split" | "decimals">): SheetValue[] {
   const re = namedNumber(def.decimals === true);
   const plain = withoutNotes(value);
-  if (def.split === "list") {
+  // (A list written without any comma or semicolon is read as words are: "Barbarian 2 Hunter 1".)
+  if (def.split === "list" && /[,;]/.test(plain)) {
     // One per comma or semicolon; what follows the number in a part is a note.
     return plain.split(/[,;]/).flatMap((part) => {
       re.lastIndex = 0;

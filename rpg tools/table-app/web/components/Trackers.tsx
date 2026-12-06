@@ -92,12 +92,15 @@ export function PenaltyChips({ penalties }: { penalties: readonly SheetPenalty[]
   );
 }
 
-/** The boxes of a counted track as pips, in rows of the pack's group. More filled than there are boxes: every pip is filled. */
+/**
+ * The boxes of a counted track as pips, in groups of the pack's group. More filled than there are boxes: every pip
+ * is filled. A track of more than 60 boxes gets no pips: its number says it all.
+ */
 function Pips({ filled, size, group }: { filled: number; size: number; group?: number }) {
-  const shown = Math.min(size, 60);
+  if (size > 60) return null;
   return (
     <span class="pips" aria-hidden="true">
-      {Array.from({ length: shown }, (_, i) => (
+      {Array.from({ length: size }, (_, i) => (
         <i key={i} class={`pip ${i < filled ? "is-on" : ""} ${group && i > 0 && i % group === 0 ? "is-first" : ""}`} />
       ))}
     </span>

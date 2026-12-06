@@ -63,7 +63,7 @@ which lines of a character's block in `party.md` are live numbers, groups of nam
 - **The heading rule**: text after `(player: X)` is a description shown on the sheet, no longer part of the title.
 
 **Lemuria is unchanged, and this is how it is held:** before the old readers were removed, what they made of
-fourteen made-up sheets was written down (`tests\fixtures\lemuria-sheets.golden.json`: numbers, sheet window, the
+thirteen made-up sheets was written down (`tests\fixtures\lemuria-sheets.golden.json`: numbers, sheet window, the
 whole file after seven clicks per character). `tests\lemuriaGolden.test.ts` holds the general reader to that
 record and lists the six differences that are meant: the sheet window now shows numbers with a sign and a rank
 before a semicolon (the dice already used them), a line of numbers without any number is shown among the other
@@ -72,7 +72,18 @@ its `# Party` title a table rule. On the owner's three real `party.md` files (te
 comparison of old and new code (355 comparisons: names, numbers, sheet window, every click's file byte for byte;
 only counts were printed) found one difference, on three characters, and it is meant: **a list written with
 commas that has a semicolon inside a bracket was shown as one long bullet and is now shown thing by thing**
-(same letters, more bullets). Everything else is the same.
+(same letters, more bullets). Everything else is the same on those files.
+
+**More meant differences, on sheets written in other ways** (found by the review; the record has no sheet for
+them, so `lemuriaGolden.test.ts` pins each in its last test): a list line written twice is gathered (before: only
+the last line); another line written twice is shown twice (before: once, with the last value); careers written
+without commas are all known to the dice and the sheet (before: the dice knew only the first); a tab between two
+pairs, or a `Key:` with nothing after it at a line's end, starts a pair of its own; a line whose name has letters
+outside a to z is shown; Lifeblood written with the real minus sign is read; a Lifeblood or Hero Points line that
+is no number pair shows what is written on the open sheet (before: a dash; the closed box still shows a dash); a
+byte order mark right before the first character's heading no longer hides that character; words after the player
+note are a description, no longer part of the name. For that last one, an evening saved before 2a finds its
+character again by the player's name (`matchLanes`).
 
 **Decided in 2a, to know for later:**
 
@@ -82,8 +93,7 @@ commas that has a semicolon inside a bracket was shown as one long bullet and is
   there (Lemuria's sheet stays as it was); one that is not on the box gets its buttons on the sheet.
 - Deferred, with a note in `DEVELOPING.md`: overflow between tracks, a character's own penalty shift, a split rule
   per list, ratings with a note (Shadowrun's specialisations), tag labels, players editing slots, drones, the
-  short-name rule (" of ") as a pack setting. Known and left: a BOM before the very first heading of `party.md`
-  hides that first heading from the reader (as before 2a).
+  short-name rule (" of ") as a pack setting.
 - Two questions for the owner, not asked yet (neither blocks anything): whether Lemuria's Lifeblood and Hero Points
   should also get buttons on the open sheet, and whether Tab should reach the numbers on the boxes (today they are
   for mouse and touch; the keyboard's way is the open sheet).
