@@ -53,8 +53,9 @@ In short:
   It is no longer given the `Rules` folder itself. With no book chosen the notes are what they were.
 - **Refused, each with a plain sentence:** another printing (wrong number of pages), a scan, an unreadable PDF, a
   file outside `Rules`, and any change while an evening is running.
-- **A chosen book that is not at hand** when an evening starts (its PDF was moved or replaced) is said in one
-  notice, and the GM rules from the pack's summary that evening.
+- **A chosen book that is not at hand** when an evening starts (there is no up-to-date text copy of it: the PDF
+  was moved or replaced, the text was deleted, or it is still being read) is said in one notice, and the GM rules
+  from the pack's summary that evening.
 - **The licences** of `unpdf` and of what it carries are written into `THIRD-PARTY-NOTICES.txt` when a Setup is
   built (`scripts\notices.mjs`), and a Setup without `unpdf` is refused (`scripts\distCheck.mjs`).
 
@@ -98,6 +99,20 @@ each behaviour fix with a test. The ones worth knowing:
 Also checked after the review, because the first live run was on a folder that is no git repository: the GM's
 Grep and Glob find the page files when the working folder is a git repository whose `.gitignore` has `/Rules/`,
 as the owner's has (a throwaway repository, the real Claude, the search results read from the GM's own log).
+
+**A second check of the fixes** (three reviewers, each finding checked by a skeptic) confirmed 12 more points, one
+of them medium, the rest small. All are fixed, with tests:
+
+- A choice is kept and taken back inside the book's own turn, and only that book's entry: it is never held while
+  the Table waits for a held folder (an evening that began then got no book), and a book taken away right behind a
+  failing choice stays away.
+- A choice that an evening overtook is answered with a sentence of its own and is also said at the table, where
+  the owner is by then (it used to be shown, out of place, when the page was opened after the evening).
+- A page that looks while another window has a book read is told when the reading is done ("Reading…" used to
+  stay).
+- The answers on the page keep counting after Quit, so one that arrives while the page is closed is still shown.
+- The evening's notice gives a reason that holds in every case (the Table has no up-to-date text of the book).
+- A search that names a folder around a book's pages is told which folder to name.
 
 ## Stage 1: what changed
 

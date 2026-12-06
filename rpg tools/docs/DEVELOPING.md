@@ -217,27 +217,33 @@ putting its pages in place, taking a book away):
 - The new pages are written to `<book>.new` beside the copy in use. The copy in use is then moved to `<book>.old`,
   the new one moved into its place, and `<book>.old` removed. When the second move fails the old copy is moved back.
   A folder another program holds for a moment (a virus scanner) is tried again a few times.
-- **Not under a running evening.** The page's messages are refused while an evening is played, and `blocked` in the
-  deps is asked again right before the pages change places (and before a book is taken away): reading takes
-  seconds, and an evening may have begun meanwhile. Its GM keeps the pages it was given.
+- **Not under a running evening.** While an evening is played (or the welcome is not finished) choosing a book and
+  taking one away are refused, and opening the page shows the books as they are without looking at the files
+  again. `blocked` in the deps (an evening only) is asked again right before the pages change places (and before a
+  book is taken away): reading takes seconds, and an evening may have begun meanwhile. Its GM keeps the pages it
+  was given. A choice overtaken like that is answered with a sentence of its own and said at the table too
+  (`Outcome.overtaken`, `tell` in `answerRulebooks`).
 - **The choice is kept right before the pages change places**, and only when `save` says the settings file was
-  written. A choice that cannot be kept changes nothing and says so; when the pages then cannot be put in place,
-  the choice goes back to what it was.
+  written. A choice that cannot be kept changes nothing and says so. When the pages then cannot be put in place,
+  this book's entry goes back to what it was at once, in the same turn: a choice is never held while the Table
+  waits to try a held folder again.
 - **Only the Table's own folders are ever emptied:** one that carries the stamp, or holds nothing. The stamp is
   removed last, so a removal that stops half way leaves a folder still known as the Table's. What a reading that
   was cut off left behind (`.new`, `.old`) is cleared at the next reading and when the book is taken away.
 - **One look at a time** (`refresh`): a second caller gets the look that is under way. A file that cannot be the
   book is not read again until it, or the pack's numbers for the book, change; choosing it always reads it. The
-  page is answered at once, with the books being read marked, and again when the reading is done.
+  page is answered at once, with the books being read marked, and again when the reading is done, also a reading
+  that another window asked for (`idle`).
 - A stamp that is not whole counts as no stamp: the copy is made again.
 
 **What the GM gets:** at the start of an evening the page folders of the books that are ready for that game, as
 read-only folders (`Table`, `books` in its deps; `Rulebooks.ready`), and one more numbered rule in the Table's
 notes that names each book and its folder and says how pages are named (`booksRule` in `server\round.ts`). With no
-book ready the notes are exactly what they were. A book that is chosen but not at hand (its file is gone or has
-changed) is said in one notice when the evening starts (`booksNotAtHand` in the Table's deps, `notAtHandNote`);
-nothing is waited for there. A search without a folder is refused with a sentence that names a rulebook's folder
-too when books are at hand (`searchNeedsFolder` in `server\permissions.ts`). **Never copy a page's text into the repository, a doc or chat.**
+book ready the notes are exactly what they were. A book that is chosen but not at hand (there is no up-to-date
+text copy of it) is said in one notice when the evening starts (`booksNotAtHand` in the Table's deps, `notAtHandNote`);
+nothing is waited for there. A search without a folder, or one that names a folder around a book's
+pages, is refused with a sentence that names a rulebook's folder too when books are at hand (`searchNeedsFolder`
+in `server\permissions.ts`). **Never copy a page's text into the repository, a doc or chat.**
 
 **Each pack has a rules quiz** (`GMSkill\quizzes\<name>.md`): questions with answers checked against the rulebook,
 in our own words, with printed page numbers and a pass mark. It is not part of the pack: the GM is never handed it

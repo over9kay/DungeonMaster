@@ -117,6 +117,9 @@ function upsertGm(chat: ChatItem[], id: string, change: (old: string) => string,
   return next;
 }
 
+/** How many answers the Rulebooks page has had. Counted here and not in the state, so that a number never comes back after the Table was closed and started again: the page tells a new answer from one it has shown by its number. */
+let rulebooksAnswers = 0;
+
 export function applyServer(state: UiState, msg: ServerMsg): UiState {
   switch (msg.type) {
     case "campaigns": {
@@ -214,7 +217,7 @@ export function applyServer(state: UiState, msg: ServerMsg): UiState {
     case "logCopied":
       return { ...state, logNote: { text: msg.text, seq: (state.logNote?.seq ?? 0) + 1 } };
     case "rulebooks":
-      return { ...state, rulebooks: msg.rulebooks, rulebooksSaid: msg.said ? { ...msg.said, seq: (state.rulebooksSaid?.seq ?? 0) + 1 } : state.rulebooksSaid };
+      return { ...state, rulebooks: msg.rulebooks, rulebooksSaid: msg.said ? { ...msg.said, seq: ++rulebooksAnswers } : state.rulebooksSaid };
     case "backups":
       return { ...state, backups: msg.backups };
     case "backupDone":

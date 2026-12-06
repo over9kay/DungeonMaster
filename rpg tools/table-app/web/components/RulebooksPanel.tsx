@@ -95,7 +95,7 @@ export function RulebooksPanel({
             {offered.length - SHOWN_FILES} more. Type part of the name to find the one you mean.
           </p>
         )}
-        {shown!.more && <p class="account-how">The folder holds more PDFs than the Table lists. Move the book into a folder nearer the top, or take PDFs you do not need out of the rulebooks folder.</p>}
+        {shown!.more && <p class="account-how">The folder holds more PDFs than the Table lists. Take PDFs you do not need out of the rulebooks folder, then press Look again.</p>}
       </div>
     );
   };

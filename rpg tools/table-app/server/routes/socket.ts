@@ -1,7 +1,7 @@
 import type http from "node:http";
 import path from "node:path";
 import { WebSocket, WebSocketServer } from "ws";
-import type { ClientMsg, ServerMsg } from "../../shared/protocol.ts";
+import type { ClientMsg, RulebooksInfo, ServerMsg } from "../../shared/protocol.ts";
 import type { AddonManager } from "../addons/manager.ts";
 import type { BackupResult } from "../backup.ts";
 import type { ClaudeSignIn } from "../claudeSignIn.ts";
@@ -94,9 +94,11 @@ export function attachSockets(server: http.Server, deps: SocketDeps): void {
         if (!rulebooks) return;
         // The Game Master of a running evening was told which pages it has: they stay as they are until it ends.
         const blocked = welcome.active ? "Finish the welcome first." : table.playing ? EVENING_FIRST : null;
-        return void answerRulebooks(rulebooks, msg, blocked, (info, said) => {
+        const answer = (info: RulebooksInfo, said?: { ok: boolean; text: string }) => {
           if (ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ type: "rulebooks", rulebooks: info, ...(said ? { said } : {}) } satisfies ServerMsg));
-        }).catch((e) => console.error("rulebooks error:", e));
+        };
+        // A choice that an evening overtook is said at the table, where the owner is by then.
+        return void answerRulebooks(rulebooks, msg, blocked, answer, (text) => table.tell(text)).catch((e) => console.error("rulebooks error:", e));
       }
       // No saga starts before the campaigns folder is settled.
       if (msg.type === "startEvening" && welcome.active) return void table.tell("Finish the welcome first.");

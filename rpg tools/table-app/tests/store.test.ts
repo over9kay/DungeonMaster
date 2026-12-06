@@ -296,6 +296,23 @@ test("every Copy log answer is a new one, also when the words are the same", () 
   expect(s.logNote?.seq).toBeGreaterThan(first!.seq);
 });
 
+test("every answer on the Rulebooks page has a number of its own, also after the Table was closed and started again", () => {
+  const rulebooks = { folder: null, expected: "C:\\Rules", books: [], files: [] };
+  let s = applyServer(initialState, { type: "rulebooks", rulebooks, said: { ok: false, text: "No." } });
+  const first = s.rulebooksSaid!.seq;
+  // An answer without words keeps the last one.
+  s = applyServer(s, { type: "rulebooks", rulebooks });
+  expect(s.rulebooksSaid).toEqual({ ok: false, text: "No.", seq: first });
+  s = applyServer(s, { type: "rulebooks", rulebooks, said: { ok: false, text: "No." } });
+  expect(s.rulebooksSaid!.seq).toBeGreaterThan(first);
+  const second = s.rulebooksSaid!.seq;
+  // The page remembers the last number it showed: after Quit the numbers must not begin again.
+  s = applyServer(s, { type: "bye" });
+  expect(s.rulebooksSaid).toBeNull();
+  s = applyServer(s, { type: "rulebooks", rulebooks, said: { ok: true, text: "Yes." } });
+  expect(s.rulebooksSaid!.seq).toBeGreaterThan(second);
+});
+
 test("the backup folder and last time are kept; every Back up now answer is a new one", () => {
   let s = applyServer(initialState, { type: "backups", backups: { folder: "D:\Lemuria Table Backups", last: null } });
   expect(s.backups).toEqual({ folder: "D:\Lemuria Table Backups", last: null });

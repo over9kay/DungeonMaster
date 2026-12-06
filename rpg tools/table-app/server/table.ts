@@ -39,7 +39,7 @@ export interface TableDeps {
    * may read their pages and never write them. Without it there are none.
    */
   books?: (pack: Pack) => EveningBook[];
-  /** The titles of the books chosen for a game that are not at hand right now (the file is gone or has changed): said at the start of the evening. */
+  /** The titles of the books chosen for a game that are not at hand right now (there is no up-to-date text copy of them): said at the start of the evening. */
   booksNotAtHand?: (pack: Pack) => string[];
   /** Where the copies for going back are kept, one folder per campaign (in app data, where the GM never looks). */
   undoDir: string;

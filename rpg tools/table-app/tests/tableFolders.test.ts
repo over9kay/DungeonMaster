@@ -141,7 +141,7 @@ test("a chosen rulebook that is not at hand is said once when the evening starts
   expect(notices()).toEqual([
     expect.objectContaining({
       level: "info",
-      text: 'The rulebook "Barbarians of Lemuria" is not at hand this evening (its file has changed or is gone), so the Game Master rules from its own summary. Look at Rulebooks on the start page after the evening.',
+      text: 'The rulebook "Barbarians of Lemuria" is not at hand this evening (the Table has no up-to-date text of it right now), so the Game Master rules from its own summary. Look at Rulebooks on the start page after the evening.',
     }),
   ]);
   // With every chosen book at hand, and with none chosen, nothing is said.

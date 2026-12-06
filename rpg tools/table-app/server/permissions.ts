@@ -165,10 +165,10 @@ function denyReason(toolName: string, input: Record<string, unknown>, access: Gm
     const target = input.path;
     if (typeof target !== "string" || target.length === 0) return searchNeedsFolder(access);
     if (!isPathAllowed(toolName, target, access)) {
-      // The working folder, or a folder around the campaign (the sagas' own folder): the GM meant well and only
-      // named too much. It is told which folder to name; anything else gets the plain refusal.
+      // The working folder, or a folder around the campaign (the sagas' own folder) or around a rulebook's pages:
+      // the GM meant well and only named too much. It is told which folder to name; anything else gets the plain refusal.
       const named = win.resolve(access.workFolder, target);
-      const around = [named, canonical(named)].some((p) => mayBeInside(access.campaignDir, p));
+      const around = [named, canonical(named)].some((p) => mayBeInside(access.campaignDir, p) || (access.readOnlyDirs ?? []).some((d) => mayBeInside(d, p)));
       return around ? searchNeedsFolder(access) : DENIED;
     }
     const filePattern = toolName === "Glob" ? input.pattern : input.glob;

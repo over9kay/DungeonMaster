@@ -185,8 +185,11 @@ in a Setup. You can delete `Rules\.text` at any time: choosing the book again ma
 - **Between evenings only.** The Rulebooks button is on the start page; end the evening to
   change a book.
 - When a chosen book is not at hand as an evening starts (its PDF was moved, renamed or
-  replaced), the evening says so in one line and the GM rules from the pack's summary that
-  evening. Open the Rulebooks page afterwards.
+  replaced, its text was deleted, or the Table is still reading it), the evening says so in
+  one line and the GM rules from the pack's summary that evening. Open the Rulebooks page
+  afterwards: that makes the text again.
+- When you start an evening while a book you just chose is still being read, the book is not
+  taken, and the table says so. Choose it again after the evening.
 - When you replace the PDF with another file of the same name, the Table notices at its next
   start, or when you open the Rulebooks page, and reads it again.
 - Which file is which book is kept in this PC's settings, so another PC chooses its own.

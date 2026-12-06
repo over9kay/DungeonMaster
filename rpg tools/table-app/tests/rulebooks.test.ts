@@ -381,7 +381,8 @@ test("an evening that begins while a book is being read keeps the pages its Game
     return { ...pdf, text: async (n) => ((playing = true), pdf.text(n)) };
   };
   const table = books({ openPdf: slow });
-  expect(await table.choose("tales", "core", "second.pdf")).toEqual({ ok: false, text: EVENING_FIRST });
+  // The owner is at the table by now: the answer is a sentence of its own, marked so that it is said there too.
+  expect(await table.choose("tales", "core", "second.pdf")).toEqual({ ok: false, text: '"second.pdf" was not taken as a rulebook: an evening began while the Table was still reading it. Choose it again after the evening.', overtaken: true });
   expect(chosen).toEqual({ tales: { core: PDF } });
   expect(text("p0001.txt")).toContain("first one");
   expect(fs.readdirSync(path.dirname(dirOf()))).toEqual(["core"]);
@@ -546,6 +547,12 @@ test("the evening is told which chosen books are not at hand", async () => {
   expect(table.notAtHand(pack())).toEqual([]);
   touch(2027);
   expect(table.notAtHand(pack())).toEqual(["Tales of the Loop Road"]);
+  // The PDF is as it was, and the text copy is gone (the owner may delete it at any time).
+  touch(2026);
+  await table.refresh();
+  expect(table.notAtHand(pack())).toEqual([]);
+  fs.rmSync(path.join(rules, TEXT_FOLDER), { recursive: true });
+  expect(table.notAtHand(pack())).toEqual(["Tales of the Loop Road"]);
   fs.rmSync(path.join(rules, PDF));
   expect(table.notAtHand(pack())).toEqual(["Tales of the Loop Road"]);
   // The rulebooks folder itself is gone.
@@ -553,9 +560,96 @@ test("the evening is told which chosen books are not at hand", async () => {
 
   expect(notAtHandNote([])).toBeNull();
   expect(notAtHandNote(["Tales of the Loop Road"])).toBe(
-    'The rulebook "Tales of the Loop Road" is not at hand this evening (its file has changed or is gone), so the Game Master rules from its own summary. Look at Rulebooks on the start page after the evening.',
+    'The rulebook "Tales of the Loop Road" is not at hand this evening (the Table has no up-to-date text of it right now), so the Game Master rules from its own summary. Look at Rulebooks on the start page after the evening.',
   );
   expect(notAtHandNote(["One", "Two"])).toBe(
-    'The rulebooks "One" and "Two" are not at hand this evening (their files have changed or are gone), so the Game Master rules from its own summary. Look at Rulebooks on the start page after the evening.',
+    'The rulebooks "One" and "Two" are not at hand this evening (the Table has no up-to-date text of them right now), so the Game Master rules from its own summary. Look at Rulebooks on the start page after the evening.',
   );
+});
+
+test("a choice is never held while the Table waits for a folder: an evening that begins then gets the old book", async () => {
+  await books({ openPdf: pagesOf(four("first")) }).choose("tales", "core", PDF);
+  fs.writeFileSync(path.join(rules, "second.pdf"), "x");
+  const table = books({ openPdf: pagesOf(four("second")) });
+  /** What an evening that begins during the wait is given. */
+  let evening: { books: number; missing: string[]; chosen: ChosenBooks } | null = null;
+  vi.spyOn(fs, "renameSync").mockImplementationOnce(() => {
+    // After the refusal, while the Table waits to try again, the evening begins.
+    queueMicrotask(() => {
+      evening = { books: table.ready(pack()).length, missing: table.notAtHand(pack()), chosen };
+      playing = true;
+    });
+    throw fails("EPERM");
+  });
+  expect(await table.choose("tales", "core", "second.pdf")).toEqual({ ok: false, text: '"second.pdf" was not taken as a rulebook: an evening began while the Table was still reading it. Choose it again after the evening.', overtaken: true });
+  expect(evening).toEqual({ books: 1, missing: [], chosen: { tales: { core: PDF } } });
+  expect(chosen).toEqual({ tales: { core: PDF } });
+  expect(text("p0001.txt")).toContain("first one");
+  expect(fs.readdirSync(path.dirname(dirOf()))).toEqual(["core"]);
+  expect(table.ready(pack())).toHaveLength(1);
+});
+
+test("a choice that fails takes back only its own book, in its own turn: a book taken away right behind it stays away", async () => {
+  await books({ openPdf: pagesOf(four("first")) }).choose("tales", "core", PDF);
+  fs.writeFileSync(path.join(rules, "second.pdf"), "x");
+  const real = fs.renameSync;
+  vi.spyOn(fs, "renameSync").mockImplementation((from, to) => {
+    if (String(from).endsWith(".new")) throw fails("EIO");
+    return real(from, to);
+  });
+  vi.spyOn(console, "error").mockImplementation(() => {});
+  const table = books({ openPdf: pagesOf(four("second")) });
+  const choosing = table.choose("tales", "core", "second.pdf");
+  const gone = table.remove("tales", "core");
+  expect(await choosing).toMatchObject({ ok: false });
+  expect(await gone).toMatchObject({ ok: true });
+  expect(chosen).toEqual({});
+  expect(fs.existsSync(dirOf())).toBe(false);
+  expect(table.ready(pack())).toEqual([]);
+
+  // Another game's choice made meanwhile is not put back to what it was either.
+  chosen = { tales: { core: PDF } };
+  const again = books({
+    openPdf: async (file) => {
+      chosen = { ...chosen, other: { core: "Other.pdf" } };
+      return pagesOf(four("second"))(file);
+    },
+  });
+  expect(await again.choose("tales", "core", "second.pdf")).toMatchObject({ ok: false });
+  expect(chosen).toEqual({ tales: { core: PDF }, other: { core: "Other.pdf" } });
+});
+
+test("a page that asks while a book is being read for another window is told when the reading is done; an overtaken choice is said at the table", async () => {
+  const table = books();
+  const answers: { info: RulebooksInfo; said?: Outcome }[] = [];
+  const answer = (info: RulebooksInfo, said?: Outcome) => void answers.push({ info, ...(said ? { said } : {}) });
+  const told: string[] = [];
+  // Another window chose the book; this page only looks.
+  const elsewhere = table.choose("tales", "core", PDF);
+  await answerRulebooks(table, { type: "getRulebooks" }, null, answer);
+  expect(answers).toHaveLength(2);
+  expect(answers[0].info.books[0]).toMatchObject({ working: true, ready: false });
+  expect(answers[1].info.books[0]).toMatchObject({ ready: true });
+  expect(answers[1].info.books[0].working).toBeUndefined();
+  expect(await elsewhere).toMatchObject({ ok: true });
+
+  // An evening begins while a second file is being read: the answer goes to the page and to the table, without the mark.
+  fs.writeFileSync(path.join(rules, "second.pdf"), "x");
+  const slow = books({
+    openPdf: async (file) => {
+      playing = true;
+      return pagesOf(four("second"))(file);
+    },
+  });
+  answers.length = 0;
+  await answerRulebooks(slow, { type: "chooseBook", system: "tales", book: "core", file: "second.pdf" }, null, answer, (line) => void told.push(line));
+  const sentence = '"second.pdf" was not taken as a rulebook: an evening began while the Table was still reading it. Choose it again after the evening.';
+  expect(answers[1].said).toEqual({ ok: false, text: sentence });
+  expect(told).toEqual([sentence]);
+  // An ordinary refusal is for the page alone.
+  playing = false;
+  answers.length = 0;
+  await answerRulebooks(books({ openPdf: pagesOf(["only one page"]) }), { type: "chooseBook", system: "tales", book: "core", file: "second.pdf" }, null, answer, (line) => void told.push(line));
+  expect(answers[1].said).toMatchObject({ ok: false, text: expect.stringContaining("has 1 pages") });
+  expect(told).toHaveLength(1);
 });

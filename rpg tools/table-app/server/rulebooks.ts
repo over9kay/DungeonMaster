@@ -46,7 +46,7 @@ export function notAtHandNote(titles: string[]): string | null {
   if (titles.length === 0) return null;
   const one = titles.length === 1;
   const names = titles.map((title) => `"${title}"`).join(" and ");
-  return `${one ? "The rulebook" : "The rulebooks"} ${names} ${one ? "is" : "are"} not at hand this evening (${one ? "its file has changed or is gone" : "their files have changed or are gone"}), so the Game Master rules from its own summary. Look at Rulebooks on the start page after the evening.`;
+  return `${one ? "The rulebook" : "The rulebooks"} ${names} ${one ? "is" : "are"} not at hand this evening (the Table has no up-to-date text of ${one ? "it" : "them"} right now), so the Game Master rules from its own summary. Look at Rulebooks on the start page after the evening.`;
 }
 
 export interface RulebooksDeps {
@@ -75,6 +75,15 @@ export interface Outcome {
   ok: boolean;
   /** One plain sentence or two for the page. */
   text: string;
+  /** An evening began while the chosen book was still being read: the owner is at the table by now and is told there too. */
+  overtaken?: true;
+}
+
+/** Keeps the owner's choice of a file for a book, and takes that back. */
+interface Choice {
+  /** False when the settings could not be written. */
+  keep: () => boolean;
+  undo: () => void;
 }
 
 /** How making a copy went: null when it is in place, or why not. `later`: nothing is wrong with the file, it is only not the time. */
@@ -160,14 +169,21 @@ export async function answerRulebooks(
   rulebooks: Rulebooks,
   msg: Extract<ClientMsg, { type: "getRulebooks" | "chooseBook" | "removeBook" }>,
   blocked: string | null,
-  answer: (info: RulebooksInfo, said?: Outcome) => void,
+  answer: (info: RulebooksInfo, said?: { ok: boolean; text: string }) => void,
+  /** Says a line at the table (a choice that an evening overtook). */
+  tell?: (text: string) => void,
 ): Promise<void> {
   if (msg.type === "getRulebooks") {
     if (blocked) return answer(rulebooks.info());
     // A book whose file changed is read again. The page is not kept waiting for that.
     const refreshing = rulebooks.refresh();
-    answer(rulebooks.info());
-    if (await refreshing) answer(rulebooks.info());
+    const first = rulebooks.info();
+    answer(first);
+    // Also a book that another window (or this one, before it lost contact) had the Table read: this page is told when that is done.
+    const busy = first.books.some((book) => book.working);
+    const read = await refreshing;
+    if (busy) await rulebooks.idle();
+    if (read || busy) answer(rulebooks.info());
     return;
   }
   if (blocked) return answer(rulebooks.info(), { ok: false, text: blocked });
@@ -178,7 +194,8 @@ export async function answerRulebooks(
   const reading = rulebooks.choose(msg.system, msg.book, msg.file);
   answer(rulebooks.info());
   const said = await reading;
-  answer(rulebooks.info(), said);
+  if (said.overtaken) tell?.(said.text);
+  answer(rulebooks.info(), { ok: said.ok, text: said.text });
 }
 
 const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
@@ -291,7 +308,7 @@ export class Rulebooks {
     );
   }
 
-  /** The titles of the books chosen for a game that cannot be looked things up in right now: the file is gone or has changed. */
+  /** The titles of the books chosen for a game that cannot be looked things up in right now: there is no up-to-date text copy of them. */
   notAtHand(pack: Pack): string[] {
     const rules = this.deps.rulesDir();
     return pack.books.flatMap((book) => {
@@ -367,23 +384,29 @@ export class Rulebooks {
     const { pack, book } = found;
     if (typeof file !== "string" || !sourceFile(rules, file)) return { ok: false, text: "That file is not a PDF in the rulebooks folder." };
     const rel = path.relative(rules, path.resolve(rules, file));
-    let before: ChosenBooks | null = null;
+    const name = path.basename(rel);
+    /** The file this book had before the choice. */
+    let had: string | null = null;
+    const choice: Choice = {
+      keep: () => {
+        had = chosenFile(this.deps.chosen(), pack.id, book.id);
+        return this.deps.save(withChosen(this.deps.chosen(), pack.id, book.id, rel));
+      },
+      // Only this book's entry goes back: another book may have been chosen or taken away meanwhile.
+      undo: () => void this.deps.save(withChosen(this.deps.chosen(), pack.id, book.id, had)),
+    };
     try {
-      const keep = () => {
-        const was = this.deps.chosen();
-        if (!this.deps.save(withChosen(was, pack.id, book.id, rel))) return false;
-        before = was;
-        return true;
-      };
-      const problem = await this.reading(`${pack.id}/${book.id}`, () => this.makeNow(rules, pack, book, rel, keep));
+      const problem = await this.reading(`${pack.id}/${book.id}`, () => this.makeNow(rules, pack, book, rel, choice));
+      if (problem?.later) {
+        // The owner is at the table by now: a sentence that is true there and on this page after the evening.
+        return { ok: false, text: `"${name}" was not taken as a rulebook: an evening began while the Table was still reading it. Choose it again after the evening.`, overtaken: true };
+      }
       if (problem) return { ok: false, text: problem.text };
     } catch (err) {
       console.error("Could not read a rulebook:", err);
-      // The pages could not be put in place after the choice was kept: the choice goes back to what it was.
-      if (before) this.deps.save(before);
-      return { ok: false, text: `"${path.basename(rel)}" could not be turned into text. The Table's log says why.` };
+      return { ok: false, text: `"${name}" could not be turned into text. The Table's log says why.` };
     }
-    return { ok: true, text: `"${path.basename(rel)}" is now "${book.title}, ${book.edition}". The Game Master can look things up in it from the next evening on.` };
+    return { ok: true, text: `"${name}" is now "${book.title}, ${book.edition}". The Game Master can look things up in it from the next evening on.` };
   }
 
   /**
@@ -437,6 +460,11 @@ export class Rulebooks {
     return true;
   }
 
+  /** Done when everything asked for so far is done: every book marked as being read has been read. Never throws. */
+  idle(): Promise<void> {
+    return this.queue.then(() => {});
+  }
+
   /** Runs one thing after everything asked for before it. */
   private inTurn<T>(run: () => T | Promise<T>): Promise<T> {
     const turn = this.queue.then(run);
@@ -456,10 +484,11 @@ export class Rulebooks {
 
   /**
    * Reads the PDF, writes its pages beside the copy in use and puts them in its place. Returns null when done, or
-   * why not. `keep` keeps the owner's choice: it is asked when the pages are whole and nothing stands in the way,
-   * right before they are put in place, so a choice that cannot be kept changes nothing.
+   * why not. `choice` keeps the owner's choice: when the pages are whole and nothing stands in the way, right before
+   * they are put in place, so a choice that cannot be kept changes nothing. When they then cannot be put in place the
+   * choice is undone at once: it is never kept across a wait, during which an evening may begin.
    */
-  private async makeNow(rules: string, pack: Pack, book: Book, rel: string, keep?: () => boolean): Promise<Made> {
+  private async makeNow(rules: string, pack: Pack, book: Book, rel: string, choice?: Choice): Promise<Made> {
     const source = sourceFile(rules, rel);
     const name = path.basename(rel);
     if (!source) return { text: `The file "${rel}" is no longer in the rulebooks folder.` };
@@ -503,7 +532,6 @@ export class Rulebooks {
       fs.writeFileSync(path.join(fresh, pageFileName(book, i + 1)), `[${book.title}, ${book.edition}. ${where}]\n\n${text}\n`);
     });
 
-    let kept = false;
     for (let attempt = 1; ; attempt++) {
       // Reading took a while. An evening that began meanwhile gave its Game Master the pages as they are: they stay.
       // From this look to the end of the swap nothing waits, so an evening cannot begin in between.
@@ -512,17 +540,16 @@ export class Rulebooks {
         this.discard(fresh);
         return { text: why, later: true };
       }
-      if (keep && !kept) {
-        if (!keep()) {
-          this.discard(fresh);
-          return { text: NOT_KEPT };
-        }
-        kept = true;
+      if (choice && !choice.keep()) {
+        this.discard(fresh);
+        return { text: NOT_KEPT };
       }
       try {
         this.swap(dir, fresh, old);
         break;
       } catch (err) {
+        // The old pages are back in place, so the old choice is too, before anything waits.
+        choice?.undo();
         const held = HELD.has((err as NodeJS.ErrnoException).code ?? "");
         if (!held || attempt >= SWAP_TRIES) {
           this.discard(fresh);
