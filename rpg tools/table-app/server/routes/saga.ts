@@ -29,7 +29,7 @@ export function addSagaRoutes(api: express.Router, deps: SagaRouteDeps): void {
       return void res.status(404).json({ error: "That campaign was not found." });
     }
     try {
-      const { fileName, data } = exportSaga(root, folder);
+      const { fileName, data } = exportSaga(root, folder, new Date(), path.join(paths.skillBackup, "systems"));
       console.log(`Saga "${folder}" was packed into one file (${Math.round(data.length / 1024)} KB).`);
       // encodeURIComponent leaves '()*! as they are; in a file name header they must be encoded too.
       const encoded = encodeURIComponent(fileName).replace(/['()*!]/g, (c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`);
@@ -55,6 +55,8 @@ export function addSagaRoutes(api: express.Router, deps: SagaRouteDeps): void {
         data: body,
         mode,
         playing: table.campaignDir ? path.basename(table.campaignDir) : null,
+        // The packs this Table plays: a campaign of a game it does not have is refused with a plain sentence.
+        systemsDir: path.join(paths.skillBackup, "systems"),
       });
       if (result.status === "done") {
         console.log(`A saga was brought in from a file as "${result.folder}"${result.replaced ? " (the old one is in deleted campaigns)" : ""}.`);

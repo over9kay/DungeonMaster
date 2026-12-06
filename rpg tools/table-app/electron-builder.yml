@@ -33,9 +33,11 @@ nsis:
   perMachine: false
   createDesktopShortcut: always
   createStartMenuShortcut: true
-  shortcutName: The Lemuria Table
+  # The name people see: the shortcut and the Setup file. productName and appId stay, so a new Setup installs over
+  # the old one in the same folder and the data folder (%APPDATA%\Lemuria Table) is the same.
+  shortcutName: The Table
   # Sagas, settings and keys stay when the Table is removed.
   deleteAppDataOnUninstall: false
   runAfterFinish: true
-  artifactName: "The Lemuria Table Setup ${version}.${ext}"
+  artifactName: "The Table Setup ${version}.${ext}"
   include: build-resources/installer.nsh

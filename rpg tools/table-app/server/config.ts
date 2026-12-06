@@ -1,3 +1,4 @@
+import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { readChosen, type ChosenBooks } from "../shared/books.ts";
@@ -5,6 +6,15 @@ import { mergeJsonObject, readJsonObject } from "./jsonFile.ts";
 
 /** The Table's program folder (read-only once installed). Where data goes is decided in paths.ts. */
 export const PROGRAM = path.resolve(import.meta.dirname, "..");
+/** The program's version, from its package.json ("2.0.0"); null when it cannot be read. */
+export const VERSION: string | null = (() => {
+  try {
+    const v = JSON.parse(fs.readFileSync(path.join(PROGRAM, "package.json"), "utf8")).version;
+    return typeof v === "string" ? v : null;
+  } catch {
+    return null;
+  }
+})();
 export const SKILLS_DIR = path.join(os.homedir(), ".claude", "skills");
 export const PORT = 4747;
 export const SPEECH_PORT = 4749;

@@ -1,7 +1,8 @@
-# The Lemuria Table
+# The Table
 
-A window for playing *Barbarians of Lemuria* with Claude as Game Master, for 1 to 6 players at
-one screen and one keyboard.
+A window for playing tabletop roleplaying games (*Barbarians of Lemuria*, *Fate Core* and *Shadowrun*) with
+Claude as Game Master, for 1 to 6 players at one screen and one keyboard. Inside, the program is still called
+"Lemuria Table" in places (its data folder `%APPDATA%\Lemuria Table`, the `.lemuria` campaign files).
 
 ## Start and stop
 
@@ -13,8 +14,8 @@ the window to the front. What the Table would write to a black window goes to
 microphone/voice choices, separate from the browser's. Only one Table runs at a time: in the
 window or in the browser, not both.
 
-**Installed with the Setup (for example at a friend's place):** start *The Lemuria Table* from the
-Start menu or the desktop icon. It is the same window. How to install it there:
+**Installed with the Setup (for example at a friend's place):** start *The Table* from the
+Start menu or the desktop icon (a Setup before 2.0.0 called it *The Lemuria Table*). It is the same window. How to install it there:
 `rpg tools\Playing at a friend's place.md`.
 
 **In the browser:**

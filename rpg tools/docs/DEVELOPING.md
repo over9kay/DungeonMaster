@@ -124,7 +124,8 @@ Run these in `rpg tools\table-app`:
    - check-dist refuses the build if anything private got in (keys, settings, sagas), if a needed part is missing,
      or if a pack as it was packed cannot be used.
    - **Each build downloads Electron's packaged program again (about 110 MB).** Ask the owner before building.
-3. electron-builder writes `dist-installer\The Lemuria Table Setup <version>.exe`. The last step,
+3. electron-builder writes `dist-installer\The Table Setup <version>.exe` (before 2.0.0: "The Lemuria Table Setup"; the
+   shortcut is "The Table"; `productName` and `appId` stayed, so a new Setup installs over an old one). The last step,
    `scripts\copy-setup.mjs`, copies it into `C:\AIProjects\BarbariansOfLemuria\Installer\`, removes older Setup
    versions there and clears the build leftovers in `dist-installer\` (about 800 MB). If that step is missing from
    the `dist` script, do the same by hand.
@@ -512,7 +513,16 @@ list of campaigns. Going back in time does not touch it (it is not part of an ev
 several characters and a campaign); `web\words.ts` (`gameWords`) hands them to the components. Sentences the Table
 says outside a game (the start page, import and export, backups, the welcome) say "campaign" and "character" and
 name no game. Names on disk did not change: the data folder is still `Lemuria Table`, a campaign file still ends
-in `.lemuria`, a backup still has a `sagas` folder. The word for a character without a usable handle in a picture
+in `.lemuria`, a backup still has a `sagas` folder.
+
+**A campaign file** (`server\sagaTransfer.ts`) is a zip with `lemuria-saga.json`: `format`, `saga`, `exported`,
+`app`, and since 2.0.0 `system`, `game` and `pack` (the pack's version). Lemuria's stays `format: 1` (a Table from
+before 2.0.0 reads only that); other games are `format: 2`. Import refuses a file whose game this Table does not
+have or whose `pack` is newer than this Table's (`gameMissing`). A file without `system` is an old Lemuria one.
+**Versions**: `VERSION` (`server\config.ts`, from `package.json`) and each pack's `version` go to the page;
+`web\versions.ts` makes the line on the start page and under Help.
+
+The word for a character without a usable handle in a picture
 ("hero number 2") is the pack's `words.character`. What the GM's tools say about the players' characters (the
 picture tools, `describe_hero`, `draw_inventory`, the map, the fight tools and the board the GM reads, "Heroes: ...")
 takes `words.character` and `characters` too (stage 5; Lemuria's is "hero", so its text is unchanged). Tool and

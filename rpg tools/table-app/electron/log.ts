@@ -30,6 +30,6 @@ export function logToFile(dir: string): string {
       original(...args);
     };
   }
-  console.log("---- The Lemuria Table starts ----");
+  console.log("---- The Table starts ----");
   return file;
 }

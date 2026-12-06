@@ -49,6 +49,7 @@ stage by stage, each on its own branch and pull request, merged only on the owne
 | 2026-12-06 | Overhaul stage 4 (merged as pull request 11 on the owner's word): **Fate Core joins the Table.** A new campaign can be a Fate game: its pack (format 6) has the lantern look, Fate dice, invokes on a roll (paid with a fate point or a free invoke of an aspect on the screen, also after the GM has read the roll), stress and consequences as boxes to tick, aspects and boosts on the scene, zones and characters. The GM uses English game terms and asks once whether a German-speaking group wants the German book's terms. A World button shows the campaign's `world.md`. The Fate rules quiz passed 16 of 16. |
 | 2026-12-06 | Overhaul stage 5 (merged as pull request 12 on the owner's word): **Shadowrun joins the Table.** A new campaign can be a Shadowrun, Fifth Edition game at starter depth (the Alphaware box's rules plus the core book's defences, teamwork and grunts): neon look, dice pools with hits on 5 and 6, glitches, the limit picked from the runner's sheet, the wound modifier filled in by the Table, Edge (Push the Limit before or after, Second Chance, Close Call, one per roll), Physical and Stun monitors, initiative passes, grunts by Professional Rating, a hidden Overwatch Score. Five original sample runners. The Shadowrun rules quiz passed 16 of 16. |
 | 2026-12-06 | City sounds (branch `claude/city-sounds`): **thirteen new background sounds for Shadowrun** (city street, city at night, rain on a city street, bar, outside a nightclub, factory, abandoned building, office, server room, parking garage, underpass, sirens, gunfight; Freesound CC0). A pack names the sounds its game offers (format 8); Lemuria and Fate keep the old fourteen. |
+| 2026-12-06 | Overhaul stage 7 (branch `claude/stage-7-setup`): **The Table 2.0.0**. The window, shortcut and Setup are called "The Table"; the new Setup installs over the old one. The start page and Help show the program's and each game's version. A campaign file names its game and rules version and is refused, in a plain sentence, on a PC that lacks the game or has older rules; files of games other than Lemuria are format 2, which an older Table refuses. Tried with the real Setup over the 1.0.0 one. |
 
 ## Decisions in force
 
@@ -169,9 +170,7 @@ stage by stage, each on its own branch and pull request, merged only on the owne
   app, which ordinary chats would otherwise still offer beside the new skill (the Table is not touched by it).
   Stages 0, 1 and 6 are merged into `main` (pull requests 2, 3 and 4 of https://github.com/over9kay/DungeonMaster).
   The owner chose the Lemuria book on the Rulebooks page of their real Table on 2026-12-06 (234 pages copied).
-- **Overhaul, left for later stages on purpose:** a saga file that says its game and pack version, and a new
-  format number for sagas of other games (stage 4 or 7); the program's and the packs' versions on the start page
-  and in Help (stage 7); what stage 3 left out (`HANDOFF.md`, "Stage 3": typefaces and corners by look, the look
+- **Overhaul, left for later stages on purpose:** what stage 3 left out (`HANDOFF.md`, "Stage 3": typefaces and corners by look, the look
   chosen while creating a campaign, paper sets by look); general table manners
   that today stand only in the Lemuria pack (a default for sex and gore, ending on a cliffhanger, hooks from the
   characters' back-stories) get a general form in the core when the second pack is written (stage 4), and the

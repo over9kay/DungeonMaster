@@ -85,6 +85,8 @@ export interface GameNow {
   /** The game in a sentence, and its dice in a few words; absent when its pack does not say. */
   about?: string;
   dice?: string;
+  /** The pack's version: "1.8.0". */
+  version?: string;
   /** The background sounds the game offers, for the Scene list. Absent (an older server): the old world's. */
   sounds?: string[];
 }
@@ -107,6 +109,8 @@ export type SystemInfo =
       dice?: string;
       /** The live numbers every player's box carries, by their short names: "LB", "HP". */
       box: string[];
+      /** The pack's version: "1.8.0". */
+      version?: string;
       problem?: undefined;
     }
   | { id: string; problem: string };
@@ -491,6 +495,8 @@ export type ServerMsg =
       campaigns: CampaignInfo[];
       /** The games' packs on this PC. */
       systems: SystemInfo[];
+      /** The program's version ("2.0.0"); absent when it cannot be read. */
+      version?: string;
       settings: { sendImmediately: boolean };
       speech: SpeechInfo;
       pictures: PicturesInfo | null;
@@ -505,6 +511,8 @@ export type ServerMsg =
       saga: string;
       /** The game being played: its name, its short name, and what it calls a character. */
       game?: GameNow;
+      /** The program's version ("2.0.0"); absent when it cannot be read. */
+      version?: string;
       /** The look of this evening: the campaign's own choice, or its game's. `ownLook` says which. */
       look?: LookId;
       ownLook?: boolean;

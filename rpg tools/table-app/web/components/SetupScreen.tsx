@@ -4,6 +4,7 @@ import type { CampaignInfo, ClientMsg } from "../../shared/protocol.ts";
 import { setPageLook } from "../look.ts";
 import { straysText, type UiState } from "../store.ts";
 import type { Speech } from "../useSpeech.ts";
+import { versionsLine } from "../versions.ts";
 import { AccountsPanel } from "./AccountsPanel.tsx";
 import { RulebooksPanel } from "./RulebooksPanel.tsx";
 import { OptionsBar } from "./OptionsBar.tsx";
@@ -500,6 +501,7 @@ export function SetupScreen({ state, send, speech, online = true }: { state: UiS
               ]
                 .filter(Boolean)
                 .join(" · ")}
+              {versionsLine(state.version, systems) && <span class="versions"> · {versionsLine(state.version, systems)}</span>}
             </footer>
           </>
         )}
