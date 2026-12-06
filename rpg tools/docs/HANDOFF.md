@@ -63,13 +63,14 @@ cards, and the window calls itself "The Table".
 - **A crowded box** (the made-up game: four numbers, ticks, a penalty) is 106 to 133 pixels high; five fit at
   1400×850. With rolls waiting it grows and the list scrolls. Its −/+ sit under the number and appear when the
   mouse rests on it or the keyboard reaches it.
-- **The review** (four readers, each finding checked by a second) held ten things, none in Lemuria's play: two
+- **The review** (four readers, each finding checked by a second) held eleven things, none in Lemuria's play: two
   trays or two panels open at once; Settings or Help left open switched the talk keys off with nothing saying so
-  (a press elsewhere closes them now); in a narrow window the panels opened over their own buttons; a crowded box
+  (the talk keys now work while they are open, and a press elsewhere closes them); in a narrow window the panels opened over their own buttons; a crowded box
   in a tall window spread its lines apart; the −/+ of a crowded box caught a click meant for the line below; a
   delete question that stayed open behind another page; characters brought along from a game that was no longer
   the chosen one; the guide named a button a new campaign does not have; the going-back notice named Lemuria's
-  numbers in every game. All fixed. **Left as it is:** "Played today" on a card comes from the files' dates, so a
+  numbers in every game. Ten fixed, and the fixes tried again with real mouse presses (the first cure for the −/+
+  did not hold and was redone). **Left as it is:** "Played today" on a card comes from the files' dates, so a
   campaign imported today says "Played today" until it is played.
 - **Not built, on purpose** (said in the pull request): choosing the look while creating a campaign (it is on the
   card's menu and in Settings afterwards); corners by look; typefaces of their own for lantern and neon (all three
@@ -81,7 +82,8 @@ cards, and the window calls itself "The Table".
   "campaign"); `store` and `lemuriaFightGolden` (the evening message carries the game); `setupRules` (cards, the
   game step, the game's words); `sagaTransfer`, `sagaTransferClient`, `sagaZip`, `welcome`, `backup` (sentences
   that said "saga" say "campaign"); `tableGoBack` (the notice); `guide` follows the new button names through the
-  source. New: `looks`, `tableLooks`, two in `pictures`.
+  source; the made-up game's pack in `testsixtures\packs	ales` (format 5, with a look). New: `looks`,
+  `tableLooks`, two in `pictures`.
 
 ## Stage 2c: what changed
 
