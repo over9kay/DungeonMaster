@@ -10,6 +10,8 @@ import { parseParty } from "../server/party.ts";
 import { packFor } from "../server/systems/registry.ts";
 import { AFTER_FAILED } from "../server/table/dice.ts";
 import { rollForGm } from "../server/tools/dice.ts";
+import { SET_SOUND_DESCRIPTION, setSoundDescription } from "../server/tools/tableTools.ts";
+import type { SceneId } from "../shared/ambience.ts";
 import { Table } from "../server/table.ts";
 import { mainRoll } from "../shared/dice.ts";
 import type { ClientMsg, Hero, TableRoll } from "../shared/protocol.ts";
@@ -257,4 +259,23 @@ test("the GM's own rolls in the pack's examples can be rolled: a pool with a lim
   expect(rollForGm({ mode: "pool", count: 3, explode: true } as any, DICE, faces([6, 2, 2, 5])).total).toBe(2);
   expect(rollForGm({ count: 1, sides: 6, modifier: 8 } as any, DICE, faces([4])).total).toBe(12);
   expect(DICE.gm.examples).toContain("{mode:'pool',count:11,explode:true}");
+});
+
+test("the city's sounds: a saved sound Shadowrun does not offer is not played on, and set_sound names the city", async () => {
+  const table = srTable();
+  await begin(table);
+  const stateFile = path.join(root, SAGA, "table-state.json");
+  const state = JSON.parse(fs.readFileSync(stateFile, "utf8"));
+  fs.writeFileSync(stateFile, JSON.stringify({ ...state, scene: "street" }));
+  await srTable().handle(start({ resume: true }));
+  expect((sent.filter((m) => m.type === "evening").at(-1) as any).scene).toBe("street");
+  fs.writeFileSync(stateFile, JSON.stringify({ ...JSON.parse(fs.readFileSync(stateFile, "utf8")), scene: "battle" }));
+  sent.length = 0;
+  await srTable().handle(start({ resume: true }));
+  expect((sent.filter((m) => m.type === "evening").at(-1) as any).scene).toBeNull();
+  expect(JSON.parse(fs.readFileSync(stateFile, "utf8")).scene).toBeNull();
+  const description = setSoundDescription(SR.system.sounds as SceneId[]);
+  expect(description).toContain("(city street, city at night, rain on a city street, a change of mood)");
+  expect(description).not.toContain("tavern");
+  expect(setSoundDescription()).toBe(SET_SOUND_DESCRIPTION);
 });

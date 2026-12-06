@@ -748,6 +748,9 @@ export class Table {
       // A new evening starts with nothing to go back to: the copies of the last one are cleared away.
       if (!saved) fs.rmSync(historyDir(this.deps, folder), { recursive: true, force: true });
       store.begin(lanes, saved);
+      // A sound saved with the evening that this game no longer offers is not played on (the pack chose its sounds since).
+      const keptScene = store.state?.scene ?? null;
+      if (keptScene && !gameSounds(game.sounds).includes(keptScene)) store.setScene(null);
       // A conversation that starts now is told today's path from its first words.
       if (!saved || saved.sessionId === null) store.setCampaignPath(campaignPath);
       // The characters' voices. Read here, not with the other files: going back leaves them as they are.

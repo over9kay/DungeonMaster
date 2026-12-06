@@ -58,11 +58,18 @@ export const SET_SOUND_DESCRIPTION =
   "Sets the background sound the players hear: the place or mood of the scene. Call it without being asked whenever the scene moves somewhere that sounds different " +
   "(a tavern, a forest, a storm, a fight breaking out), and with `none` for silence. One call per change; it is not shown in the story.";
 
+/** The description in a game's own sounds: the old world's words where it has a tavern, else its first three sounds. */
+export function setSoundDescription(sounds: readonly SceneId[] = DEFAULT_SOUNDS): string {
+  if (sounds.includes("tavern")) return SET_SOUND_DESCRIPTION;
+  const some = sounds.slice(0, 3).map((id) => sceneLabel(id).toLowerCase());
+  return SET_SOUND_DESCRIPTION.replace("(a tavern, a forest, a storm, a fight breaking out)", `(${some.join(", ")}, a change of mood)`);
+}
+
 /** set_sound: the background sound for the scene, always offered (it costs nothing). */
 function makeSetSoundTool(onScene?: (scene: SceneId | null) => void, sounds: readonly SceneId[] = DEFAULT_SOUNDS) {
   return tool(
     "set_sound",
-    SET_SOUND_DESCRIPTION,
+    setSoundDescription(sounds),
     { scene: z.enum([...sounds, "none"] as unknown as [string, ...string[]]).describe("The kind of place or mood, or none for silence.") },
     async (args) => {
       const scene = args.scene === "none" ? null : (args.scene as SceneId);
