@@ -85,7 +85,7 @@ test("a campaign of a game whose pack is not on this PC is shown with the reason
   const table = makeTable();
   await table.handle({ type: "hello" });
   const listed = last("campaigns")!.campaigns[0];
-  expect(listed).toMatchObject({ system: "fate", problem: 'The rules pack "fate" is not on this PC. It comes with the Table\'s Setup: install the newest one.' });
+  expect(listed).toMatchObject({ system: "fate", problem: 'The rules pack "fate" is not on this PC. Packs come with the Table\'s Setup (install the newest one); a game that has no pack can only be played in an ordinary chat.' });
   expect(listed.systemName).toBeUndefined();
   await table.handle(start());
   expect(gms).toEqual([]);
@@ -200,4 +200,25 @@ test("on the Table's own instructions the GM reads its game's pack where it lies
   // With a skill of Claude's own, as before, the Skill tool stays.
   expect(await makeCanUseTool({ ...access, noSkills: false })("Skill", { skill: "barbarians-of-lemuria-dungeon-master" }, opts)).toMatchObject({ behavior: "allow" });
   expect(BOL.dir).toBe(path.join(SYSTEMS_DIR, "bol"));
+});
+
+test("files of a pack that are not written out are named to the GM with their folder, and only then is a second folder offered for searches", async () => {
+  const systemsDir = packsCopy();
+  const core: GmSkillSource = { from: "core", text: "The core for every game. ".repeat(20) };
+  // The Lemuria pack as it is: everything is written out, so no folder is named and none is offered.
+  let table = tableWith(systemsDir, core);
+  await table.handle(start());
+  let note = gms.at(-1)!.opts.tableNote as string;
+  expect(note).toContain("do not open or search for those files. The notes below");
+  expect(note).toContain("always pass `path` set to that folder; searches without a folder are refused");
+  expect(note).not.toContain("more files than are written out");
+  // With one more file in the pack: it is named, with the pack's folder, and that folder may be searched.
+  fs.writeFileSync(path.join(systemsDir, "bol", "gear.md"), "# Gear\n\nA long list.\n");
+  resetTable();
+  table = tableWith(systemsDir, core);
+  await table.handle(start());
+  note = gms.at(-1)!.opts.tableNote as string;
+  expect(note).toContain(`do not open or search for those files. The pack has more files than are written out there (\`gear.md\`), in the folder \`${path.join(systemsDir, "bol")}\`: read one when a scene needs it. The notes below`);
+  expect(note).toContain("always pass `path` set to that folder (or to the pack's folder); searches without a folder are refused");
+  expect(note).not.toContain("# Gear");
 });

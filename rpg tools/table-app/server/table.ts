@@ -525,6 +525,18 @@ export class Table {
       if (total > MAX_LANES) return this.refuse(`The table seats at most ${MAX_LANES} players.`);
     }
 
+    // The pack's words are read now, at the start of the evening: a corrected pack needs no restart. They are read
+    // before anything is created, so that a pack that cannot be read after all leaves no half-made campaign behind.
+    let later: string[];
+    let instructions: string | null;
+    try {
+      later = skill.from === "core" ? laterProse(pack) : [];
+      instructions = skill.from === "core" ? `${skill.text}\n\n# The pack for this game: ${pack.system.name}\n\n${startProse(pack)}` : skill.from === "backup" ? skill.text : null;
+    } catch (err) {
+      console.error("Could not read the rules pack:", err);
+      return this.refuse(`This campaign cannot be started. The rules pack "${pack.id}" could not be read. Look at the black window for details and try again.`);
+    }
+
     let evening: Evening;
     let skillNote: string | null = null;
     /** How the GM names the campaign's folder: its path from the working folder. */
@@ -570,10 +582,6 @@ export class Table {
           e.painting = turn.catch(() => {});
           return turn;
         };
-      // The pack's words are read now, at the start of the evening: a corrected pack needs no restart.
-      const later = skill.from === "core" ? laterProse(pack) : [];
-      const instructions =
-        skill.from === "core" ? `${skill.text}\n\n# The pack for this game: ${pack.system.name}\n\n${startProse(pack)}` : skill.from === "backup" ? skill.text : null;
       skillNote =
         skill.from === "backup"
           ? "The GM skill is not installed on this PC, so the GM plays from the Table's backup copy of it."

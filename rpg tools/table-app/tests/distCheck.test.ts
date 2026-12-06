@@ -74,3 +74,26 @@ test("a build missing a part the Table needs is refused", () => {
     fs.renameSync(`${file}.away`, file);
   }
 });
+
+test("a build whose rules pack the Table would refuse is refused too", async () => {
+  // @ts-expect-error plain JavaScript build script, without type declarations
+  const { packProblems } = await import("../scripts/packCheck.mjs");
+  const skill = fs.mkdtempSync(path.join(os.tmpdir(), "dist-packs-"));
+  const bol = path.join(skill, "systems", "bol");
+  fs.cpSync(path.resolve(import.meta.dirname, "..", "..", "GMSkill", "systems"), path.join(skill, "systems"), { recursive: true });
+  expect(packProblems(skill)).toEqual([]);
+  // A file the pack names is gone: the three files checked by name are all still there.
+  fs.renameSync(path.join(bol, "world.md"), path.join(bol, "the-world.md"));
+  expect(packProblems(skill)).toEqual(['The rules pack "bol" cannot be used: its file world.md is missing.']);
+  fs.renameSync(path.join(bol, "the-world.md"), path.join(bol, "world.md"));
+  // A system.json the Table cannot read.
+  const good = fs.readFileSync(path.join(bol, "system.json"), "utf8");
+  fs.writeFileSync(path.join(bol, "system.json"), good.replace('"format"', '"dice": "d100", "format"'));
+  expect(packProblems(skill)[0]).toMatch(/an entry this Table does not know \(dice\)/);
+  fs.writeFileSync(path.join(bol, "system.json"), good);
+  // A second pack with a mistake stops the build as well; the Lemuria pack missing altogether does too.
+  fs.mkdirSync(path.join(skill, "systems", "tales"));
+  expect(packProblems(skill)).toEqual(['The rules pack "tales" cannot be used: it has no system.json.']);
+  fs.rmSync(path.join(skill, "systems"), { recursive: true });
+  expect(packProblems(skill)).toEqual(['The rules pack "bol" is missing.']);
+});

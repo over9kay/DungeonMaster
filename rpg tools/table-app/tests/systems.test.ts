@@ -124,7 +124,7 @@ test("one broken pack does not stop the others", () => {
 test("a campaign's pack is looked up by its name, and a name that is no pack's is never taken for a folder", () => {
   const dir = systems();
   expect(packFor(dir, "tales").ok).toBe(true);
-  expect(packFor(dir, "fate")).toEqual({ ok: false, id: "fate", problem: 'The rules pack "fate" is not on this PC. It comes with the Table\'s Setup: install the newest one.' });
+  expect(packFor(dir, "fate")).toEqual({ ok: false, id: "fate", problem: 'The rules pack "fate" is not on this PC. Packs come with the Table\'s Setup (install the newest one); a game that has no pack can only be played in an ordinary chat.' });
   for (const bad of ["..", "../tales", "Tales", "tales\\..\\tales", ""]) expect(packFor(dir, bad), bad).toEqual({ ok: false, id: bad, problem: `"${bad}" is not the name of a rules pack.` });
   expect(loadPacks(path.join(dir, "nowhere")).size).toBe(0);
 });
@@ -189,4 +189,27 @@ test("campaign.json is written once and never replaced", () => {
   expect(readCampaignFile(dir)).toEqual({ ok: true, file: { system: "bol" }, written: true });
   for (const name of ["campaign.json", "Campaign.JSON"]) expect(isCampaignFile(name)).toBe(true);
   expect(isCampaignFile("campaign.json.bak")).toBe(false);
+});
+
+test("a pack's name and its other words for the notes are one line each, and no file is handed over twice", () => {
+  for (const [what, spoil, expected] of [
+    ["a name over two lines", (s: any) => (s.name = "Tales\nof the Loop Road"), /a mistake at "name" \(must be one line of plain text\)/],
+    ["a name with a code mark", (s: any) => (s.name = "Tales `of` the Road"), /a mistake at "name"/],
+    ["live numbers over two lines", (s: any) => (s.words.liveNumbers = "Condition\nand Luck"), /a mistake at "words\.liveNumbers"/],
+    ["an edition over two lines", (s: any) => (s.edition = "First\nprinting"), /a mistake at "edition"/],
+    ["a file named twice", (s: any) => (s.prose.start = ["rules.md", "rules.md"]), /a mistake at "prose\.start" \(names a file twice\)/],
+  ] as const) {
+    const problem = problemOf(systems((pack) => json(pack, spoil)));
+    expect(problem, what).toMatch(expected);
+    expect(problem, what).not.toContain("\n");
+  }
+});
+
+test("a start file is not also named as one to read later when its name on disk has other capitals", () => {
+  const dir = systems((pack) => {
+    fs.renameSync(path.join(pack, "rules.md"), path.join(pack, "Rules.md"));
+    fs.writeFileSync(path.join(pack, "Gear.md"), "gear");
+  });
+  const state = loadPack(path.join(dir, "tales"));
+  expect(state.ok && laterProse(state.pack)).toEqual(["Gear.md"]);
 });

@@ -16,7 +16,7 @@ before it, and **merged only when the owner says so**:
 
 | Stage | What | State |
 |---|---|---|
-| 0 | The Table finds the sagas again, backups hold them, lost memory is recovered | built and pushed; open its pull request if there is none yet |
+| 0 | The Table finds the sagas again, backups hold them, lost memory is recovered | built and pushed; its pull request waits for the owner to sign in to GitHub in the app's browser pane (there is no `gh` on this PC) |
 | 1 | Rule systems as packs; Lemuria is the first pack; the skill is split into a core and a Lemuria pack | built and pushed; open its pull request (onto the stage-0 branch) if there is none yet. **The switch to the new skill waits for the owner's go-ahead** (see below) |
 | 6 | Rulebooks screen, a text copy of the books, lookups | next |
 | 2 | General sheets, dice and scenes (three pull requests) | |
@@ -104,11 +104,57 @@ may read), so it listed no sagas any more, and its backups were empty.
     a hero's Lifeblood changed on the sheet, going back with the numbers restored, voice hints for the people of
     the story. Asked out of character, the GM said it has no Skill tool, is shown no skills, and has its
     instructions as text; it answered four Lemuria rules questions correctly from the pack.
-  - *The "before" evening resumed on the core and pack*: see `STATUS.md`.
+  - *The "before" evening resumed on the core and pack* (the state the owner's saved evenings are in after the
+    switch): it carried on in the middle of the fight, remembered its first scene, answered the same rules
+    questions correctly, and going back to a point from before the switch put the numbers and the fight back and
+    was replayed without trouble. Asked, the GM said it goes by the instructions written into its notes and
+    still has the old skill's text in its memory of that evening, "mostly the same rules in an older layout".
 - With `LEMURIA_TRACE=1` the black window shows what the GM is offered. In the new way `Skill` is not among its
   tools. (The list of skills in that line still names every skill on the PC, whatever is passed: it is the
   list of what was found, not of what the GM is shown.)
-- An independent review by five reviewers, each finding checked by a skeptic: see `STATUS.md` for what it found.
+- **The rules quiz** (`GMSkill\quizzes\bol.md`): 16 questions on Lemuria's rules, each answer checked against the
+  rulebook and written in our own words with its printed page. Run in a new evening on the core and pack, on
+  throwaway folders with an empty `Rules` folder, the GM asked to use no tools: 16 of 16 (pass mark 14). The
+  book that matches the pack's page index is the Mythic+ PDF whose file name starts with `ilide.info`; the other
+  PDF in `Rules\BarbariansOfLemuria` is another edition with other page numbers.
+- An independent review by five reviewers, each finding checked by a skeptic. Nothing serious; what it found is
+  fixed, with a test each (next section). A second pass of three reviewers then went over the fixes.
+
+## What the stage-1 review changed
+
+- **A game without a pack is never taken for Lemuria.** The core lets the GM run such a game in an ordinary chat.
+  It now also tells it to write a `campaign.json` with a short name of its own for that game, and never to start a
+  campaign without the file. The Table then says that it has no pack for that campaign, instead of listing it as
+  a Lemuria saga (a folder without the file is Lemuria, because that is what every old saga is).
+- **The GM cannot make a folder where one of the Table's files belongs** (`server\permissions.ts`): a path that
+  runs through `campaign.json`, `fight.json`, `cast.json` or `undone.md` inside the saga is refused. A folder
+  called `campaign.json` would have locked a saga until the owner removed it by hand.
+- **The start page can look again.** When a pack or a `campaign.json` was wrong and has been put right, the page
+  asks the Table again on its **Look again** button and whenever its window is come back to. Before, only a
+  reload did. Its rules (Start off, no Resume, whose heroes may come along, which campaign is picked first) are
+  now in `web\setupRules.ts`, with tests; a pack's mistake stands once at the top and its campaigns point to it.
+- **A Setup is not built with a pack the Table would refuse** (`scripts\packCheck.mjs`, in prepare-dist before
+  the long build and in check-dist on what was packed).
+- **Making a campaign** (`server\campaigns.ts`): `campaign.json` is written before `party.md`, and a campaign that
+  could not be made leaves no folder behind. The pack's text is read before the folder is made.
+- **Smaller things:** the core is known by its name also when the line is written in quotes or with a comment
+  (`server\skill.ts`); a pack's name and its words for the notes must be one line, and no file may be named
+  twice (`shared\system.ts`); a pack file is not named twice to the GM when its name on disk has capitals; in
+  the new way the notes tell the GM that the pack is written out and not to be opened, and no longer offer a
+  "skill's folder" to search; "A stretch costs" in the pack reads like the old skill again (a stretch that is
+  still plausible costs a Hero Point; it does not buy the implausible).
+- **The split checker is stricter** (`scripts\check-skill-split.mjs`): a passage is looked for among the new
+  files' own passages, exactly as often as it was there, and `--notes` writes the list only when nothing is wrong.
+- **Looked at and left as it is:** the pack's lookup row "Secret rolls: nothing in the rules calls for one" (it is
+  about the rulebook; the Table's notes say when to hide a roll); the same true sentence shown for several sagas.
+- **Left for the stage that writes the second pack (stage 4):** general table manners that stand only in the
+  Lemuria pack today (a default for sex and gore when the table names none, ending a session on a cliffhanger or
+  a rest, hooks from the characters' own back-stories, letting a villain escape once) get a general form in the
+  core, so another game does not lose them; the notes write "a hero", and a game whose word is "investigator"
+  needs "an".
+- **Left for later stages, as planned:** an exported saga saying its game and pack version, with a new format
+  number for other games (stage 4 or 7); the program's and packs' versions on the start page and in Help (stage 3
+  or 7); `books.json` for the page index (stage 6).
 
 ## How stage 0 was checked
 

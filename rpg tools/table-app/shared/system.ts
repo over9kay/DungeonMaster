@@ -13,6 +13,8 @@ export const SYSTEM_ID = /^[a-z][a-z0-9-]{0,30}$/;
 export const SYSTEM_FORMAT = 1;
 
 const word = z.string().regex(/^[\p{L}][\p{L} '-]{0,30}$/u, "must be a plain word");
+/** One line of plain text that can stand in the middle of a sentence of the Game Master's notes. */
+const line = z.string().trim().min(1).max(80).regex(/^[^\r\n\t`]+$/, "must be one line of plain text");
 const proseFile = z.string().regex(/^[a-z][a-z0-9-]{0,40}\.md$/, "must be the name of an .md file of the pack, in small letters");
 
 export const systemSchema = z.strictObject({
@@ -20,9 +22,9 @@ export const systemSchema = z.strictObject({
   /** The same as the pack's folder name. */
   id: z.string().regex(SYSTEM_ID),
   /** The game's name as people say it: "Barbarians of Lemuria". */
-  name: z.string().trim().min(1).max(80),
+  name: line,
   /** Which edition or printing the pack follows: "Mythic+ Edition". */
-  edition: z.string().trim().min(1).max(80).optional(),
+  edition: line.optional(),
   /** Counted up whenever the pack changes, so two PCs can tell whether they play by the same pack. */
   version: z.string().regex(/^\d{1,4}\.\d{1,4}\.\d{1,4}$/, "must look like 1.0.0"),
   /** What this game calls things, in small letters, as they stand in the middle of a sentence. */
@@ -34,12 +36,12 @@ export const systemSchema = z.strictObject({
     /** More than one of them: "heroes". */
     characters: word,
     /** The numbers on the sheet that change during play and are shown live: "Lifeblood and Hero Point" (… changes). */
-    liveNumbers: z.string().trim().min(1).max(80),
+    liveNumbers: line,
   }),
   /** The pack's prose. */
   prose: z.strictObject({
     /** The files handed to the Game Master when an evening starts, in this order; rules.md is always the first. */
-    start: z.array(proseFile).min(1).max(12),
+    start: z.array(proseFile).min(1).max(12).refine((files) => new Set(files).size === files.length, "names a file twice"),
   }),
 });
 

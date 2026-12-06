@@ -96,8 +96,22 @@ export function listCampaigns(root: string): CampaignInfo[] {
 export function createCampaign(root: string, saga: string, copyHeroesFrom: string | null, system: string = DEFAULT_SYSTEM): string {
   const folder = uniqueFolderName(root, saga);
   const dir = path.join(root, folder);
-  fs.mkdirSync(path.join(dir, "pictures"), { recursive: true });
-  fs.mkdirSync(path.join(dir, "transcripts"), { recursive: true });
+  try {
+    fs.mkdirSync(path.join(dir, "pictures"), { recursive: true });
+    fs.mkdirSync(path.join(dir, "transcripts"), { recursive: true });
+    // The campaign says itself which game it is: set once, here, and never changed. Written before party.md, which
+    // is what makes a folder a campaign: a campaign is never listed without it.
+    writeCampaignFile(dir, { system });
+    fillCampaign(root, dir, copyHeroesFrom);
+  } catch (err) {
+    // The folder is new and holds nothing of anyone's yet: a campaign that could not be made leaves nothing behind.
+    fs.rmSync(dir, { recursive: true, force: true });
+    throw err;
+  }
+  return folder;
+}
+
+function fillCampaign(root: string, dir: string, copyHeroesFrom: string | null): void {
   let party = "# Party\n";
   if (copyHeroesFrom) {
     const source = path.join(root, copyHeroesFrom, "party.md");
@@ -109,9 +123,6 @@ export function createCampaign(root: string, saga: string, copyHeroesFrom: strin
     if (fs.existsSync(portraits)) fs.cpSync(portraits, path.join(dir, "pictures", "heroes"), { recursive: true });
   }
   fs.writeFileSync(path.join(dir, "party.md"), party);
-  // The campaign says itself which game it is: set once, here, and never changed.
-  writeCampaignFile(dir, { system });
-  return folder;
 }
 
 const pad = (n: number) => String(n).padStart(2, "0");

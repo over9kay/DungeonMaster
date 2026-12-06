@@ -185,15 +185,30 @@ test("an evening on the Table's own instructions hands the GM the core and the g
   expect(opts.skillsDir).toBe(BOL.dir);
   const note = opts.tableNote;
   expect(note).toContain("You are running Barbarians of Lemuria as Game Master. Your complete Game Master instructions are written out at the end of these notes");
-  expect(note).toContain("there is no skill to load");
+  expect(note).toContain("there is no skill to load, and the game's pack is written out there as well, each of its files under its own name: do not open or search for those files");
   expect(note).not.toContain("Load that skill");
   expect(note).not.toContain("not installed on this PC");
   expect(note.endsWith(`# Game Master instructions\n\n${CORE_BODY}\n\n# The pack for this game: Barbarians of Lemuria\n\n${startProse(BOL)}`)).toBe(true);
-  // The table's own notes are the same as on any other evening, apart from their first paragraph.
+  // The table's own notes are the same as on any other evening, apart from their first paragraph, and from the
+  // skill's folder as a place to search: there is none, and the whole pack is written out.
   const rest = (text: string) => text.slice(text.indexOf("\n1. The players sit together"), text.includes("\n\n# Game Master instructions") ? text.indexOf("\n\n# Game Master instructions") : undefined);
   const legacy = tableWith({ from: "installed" });
   await legacy.start();
-  expect(rest(note)).toBe(rest(legacy.gms[0].opts.tableNote));
+  expect(rest(legacy.gms[0].opts.tableNote)).toContain("set to that folder (or to the skill's folder); searches");
+  expect(rest(note)).toBe(rest(legacy.gms[0].opts.tableNote).replace(" (or to the skill's folder)", ""));
   // Nothing is said to the players: this is the usual way, not a stand-in.
   expect(t.notices()).toEqual([]);
+});
+
+test("the core is known by its name however the line at the top is written: in quotes, or with a comment after it", () => {
+  const d = dirs();
+  for (const line of [`name: "${CORE_SKILL}"`, `name: '${CORE_SKILL}'`, `name: ${CORE_SKILL} # the core for every game`, `name:   ${CORE_SKILL}  `]) {
+    d.backUp(CORE_FILE.replace(`name: ${CORE_SKILL}`, line));
+    // With the single Lemuria skill still installed, the Table must not fall back to it.
+    d.install();
+    expect(findGmSkill(d.skills, d.backup), line).toEqual({ from: "core", text: CORE_BODY.trim() });
+  }
+  // A longer name in quotes is still another skill.
+  d.backUp(CORE_FILE.replace(`name: ${CORE_SKILL}`, `name: "${CORE_SKILL}-draft"`));
+  expect(findGmSkill(d.skills, d.backup).from).toBe("installed");
 });

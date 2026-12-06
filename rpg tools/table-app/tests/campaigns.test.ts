@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { beforeEach, expect, test } from "vitest";
+import { beforeEach, expect, test, vi } from "vitest";
 import {
   createCampaign,
   listCampaigns,
@@ -196,4 +196,30 @@ test("a saga is never named Campaigns or Rules: those folders hold the sagas and
   fs.mkdirSync(path.join(root, "Rules"));
   fs.writeFileSync(path.join(root, "Rules", "party.md"), "# Party\n");
   expect(listCampaigns(root).map((c) => c.folder).sort()).toEqual(["Rules", "Rules (2)"]);
+});
+
+test("a campaign that could not be made leaves nothing behind, and is never listed as a game's campaign", () => {
+  // The heroes cannot be copied: the old campaign's party.md cannot be read as a file.
+  fs.mkdirSync(path.join(root, "Old", "party.md"), { recursive: true });
+  expect(() => createCampaign(root, "Red Sands", "Old")).toThrow();
+  expect(fs.existsSync(path.join(root, "Red Sands"))).toBe(false);
+  expect(listCampaigns(root).map((c) => c.folder)).not.toContain("Red Sands");
+  // Trying again makes the campaign under its own name, not as "Red Sands (2)".
+  fs.rmSync(path.join(root, "Old"), { recursive: true });
+  expect(createCampaign(root, "Red Sands", null)).toBe("Red Sands");
+});
+
+test("campaign.json is written before party.md: a folder only counts as a campaign once it says which game it is", () => {
+  const written: string[] = [];
+  const write = vi.spyOn(fs, "writeFileSync").mockImplementation(((file: fs.PathOrFileDescriptor) => {
+    written.push(path.basename(String(file)));
+    if (path.basename(String(file)) === "campaign.json") throw new Error("the disk is full");
+  }) as typeof fs.writeFileSync);
+  try {
+    expect(() => createCampaign(root, "Red Sands", null)).toThrow("the disk is full");
+  } finally {
+    write.mockRestore();
+  }
+  expect(written).toEqual(["campaign.json"]);
+  expect(fs.existsSync(path.join(root, "Red Sands"))).toBe(false);
 });

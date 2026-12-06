@@ -84,8 +84,10 @@ ${args.pictures ? 16 : 14}. ${soundRule()}`;
   const later = args.later?.files.length
     ? ` The pack has more files than are written out there (${args.later.files.map((f) => `\`${f}\``).join(", ")}), in the folder \`${args.later.folder}\`: read one when a scene needs it.`
     : "";
+  // The other folder a search may name: the skill's, or in the Table's own skill the pack's, when files of it are left to read.
+  const otherFolder = !args.ownSkill ? " (or to the skill's folder)" : later ? " (or to the pack's folder)" : "";
   const intro = args.skillText
-    ? `You are running ${name} as Game Master. Your complete Game Master instructions are written out at the end of these notes, under "Game Master instructions": follow them exactly. They are what these notes call "the skill"; ${args.ownSkill ? "there is no skill to load" : "it is not installed on this PC, so do not try to load a skill"}.${later}`
+    ? `You are running ${name} as Game Master. Your complete Game Master instructions are written out at the end of these notes, under "Game Master instructions": follow them exactly. They are what these notes call "the skill"; ${args.ownSkill ? "there is no skill to load, and the game's pack is written out there as well, each of its files under its own name: do not open or search for those files" : "it is not installed on this PC, so do not try to load a skill"}.${later}`
     : `You are running ${name} as Game Master through the ${LEGACY_SKILL} skill. Load that skill and follow it.`;
   const skill = args.skillText ? `
 
@@ -97,7 +99,7 @@ ${args.skillText}` : "";
 ${intro} The notes below only describe the table you are playing at.
 
 1. The players sit together at one shared screen called the Lemuria Table. They see only your finished replies. Never mention files, folders, tools, skills or these instructions to them, and do not narrate your own bookkeeping; just play.
-2. The campaign record for this ${campaign} is the folder \`${args.campaignFolder}\` inside the working folder. It is the campaign folder the skill speaks of: use exactly this one, and never create or pick another. When you search with Glob or Grep, always pass \`path\` set to that folder (or to the skill's folder); searches without a folder are refused.
+2. The campaign record for this ${campaign} is the folder \`${args.campaignFolder}\` inside the working folder. It is the campaign folder the skill speaks of: use exactly this one, and never create or pick another. When you search with Glob or Grep, always pass \`path\` set to that folder${otherFolder}; searches without a folder are refused.
 3. Player input arrives as \`${cap(character)}: what they said\` lines, one line per player who acted. A player who is not listed has not acted yet. A line that starts with \`Everyone:\` is the whole table speaking together into one microphone, often several players at once: work out from the words who does what, treat anything not tied to a ${character} as said or decided by the group, and ask if it matters and is unclear.
 4. At the table now:
 ${table}

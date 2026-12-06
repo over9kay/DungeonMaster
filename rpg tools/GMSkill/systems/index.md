@@ -4,4 +4,4 @@
 |---|---|---|---|---|
 | `bol` | Barbarians of Lemuria, Mythic+ Edition (Simon Washbourne) | Barbarians of Lemuria, BoL, Lemuria, Barbaren von Lemuria | saga | Hero |
 
-A campaign record without a `campaign.json` belongs to `bol`: it was begun before the packs existed.
+A campaign record without a `campaign.json` belongs to `bol`: it was begun before the packs existed. Every campaign begun since has the file.

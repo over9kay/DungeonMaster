@@ -7,7 +7,7 @@ import { expect, test } from "vitest";
 // @ts-expect-error plain JavaScript build script, without type declarations
 import { copySkill, skillFiles } from "../scripts/skillCopy.mjs";
 // @ts-expect-error plain JavaScript build script, without type declarations
-import { check, units } from "../scripts/check-skill-split.mjs";
+import { check, compare, units } from "../scripts/check-skill-split.mjs";
 import { loadPacks } from "../server/systems/registry.ts";
 
 const GMSKILL = path.resolve(import.meta.dirname, "..", "..", "GMSkill");
@@ -82,4 +82,24 @@ test.skipIf(!fs.existsSync(path.join(GMSKILL, "SKILL.new.md")))("the split of th
   // The whole of the single skill was looked at, and every exception still names text that is really there.
   expect(result.oldUnits).toBeGreaterThan(450);
   expect(result.files).toEqual(["core", "systems/index.md", "systems/bol/adventures.md", "systems/bol/characters.md", "systems/bol/magic.md", "systems/bol/opposition.md", "systems/bol/rules.md", "systems/bol/world.md"]);
+});
+
+test("the check finds a passage that was lost, doubled, put into two files or only made longer", () => {
+  const old = "# Skill\n\n## Magic\n\nSorcery is rare. Heroes fear it.\n\n- Roll the dice\n";
+  const core = "# Skill\n\ncharacters fear it.\n";
+  const pack = "## Magic\n\n### Magicians\n\nSorcery is rare.\n\n- Roll the dice\n";
+  const run = (c: string, p: string, exceptions: unknown[] = []) => compare(old, new Map([["core", c], ["systems/bol/magic.md", p]]), exceptions).problems;
+  // As it should be: every passage once, in one file; in the core "Heroes" may read "characters".
+  expect(run(core, pack)).toEqual([]);
+  // A heading that is gone is not found inside a longer heading.
+  expect(run(core, pack.replace("## Magic\n\n", ""))).toEqual(['Lost: "## Magic"']);
+  // A bullet with words added after it is another bullet.
+  expect(run(core, pack.replace("- Roll the dice", "- Roll the dice unless the GM decides otherwise"))).toEqual(['Lost: "Roll the dice"']);
+  // The same sentence a second time in its file, and the same sentence in two files.
+  expect(run(core, pack + "\nSorcery is rare.\n")).toEqual(['Was there 1 times, is there 2 times in systems/bol/magic.md: "Sorcery is rare."']);
+  expect(run(core + "\nSorcery is rare.\n", pack)).toEqual(['In more than one file (core, systems/bol/magic.md): "Sorcery is rare."']);
+  // A listed exception must name wording that is really in the new file.
+  const exception = { old: "Heroes fear it.", why: "reworded", now: [{ file: "core", text: "Everyone fears it." }] };
+  expect(run(core.replace("characters fear it.", "Everyone fears it."), pack, [exception])).toEqual([]);
+  expect(run(core, pack, [exception])[0]).toMatch(/says it now reads "Everyone fears it/);
 });

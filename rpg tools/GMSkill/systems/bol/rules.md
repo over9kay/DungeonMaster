@@ -6,7 +6,7 @@ The game is *Barbarians of Lemuria, Mythic+ Edition* (Simon Washbourne). A playe
 
 BoL is fast, pulpy and heroic. The book's own priority is drama over procedure, so:
 
-- **A stretch costs.** When a player asks for more of the scenery than is plausible, ask for a Hero Point (Twist of Fate).
+- **A stretch costs.** Plausible scenery is simply there. For a stretch, ask for a Hero Point (Twist of Fate).
 - **Heroes are larger than life.** Rabble fall in heaps. Treasure is described lavishly and gone by the next adventure. Sorcery is rare, costly and mostly in villains' hands. Stakes are personal (survival, gold, revenge), not saving the world.
 - **Heroes may be self-serving but are not evil.** The villains do the cruelty.
 - Pulp heroes survive things that would kill ordinary people.

@@ -104,6 +104,21 @@ test("the GM may never write cast.json: the players and the Table choose the cha
   expect(isPathAllowed("Edit", `Campaigns/${SAGA}/CAST.JSON`, A)).toBe(false);
 });
 
+test("the Table's own files cannot be made into folders: a path that runs through one is refused", () => {
+  // A folder where campaign.json should be would lock the campaign: the Table could no longer tell which game it is.
+  for (const name of ["campaign.json", "CAMPAIGN.JSON", "fight.json", "cast.json", "undone.md"]) {
+    for (const tool of ["Write", "Edit"]) {
+      expect(isPathAllowed(tool, `${ROOT}\\Campaigns\\${SAGA}\\${name}\\x.md`, A), `${tool} ${name}`).toBe(false);
+      expect(isPathAllowed(tool, `Campaigns/${SAGA}/${name}/sub/x.md`, A), `${tool} ${name}/sub`).toBe(false);
+    }
+  }
+  // What the players undid stays unread that way too.
+  expect(isPathAllowed("Read", `${ROOT}\\Campaigns\\${SAGA}\\undone.md\\x.md`, A)).toBe(false);
+  // A name that only contains one of them is an ordinary folder.
+  expect(isPathAllowed("Write", `${ROOT}\\Campaigns\\${SAGA}\\fight.json.notes\\x.md`, A)).toBe(true);
+  expect(isPathAllowed("Write", `${ROOT}\\Campaigns\\${SAGA}\\notes\\x.md`, A)).toBe(true);
+});
+
 test("skill folder is readable but not writable", () => {
   expect(isPathAllowed("Read", SK + "\\barbarians-of-lemuria-dungeon-master\\SKILL.md", A)).toBe(true);
   expect(isPathAllowed("Edit", SK + "\\barbarians-of-lemuria-dungeon-master\\SKILL.md", A)).toBe(false);

@@ -400,6 +400,7 @@ a.btn { text-decoration: none; display: inline-block; }
 .signin-box { display: grid; gap: 0.6rem; }
 .signin-box a:not(.btn) { color: var(--bronze-bright); }
 .signin-code { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.5rem; align-items: end; }
+.setup-again { font-family: var(--sans); font-size: 0.85rem; color: var(--parchment-dim); margin: -0.5rem 0 1.25rem; }
 .setup-warning { font-family: var(--sans); font-size: 0.85rem; padding: 0.5em 0.8em; margin-bottom: 1.25rem; border-radius: 4px; background: #3a1712; border: 1px solid var(--blood); color: #ffc9bd; }
 .link-button { background: none; border: none; padding: 0; color: var(--bronze-bright); text-decoration: underline; cursor: pointer; }
 @media (max-width: 30rem) {

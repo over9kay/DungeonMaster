@@ -128,7 +128,7 @@ export function loadPacks(systemsDir: string): Map<string, PackState> {
 /** The pack a campaign is played with, or why it cannot be played. */
 export function packFor(systemsDir: string, id: string): PackState {
   if (!SYSTEM_ID.test(id)) return { ok: false, id, problem: `"${id}" is not the name of a rules pack.` };
-  if (!fs.existsSync(path.join(systemsDir, id))) return { ok: false, id, problem: `The rules pack "${id}" is not on this PC. It comes with the Table's Setup: install the newest one.` };
+  if (!fs.existsSync(path.join(systemsDir, id))) return { ok: false, id, problem: `The rules pack "${id}" is not on this PC. Packs come with the Table's Setup (install the newest one); a game that has no pack can only be played in an ordinary chat.` };
   return loadPack(path.join(systemsDir, id));
 }
 
@@ -140,7 +140,10 @@ export function startProse(pack: Pack): string {
   return pack.system.prose.start.map((name) => `(The pack's file \`${name}\`:)\n\n${readText(path.join(pack.dir, name)).trim()}`).join("\n\n");
 }
 
-/** The pack's .md files that are not handed over at the start: the Game Master opens them when a scene needs them. */
+/**
+ * The pack's .md files that are not handed over at the start: the Game Master opens them when a scene needs them.
+ * Windows opens a file whatever capitals its name has, so a start file is known here in any capitals too.
+ */
 export function laterProse(pack: Pack): string[] {
   let names: string[];
   try {
@@ -148,5 +151,5 @@ export function laterProse(pack: Pack): string[] {
   } catch {
     return [];
   }
-  return names.filter((name) => /\.md$/i.test(name) && name.toLowerCase() !== TABLE_FILE && !pack.system.prose.start.includes(name)).sort();
+  return names.filter((name) => /\.md$/i.test(name) && name.toLowerCase() !== TABLE_FILE && !pack.system.prose.start.includes(name.toLowerCase())).sort();
 }

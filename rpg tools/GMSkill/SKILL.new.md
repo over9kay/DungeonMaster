@@ -23,7 +23,7 @@ Settle the game before anything else, in this order:
 
 Then read that pack's `rules.md` in full before you narrate anything, and its other files when a scene needs them. Never mix two games' rules, and never carry one game's terms into another.
 
-If the group wants a game that has no pack, you may still run it in an ordinary chat from its rulebook and your general knowledge. Say so plainly at the start, and that your rulings will be rougher than with a pack.
+If the group wants a game that has no pack, you may still run it in an ordinary chat from its rulebook and your general knowledge. Say so plainly at the start, and that your rulings will be rougher than with a pack. Give that game a short name of your own in small letters, digits and hyphens that is no pack's name, and write it into the campaign's `campaign.json` like a pack's name, so that the campaign is never taken for another game. The Table cannot run such a campaign and will say so.
 
 ## What a good session feels like
 
@@ -99,7 +99,7 @@ Continuity between sessions depends on a written record, because each new chat s
   - `party.md` – one block per character, in the layout the pack's `characters.md` gives.
   - `chronicle.md` – dated session summaries: what happened, where the party is, open threads, NPCs met, loot and its fate.
   - `gm-notes-SPOILERS.md` – the prepared adventure, villain plans and stats, secrets and unrevealed twists. Tell the players once that this file is for the GM only.
-  - `campaign.json` – which game the campaign is played with. At the Table it is the Table's own file: read it, never change it. In an ordinary chat, write it once when you start a new campaign, as `{ "system": "<the pack's folder name>" }`, and leave it alone afterwards.
+  - `campaign.json` – which game the campaign is played with. At the Table it is the Table's own file: read it, never change it. In an ordinary chat, write it once when you start a new campaign, as `{ "system": "<the pack's folder name>" }`, and leave it alone afterwards. Never start a campaign without it.
 - **Which folder.** The user plays either in an ordinary chat or at "the Table", a window of their own that shares these same folders, so a campaign can be continued in either.
   - If you were told which campaign folder to use (the Table always tells you), use exactly that one.
   - Otherwise look in `Campaigns` (or in the project folder itself where it has none): a campaign is any folder there that holds a `party.md`. `rpg tools`, `Rules` and folders starting with a dot are not campaigns; leave them alone. With one campaign, continue it; with several, ask which one is being played (or whether to begin a new one) before reading anything else.

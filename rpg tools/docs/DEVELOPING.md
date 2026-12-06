@@ -116,7 +116,11 @@ Run these in `rpg tools\table-app`:
    - prepare-dist fetches `tools\uv.exe` (checksum-checked) if it is missing. It empties `gm-skill\` and copies
      `..\GMSkill\SKILL.md` and the packs in `..\GMSkill\systems` into it byte for byte (`scripts\skillCopy.mjs`), and
      writes `THIRD-PARTY-NOTICES.txt`.
-   - check-dist refuses the build if anything private got in (keys, settings, sagas), or if a needed part is missing.
+   - prepare-dist also stops, before the long build, when a pack in the copy is one the Table would refuse
+     (`scripts\packCheck.mjs`, which reads the packs with the Table's own `server\systems\registry.ts`; Node 24 or
+     later runs that TypeScript file as it is).
+   - check-dist refuses the build if anything private got in (keys, settings, sagas), if a needed part is missing,
+     or if a pack as it was packed cannot be used.
    - **Each build downloads Electron's packaged program again (about 110 MB).** Ask the owner before building.
 3. electron-builder writes `dist-installer\The Lemuria Table Setup <version>.exe`. The last step,
    `scripts\copy-setup.mjs`, copies it into `C:\AIProjects\BarbariansOfLemuria\Installer\`, removes older Setup
@@ -142,7 +146,8 @@ looks in `GMSkill` first and uses `gm-skill` only where `GMSkill` does not exist
   `## Fights`), because how a roll or a fight shows on screen differs from game to game.
 
 The packs are read fresh whenever they are asked for (`server\systems\registry.ts`), so a corrected pack needs no
-restart. A pack with a mistake is refused whole, in one plain sentence that the start page shows; its campaigns
+restart: the start page asks again when its window is come back to, and on its **Look again** button (shown only
+while something on the page is wrong). A pack with a mistake is refused whole, in one plain sentence that the start page shows; its campaigns
 cannot be started and every other game goes on working.
 
 **A campaign says which game it is** in `campaign.json` in its folder (`server\systems\campaignFile.ts`):
@@ -172,7 +177,15 @@ removed. Run `node scripts\check-skill-split.mjs` once more right after it: it t
 **The split is checked by a program** (`scripts\check-skill-split.mjs`, also a test while `SKILL.new.md` exists):
 every sentence, bullet, table row and code line of the single skill is in exactly one new file, word for word
 (in the core "Hero" reads "character"), except the passages listed with their reason in
-`scripts\skill-split-exceptions.json`. `--notes` writes `docs\skill-split.md` from that list.
+`scripts\skill-split-exceptions.json`. A passage is looked for among the new files' own passages, never as a piece
+of a longer one. `--notes` writes `docs\skill-split.md` from that list, and only when nothing is wrong.
+
+**Each pack has a rules quiz** (`GMSkill\quizzes\<name>.md`): questions with answers checked against the rulebook,
+in our own words, with printed page numbers and a pass mark. It is not part of the pack: the GM is never handed it
+and the Setup does not carry it. Run it after changing a pack's rules: start a Table on throwaway folders with an
+empty `Rules` folder and `LEMURIA_SKILL` set to a skill folder that holds the core as `SKILL.md`, send the
+questions as one out-of-character message in a new evening, compare with the written answers, and add the result
+to the table at the end of the quiz file.
 
 **Never edit the skill or a pack without the owner's go-ahead.** To try a changed skill, copy the folder somewhere
 else and point `LEMURIA_SKILL` at the copy (below).

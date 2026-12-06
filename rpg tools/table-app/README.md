@@ -150,7 +150,8 @@ come as more packs.
   is not on this PC. You can still export or delete it. Nothing is guessed: a saga whose file
   cannot be read is never quietly played as another game.
 - When a pack itself has a mistake, the start page says so in one line that names the pack.
-  The other games go on working. A corrected pack is read again at once, without a restart.
+  The other games go on working. Once you have put the mistake right, press **Look again** on
+  the start page (or just come back to the window): nothing needs to be restarted.
 
 ## Accounts & keys
 

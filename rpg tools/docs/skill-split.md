@@ -2,7 +2,7 @@
 
 This list is made by `table-app\scripts\check-skill-split.mjs --notes`. Do not edit it by hand.
 
-Today's skill has 490 sentences, bullets, table rows and code lines. Every one of them is in exactly one file of the new skill, word for word, except the 31 passages below. In the core (the part for every game) "Hero" reads "character"; nothing else was changed without being listed here.
+The single skill has 490 sentences, bullets, table rows and code lines. Every one of them is in exactly one file of the new skill, word for word, except the 31 passages below. In the core (the part for every game) "Hero" reads "character"; nothing else was changed without being listed here.
 
 The new files: the core (`SKILL.new.md`, later `SKILL.md`), `systems\index.md`, `systems\bol\adventures.md`, `systems\bol\characters.md`, `systems\bol\magic.md`, `systems\bol\opposition.md`, `systems\bol\rules.md`, `systems\bol\world.md`.
 
@@ -88,7 +88,7 @@ Before:
 
 Now, in `systems\bol\rules.md`:
 
-> - **A stretch costs.** When a player asks for more of the scenery than is plausible, ask for a Hero Point (Twist of Fate).
+> - **A stretch costs.** Plausible scenery is simply there. For a stretch, ask for a Hero Point (Twist of Fate).
 
 ### 8. The core names no game's resource. Lemuria's Hero Points are described in the pack, unchanged
 
@@ -380,6 +380,8 @@ In the core:
 - Never mix two games' rules, and never carry one game's terms into another.
 - If the group wants a game that has no pack, you may still run it in an ordinary chat from its rulebook and your general knowledge.
 - Say so plainly at the start, and that your rulings will be rougher than with a pack.
+- Give that game a short name of your own in small letters, digits and hyphens that is no pack's name, and write it into the campaign's `campaign.json` like a pack's name, so that the campaign is never taken for another game.
+- The Table cannot run such a campaign and will say so.
 - The pack says what its own game puts first.
 - At every table:
 - Keep the game terms as the pack lists them, so character sheets stay consistent with the book; gloss a term once in the players' language the first time it comes up.
@@ -392,6 +394,7 @@ In the core:
 - `campaign.json` – which game the campaign is played with.
 - At the Table it is the Table's own file: read it, never change it.
 - In an ordinary chat, write it once when you start a new campaign, as `{ "system": "<the pack's folder name>" }`, and leave it alone afterwards.
+- Never start a campaign without it.
 - Track the characters' changing numbers live during play and state them in the round status line, so no player has to do bookkeeping.
 
 In `systems\index.md`:
@@ -400,6 +403,7 @@ In `systems\index.md`:
 - | Pack (folder) | Game | What the players may call it | A campaign is a | A character is a |
 - | `bol` | Barbarians of Lemuria, Mythic+ Edition (Simon Washbourne) | Barbarians of Lemuria, BoL, Lemuria, Barbaren von Lemuria | saga | Hero |
 - A campaign record without a `campaign.json` belongs to `bol`: it was begun before the packs existed.
+- Every campaign begun since has the file.
 
 In `systems\bol\adventures.md`:
 

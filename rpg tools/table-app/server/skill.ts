@@ -32,7 +32,8 @@ function readSkill(file: string): SkillFile | null {
     // The few lines at the top between "---" are for Claude's skill list, not instructions.
     const body = text.slice(front ? front[0].length : 0).trim();
     if (body.length <= 200) return null;
-    return { name: front ? (/^name:[ \t]*(\S+)[ \t]*$/m.exec(front[1])?.[1] ?? null) : null, body };
+    // The name may stand in quotes or have a comment after it: both are fine for Claude's skill list.
+    return { name: front ? (/^name:[ \t]*["']?([^\s"'#]+)["']?[ \t]*(?:#.*)?$/m.exec(front[1])?.[1] ?? null) : null, body };
   } catch {
     return null;
   }

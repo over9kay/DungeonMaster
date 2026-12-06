@@ -41,7 +41,7 @@
   {
     "old": "For a stretch, ask for a Hero Point (Twist of Fate).",
     "why": "A Lemuria rule inside general advice: it moves to the pack, as a line of its own",
-    "now": [{ "file": "systems/bol/rules.md", "text": "- **A stretch costs.** When a player asks for more of the scenery than is plausible, ask for a Hero Point (Twist of Fate)." }]
+    "now": [{ "file": "systems/bol/rules.md", "text": "- **A stretch costs.** Plausible scenery is simply there. For a stretch, ask for a Hero Point (Twist of Fate)." }]
   },
   {
     "old": "A Hero Point spent by the rules is the way to change a result; talking is not.",

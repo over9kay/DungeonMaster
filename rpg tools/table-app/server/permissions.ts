@@ -113,13 +113,17 @@ export function isPathAllowed(toolName: string, filePath: string, access: GmAcce
   const real = canonical(resolved);
   // Both the path as written and the path as the disk resolves it must be allowed.
   // What the players undid did not happen: the GM may neither read nor change that record.
-  if ((FILE_TOOLS.has(toolName) || SEARCH_TOOLS.has(toolName)) && [resolved, real].some((p) => mayBeNamed(p, UNDONE_FILE))) return false;
+  // A file of the Table's own is closed under its name, and so is any path that runs through that name inside the
+  // campaign: a folder made where the file belongs would stand in its way for good.
+  const below = [win.relative(access.campaignDir, resolved), win.relative(canonical(access.campaignDir), real)];
+  const tableFile = (name: string) => [resolved, real].some((p) => mayBeNamed(p, name)) || below.some((rel) => rel.split(/[\\/]/).some((segment) => maybeSameName(segment, name)));
+  if ((FILE_TOOLS.has(toolName) || SEARCH_TOOLS.has(toolName)) && tableFile(UNDONE_FILE)) return false;
   // The fight on screen is changed only through the fight tools, which check every change; the GM may read it.
-  if (WRITE_TOOLS.has(toolName) && [resolved, real].some((p) => mayBeNamed(p, FIGHT_FILE))) return false;
+  if (WRITE_TOOLS.has(toolName) && tableFile(FIGHT_FILE)) return false;
   // The characters' voices are the players' and the Table's; the GM only labels who speaks.
-  if (WRITE_TOOLS.has(toolName) && [resolved, real].some((p) => mayBeNamed(p, CAST_FILE))) return false;
+  if (WRITE_TOOLS.has(toolName) && tableFile(CAST_FILE)) return false;
   // Which game the campaign is played with is the Table's to say, set once when the campaign is made.
-  if (WRITE_TOOLS.has(toolName) && [resolved, real].some((p) => mayBeNamed(p, CAMPAIGN_FILE))) return false;
+  if (WRITE_TOOLS.has(toolName) && tableFile(CAMPAIGN_FILE)) return false;
   const realWork = canonical(access.workFolder);
   const realPrivate = privateDirs.map(canonical);
   const within = (dir: string) => insideOpen(resolved, dir, access.workFolder, privateDirs) && insideOpen(real, canonical(dir), realWork, realPrivate);
@@ -128,7 +132,7 @@ export function isPathAllowed(toolName: string, filePath: string, access: GmAcce
   if (WRITE_TOOLS.has(toolName)) {
     // Files Claude would take for its own instructions or settings are never part of a saga (a saga file refuses
     // them too): a GM talked into writing one would be steered by it on every later evening.
-    const planted = [win.relative(access.campaignDir, resolved), win.relative(canonical(access.campaignDir), real)].some((rel) =>
+    const planted = below.some((rel) =>
       rel.split(/[\\/]/).some((segment) => CLAUDE_NAMES.some((name) => maybeSameName(segment, name))),
     );
     return inCampaign && !planted;

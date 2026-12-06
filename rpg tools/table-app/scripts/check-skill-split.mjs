@@ -61,15 +61,26 @@ export function units(text) {
 }
 
 export function check() {
-  const old = readOld();
-  const files = readNew();
+  return compare(readOld(), readNew(), JSON.parse(fs.readFileSync(path.join(import.meta.dirname, "skill-split-exceptions.json"), "utf8")));
+}
+
+/** Compares the single skill's text with the new skill's files (a Map from name to text; "core" is the core). */
+export function compare(old, files, exceptions) {
   const squeezed = new Map([...files].map(([name, text]) => [name, squeeze(text)]));
-  const exceptions = JSON.parse(fs.readFileSync(path.join(import.meta.dirname, "skill-split-exceptions.json"), "utf8"));
   const byOld = new Map(exceptions.map((e) => [squeeze(e.old), e]));
   const problems = [];
   const used = new Set();
 
-  const foundIn = (unit) => [...squeezed].filter(([name, text]) => text.includes(unit) || (name === "core" && text.includes(general(unit)))).map(([name]) => name);
+  // A passage is looked for among the new files' own passages, never as a piece of a longer one: "## Magic" is
+  // not found in "### Magicians", and a sentence with words added after it is another sentence.
+  const counted = new Map([...files].map(([name, text]) => {
+    const count = new Map();
+    for (const unit of units(text)) count.set(unit, (count.get(unit) ?? 0) + 1);
+    return [name, count];
+  }));
+  /** How often each new file holds this passage (in the core also in its general wording). */
+  const timesIn = (unit) =>
+    [...counted].map(([name, count]) => [name, (count.get(unit) ?? 0) + (name === "core" && general(unit) !== unit ? (count.get(general(unit)) ?? 0) : 0)]).filter(([, n]) => n > 0);
 
   const oldUnits = units(old);
   const seen = new Map();
@@ -84,15 +95,11 @@ export function check() {
       }
       continue;
     }
-    const where = foundIn(unit);
+    const where = timesIn(unit);
     if (where.length === 0) problems.push(`Lost: "${unit}"`);
-    else if (where.length > 1) problems.push(`In more than one file (${where.join(", ")}): "${unit}"`);
-    else {
-      // The same sentence twice in the old skill must be there as often in its new file.
-      const text = squeezed.get(where[0]);
-      const count = (s) => text.split(s).length - 1;
-      if (Math.max(count(unit), where[0] === "core" ? count(general(unit)) : 0) < times) problems.push(`Was there ${times} times, is there less often in ${where[0]}: "${unit}"`);
-    }
+    else if (where.length > 1) problems.push(`In more than one file (${where.map(([name]) => name).join(", ")}): "${unit}"`);
+    // The same sentence twice in the old skill must be there as often in its new file, and no more often.
+    else if (where[0][1] !== times) problems.push(`Was there ${times} times, is there ${where[0][1]} times in ${where[0][0]}: "${unit}"`);
   }
   for (const e of exceptions) if (!used.has(squeeze(e.old))) problems.push(`An exception names a passage that is not in the single skill: "${e.old.slice(0, 80)}…"`);
 
@@ -116,7 +123,7 @@ function notes(result) {
     "",
     "This list is made by `table-app\\scripts\\check-skill-split.mjs --notes`. Do not edit it by hand.",
     "",
-    `Today's skill has ${result.oldUnits} sentences, bullets, table rows and code lines. Every one of them is in exactly one file of the new skill, word for word, except the ${result.exceptions.length} passages below. In the core (the part for every game) \"Hero\" reads \"character\"; nothing else was changed without being listed here.`,
+    `The single skill has ${result.oldUnits} sentences, bullets, table rows and code lines. Every one of them is in exactly one file of the new skill, word for word, except the ${result.exceptions.length} passages below. In the core (the part for every game) \"Hero\" reads \"character\"; nothing else was changed without being listed here.`,
     "",
     "The new files: " + result.files.map((f) => (f === "core" ? "the core (`SKILL.new.md`, later `SKILL.md`)" : `\`${f.replaceAll("/", "\\")}\``)).join(", ") + ".",
     "",
@@ -144,8 +151,12 @@ if (process.argv[1] && path.resolve(process.argv[1]) === import.meta.filename) {
   console.log(`${result.oldUnits} passages of the single skill checked, ${result.exceptions.length} listed exceptions, ${result.added.length} new passages, ${result.problems.length} problems.`);
   if (process.argv.includes("--notes")) {
     const target = path.join(TOOLS, "docs", "skill-split.md");
-    fs.writeFileSync(target, notes(result));
-    console.log(`Written: ${target}`);
+    // The list says that nothing was lost: it is only written when that is so.
+    if (result.problems.length) console.log(`Not written: ${target} (put the problems above right first).`);
+    else {
+      fs.writeFileSync(target, notes(result));
+      console.log(`Written: ${target}`);
+    }
   }
   process.exitCode = result.problems.length ? 1 : 0;
 }
