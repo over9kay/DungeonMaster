@@ -1,4 +1,4 @@
-# Handoff: the overhaul to several games, every stage merged; Shadowrun full depth in work (2026-12-06)
+# Handoff: the overhaul to several games, every stage merged, Shadowrun at full depth, The Table 2.1.0 (2026-12-07)
 
 For the next Claude session. Read `rpg tools\CLAUDE.md` first (rules, and the git rules are new), then this, then
 `STATUS.md` (what is built, what is open) and `DEVELOPING.md` (where things are, how to build and test). The owner is
@@ -32,7 +32,7 @@ new Setup (stage 7; the owner said yes on 2026-12-06: "start stage 7, dont ask f
 
 **The owner's answer on Shadowrun's full depth (2026-12-06): "use shadowrun 5 rules".** Read as: the Fifth Edition
 books count (the core rulebook and the 5th-edition supplements in `Rules\Shadowrun`, such as Run & Gun, Street
-Grimoire and Run Faster); nothing from other editions. Full depth is built on branch `claude/shadowrun-full` (see "Shadowrun full depth" below).
+Grimoire and Run Faster); nothing from other editions. Full depth was merged as pull request 15 on 2026-12-07 (see "Shadowrun full depth" below).
 
 Pull requests are opened in the app's browser pane, where the owner is signed in to GitHub (there is no `gh` on this
 PC): `https://github.com/over9kay/DungeonMaster/compare/<base>...<branch>?expand=1`. The app cannot bind them to the
@@ -40,8 +40,9 @@ session without `gh`, so their state is read in the browser.
 
 ## Shadowrun full depth: what changed
 
-Branch `claude/shadowrun-full`, from `main` after pull requests 13 and 14 were merged, on the owner's word
-("expand Shadowrun from the starter rules to the full Fifth Edition rules").
+**Merged** into `main` on 2026-12-07 on the owner's word ("merge and make new setup"; pull request 15,
+https://github.com/over9kay/DungeonMaster/pull/15); the skill folder was copied to the installed chat skill. Branch
+`claude/shadowrun-full`, on the owner's word ("expand Shadowrun from the starter rules to the full Fifth Edition rules").
 
 - **Scope**: the whole *Core Rulebook* (2nd printing, errata checked) is the base; *Run & Gun*, *Street Grimoire* and
   *Run Faster* are optional rules a group switches on at session zero (written as `- Books:` under "How we play" in
@@ -62,9 +63,11 @@ Branch `claude/shadowrun-full`, from `main` after pull requests 13 and 14 were m
   reader who had not seen the pack; the real Game Master scored 16/16 and 15/16 (the one miss was a pack error,
   fixed).
 - **Not done**: a long evening of play at full depth (only the opening scene and the quiz); new Table buttons for
-  rules the tray has no row for (declared, the GM handles them); the Setup in `Installer\` still has pack 1.1.0, so
-  a friend's PC refuses campaigns played on 2.0.0 until a new Setup is built (ask before `npm run dist`).
-- **After the merge**: copy `GMSkill` to the installed chat skill.
+  rules the tray has no row for (declared, the GM handles them).
+- **The Table 2.1.0** (branch `claude/setup-2.1.0`, on the same word): only the version in `package.json`; `npm run
+  dist` built `Installer\The Table Setup 2.1.0.exe` with Shadowrun 2.0.0, so a friend's PC can play full-depth
+  campaigns.
+- **After the merge** (done 2026-12-07): copy `GMSkill` to the installed chat skill.
 
 ## Stage 7: what changed
 
