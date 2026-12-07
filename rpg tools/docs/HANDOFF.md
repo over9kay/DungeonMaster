@@ -1,4 +1,4 @@
-# Handoff: the overhaul to several games, stages 0 to 6 merged, city sounds and stage 7 built (2026-12-06)
+# Handoff: the overhaul to several games, every stage merged; Shadowrun full depth in work (2026-12-06)
 
 For the next Claude session. Read `rpg tools\CLAUDE.md` first (rules, and the git rules are new), then this, then
 `STATUS.md` (what is built, what is open) and `DEVELOPING.md` (where things are, how to build and test). The owner is
@@ -24,7 +24,7 @@ before it, and **merged only when the owner says so**:
 | 3 | The screen follows the game: colours, looks, the system step, a neutral name | **merged** into `main` on 2026-12-06 on the owner's word (pull request 10, https://github.com/over9kay/DungeonMaster/pull/10) |
 | 4 | Fate Core pack | **merged** into `main` on 2026-12-06 on the owner's word ("continue, i approve"; pull request 11, https://github.com/over9kay/DungeonMaster/pull/11); the skill folder was copied to the installed chat skill. See "Stage 4: what changed" below |
 | 5 | Shadowrun 5 pack at starter depth | **merged** into `main` on 2026-12-06 on the owner's word ("merge."; pull request 12, https://github.com/over9kay/DungeonMaster/pull/12); the skill folder was copied to the installed chat skill; the pack's id is `shadowrun-5`. See "Stage 5: what changed" below. Its city sounds: branch `claude/city-sounds`, see "City sounds" below |
-| 7 | Setup and second PC | built on branch `claude/stage-7-setup` (started from `claude/city-sounds`, so it holds the city sounds too), pull request open, waiting for the owner. See "Stage 7: what changed" below |
+| 7 | Setup and second PC | **merged** into `main` on 2026-12-06 on the owner's word ("merge"; pull request 14, https://github.com/over9kay/DungeonMaster/pull/14, after the city sounds' pull request 13); the skill folder was copied to the installed chat skill. See "Stage 7: what changed" below |
 
 What still needs the owner's word before it happens: merging any pull request; a changed wording in the core or in
 a pack that is already played (show it first, and list it in the pull request); the 110 MB Electron download for a
@@ -32,11 +32,39 @@ new Setup (stage 7; the owner said yes on 2026-12-06: "start stage 7, dont ask f
 
 **The owner's answer on Shadowrun's full depth (2026-12-06): "use shadowrun 5 rules".** Read as: the Fifth Edition
 books count (the core rulebook and the 5th-edition supplements in `Rules\Shadowrun`, such as Run & Gun, Street
-Grimoire and Run Faster); nothing from other editions. Full depth itself is not built yet.
+Grimoire and Run Faster); nothing from other editions. Full depth is built on branch `claude/shadowrun-full` (see "Shadowrun full depth" below).
 
 Pull requests are opened in the app's browser pane, where the owner is signed in to GitHub (there is no `gh` on this
 PC): `https://github.com/over9kay/DungeonMaster/compare/<base>...<branch>?expand=1`. The app cannot bind them to the
 session without `gh`, so their state is read in the browser.
+
+## Shadowrun full depth: what changed
+
+Branch `claude/shadowrun-full`, from `main` after pull requests 13 and 14 were merged, on the owner's word
+("expand Shadowrun from the starter rules to the full Fifth Edition rules").
+
+- **Scope**: the whole *Core Rulebook* (2nd printing, errata checked) is the base; *Run & Gun*, *Street Grimoire* and
+  *Run Faster* are optional rules a group switches on at session zero (written as `- Books:` under "How we play" in
+  the campaign's `world.md`). The owner's other SR5 PDFs (Bullets & Bandages, Shadow Spells, Aetherology, Stolen
+  Souls, the setting books) are left out.
+- **Pack `shadowrun-5` 2.0.0** (format still 8, no program change): the five start files rewritten at core depth;
+  `opposition`, `magic`, `matrix`, `rigging`, `gear` expanded; new on-demand files `creation.md` (the priority
+  method), `skills.md`, `hazards.md` (healing, toxins, drugs, fatigue, falling, barriers) and
+  `options-runandgun.md`, `options-grimoire.md`, `options-runfaster.md`. About 88,000 words in all (was 20,000); the
+  start files about 13,000 (was 8,400). Procedures are complete for a PC without the books; long catalogues give
+  common entries and page cites. `table.md` now allows `wounds waived` on every resistance test and Fading.
+- **books.json**: Run & Gun (`rg`), Street Grimoire (`sg`), Run Faster (`rf`) added. The two old entries had wrong
+  page counts (Rules of the Street is 90 pages, not 91; the core 2nd printing 489, not 490, as the Table's own PDF
+  reader counts them), so choosing those PDFs on the Rulebooks page would have been refused; put right.
+- **How it was made and checked**: six writers from the book text (copyright: own words, page cites; an 8-word
+  overlap check against the books finds only stat lines and lists), each file checked against the books by a second
+  reader, then a cross-file review (16 findings, fixed). Quiz: 16 new questions (17-32) written from the books by a
+  reader who had not seen the pack; the real Game Master scored 16/16 and 15/16 (the one miss was a pack error,
+  fixed).
+- **Not done**: a long evening of play at full depth (only the opening scene and the quiz); new Table buttons for
+  rules the tray has no row for (declared, the GM handles them); the Setup in `Installer\` still has pack 1.1.0, so
+  a friend's PC refuses campaigns played on 2.0.0 until a new Setup is built (ask before `npm run dist`).
+- **After the merge**: copy `GMSkill` to the installed chat skill.
 
 ## Stage 7: what changed
 
