@@ -22,7 +22,7 @@ A background count (BC) is a rating from −24 to +24. Positive values are mana 
 
 - **Magic tests**: every test linked in any way to magic (spellcasting, summoning, a skill test that uses an active adept power such as Killing Hands) takes a dice penalty equal to the rating. Assensing, astral perception and astral combat take it too.
 - **Dual-natured and astral beings** (spirits, projecting magicians, critters with astral senses) take the penalty on every action, not just magic.
-- **Sustained, quickened and anchored spells, foci and rituals** in the area lose Force equal to the rating while there. At 0 Force a spell ends and a focus cannot be activated. Anchored and quickened spells that dropped this way come back at 1 Force per hour once outside.
+- **Sustained, quickened and anchored spells, active foci and rituals** in the area lose Force equal to the rating while there. At 0 Force or less a spell fizzles, a ward or ritual collapses and a focus switches off. **No focus can be activated** inside a background count at all (SG p. 32). Anchored and quickened spells that dropped this way come back at 1 Force per hour once outside.
 - **Preparations** triggered inside lose Potency equal to the rating.
 - **Adepts** can turn a passive power off or on as a Simple Action, to step out of the penalty for that power.
 - **Astral tracking** fails where the rating exceeds the quarry's Force or Magic.

@@ -32,11 +32,39 @@ new Setup (stage 7; the owner said yes on 2026-12-06: "start stage 7, dont ask f
 
 **The owner's answer on Shadowrun's full depth (2026-12-06): "use shadowrun 5 rules".** Read as: the Fifth Edition
 books count (the core rulebook and the 5th-edition supplements in `Rules\Shadowrun`, such as Run & Gun, Street
-Grimoire and Run Faster); nothing from other editions. Full depth itself is not built yet.
+Grimoire and Run Faster); nothing from other editions. Full depth is built on branch `claude/shadowrun-full` (see "Shadowrun full depth" below).
 
 Pull requests are opened in the app's browser pane, where the owner is signed in to GitHub (there is no `gh` on this
 PC): `https://github.com/over9kay/DungeonMaster/compare/<base>...<branch>?expand=1`. The app cannot bind them to the
 session without `gh`, so their state is read in the browser.
+
+## Shadowrun full depth: what changed
+
+Branch `claude/shadowrun-full`, from `main` after pull requests 13 and 14 were merged, on the owner's word
+("expand Shadowrun from the starter rules to the full Fifth Edition rules").
+
+- **Scope**: the whole *Core Rulebook* (2nd printing, errata checked) is the base; *Run & Gun*, *Street Grimoire* and
+  *Run Faster* are optional rules a group switches on at session zero (written as `- Books:` under "How we play" in
+  the campaign's `world.md`). The owner's other SR5 PDFs (Bullets & Bandages, Shadow Spells, Aetherology, Stolen
+  Souls, the setting books) are left out.
+- **Pack `shadowrun-5` 2.0.0** (format still 8, no program change): the five start files rewritten at core depth;
+  `opposition`, `magic`, `matrix`, `rigging`, `gear` expanded; new on-demand files `creation.md` (the priority
+  method), `skills.md`, `hazards.md` (healing, toxins, drugs, fatigue, falling, barriers) and
+  `options-runandgun.md`, `options-grimoire.md`, `options-runfaster.md`. About 88,000 words in all (was 20,000); the
+  start files about 13,000 (was 8,400). Procedures are complete for a PC without the books; long catalogues give
+  common entries and page cites. `table.md` now allows `wounds waived` on every resistance test and Fading.
+- **books.json**: Run & Gun (`rg`), Street Grimoire (`sg`), Run Faster (`rf`) added. The two old entries had wrong
+  page counts (Rules of the Street is 90 pages, not 91; the core 2nd printing 489, not 490, as the Table's own PDF
+  reader counts them), so choosing those PDFs on the Rulebooks page would have been refused; put right.
+- **How it was made and checked**: six writers from the book text (copyright: own words, page cites; an 8-word
+  overlap check against the books finds only stat lines and lists), each file checked against the books by a second
+  reader, then a cross-file review (16 findings, fixed). Quiz: 16 new questions (17-32) written from the books by a
+  reader who had not seen the pack; the real Game Master scored 16/16 and 15/16 (the one miss was a pack error,
+  fixed).
+- **Not done**: a long evening of play at full depth (only the opening scene and the quiz); new Table buttons for
+  rules the tray has no row for (declared, the GM handles them); the Setup in `Installer\` still has pack 1.1.0, so
+  a friend's PC refuses campaigns played on 2.0.0 until a new Setup is built (ask before `npm run dist`).
+- **After the merge**: copy `GMSkill` to the installed chat skill.
 
 ## Stage 7: what changed
 
