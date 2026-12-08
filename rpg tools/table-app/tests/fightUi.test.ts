@@ -112,3 +112,33 @@ test("nextTurnState is off until the GM has set an order", () => {
   expect(nextTurnState(["Bear"], true)).toEqual({ disabled: true, title: "Wait until the GM has finished" });
   expect(nextTurnState(["Bear"], false)).toEqual({ disabled: false, title: "Pass the turn to the next in order" });
 });
+
+test("fightHeading names the fight and its round", () => {
+  expect(ui.fightHeading(PAGE, { round: 3, turn: null, order: [], who: [] })).toBe(`${PAGE.words.title} · Round 3`);
+});
+
+test("a fight that starts opens the pictures column on the fight tab", () => {
+  const onMap = { ...ui.SIDE_START, tab: "map" as const, newest: "p1" };
+  expect(ui.nextSideView(onMap, true, "p1")).toEqual({ tab: "fight", unseen: false, fightOn: true, newest: "p1" });
+});
+
+test("a picture that comes in during a fight marks the map tab new, and opening the map clears it", () => {
+  let v = ui.nextSideView(ui.SIDE_START, true, "p1");
+  expect(ui.nextSideView(v, true, "p1")).toBe(v);
+  v = ui.nextSideView(v, true, "p2");
+  expect(v).toMatchObject({ tab: "fight", unseen: true });
+  v = ui.chooseSideTab(v, "map");
+  expect(v).toMatchObject({ tab: "map", unseen: false });
+  // Looking at the map already: a new picture is seen, not marked.
+  expect(ui.nextSideView(v, true, "p3")).toMatchObject({ tab: "map", unseen: false, newest: "p3" });
+  // Back on the fight tab, the mark stays until the map is opened.
+  v = ui.nextSideView(ui.chooseSideTab(v, "fight"), true, "p3");
+  v = ui.nextSideView(v, true, "p4");
+  expect(ui.chooseSideTab(v, "fight").unseen).toBe(true);
+});
+
+test("when the fight ends the column has no tabs and no mark", () => {
+  const v = ui.nextSideView({ tab: "fight", unseen: true, fightOn: true, newest: "p1" }, false, "p1");
+  expect(v).toMatchObject({ fightOn: false, unseen: false });
+  expect(ui.nextSideView(v, false, "p1")).toBe(v);
+});
