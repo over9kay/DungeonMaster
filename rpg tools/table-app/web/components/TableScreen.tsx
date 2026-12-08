@@ -7,13 +7,13 @@ import type { Ambience } from "../useAmbience.ts";
 import type { Speech } from "../useSpeech.ts";
 import { DEFAULT_LAYOUT, dragGroup, dragWidths, fitGroup, fitWidths, loadLayout, saveLayout, type Layout, type Widths } from "../layout.ts";
 import { Chat } from "./Chat.tsx";
-import { FightPanel, FightStrip } from "./FightPanel.tsx";
+import { FightStrip } from "./FightPanel.tsx";
 import { GroupBox } from "./GroupBox.tsx";
 import { KeysPanel } from "./KeysPanel.tsx";
 import { LaneBox } from "./LaneBox.tsx";
 import { Lightbox } from "./Lightbox.tsx";
 import { KEYS_OPEN, OptionsBar, PANEL_OPENS } from "./OptionsBar.tsx";
-import { PicturePanel } from "./PicturePanel.tsx";
+import { SideColumn } from "./SideColumn.tsx";
 import { Splitter } from "./Splitter.tsx";
 
 type SetState = (update: (s: UiState) => UiState) => void;
@@ -193,13 +193,7 @@ export function TableScreen({ state, setState, send, speech, ambience }: Props) 
       <Chat state={state} onZoom={openLarge} onGoBack={(itemId) => send({ type: "goBack", itemId })} top={<FightStrip state={state} send={send} />} />
 
       <Splitter name="side" axis="x" label="Between the story and the pictures" onDrag={onDragWidth("side")} onDone={saveSizes} onReset={resetSizes} />
-      <aside class="side">
-        <FightPanel state={state} send={send} />
-        <h2>
-          Map &amp; pictures {history.length > 0 && <span class="count">{history.length}</span>}
-        </h2>
-        <PicturePanel character={gameWords(state).character} history={history} shown={shown} onChoose={choose} onZoom={setZoomed} />
-      </aside>
+      <SideColumn state={state} send={send} history={history} shown={shown} onChoose={choose} onZoom={setZoomed} />
       <Splitter name="group" axis="y" label="Above the whole table's box" onDrag={onDragGroup} onDone={saveSizes} onReset={resetSizes} />
       <GroupBox state={state} setState={setState} speech={speech} />
       {large && <Lightbox history={history} id={large} onMove={setZoomed} onClose={() => setZoomed(null)} />}

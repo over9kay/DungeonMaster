@@ -3,7 +3,7 @@ import type { JSX } from "preact";
 import { useState } from "preact/hooks";
 import type { ClientMsg, FightClick, Fighter } from "../../shared/protocol.ts";
 import { boxLabel, counterRange, isTicked, kindName, scoreOrder, tagsOn, type Board, type ScenePage, type TagKindDef, type TagTarget } from "../../shared/scene.ts";
-import { foeLine, isDown, nextStep, same, stepTitles, stripText, tagsWithoutLane, turnText, zoneOf, zonesOf } from "../fight.ts";
+import { fightHeading, foeLine, isDown, nextStep, same, stepTitles, stripText, tagsWithoutLane, turnText, zoneOf, zonesOf } from "../fight.ts";
 import { heroForLane } from "../sheet.ts";
 import type { UiState } from "../store.ts";
 import { BUSY_TITLE, TagEditor, pressed } from "./LaneStats.tsx";
@@ -234,7 +234,7 @@ function Order({ scene, board, busy, click }: { scene: ScenePage; board: Board; 
 }
 
 /**
- * The fight overview at the top of the pictures column, while a fight is on. Outside a fight it still shows
+ * The fight overview in the pictures column (its own tab while a fight is on). Outside a fight it still shows
  * what stays: tags on companions and heroes without a player box, on the scene and its zones, and the counters.
  */
 export function FightPanel({ state, send }: { state: UiState; send: Send }): JSX.Element | null {
@@ -258,10 +258,7 @@ export function FightPanel({ state, send }: { state: UiState; send: Send }): JSX
   const title = scene.words.title;
   return (
     <section class={scene.sceneFirst ? "fight-panel is-tall" : "fight-panel"} aria-label={`The ${title.toLowerCase()}`}>
-      <h2>
-        {title} · Round {fight.round}
-        {scene.order.kind === "score" && ` · Pass ${fight.pass ?? 1}`}
-      </h2>
+      <h2>{fightHeading(scene, fight)}</h2>
       <div class="fight-turn">
         <span class="fight-turn-text">{turn || "No turn set"}</span>
         <button type="button" class="btn btn-small" disabled={next.disabled} title={next.title} onClick={pressed(() => click({ op: next.op }))}>

@@ -102,3 +102,18 @@
 .fight-others ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.3rem; }
 .fight-others li { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
 .fight-others-name { font-family: var(--font-ui); font-size: 0.8rem; color: var(--text); }
+
+/* While a fight is on, the pictures column has two tabs: the fight gets the whole height, the map is one click away. */
+.side.has-tabs { gap: 0.6rem; }
+.side-tabs { display: flex; gap: 0.25rem; border-bottom: 1px solid var(--edge); flex: none; }
+.side-tab { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--font-ui); font-size: 0.65rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-dim); background: none; border: 1px solid transparent; border-bottom: 0; border-radius: 6px 6px 0 0; padding: 0.5rem 0.6rem; margin-bottom: -1px; cursor: pointer; }
+#side-tab-map { flex: none; }
+.side-tab:hover { color: var(--accent-bright); }
+.side-tab.is-on { color: var(--accent-bright); background: var(--ground-2); border-color: var(--edge); border-bottom: 1px solid var(--ground-2); }
+.side-tab .count { margin-left: 0.3em; }
+.side-tab-new { margin-left: 0.4em; padding: 0 0.5em; border-radius: 999px; background: var(--accent); color: var(--ground-0); font-size: 0.55rem; letter-spacing: 0.08em; }
+.side-tabpanel { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.side-tabpanel[hidden] { display: none; }
+.side-tabpanel.is-fight .fight-panel { flex: 1 1 auto; max-height: none; margin: 0; padding: 0 0.2rem 0 0; border: 0; align-content: start; }
+/* The tab already names the fight and its round. */
+.side-tabpanel.is-fight .fight-panel > h2 { display: none; }

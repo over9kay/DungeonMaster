@@ -138,3 +138,37 @@ const an = (word: string) => (/^[aeiou]/i.test(word) ? "an" : "a");
 export const aTag = (kind: TagKindDef): string => `${an(kind.name)} ${kind.name.toLowerCase()}`;
 /** "Conditions". */
 export const tagsTitle = (kind: TagKindDef): string => kind.plural.charAt(0).toUpperCase() + kind.plural.slice(1);
+
+/** The heading of a fight: "Fight · Round 2", and for a game that counts passes, "· Pass 1" too. */
+export function fightHeading(scene: ScenePage, fight: Fight): string {
+  const pass = scene.order.kind === "score" ? ` · Pass ${fight.pass ?? 1}` : "";
+  return `${scene.words.title} · Round ${fight.round}${pass}`;
+}
+
+/** Which tab the pictures column shows while a fight is on: the fight, or the map and pictures. */
+export type SideTab = "fight" | "map";
+export interface SideView {
+  tab: SideTab;
+  /** A picture came in while the fight tab was open, so the map tab is marked "new". */
+  unseen: boolean;
+  fightOn: boolean;
+  /** The newest picture's id when last looked, to see a new one come in. */
+  newest: string | null;
+}
+export const SIDE_START: SideView = { tab: "fight", unseen: false, fightOn: false, newest: null };
+
+/**
+ * The column after a change at the table. A fight that starts opens on the fight tab. A picture that comes in while
+ * the fight tab is open marks the map tab "new" rather than taking the fight away. Outside a fight there are no tabs.
+ */
+export function nextSideView(view: SideView, fightOn: boolean, newest: string | null): SideView {
+  if (!fightOn) return view.fightOn || view.unseen || view.newest !== newest ? { ...view, fightOn: false, unseen: false, newest } : view;
+  if (!view.fightOn) return { tab: "fight", unseen: false, fightOn: true, newest };
+  if (newest === view.newest) return view;
+  return { ...view, newest, unseen: newest !== null && (view.unseen || view.tab === "fight") };
+}
+
+/** A tab chosen by hand; opening the map clears its "new" mark. */
+export function chooseSideTab(view: SideView, tab: SideTab): SideView {
+  return { ...view, tab, unseen: tab === "map" ? false : view.unseen };
+}
