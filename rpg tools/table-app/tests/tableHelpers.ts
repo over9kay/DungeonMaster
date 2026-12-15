@@ -4,6 +4,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import type { GmOptions, GmSession } from "../server/gm.ts";
+import { providerOf } from "../server/gmProvider.ts";
 import { Table } from "../server/table.ts";
 import type { ClientMsg, ServerMsg } from "../shared/protocol.ts";
 import { PictureError, type PictureRequest } from "../server/pictures/cloudflare.ts";
@@ -50,6 +51,17 @@ export class FakeGm extends EventEmitter {
   }
   stop() {
     this.stopped++;
+  }
+  closed = 0;
+  close() {
+    this.closed++;
+  }
+  /** Which AI it stands in for: Google when its model is one of Google's (which cannot cut its memory back). */
+  get provider() {
+    return providerOf(this.opts.model);
+  }
+  get rewinds() {
+    return this.provider === "claude";
   }
 }
 

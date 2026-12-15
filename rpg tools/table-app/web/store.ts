@@ -71,7 +71,7 @@ export interface UiState {
   pictures: PicturesInfo | null;
   /** The narrator voices on offer and the chosen ones; null when there is nothing to choose. */
   voices: VoicesInfo | null;
-  /** The Claude models that can play the GM and the one in use. */
+  /** The AIs and models that can play the GM, and the one in use. */
   model: GmModelInfo | null;
   /** The lane that is talking or whose words are being worked out. */
   talk: { laneId: number; phase: "listening" | "working" } | null;

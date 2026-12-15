@@ -138,8 +138,8 @@ export function AccountsPanel({ accounts, addons, signIn, logNote, backups, back
   }, [signIn?.state]);
   // Until the first answer of this visit, an older answer is not shown as if it were fresh.
   const shown = accounts === before.current ? null : accounts;
-  const line = (name: "claude" | "chatgpt" | "cloudflare" | "azure") => (waiting ? null : (shown?.[name] ?? null));
-  const detail = (name: "claude" | "chatgpt" | "cloudflare" | "azure") => shown?.[name]?.detail ?? "";
+  const line = (name: "claude" | "google" | "chatgpt" | "cloudflare" | "azure") => (waiting ? null : (shown?.[name] ?? null));
+  const detail = (name: "claude" | "google" | "chatgpt" | "cloudflare" | "azure") => shown?.[name]?.detail ?? "";
   const stored = (name: KeyService) => shown !== null && shown[name].state !== "missing";
 
   const removal = (service: KeyService, name: string, loses: string) =>
@@ -176,7 +176,7 @@ export function AccountsPanel({ accounts, addons, signIn, logNote, backups, back
           </div>
         </header>
         <p class="accounts-intro">
-          Everything the Table uses. Nothing here is billed per use: the Game Master and ChatGPT run on your subscriptions, Cloudflare and Azure on their free
+          Everything the Table uses. Nothing here is billed per use: the Game Master (Claude or Google) and ChatGPT run on your subscriptions, Cloudflare and Azure on their free
           allowances. A key you store stays on this PC and is never shown again.
         </p>
         {shown?.said && !waiting && (
@@ -200,12 +200,36 @@ export function AccountsPanel({ accounts, addons, signIn, logNote, backups, back
           )}
           <p class="account-how">
             The Table uses the Claude sign-in of this PC; no developer key is used. Your plan and how much of it is left are on Claude's own page. Which model
-            plays the GM is the "GM" menu in the bar at the top.
+            (and which AI) plays the GM is the "GM" menu under Settings.
           </p>
           <div class="account-actions">
             <Link href="https://claude.ai/settings">Open Claude's settings</Link>
           </div>
         </section>
+
+        {(accounts?.google || shown?.google) && (
+          <section class="account">
+            <div class="account-head">
+              <h3>Google</h3>
+              <span class="account-use">the Game Master, if you like</span>
+              <Status line={line("google")} />
+            </div>
+            <p>{detail("google")}</p>
+            <p class="account-how">
+              Google plays the GM through Google's Antigravity CLI on this PC, signed in with your Google account (a Google AI plan or the free one); no
+              developer key is used, and the plan's own limits apply. Choose a Google model in the "GM" menu under Settings. After signing in, press "Check again".
+            </p>
+            <div class="account-actions">
+              {shown?.google?.installed === false ? (
+                <Link href="https://antigravity.google/download">Get the Antigravity CLI</Link>
+              ) : (
+                <button type="button" class="btn btn-small" disabled={waiting} onClick={() => send({ type: "googleSignIn" })}>
+                  Sign in to Google
+                </button>
+              )}
+            </div>
+          </section>
+        )}
 
         <section class="account">
           <div class="account-head">

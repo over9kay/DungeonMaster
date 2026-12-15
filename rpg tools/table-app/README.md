@@ -1,7 +1,7 @@
 # The Table
 
 A window for playing tabletop roleplaying games (*Barbarians of Lemuria*, *Fate Core* and *Shadowrun*) with
-Claude as Game Master, for 1 to 6 players at one screen and one keyboard. Inside, the program is still called
+Claude (or Google's Gemini) as Game Master, for 1 to 6 players at one screen and one keyboard. Inside, the program is still called
 "Lemuria Table" in places (its data folder `%APPDATA%\Lemuria Table`, the `.lemuria` campaign files).
 
 ## Start and stop
@@ -60,15 +60,23 @@ Start menu or the desktop icon (a Setup before 2.0.0 called it *The Lemuria Tabl
    talk keys work at once.
 5. **Stop** interrupts a GM reply (it can take up to ten seconds to react).
 6. **Leave table** goes back to the start screen. The evening stays saved.
-7. **GM** (top bar) chooses which Claude model plays the Game Master: Fable, Opus, Sonnet,
-   Haiku and the others your Claude login offers. You can change it at any time while
-   playing; the change counts from the GM's next reply and the story carries on unbroken.
-   *Usual* is the model this PC normally uses (the menu names it after the GM's first
-   reply). Bigger models tell richer stories but use up the subscription's allowance
-   faster; smaller ones are quicker and more frugal. The choice is remembered.
-8. **The bar at the top** (Mic, GM voice, Voices, Pictures, GM, **How to play** and
-   **Accounts & keys**) is the same on the start page and at the table, so everything can be
-   set before the evening begins. **How to play** explains the keys and buttons in short.
+7. **GM** (under **Settings**) chooses which AI and which model plays the Game Master. The
+   menu has a part for each AI this PC can use:
+   - **Claude**: Fable, Opus, Sonnet, Haiku and the others your Claude login offers.
+   - **Google**: the Gemini models your Google AI plan offers, once Google's Antigravity CLI
+     is installed and signed in on this PC (see *Accounts & keys*). Until then the part
+     shows a greyed-out line that says what is missing.
+
+   *Usual* is the model this PC normally uses for that AI (the menu names it after the GM's
+   first reply). You can change it at any time while playing; the change counts from the
+   GM's next reply. Another model of the same AI carries the story on unbroken. Another AI
+   has no memory of the evening yet, so its first reply starts with a short recap from the
+   saga's record; points to go back to from before the change are gone. Bigger models tell
+   richer stories but use up the plan's allowance faster; smaller ones are quicker and
+   more frugal. The choice is remembered.
+8. **The bar at the top** (Mic, GM voice, Settings, Help, and on the start page **Accounts
+   & keys**) is the same on the start page and at the table, so everything can be set before
+   the evening begins. **Help** explains the keys and buttons in short.
 
 ## Taking a saga to another PC
 
@@ -106,6 +114,8 @@ The button asks once more before it acts, and it waits while the GM is answering
 **Stop** first). Going back undoes three things together: the chat, the GM's memory (it
 truly no longer knows what came after) and the campaign's files (`party.md`, the
 chronicle, the GM's notes, the looks, the current map) as they were at that point.
+Google cannot cut its memory back to a point, so when Google plays the GM it starts afresh
+after going back, with a short recap of the story up to that point.
 
 - **What was undone is kept.** Each time, an entry is added to `undone.md` in the campaign
   folder: when, back to which message, and the full text of everything taken back. The GM
@@ -206,6 +216,13 @@ Table uses and whether each one works right now:
   button to each one's own settings page, where the subscription is managed. No developer
   key is used for either; if the page ever finds one (which would be billed per use), it
   says so.
+- **Google** (the Game Master, if you choose it) runs on Google's Antigravity CLI and the
+  Google account signed in there, so a Google AI plan (Plus, Pro or Ultra) is used, never a
+  key billed per use. The page says whether the CLI is installed and signed in. Not
+  installed: **Get the Antigravity CLI** opens Google's download page; install it, then press
+  **Check again**. Not signed in: **Sign in to Google** opens a window where the CLI signs
+  in through the browser; afterwards press **Check again**. (The older Gemini CLI no longer
+  works with Google AI plans, so the Table does not use it.)
 - **Cloudflare** (quick pictures) and **Microsoft Azure** (natural narrator voices) need a
   key. Type it in and press **Store key**: it is checked first and stored only if the
   service accepts it, so a mistyped key never replaces one that works. It is used from
@@ -445,8 +462,9 @@ English) shows up in the *Voices* menu after a restart.
 
 ## Settings (`settings.json` in `%APPDATA%\Lemuria Table`)
 
-- `"model"`: the GM's model. It is set by the **GM** menu in the window; `null` means the
-  model this PC normally uses.
+- `"model"`: the GM's AI and model. It is set by the **GM** menu in the window; `null` means
+  the Claude model this PC normally uses, `"google"` the usual Google model, and
+  `"google:<model>"` one Google model.
 - `"sendImmediately"`: `false` collects everybody's line and sends the round together.
   `true` sends each player's line the moment they press Enter.
 - `"pictures"`: where pictures come from (`auto`, `cloudflare`, `cloudflareFine`, `local`,
@@ -458,13 +476,14 @@ Restart the Table after changing settings.
 
 ## Good to know
 
-- The GM runs on the Claude login of this PC and counts against that subscription's usage
-  limits. If the limit is reached, the Table says so; continue when the limit resets.
+- The GM runs on the Claude login (or the Google sign-in) of this PC and counts against that
+  plan's usage limits. If the limit is reached, the Table says so; continue when the limit
+  resets, or switch the GM to the other AI under Settings and play on.
 - The GM can only read and write inside the saga being played (no other saga, not `rpg tools`, nor the Table's
   data folder), can read its game's pack and the text of the rulebooks chosen for that game, and has no other
   access to the PC.
-- Claude keeps its memory of an evening for a limited time (about a month) and only on the PC where it was
-  played. When you resume an older evening and that memory is gone, the Table says so in one line and the GM
+- The GM's memory of an evening is kept only on the PC where it was played, and Claude keeps it for a limited
+  time (about a month). When you resume an older evening and that memory is gone, the Table says so in one line and the GM
   opens with a short recap from the saga's chronicle and the last transcript. Nothing of the saga is lost.
 - Only this PC can open the Table; it is not reachable from other devices.
 

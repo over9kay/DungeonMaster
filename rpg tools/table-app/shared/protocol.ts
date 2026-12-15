@@ -345,6 +345,7 @@ export type ClientMsg =
   | { type: "welcomeFolder"; choice: "retry" }
   | { type: "welcomeStep"; step: "folder" | "claude" | "addons" | "done" }
   /** Signing this PC in to Claude from the window. */
+  | { type: "googleSignIn" }
   | { type: "claudeSignIn"; action: "check" | "start" | "cancel" }
   | { type: "claudeSignIn"; action: "code"; code: string }
   /** Puts the end of the Table's log on the clipboard (the window only), to send to whoever helps. */
@@ -415,6 +416,8 @@ export interface AddonLicence {
 /** Every sign-in and key the Table uses. Keys themselves are never part of it. */
 export interface AccountsInfo {
   claude: AccountLine;
+  /** Google's Antigravity CLI, through which Google can play the Game Master. Absent on a Table without it. */
+  google?: AccountLine & { installed: boolean };
   chatgpt: AccountLine;
   cloudflare: AccountLine;
   azure: AccountLine & { used?: number; limit?: number };
@@ -436,6 +439,10 @@ export interface GmModelOption {
   id: string;
   label: string;
   note: string;
+  /** The AI it belongs to, when it is not Claude ("Google"): the menu shows each AI's models together. */
+  group?: string;
+  /** Shown but not choosable: a line that says what is missing (not installed, not signed in). */
+  disabled?: true;
 }
 /** The models on offer and the one in use. */
 export interface GmModelInfo {

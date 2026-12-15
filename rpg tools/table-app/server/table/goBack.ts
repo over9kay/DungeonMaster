@@ -79,6 +79,12 @@ export async function goBack(host: GoBackHost, e: Evening | null, itemId: unknow
     e.gm.rewindTo(point.sessionAt);
     const pointsBefore = state.checkpoints.map((c: Checkpoint) => c.id);
     const { undone, dropped } = e.store.rewind(point);
+    // An AI that cannot cut its memory back (Google's) starts afresh instead: its next reply begins with a recap from
+    // the saga's record, whose transcript now says which messages did not happen.
+    if (e.gm.rewinds === false) {
+      e.store.dropSession();
+      e.recapOwed = true;
+    }
     // The GM's memory now ends at the point. Where the saga's folder is may have been told only after it: owed again.
     e.movedOwed = (e.store.state?.campaignPath ?? e.folder) !== e.campaignPath;
     for (const d of dropped) fs.rmSync(path.join(history, d.snapshot), { recursive: true, force: true });

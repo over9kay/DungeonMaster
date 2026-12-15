@@ -1,4 +1,4 @@
-import { createSdkMcpServer, tool } from "@anthropic-ai/claude-agent-sdk";
+import { createSdkMcpServer, tool, type SdkMcpToolDefinition } from "@anthropic-ai/claude-agent-sdk";
 import { z } from "zod";
 import { composeScene } from "../pictures/prompt.ts";
 import { DOOR_KINDS, FEATURE_KINDS, FIGURES, SIDES, TERRAINS, TOKEN_KINDS } from "../../shared/map.ts";
@@ -86,6 +86,11 @@ const answer = (out: PictureOutcome, done: string) => ({
 
 /** The GM's own tools at the Table: dice and the background sound always, pictures when the table offers them. */
 export function makeTableToolServer(hooks: PictureHooks) {
+  return createSdkMcpServer({ name: "table", tools: tableToolList(hooks) });
+}
+
+/** The same tools as a list: Claude gets them as a server inside the Table, another AI over the Table's loopback MCP server. */
+export function tableToolList(hooks: PictureHooks): SdkMcpToolDefinition<any>[] {
   const tools: any[] = [makeRollDiceTool(hooks.onRoll, hooks.dice), makeSetSoundTool(hooks.scene, hooks.sounds)];
   // The game's word for a player's character (Lemuria: hero), in what the Game Master reads. Tool and argument names stay.
   const one = hooks.words?.character ?? "hero";
@@ -356,5 +361,5 @@ export function makeTableToolServer(hooks: PictureHooks) {
     );
   }
 
-  return createSdkMcpServer({ name: "table", tools });
+  return tools;
 }

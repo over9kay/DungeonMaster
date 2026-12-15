@@ -6,7 +6,7 @@ import type { Lang } from "../language.ts";
 import type { Cast } from "../cast.ts";
 import type { SpeechStream } from "../speechStream.ts";
 import type { EveningStore } from "../eveningStore.ts";
-import type { GmSession } from "../gm.ts";
+import type { GmOptions, GmRunner } from "../gm.ts";
 import type { TableDeps } from "../table.ts";
 import type { NoteGame } from "../round.ts";
 import type { DiceDef } from "../../shared/dice.ts";
@@ -42,7 +42,9 @@ export interface Evening {
   lanes: Lane[];
   party: Party;
   store: EveningStore;
-  gm: GmSession;
+  gm: GmRunner;
+  /** What the GM was made with (without its model and memory), so that another AI can take over the evening. */
+  gmOptions: Omit<GmOptions, "model" | "sessionId" | "resumeAt">;
   /** Text so far of GM messages that are still being written. */
   partial: Map<string, string>;
   /** One sentence stream per GM message that is still being written. */
@@ -71,7 +73,7 @@ export interface Evening {
   scene: SceneDef | null;
   /** The fight on screen, the tags and the scene's counters, as in fight.json. */
   board: Board;
-  /** Set when Claude turned out to have lost its memory of this evening, until the Table has asked the GM again. */
+  /** Set when the GM turned out to have lost its memory of this evening, until the Table has asked the GM again. */
   lostMemory: boolean;
   /**
    * The GM's conversation still knows the campaign's folder by an earlier path: every prompt begins with where it
