@@ -12,12 +12,13 @@ not a developer: explain in plain words.
   what the reviews changed is in `archive\2026-12-07-overhaul-handoff.md` (history; the files it names have partly
   moved since).
 - **The fight has its own tab** (pull request 17, merged).
-- **Google can play the GM** (pull request 18): built against a stand-in CLI, not yet tried with the real `agy` on
+- **Google can play the GM** (pull request 18, merged): built against a stand-in CLI, not yet tried with the real `agy` on
   the owner's PC. How to try it is the first open item in `STATUS.md`.
-- **The code was sorted into folders on 2026-12-15** (this session, on top of pull request 18): the server's files
+- **The code was sorted into folders on 2026-12-15** (pull requests 19 and 20, merged): the server's files
   lie in `server\gm`, `saga`, `voice`, `rulebooks`, `table` and `pictures`, the tests' shared helpers in
   `tests\helpers`. The table in `DEVELOPING.md`, "How the program's code is laid out", says what is where. No
-  behaviour changed.
+  behaviour changed. The two files of over 1000 lines were split the same day: `server\table.ts` into parts in
+  `server\table` (`start.ts`, `gmTalk.ts`, `startPage.ts`, `voices.ts`), the fight board into `server\table\fightBoard\`.
 
 ## What needs the owner's word
 

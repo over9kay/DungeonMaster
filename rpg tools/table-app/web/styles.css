@@ -560,13 +560,15 @@ section.lane .lane-head .lane-stats { flex: none; margin-left: auto; gap: 0.4rem
 section.lane .lane-stats .fstat { gap: 0.15rem; }
 section.lane .lane-stats .fstat b { margin-right: 0.1em; }
 section.lane .lane-stats .fstat-num { font-size: 0.95rem; min-width: 1.9em; }
-/* −/+ float over the neighbours while the mouse is on a number, so the name keeps its room. */
+/* −/+ float over the neighbours while the mouse is on a number, so the name keeps its room. They are cut away
+   rather than gone: what is cut away takes no click, and Tab still reaches it and so brings it back. On a touch
+   screen a tap on the number shows them. */
 section.lane .lane-head .fstat { position: relative; padding-inline: 0.15rem; border-radius: 4px; }
 section.lane .lane-head .fstat:hover, section.lane .lane-head .fstat:focus-within { background: var(--ground-2); }
-section.lane .lane-stats .fstep { position: absolute; top: 50%; transform: translateY(-50%); z-index: 2; width: 22px; height: 22px; font-size: 0.9rem; visibility: hidden; background: var(--ground-3); }
+section.lane .lane-stats .fstep { position: absolute; top: 50%; transform: translateY(-50%); z-index: 2; width: 22px; height: 22px; font-size: 0.9rem; clip-path: inset(50%); background: var(--ground-3); }
 section.lane .lane-stats .fstep:first-of-type { right: 100%; }
 section.lane .lane-stats .fstep:last-of-type { left: 100%; }
-section.lane .lane-head .fstat:hover .fstep, section.lane .lane-head .fstat:focus-within .fstep { visibility: visible; }
+section.lane .lane-head .fstat:hover .fstep, section.lane .lane-head .fstat:focus-within .fstep { clip-path: none; }
 /* A box with more than two plain numbers (ticked boxes, a third number, a penalty) stays as short as the others:
    the name shares its line with the dice and the tags, and the numbers get the line below it, in one row. Their
    −/+ show under a number while the mouse or the keyboard is on it, so no number pushes another off the line. */

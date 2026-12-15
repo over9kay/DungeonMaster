@@ -35,7 +35,7 @@ Old plans and records: `archive\` (history only).
 |---|---|
 | `server\` | The program behind the page. At the top only what everything shares: `index.ts` and `app.ts` (the start), `table.ts` (one evening at the Table), `config.ts`, `paths.ts`, `accounts.ts`, and small helpers (`jsonFile.ts`, `envFile.ts`, `wholeFile.ts`, `instance.ts`, `logTail.ts`, `origin.ts`, `language.ts`). |
 | `server\gm\` | The Game Master and the AIs that play it: Claude (`gm.ts`, `claudeSignIn.ts`), Google (`agy.ts`, `agyGm.ts`, `acp.ts`), which one (`gmProvider.ts`, `models.ts`), its instructions (`skill.ts`) and what it may touch (`permissions.ts`). |
-| `server\table\` | The parts of an evening that `table.ts` uses: rounds, dice, fights (`fightBoard.ts`), pictures, going back, what the GM has not been told yet (`untold.ts`). |
+| `server\table\` | The parts of an evening that `table.ts` uses: its start (`start.ts`), talking to the GM (`gmTalk.ts`: its replies, the players' rounds, a lost memory), the start page's lists (`startPage.ts`), voices (`voices.ts`), the words of a round (`round.ts`), dice, fights (`fight.ts`, and the board itself: `fightBoard.ts` with its parts in `fightBoard\`), pictures, going back, what the GM has not been told yet (`untold.ts`). Each part is plain functions that are handed the Table's `host` (`TableHost` in `evening.ts` and what extends it), never the Table itself. |
 | `server\tools\` | The tools the GM is given: dice, fights, the Table's own tools, the file tools and the loopback MCP server for a Google GM. |
 | `server\saga\` | A saga's files and folders: the list of sagas, the saved evening, the party file, go-back copies, export and import, backups, the welcome on a new PC. |
 | `server\sheet\`, `server\systems\` | Reading and changing character sheets; the games' packs and `campaign.json`. |
@@ -112,7 +112,7 @@ a `GmRunner` (`server\gm\gm.ts`); `makeGm` in `server\app.ts` picks one by `prov
 **A saved evening whose memory is gone:** Claude keeps a conversation for a limited time (30 days unless its
 settings say otherwise) and only on the PC and under the working folder where it was played. When a resume finds
 it gone, the Table clears the link, tells the players once, and the GM opens with a recap from the saga's record
-(`server\gm\gm.ts` `lostMemory`, `server\table.ts` `sendToGm`). Points to go back to start again from that reply.
+(`server\gm\gm.ts` `lostMemory`, `server\table\gmTalk.ts` `sendToGm`). Points to go back to start again from that reply.
 Two things are **owed** to the GM until they have got through, and are sent again with the next prompt otherwise
 (`movedOwed`, `recapOwed` in `server\table\evening.ts`): the line saying where the saga's folder is now (until a
 whole reply; only then is `campaignPath` saved), and the request for a recap (until the GM has written anything).
@@ -512,7 +512,7 @@ known by; equal scores act in the order they were last given; a step that alread
 new round, new scores, the turn-holder leaving) is not followed by `next_turn` in the same call; and a round the
 players began with the button waits for its scores (`fresh` on the fight) and is not begun a second time.
 
-What the players see goes through one door, `forPlayers` in `fightBoard.ts`: hidden tags and GM-kept counters that
+What the players see goes through one door, `forPlayers` in `fightBoard\board.ts`: hidden tags and GM-kept counters that
 are not revealed are taken out there, for the first picture of an evening and for every change after it. For a
 player a hidden tag is not there: it is not counted against what they may add, a click cannot touch it, and adding
 the same words puts the player's own tag beside it, as with any other words (so a guess is never answered). When
