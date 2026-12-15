@@ -173,6 +173,14 @@ Run these in `rpg tools\table-app`:
    - check-dist refuses the build if anything private got in (keys, settings, sagas), if a needed part is missing,
      or if a pack as it was packed cannot be used.
    - **Each build downloads Electron's packaged program again (about 110 MB).** Ask the owner before building.
+   - The builder is electron-builder 27, a prerelease (`27.0.0-alpha.17`, pinned exactly in `package.json`), since
+     version 2.2.0: version 26 brought 17 known weaknesses (`npm audit`) that only 27 is free of. 27 wants the file
+     list under `fileOptions:` in `electron-builder.yml` (`npx electron-builder migrate-schema --dry-run` says what
+     else a newer one would change). `publish: null` there keeps it from writing an updater file: the Table has no
+     automatic updates. `overrides` in `package.json` pin two packages to their fixed versions (`node-gyp`, under
+     the builder; `node-html-parser`, under the Preact plugin of the page's build). It also builds on Linux (a
+     cloud session) without Wine; only `claude.exe` is then missing, as npm installs Windows' packages only on
+     Windows, so check-dist refuses such a build.
 3. electron-builder writes `dist-installer\The Table Setup <version>.exe` (before 2.0.0: "The Lemuria Table Setup"; the
    shortcut is "The Table"; `productName` and `appId` stayed, so a new Setup installs over an old one). The last step,
    `scripts\copy-setup.mjs`, copies it into `C:\AIProjects\BarbariansOfLemuria\Installer\`, removes older Setup

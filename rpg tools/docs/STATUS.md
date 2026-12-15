@@ -216,9 +216,9 @@ own branch and pull request, merged on the owner's word; the record is `archive\
   files (`server\jsonFile.ts`), key files (`server\envFile.ts`) and the Codex start-up (`server\pictures\codexRun.ts`)
   each have theirs. Still several ways: reading a JSON file that may be damaged (the saved evening, the cast, the
   fight and the looks each set a broken file aside in their own words).
-- **Packages with known weaknesses (`npm audit`, 2026-12-15):** the one marked critical (`cross-spawn`, used by the
-  Claude SDK and the Setup builder) was updated. 17 remain (16 moderate, 1 high: `tar`, `glob` and others), all in the
-  tools that make the Setup, not in what runs at the table; their fix needs a newer `electron-builder` with breaking changes.
+- **Packages with known weaknesses (`npm audit`):** none since version 2.2.0. The 17 left on 2026-12-15 (all in the
+  tools that make the Setup) went with electron-builder 27, a prerelease pinned exactly, and two pinned packages
+  (see "Making the Setup" in `DEVELOPING.md`). Move to its final 27.x once there is one.
 - **No style checker:** the code has a type check and tests but no linter or formatter.
 - **`.claude\launch.json`** has absolute paths into this PC. It was taken out of git on 2026-12-06 (the file stays on this PC).
 - **Git (since 2026-12-05):** the whole project folder is one repository with a private GitHub remote. It holds the
