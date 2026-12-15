@@ -3,6 +3,9 @@ import type http from "node:http";
 import net from "node:net";
 import { fullPath } from "./pathRules.ts";
 
+/** Thrown when another Table is already running on this PC. */
+export class AlreadyRunning extends Error {}
+
 /** The name of the pipe that marks a running Table for this data folder. */
 export function instancePipe(appData: string): string {
   const id = createHash("sha1").update(fullPath(appData).toLowerCase()).digest("hex").slice(0, 16);

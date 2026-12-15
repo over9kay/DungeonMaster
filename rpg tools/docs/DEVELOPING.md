@@ -34,6 +34,7 @@ Old plans and records: `archive\` (history only).
 | Folder | What is in it |
 |---|---|
 | `server\` | The program behind the page. At the top only what everything shares: `index.ts` and `app.ts` (the start), `table.ts` (one evening at the Table), `config.ts`, `paths.ts`, `accounts.ts`, and small helpers (`jsonFile.ts`, `envFile.ts`, `wholeFile.ts`, `instance.ts`, `logTail.ts`, `origin.ts`, `language.ts`). |
+| `server\startup\` | The parts of the start, which `app.ts` ties together in the order they must happen: the folders and the lock that keeps a second Table out (`folders.ts`), backups (`backups.ts`), pictures and voices and their add-ons (`speechAndPictures.ts`), which AI plays the GM (`gmChoice.ts`), watching the campaign's `party.md` and `world.md` (`watchFiles.ts`). |
 | `server\gm\` | The Game Master and the AIs that play it: Claude (`gm.ts`, `claudeSignIn.ts`), Google (`agy.ts`, `agyGm.ts`, `acp.ts`), which one (`gmProvider.ts`, `models.ts`), its instructions (`skill.ts`) and what it may touch (`permissions.ts`). |
 | `server\table\` | The parts of an evening that `table.ts` uses: its start (`start.ts`), talking to the GM (`gmTalk.ts`: its replies, the players' rounds, a lost memory), the start page's lists (`startPage.ts`), voices (`voices.ts`), the words of a round (`round.ts`), dice, fights (`fight.ts`, and the board itself: `fightBoard.ts` with its parts in `fightBoard\`), pictures, going back, what the GM has not been told yet (`untold.ts`). Each part is plain functions that are handed the Table's `host` (`TableHost` in `evening.ts` and what extends it), never the Table itself. |
 | `server\tools\` | The tools the GM is given: dice, fights, the Table's own tools, the file tools and the loopback MCP server for a Google GM. |
@@ -41,7 +42,7 @@ Old plans and records: `archive\` (history only).
 | `server\sheet\`, `server\systems\` | Reading and changing character sheets; the games' packs and `campaign.json`. |
 | `server\voice\` | Speech: the local speech service, Azure voices, the voices list, each saga's cast, and what is kept out of the GM's voice. |
 | `server\pictures\`, `server\rulebooks\`, `server\addons\`, `server\routes\` | The painters and the gallery; the rulebooks as text; installing speech and pictures; the web addresses and the socket. |
-| `web\` | The page (Preact): `components\`, `themes\`, the sounds in `public\ambience\`. |
+| `web\` | The page (Preact): `components\` (the start page's parts in `components\setup\`), `themes\`, the sounds in `public\ambience\`. |
 | `shared\` | What the server and the page both use: the messages between them (`protocol.ts`) and the schemas of a pack. |
 | `electron\` | The window. |
 | `tests\` | One `*.test.ts` per subject; what several tests share is in `tests\helpers\`, recorded data and made-up packs in `tests\fixtures\`. |
@@ -85,7 +86,7 @@ saga (`AGENT_NAMES`): files one of the AIs would take for its own instructions.
 Claude (`server\gm\gm.ts` `GmSession`, the Agent SDK on the PC's Claude sign-in). `"google"` (the usual model) or
 `"google:<id>"` is Google, through Google's official **Antigravity CLI** (`agy`, on the PC's Google sign-in, so a
 Google AI plan; the Gemini CLI stopped serving those plans in June 2026): `server\gm\agyGm.ts` `AgyGmSession`. Both are
-a `GmRunner` (`server\gm\gm.ts`); `makeGm` in `server\app.ts` picks one by `providerOf(model)`.
+a `GmRunner` (`server\gm\gm.ts`); `makeGm` in `server\startup\gmChoice.ts` picks one by `providerOf(model)`.
 - `server\gm\agy.ts` finds `agy.exe` (`LEMURIA_AGY`, else absolute `PATH` entries, else the usual install places),
   asks it for its models (`agy models`, which also tells whether it is signed in) and opens its sign-in
   (`agy login` in a window of its own). Keys that would be billed per use (`GEMINI_API_KEY`, `GOOGLE_API_KEY`, the
@@ -307,7 +308,8 @@ folder to its `systems`, point `LEMURIA_SKILL` there and start a campaign whose 
 
 **Dice from the pack** (`dice` in `system.json`, format 3; `shared\dice.ts` has the schema and the types,
 `server\tools\diceEngines.ts` the three kinds of dice, `server\tools\dice.ts` the players' rolls and the GM's dice
-tool, `web\dice.ts` and `web\components\DiceTray.tsx`, `RollCard.tsx` what is drawn). The Table no longer knows
+tool, `web\dice.ts` and `web\components\DiceTray.tsx` (the tray), `LaneDice.tsx` and `LaneRolls.tsx` (a player's
+dice and waiting rolls in the box), `RollCard.tsx` what is drawn). The Table no longer knows
 what a "Task Roll" is: the pack lists its rolls, and the dice tray, the roll cards, the lines the GM reads
 (`[Table dice: ...]`) and the GM's own dice tool are made from that list. The Table only rolls and shows. It never
 compares a roll with a target: the GM reads the result.
@@ -576,7 +578,9 @@ picture tools, `describe_hero`, `draw_inventory`, the map, the fight tools and t
 takes `words.character` and `characters` too (stage 5; Lemuria's is "hero", so its text is unchanged). Tool and
 argument names (`describe_hero`, `heroes`, the token kind `hero`) stay as they are.
 
-**The start page** (`web\components\SetupScreen.tsx`, the rules of what may be started in `web\setupRules.ts`):
+**The start page** (`web\components\SetupScreen.tsx` with its parts in `web\components\setup\`: the top bar, a
+campaign's card, the import card, who sits down, the new campaign's steps; the rules of what may be started in
+`web\setupRules.ts`):
 a card for each campaign (badge and look of its game, its characters, when it was last played: `played` in the
 list of campaigns is the newer of `chronicle.md` and the saved evening), with Resume, New evening and Export on
 the card and Look and Delete behind its menu. New evening opens "Who is playing tonight?". New campaign has three
@@ -587,7 +591,7 @@ nothing is created), who is playing (characters may be brought along only from a
 volume, picture source, the model and the campaign's look are behind Settings; Keys and How to play behind Help
 (`web\components\OptionsBar.tsx`). The guide (`web\guide.ts`) names no game in its body; a short part at its top
 is made from the packs' `about`, `dice` and words. The dice tray opens beside the player's box (`TrayBeside` in
-`web\components\DiceTray.tsx`: fixed beside the box in a wide window, inside the box under 60rem; Esc or a press
+`web\components\LaneDice.tsx`: fixed beside the box in a wide window, inside the box under 60rem; Esc or a press
 elsewhere closes it).
 
 **A crowded box** (a game that puts many numbers on it; `isCrowded` in `web\sheet.ts`, the class `is-many`): the

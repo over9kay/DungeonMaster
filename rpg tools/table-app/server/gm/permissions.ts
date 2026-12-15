@@ -1,5 +1,4 @@
 import fs from "node:fs";
-import path from "node:path";
 import type { CanUseTool, HookCallback } from "@anthropic-ai/claude-agent-sdk";
 import { CLAUDE_NAMES } from "../saga/campaigns.ts";
 import { INSTALLER_FOLDER, TOOLS_FOLDER } from "../config.ts";

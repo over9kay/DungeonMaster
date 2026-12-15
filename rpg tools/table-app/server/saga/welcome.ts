@@ -1,5 +1,4 @@
 import fs from "node:fs";
-import path from "node:path";
 import type { ClientMsg, ServerMsg, WelcomeInfo } from "../../shared/protocol.ts";
 import { listCampaigns } from "./campaigns.ts";
 import { TOOLS_FOLDER } from "../config.ts";

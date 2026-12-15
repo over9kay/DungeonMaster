@@ -6,7 +6,8 @@ import { GUIDE, MAX_TEXT_LENGTH, guideKeys, guideTexts, keyExists, splitGuideTex
 // Every label a player can see in the window, taken from the components themselves, so the
 // guide can never name a button that does not exist (or no longer exists).
 const componentsDir = path.join(import.meta.dirname,"..", "web", "components");
-const componentSource = readdirSync(componentsDir)
+// (The parts of a screen lie in a folder of their own, such as setup\.)
+const componentSource = readdirSync(componentsDir, { recursive: true, encoding: "utf8" })
   .filter((f) => f.endsWith(".tsx"))
   .map((f) => readFileSync(path.join(componentsDir, f), "utf8"))
   .join("\n");

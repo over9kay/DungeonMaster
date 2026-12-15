@@ -3,7 +3,8 @@ import type { ClientMsg, Lane } from "../../shared/protocol.ts";
 import { heroForLane } from "../sheet.ts";
 import { openSheet, setRoundText, type UiState } from "../store.ts";
 import type { Speech } from "../useSpeech.ts";
-import { LaneDice, LaneRolls } from "./DiceTray.tsx";
+import { LaneDice } from "./LaneDice.tsx";
+import { LaneRolls } from "./LaneRolls.tsx";
 import { LaneConditions, LaneStats, LaneTurn } from "./LaneStats.tsx";
 import { tabToNextBox } from "./tabToNextBox.ts";
 

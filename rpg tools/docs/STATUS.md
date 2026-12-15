@@ -207,9 +207,11 @@ own branch and pull request, merged on the owner's word; the record is `archive\
 - **Character voices:** age (old/young) is not used yet when a voice is picked automatically.
 
 - **Large files:** the two of over 1000 lines were split on 2026-12-15 (`server\table.ts` is 461 lines, the fight
-  board is seven parts in `server\table\fightBoard\`). Still long: `server\app.ts` (the start of the program, one very
-  long function that ties everything together), `web\components\SetupScreen.tsx`, `web\components\DiceTray.tsx`, `server\rulebooks\rulebooks.ts`, and the
-  longest tests (`tests\sheetRead.test.ts`, `tests\sheetEdit.test.ts`, `tests\table.test.ts`).
+  board is seven parts in `server\table\fightBoard\`), and in version 2.2.0 the start of the program (`server\app.ts`,
+  its parts in `server\startup\`), the start page (`web\components\SetupScreen.tsx`, its parts in
+  `web\components\setup\`) and the dice (`DiceTray.tsx`, `LaneDice.tsx`, `LaneRolls.tsx`). Still long:
+  `server\rulebooks\rulebooks.ts` and the longest tests (`tests\sheetRead.test.ts`, `tests\sheetEdit.test.ts`,
+  `tests\table.test.ts`).
 - **Duplicated helpers:** writing a file whole is one helper since 2026-12-15 (`server\wholeFile.ts`); JSON object
   files (`server\jsonFile.ts`), key files (`server\envFile.ts`) and the Codex start-up (`server\pictures\codexRun.ts`)
   each have theirs. Still several ways: reading a JSON file that may be damaged (the saved evening, the cast, the
