@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
-import { parseDialogueLine, parseVoiceHint, speakableLine, splitSentences, statusPattern } from "../server/speechFilter.ts";
+import { parseDialogueLine, parseVoiceHint, speakableLine, splitSentences, statusPattern } from "../server/voice/speechFilter.ts";
 import { NO_SHEET, statusWords } from "../shared/sheet.ts";
-import { LEMURIA_SHEET } from "./lemuriaSheets.ts";
+import { LEMURIA_SHEET } from "./helpers/lemuriaSheets.ts";
 
 /** Lemuria's status words, as the Table hands them to the filter. */
 const LEMURIA = statusPattern(statusWords(LEMURIA_SHEET));

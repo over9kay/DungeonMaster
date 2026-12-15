@@ -5,7 +5,7 @@ import { describe, expect, test } from "vitest";
 import { NO_SHEET, sheetSchema, type SheetDef, type Tracker } from "../shared/sheet.ts";
 import { linesOf, pairsOf, type TextLine } from "../server/sheet/lines.ts";
 import { blankTracker, readCounterValue, readList, readPairValue, readRatings, readSheet, readSlots, readTags, readTickedValue } from "../server/sheet/read.ts";
-import { TALES_PARTY, TALES_SHEET } from "./talesSheet.ts";
+import { TALES_PARTY, TALES_SHEET } from "./helpers/talesSheet.ts";
 
 /** The mark some editors put at the very start of a file (U+FEFF), and the real minus sign (U+2212). */
 const BOM = String.fromCharCode(0xfeff);

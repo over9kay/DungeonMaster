@@ -34,11 +34,11 @@ export interface Settings {
   sendImmediately: boolean;
   /** Where pictures come from; "claude" means the GM draws them itself. */
   pictures: "auto" | "cloudflare" | "cloudflareFine" | "local" | "chatgpt" | "claude";
-  /** The narrator voice chosen for each language (ids as in server/voices.ts). */
+  /** The narrator voice chosen for each language (ids as in server/voice/voices.ts). */
   voices: { de: string; en: string };
   /** False when the story's characters should not speak in voices of their own (on unless switched off). */
   characterVoices: boolean;
-  /** Which PDF in the rulebooks folder is which book of a game (see server/rulebooks.ts). */
+  /** Which PDF in the rulebooks folder is which book of a game (see server/rulebooks/rulebooks.ts). */
   books: ChosenBooks;
 }
 

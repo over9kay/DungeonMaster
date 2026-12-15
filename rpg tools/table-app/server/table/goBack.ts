@@ -3,13 +3,13 @@ import fs from "node:fs";
 import path from "node:path";
 import { GROUP_LANE, type ServerMsg } from "../../shared/protocol.ts";
 import { pointFor } from "../../shared/goBack.ts";
-import type { Checkpoint } from "../eveningStore.ts";
-import { logUndone, restoreCampaign, snapshotCampaign } from "../history.ts";
-import { matchLanes, readParty } from "../party.ts";
+import type { Checkpoint } from "../saga/eveningStore.ts";
+import { logUndone, restoreCampaign, snapshotCampaign } from "../saga/history.ts";
+import { matchLanes, readParty } from "../saga/party.ts";
 import type { TableDeps } from "../table.ts";
 import type { Evening, TableHost } from "./evening.ts";
 import { restoreMap } from "./pictures.ts";
-import { loadBoard } from "../fightBoard.ts";
+import { loadBoard } from "./fightBoard.ts";
 import { MAX_ROLLS_PER_LANE, unpaidAgain, wasPaid } from "./dice.ts";
 
 // Going back: every finished GM turn becomes a point (a copy of the campaign files), and the table can return to one.

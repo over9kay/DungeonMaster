@@ -3,23 +3,23 @@ import { EventEmitter } from "node:events";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import type { GmOptions, GmSession } from "../server/gm.ts";
-import { providerOf } from "../server/gmProvider.ts";
-import { Table } from "../server/table.ts";
-import type { ClientMsg, ServerMsg } from "../shared/protocol.ts";
-import { PictureError, type PictureRequest } from "../server/pictures/cloudflare.ts";
-import { loadPack, type Pack } from "../server/systems/registry.ts";
-import type { NoteGame } from "../server/round.ts";
+import type { GmOptions, GmSession } from "../../server/gm/gm.ts";
+import { providerOf } from "../../server/gm/gmProvider.ts";
+import { Table } from "../../server/table.ts";
+import type { ClientMsg, ServerMsg } from "../../shared/protocol.ts";
+import { PictureError, type PictureRequest } from "../../server/pictures/cloudflare.ts";
+import { loadPack, type Pack } from "../../server/systems/registry.ts";
+import type { NoteGame } from "../../server/table/round.ts";
 
 /** The games' packs as they are in the skill folder beside the program. */
-export const SYSTEMS_DIR = path.resolve(import.meta.dirname, "..", "..", "GMSkill", "systems");
+export const SYSTEMS_DIR = path.resolve(import.meta.dirname, "..", "..", "..", "GMSkill", "systems");
 const bol = loadPack(path.join(SYSTEMS_DIR, "bol"));
 if (!bol.ok) throw new Error(bol.problem);
 /** The Lemuria pack, and what the Table's notes need of it. */
 export const BOL: Pack = bol.pack;
 export const bolGame: NoteGame = { name: BOL.system.name, words: BOL.system.words, table: BOL.table };
 
-export const fixture = fs.readFileSync(path.join(import.meta.dirname, "fixtures", "party-session1.md"), "utf8");
+export const fixture = fs.readFileSync(path.join(import.meta.dirname, "..", "fixtures", "party-session1.md"), "utf8");
 export const SAGA = "The Dreamwine of Urceb";
 
 export class FakeGm extends EventEmitter {

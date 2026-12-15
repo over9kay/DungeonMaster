@@ -3,14 +3,14 @@ import path from "node:path";
 import { WebSocket, WebSocketServer } from "ws";
 import type { ClientMsg, RulebooksInfo, ServerMsg } from "../../shared/protocol.ts";
 import type { AddonManager } from "../addons/manager.ts";
-import type { BackupResult } from "../backup.ts";
-import type { ClaudeSignIn } from "../claudeSignIn.ts";
+import type { BackupResult } from "../saga/backup.ts";
+import type { ClaudeSignIn } from "../gm/claudeSignIn.ts";
 import { copyLog } from "../logTail.ts";
 import { isLocalHost, isLocalOrigin } from "../origin.ts";
 import type { AppPaths, readConfigStatus } from "../paths.ts";
-import { EVENING_FIRST, answerRulebooks, type Rulebooks } from "../rulebooks.ts";
+import { EVENING_FIRST, answerRulebooks, type Rulebooks } from "../rulebooks/rulebooks.ts";
 import type { Table } from "../table.ts";
-import { damagedConfigNotice, type Welcome } from "../welcome.ts";
+import { damagedConfigNotice, type Welcome } from "../saga/welcome.ts";
 
 export interface SocketDeps {
   /** The open windows; owned by the caller, which broadcasts to them and closes them at shutdown. */

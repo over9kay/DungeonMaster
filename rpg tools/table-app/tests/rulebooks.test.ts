@@ -4,13 +4,13 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import type { OpenPdf } from "../server/pdfText.ts";
-import { EVENING_FIRST, Rulebooks, STAMP_FILE, TEXT_FOLDER, answerRulebooks, listPdfs, notAtHandNote, sourceFile, type Outcome } from "../server/rulebooks.ts";
+import type { OpenPdf } from "../server/rulebooks/pdfText.ts";
+import { EVENING_FIRST, Rulebooks, STAMP_FILE, TEXT_FOLDER, answerRulebooks, listPdfs, notAtHandNote, sourceFile, type Outcome } from "../server/rulebooks/rulebooks.ts";
 import { loadPack, type Pack } from "../server/systems/registry.ts";
 import type { ChosenBooks } from "../shared/books.ts";
 import type { RulebooksInfo } from "../shared/protocol.ts";
-import { makePdf } from "./pdfHelper.ts";
-import { BOL, SYSTEMS_DIR } from "./tableHelpers.ts";
+import { makePdf } from "./helpers/pdfHelper.ts";
+import { BOL, SYSTEMS_DIR } from "./helpers/tableHelpers.ts";
 
 const SYSTEM = { format: 8, id: "tales", name: "Tales of the Loop Road", version: "0.1.0", words: { campaign: "mystery", character: "kid", characters: "kids", liveNumbers: "Condition and Luck" }, prose: { start: ["rules.md"] }, sheet: { trackers: [], ratings: [], lists: [] }, dice: { rolls: [{ id: "roll", name: "Roll", engine: "sum", dice: { count: 2, sides: 6 } }], gm: { examples: "Example: 2d6 -> {count:2,sides:6}." } } };
 const TABLE = "## Your rolls\n\nRoll in the open.\n\n## The players' rolls\n\nCount their sixes.\n\n## Fights\n\nThere are none.\n";

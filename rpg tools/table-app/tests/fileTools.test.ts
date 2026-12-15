@@ -4,7 +4,7 @@ import path from "node:path";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { fileToolList, globToRegExp } from "../server/tools/fileTools.ts";
 import { callTool } from "../server/tools/mcpHttp.ts";
-import type { GmAccess } from "../server/permissions.ts";
+import type { GmAccess } from "../server/gm/permissions.ts";
 
 // The file tools a GM that is not Claude gets: Claude's names and arguments, Claude's gate.
 

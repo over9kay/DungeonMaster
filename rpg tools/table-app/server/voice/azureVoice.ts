@@ -1,6 +1,6 @@
 import fs from "node:fs";
-import { readEnv } from "./envFile.ts";
-import type { VoiceLang } from "../shared/protocol.ts";
+import { readEnv } from "../envFile.ts";
+import type { VoiceLang } from "../../shared/protocol.ts";
 
 export interface AzureKey {
   key: string;

@@ -2,7 +2,7 @@ import { EventEmitter } from "node:events";
 import { PassThrough } from "node:stream";
 import { afterEach, expect, test, vi } from "vitest";
 import type { AccountLine, SignInInfo } from "../shared/protocol.ts";
-import { ClaudeSignIn, claudeAuthStatus, claudeExe, signInUrl, type SpawnFn } from "../server/claudeSignIn.ts";
+import { ClaudeSignIn, claudeAuthStatus, claudeExe, signInUrl, type SpawnFn } from "../server/gm/claudeSignIn.ts";
 
 const URL_OK = "https://claude.ai/oauth/authorize?code=true&client_id=9d1c250a&response_type=code&state=abc123";
 const CODE = "AbC123_def-456#state.~x";

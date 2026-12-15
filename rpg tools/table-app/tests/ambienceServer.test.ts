@@ -2,11 +2,11 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { beforeEach, expect, test } from "vitest";
-import { EveningStore } from "../server/eveningStore.ts";
-import { buildTableNote, soundRule } from "../server/round.ts";
+import { EveningStore } from "../server/saga/eveningStore.ts";
+import { buildTableNote, soundRule } from "../server/table/round.ts";
 import { makeTableToolServer } from "../server/tools/tableTools.ts";
 import { DEFAULT_SOUNDS, gameSounds, SCENES, sceneLabel, type SceneId } from "../shared/ambience.ts";
-import { gms, last, makeTable, resetTable, root, SAGA, sent, start, bolGame } from "./tableHelpers.ts";
+import { gms, last, makeTable, resetTable, root, SAGA, sent, start, bolGame } from "./helpers/tableHelpers.ts";
 
 // The background sound on the server: kept with the evening, set by the GM's set_sound or the players' Sound panel.
 

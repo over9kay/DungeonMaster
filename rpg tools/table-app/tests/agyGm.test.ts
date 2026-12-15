@@ -2,9 +2,9 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, expect, test } from "vitest";
-import { AgyGmSession, agyToolsNote, agyWorkFolder, permissionFor } from "../server/agyGm.ts";
-import type { GmOptions } from "../server/gm.ts";
-import type { GmAccess } from "../server/permissions.ts";
+import { AgyGmSession, agyToolsNote, agyWorkFolder, permissionFor } from "../server/gm/agyGm.ts";
+import type { GmOptions } from "../server/gm/gm.ts";
+import type { GmAccess } from "../server/gm/permissions.ts";
 
 // The Google GM against a stand-in for Google's Antigravity CLI (tests/fixtures/fake-agy.mjs), which speaks the same
 // protocol (ACP) and calls the Table's tools over the loopback MCP server as the real one does.
@@ -28,7 +28,8 @@ beforeEach(() => {
 afterEach(() => {
   for (const gm of live.splice(0)) gm.close();
   delete process.env.FAKE_AGY_LOG;
-  fs.rmSync(root, { recursive: true, force: true });
+  // The CLI's process has just been ended and Windows keeps its folder a moment longer: try again for a while.
+  fs.rmSync(root, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 });
 });
 
 function opts(over: Partial<GmOptions> = {}): GmOptions {

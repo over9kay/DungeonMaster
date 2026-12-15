@@ -3,13 +3,13 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { beforeEach, expect, test } from "vitest";
-import type { GmSession } from "../server/gm.ts";
+import type { GmSession } from "../server/gm/gm.ts";
 import { Table } from "../server/table.ts";
 import { campaignLook, readCampaignFile, setCampaignLook } from "../server/systems/campaignFile.ts";
 import { DEFAULT_SOUNDS } from "../shared/ambience.ts";
 import type { ClientMsg } from "../shared/protocol.ts";
-import { FakeGm, gms, last, makeTable, resetTable, root, SAGA, sent, start, SYSTEMS_DIR } from "./tableHelpers.ts";
-import { TALES_PARTY } from "./talesSheet.ts";
+import { FakeGm, gms, last, makeTable, resetTable, root, SAGA, sent, start, SYSTEMS_DIR } from "./helpers/tableHelpers.ts";
+import { TALES_PARTY } from "./helpers/talesSheet.ts";
 
 const TALES_PACK = path.join(import.meta.dirname, "fixtures", "packs", "tales");
 beforeEach(resetTable);

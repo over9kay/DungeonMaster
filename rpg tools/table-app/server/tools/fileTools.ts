@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { z } from "zod";
 import { tool, type SdkMcpToolDefinition } from "@anthropic-ai/claude-agent-sdk";
-import { denyReason, isPathAllowed, type GmAccess } from "../permissions.ts";
+import { denyReason, isPathAllowed, type GmAccess } from "../gm/permissions.ts";
 
 // The file tools the Table gives a Game Master that is not Claude (Google's, through the Antigravity CLI). They carry
 // the names and arguments of Claude's own (Read, Write, Edit, Glob, Grep), so the Table's notes and the GM skill read

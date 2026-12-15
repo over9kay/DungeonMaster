@@ -3,12 +3,12 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { beforeEach, expect, test } from "vitest";
-import type { GmSession } from "../server/gm.ts";
-import { isPathAllowed, makeCanUseTool, type GmAccess } from "../server/permissions.ts";
-import type { GmSkillSource } from "../server/skill.ts";
+import type { GmSession } from "../server/gm/gm.ts";
+import { isPathAllowed, makeCanUseTool, type GmAccess } from "../server/gm/permissions.ts";
+import type { GmSkillSource } from "../server/gm/skill.ts";
 import { Table } from "../server/table.ts";
 import type { ClientMsg } from "../shared/protocol.ts";
-import { BOL, FakeGm, gms, last, makeTable, resetTable, root, SAGA, sent, start, SYSTEMS_DIR } from "./tableHelpers.ts";
+import { BOL, FakeGm, gms, last, makeTable, resetTable, root, SAGA, sent, start, SYSTEMS_DIR } from "./helpers/tableHelpers.ts";
 
 beforeEach(resetTable);
 

@@ -3,8 +3,8 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { expect, test } from "vitest";
-import { openPdf } from "../server/pdfText.ts";
-import { makePdf } from "./pdfHelper.ts";
+import { openPdf } from "../server/rulebooks/pdfText.ts";
+import { makePdf } from "./helpers/pdfHelper.ts";
 
 test("a PDF's pages are read one by one, line by line", async () => {
   const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "pdf-")), "book.pdf");

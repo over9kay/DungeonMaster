@@ -1,4 +1,4 @@
-import type { GmModelInfo, GmModelOption } from "../shared/protocol.ts";
+import type { GmModelInfo, GmModelOption } from "../../shared/protocol.ts";
 import type { AgyModel } from "./agy.ts";
 import { GOOGLE, googleId, googleModel, providerOf } from "./gmProvider.ts";
 

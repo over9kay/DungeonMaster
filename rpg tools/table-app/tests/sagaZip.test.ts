@@ -5,7 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import zlib from "node:zlib";
 import { describe, expect, test } from "vitest";
-import { readZip, writeZip, ZipError, type ZipEntry } from "../server/sagaZip.ts";
+import { readZip, writeZip, ZipError, type ZipEntry } from "../server/saga/sagaZip.ts";
 
 const DAMAGED = "This file is not a campaign from the Table, or it is damaged.";
 

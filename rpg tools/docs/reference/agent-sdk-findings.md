@@ -1,4 +1,4 @@
-<!-- Moved from table-app/trials/FINDINGS.md on 2026-11-29, when the throwaway trial scripts were removed. Still the reference for the Agent SDK message shapes that server/gm.ts handles. -->
+<!-- Moved from table-app/trials/FINDINGS.md on 2026-11-29, when the throwaway trial scripts were removed. Still the reference for the Agent SDK message shapes that server/gm/gm.ts handles. -->
 
 # Engine trial findings (25 Nov 2026)
 

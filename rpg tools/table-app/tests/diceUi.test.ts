@@ -35,7 +35,7 @@ import {
   withArticle,
   type DiceSettings,
 } from "../web/dice.ts";
-import { LEMURIA_DICE } from "./lemuriaSheets.ts";
+import { LEMURIA_DICE } from "./helpers/lemuriaSheets.ts";
 
 /** Lemuria's Task Roll and its two ways to add sheet values, as its pack has them. */
 const TASK = mainRoll(LEMURIA_DICE);

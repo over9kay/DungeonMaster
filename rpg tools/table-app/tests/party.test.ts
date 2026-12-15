@@ -2,11 +2,11 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { expect, test } from "vitest";
-import { headingParts, matchLanes, parseParty, readParty } from "../server/party.ts";
+import { headingParts, matchLanes, parseParty, readParty } from "../server/saga/party.ts";
 import { readRatings } from "../server/sheet/read.ts";
 import type { Hero } from "../shared/protocol.ts";
 import { ratingValues } from "../shared/sheet.ts";
-import { LEMURIA_SHEET } from "./lemuriaSheets.ts";
+import { LEMURIA_SHEET } from "./helpers/lemuriaSheets.ts";
 
 const md = fs.readFileSync(path.join(import.meta.dirname, "fixtures", "party-session1.md"), "utf8");
 

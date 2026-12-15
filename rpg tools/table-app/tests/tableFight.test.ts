@@ -2,9 +2,9 @@ import fs from "node:fs";
 import path from "node:path";
 import { beforeEach, expect, test } from "vitest";
 import type { ClientMsg } from "../shared/protocol.ts";
-import { fixture, gms, last, makeTable, resetTable, root, SAGA, sent, start } from "./tableHelpers.ts";
+import { fixture, gms, last, makeTable, resetTable, root, SAGA, sent, start } from "./helpers/tableHelpers.ts";
 // The fight is spoken to in its old shape (lemuriaFight.ts); the Table carries it out as a scene of the pack.
-import { asOld, newClick } from "./lemuriaFight.ts";
+import { asOld, newClick } from "./helpers/lemuriaFight.ts";
 
 // The fight overview and the +/- on the players' boxes.
 

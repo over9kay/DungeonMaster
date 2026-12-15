@@ -1,10 +1,11 @@
 import fs from "node:fs";
 import path from "node:path";
-import type { ChatItem, Lane, RollFace, RollStep, TableRoll } from "../shared/protocol.ts";
-import { isSceneId, type SceneId } from "../shared/ambience.ts";
-import { MAX_AFTER, ROLL_TEXT_MAX, MAX_DICE } from "../shared/dice.ts";
-import { rollsText } from "./round.ts";
-import { mergeUntold, type Untold } from "./untold.ts";
+import type { ChatItem, Lane, RollFace, RollStep, TableRoll } from "../../shared/protocol.ts";
+import { isSceneId, type SceneId } from "../../shared/ambience.ts";
+import { MAX_AFTER, ROLL_TEXT_MAX, MAX_DICE } from "../../shared/dice.ts";
+import { rollsText } from "../table/round.ts";
+import { mergeUntold, type Untold } from "../table/untold.ts";
+import { writeWholeFile } from "../wholeFile.ts";
 
 /** A point the table can go back to: the end of one finished GM turn. */
 export interface Checkpoint {
@@ -422,10 +423,8 @@ export class EveningStore {
   /** Never throws: a failed save must not interrupt the game. The next save tries again. */
   private save(): void {
     const file = path.join(this.campaignDir, STATE_FILE);
-    const tmp = `${file}.tmp`;
     try {
-      fs.writeFileSync(tmp, JSON.stringify(this.state, null, 2));
-      fs.renameSync(tmp, file);
+      writeWholeFile(file, JSON.stringify(this.state, null, 2));
     } catch (e) {
       console.error("Could not save the evening:", e);
     }

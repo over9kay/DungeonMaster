@@ -3,8 +3,8 @@ import os from "node:os";
 import path from "node:path";
 import { beforeEach, expect, test } from "vitest";
 import type { ChatItem, ClientMsg } from "../shared/protocol.ts";
-import { gms, kennels, last, makeTable, resetTable, root, SAGA, sent, start } from "./tableHelpers.ts";
-import { asOld, newClick } from "./lemuriaFight.ts";
+import { gms, kennels, last, makeTable, resetTable, root, SAGA, sent, start } from "./helpers/tableHelpers.ts";
+import { asOld, newClick } from "./helpers/lemuriaFight.ts";
 
 // Going back to an earlier point of the evening.
 

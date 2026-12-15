@@ -5,7 +5,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, test } from "vitest";
 import { NO_SHEET, sheetSchema } from "../shared/sheet.ts";
-import { LEMURIA_SHEET } from "./lemuriaSheets.ts";
+import { LEMURIA_SHEET } from "./helpers/lemuriaSheets.ts";
 
 type Entry = Record<string, unknown>;
 

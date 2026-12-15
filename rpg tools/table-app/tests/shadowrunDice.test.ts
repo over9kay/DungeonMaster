@@ -6,11 +6,11 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { beforeEach, describe, expect, test } from "vitest";
-import { EveningStore } from "../server/eveningStore.ts";
-import { applyGmFight, describeBoard, emptyBoard } from "../server/fightBoard.ts";
-import type { GmSession } from "../server/gm.ts";
-import { parseParty } from "../server/party.ts";
-import { rollLine } from "../server/round.ts";
+import { EveningStore } from "../server/saga/eveningStore.ts";
+import { applyGmFight, describeBoard, emptyBoard } from "../server/table/fightBoard.ts";
+import type { GmSession } from "../server/gm/gm.ts";
+import { parseParty } from "../server/saga/party.ts";
+import { rollLine } from "../server/table/round.ts";
 import { loadPack } from "../server/systems/registry.ts";
 import { Table } from "../server/table.ts";
 import { AFTER_FAILED, CANNOT_PAY, unpaidAgain } from "../server/table/dice.ts";
@@ -46,9 +46,9 @@ import {
   withSheet,
   withSheetLimit,
 } from "../web/dice.ts";
-import { markup } from "./render.ts";
-import { dice as tableDice, FakeGm, gms, resetTable, root, SAGA, sent, start, SYSTEMS_DIR } from "./tableHelpers.ts";
-import { TALES_PARTY, TALES_SHEET } from "./talesSheet.ts";
+import { markup } from "./helpers/render.ts";
+import { dice as tableDice, FakeGm, gms, resetTable, root, SAGA, sent, start, SYSTEMS_DIR } from "./helpers/tableHelpers.ts";
+import { TALES_PARTY, TALES_SHEET } from "./helpers/talesSheet.ts";
 
 const TALES_PACK = path.join(import.meta.dirname, "fixtures", "packs", "tales");
 const pack = loadPack(TALES_PACK);

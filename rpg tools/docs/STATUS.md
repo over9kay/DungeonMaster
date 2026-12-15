@@ -2,11 +2,11 @@
 
 Last updated 2026-12-15. Built features come from the git log and the records in `archive\`.
 
-**The overhaul in progress (2026-12-06):** the Table is being rebuilt to run several games (Barbarians of Lemuria,
-Fate Core, Shadowrun 5) from one GM skill plus a pack per game. The plan, its twelve decisions and the mockups are a
+**The overhaul to several games (2026-12-06 to 12-07) is finished and merged:** the Table runs Barbarians of Lemuria,
+Fate Core and Shadowrun 5 from one GM skill plus a pack per game. The plan, its twelve decisions and the mockups are a
 Claude Doc: https://claude.ai/artifact/Q8fhnZZC6fNSNKWP6kVZVo (mockups:
-https://claude.ai/artifact/FrgLmVuT768DCMWKKwtvFx). The owner approved the whole plan on 2026-12-06; it is built
-stage by stage, each on its own branch and pull request, merged only on the owner's word. Order: 0, 1, 6, 2, 3, 4, 5, 7.
+https://claude.ai/artifact/FrgLmVuT768DCMWKKwtvFx). It was built stage by stage (0, 1, 6, 2, 3, 4, 5, 7), each on its
+own branch and pull request, merged on the owner's word; the record is `archive\2026-12-07-overhaul-handoff.md`.
 
 ## What is built
 
@@ -53,6 +53,7 @@ stage by stage, each on its own branch and pull request, merged only on the owne
 | 2026-12-07 | Shadowrun full depth (merged, pull request 15; Setup 2.1.0 carries it): the Shadowrun pack 2.0.0 covers the whole Core Rulebook; Run & Gun, Street Grimoire and Run Faster are optional rules chosen at session zero; three more books on the Rulebooks page. Rules quiz 31 of 32 with the real Game Master. |
 | 2026-12-15 | **Google can play the Game Master** (branch `claude/project-thread-v76dq6`). The GM menu under Settings has a part per AI: Claude's models, and Google's Gemini models once Google's Antigravity CLI (`agy`) is installed and signed in on the PC (a Google AI plan; the Gemini CLI no longer serves those plans). Accounts & keys has a Google line with a sign-in button. The AI can be changed during an evening (the new one opens with a recap). When Claude's limit is reached, the notice points to the Google option. Tested against a stand-in CLI only, not the real `agy`. |
 | 2026-12-08 | **The fight gets its own tab.** While a fight is on, the pictures column has two tabs: the fight, which now gets the whole height so every opponent shows, and the map and pictures. A fight that starts opens on the fight tab; a map or picture that comes in during the fight marks the map tab "new" instead of taking the fight away. Outside a fight the column is as before. |
+| 2026-12-15 | Code tidy-up, no change in behaviour: the server's files sorted into folders by topic (`server\gm`, `saga`, `voice`, `rulebooks`, `table`, `pictures`), the tests' helpers in `tests\helpers`, one helper for writing a file whole, a short `HANDOFF.md` (the overhaul's long one is in `archive\`), and GitHub runs the type check and the tests on Windows for every pull request |
 
 ## Decisions in force
 
@@ -75,7 +76,7 @@ stage by stage, each on its own branch and pull request, merged only on the owne
   `rpg tools\GMSkill`: the core (`SKILL.md`) and the games' packs.
 - **The Table plays on the core and the game's pack since 2026-12-06.** The owner had been shown both (Claude Doc
   https://claude.ai/artifact/BjAgAc6NrwiHfUSCXHUZpa) and said "replace the old skill". The single Lemuria skill's
-  text stays in git (commit `b4a397b`). What was done: `HANDOFF.md`, "The switch".
+  text stays in git (commit `b4a397b`). What was done: `archive\2026-12-07-overhaul-handoff.md`, "The switch".
 - **The GM reads a rulebook only as the Table's own text copy of a book the owner chose** (stage 6). It is never
   given the `Rules` folder or a PDF, and never the books of another game. The text copy is the owner's copyrighted
   book: it stays in `Rules\.text` on this PC, and is not in git, not in backups and not in a Setup.
@@ -106,15 +107,15 @@ stage by stage, each on its own branch and pull request, merged only on the owne
   unfolding earlier rolls, taking a roll back, the −/+ on mouse-over). The talk key scrolling a box into view was not
   tried (the mic was off).
 - **Stage 0 of the overhaul (2026-12-06):** type check, 1095 tests and `npm run build` passed on branch
-  `claude/stage-0-find-sagas`. Tried live on throwaway folders with the real Claude (see `HANDOFF.md`), and gone
+  `claude/stage-0-find-sagas`. Tried live on throwaway folders with the real Claude (see `archive\2026-12-07-overhaul-handoff.md`), and gone
   over twice by independent reviewers whose findings were each checked by a skeptic.
 - **Stage 1 of the overhaul (2026-12-06):** type check, 1147 tests and `npm run build` passed on branch
   `claude/stage-1-rule-packs`. A program proves the skill was split without loss (490 passages, 31 listed
   rewordings). Tried live on throwaway folders with the real Claude: a new evening on the new core and Lemuria pack,
-  and an evening begun on the single skill and resumed on the new one (see `HANDOFF.md`). The Lemuria rules quiz
+  and an evening begun on the single skill and resumed on the new one (see `archive\2026-12-07-overhaul-handoff.md`). The Lemuria rules quiz
   (`GMSkill\quizzes\bol.md`, 16 questions checked against the rulebook) was answered 16 of 16 from the pack alone,
   with no rulebook in reach. Gone over twice by independent reviewers whose findings were each checked by a
-  skeptic; what they found is fixed and listed in `HANDOFF.md`. The switch was made on 2026-12-06: after it the
+  skeptic; what they found is fixed and listed in `archive\2026-12-07-overhaul-handoff.md`. The switch was made on 2026-12-06: after it the
   split check, the type check, 1147 tests and the build passed, and one throwaway evening was played on the real
   skill folder (the opening and one round of a fight with a roll from the Table's dice). Not tried: one of the
   owner's own saved evenings resumed after the switch (a throwaway one was, before the switch), and a new Setup.
@@ -151,14 +152,14 @@ stage by stage, each on its own branch and pull request, merged only on the owne
   record to the letter).
 - **Stage 2a of the overhaul (2026-12-06):** type check, 1610 tests and `npm run build` passed on branch
   `claude/stage-2a-sheets`. Tried in the browser on throwaway folders with a pretend Game Master that uses no
-  Claude (the built server with `server\gm.ts` swapped out): a Lemuria evening (the closed boxes, clicks on
+  Claude (the built server with `server\gm\gm.ts` swapped out): a Lemuria evening (the closed boxes, clicks on
   Lifeblood and Hero Points, the open sheet, a player without a character, what the GM is told with the next
   round) and an evening of the made-up game with every kind of live number for five players (no sideways
   scrollbar, clicks on a pool, a counter, counted and ticked boxes on the box and on the sheet; `party.md` changed
   only in those characters). A read-only comparison of old and new code on the owner's three real `party.md`
   files (ten characters, 355 comparisons, only counts printed) found one difference, which is meant: on three
   characters a list with a semicolon inside a bracket is now shown thing by thing. Five reviewers read the whole
-  change and each finding was checked by another; what held was fixed or written down as meant (`HANDOFF.md`).
+  change and each finding was checked by another; what held was fixed or written down as meant (`archive\2026-12-07-overhaul-handoff.md`).
   Not tried: the review's last fixes on screen (tests only), a real GM turn on this branch, one of the owner's
   saved evenings resumed on it, and the window version. Seen and left for the new look (stage 3): on Lemuria's
   closed box the hidden −/+ of the last number reach 8px past the box, which gives the players' column a sideways
@@ -184,7 +185,7 @@ stage by stage, each on its own branch and pull request, merged only on the owne
   app, which ordinary chats would otherwise still offer beside the new skill (the Table is not touched by it).
   Stages 0, 1 and 6 are merged into `main` (pull requests 2, 3 and 4 of https://github.com/over9kay/DungeonMaster).
   The owner chose the Lemuria book on the Rulebooks page of their real Table on 2026-12-06 (234 pages copied).
-- **Overhaul, left for later stages on purpose:** what stage 3 left out (`HANDOFF.md`, "Stage 3": typefaces and corners by look, the look
+- **Overhaul, left for later stages on purpose:** what stage 3 left out (`archive\2026-12-07-overhaul-handoff.md`, "Stage 3": typefaces and corners by look, the look
   chosen while creating a campaign, paper sets by look); general table manners
   that today stand only in the Lemuria pack (a default for sex and gore, ending on a cliffhanger, hooks from the
   characters' back-stories) get a general form in the core when the second pack is written (stage 4), and the
@@ -209,10 +210,14 @@ stage by stage, each on its own branch and pull request, merged only on the owne
   are loud peaks). On a resumed evening the GM may set its own scene over the players' last choice.
 - **Character voices:** age (old/young) is not used yet when a voice is picked automatically.
 
-- **Large files to split:** `server\table.ts`, `server\app.ts` (one very long function), `web\components\TableScreen.tsx`,
-  and `tests\table.test.ts`.
-- **Duplicated helpers:** JSON reading and writing, `.env` parsing, Windows path comparison, some constants, and the
-  Codex start-up. Some of this may be done on the `tidy-and-shrink` branch; check the git log.
+- **Large files to split:** `server\table.ts`, `server\table\fightBoard.ts` (each over 1000 lines), `server\app.ts`
+  (one very long function), `web\components\SetupScreen.tsx`, `web\components\DiceTray.tsx`, and the longest tests
+  (`tests\sheetRead.test.ts`, `tests\sheetEdit.test.ts`, `tests\table.test.ts`).
+- **Duplicated helpers:** writing a file whole is one helper since 2026-12-15 (`server\wholeFile.ts`); JSON object
+  files (`server\jsonFile.ts`), key files (`server\envFile.ts`) and the Codex start-up (`server\pictures\codexRun.ts`)
+  each have theirs. Still several ways: reading a JSON file that may be damaged (the saved evening, the cast, the
+  fight and the looks each set a broken file aside in their own words).
+- **No style checker:** the code has a type check and tests but no linter or formatter.
 - **`.claude\launch.json`** has absolute paths into this PC. It was taken out of git on 2026-12-06 (the file stays on this PC).
 - **Git (since 2026-12-05):** the whole project folder is one repository with a private GitHub remote. It holds the
   program, the docs, the GM skill and the sagas. Handling rules: `rpg tools\CLAUDE.md`.

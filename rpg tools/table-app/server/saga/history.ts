@@ -5,9 +5,9 @@
 // the players to read later.
 import fs from "node:fs";
 import path from "node:path";
-import type { ChatItem } from "../shared/protocol.ts";
-import { isCastFile } from "./cast.ts";
-import { isCampaignFile } from "./systems/campaignFile.ts";
+import type { ChatItem } from "../../shared/protocol.ts";
+import { isCastFile } from "../voice/cast.ts";
+import { isCampaignFile } from "../systems/campaignFile.ts";
 
 /**
  * Not part of the story's record: the voice cast, the file that says which game the campaign is played with, and
@@ -15,7 +15,7 @@ import { isCampaignFile } from "./systems/campaignFile.ts";
  */
 const notRecord = (name: string) => isCastFile(name) || isCampaignFile(name) || /\.broken-[^\/]*\.json$/i.test(name);
 import { gmRollText } from "./eveningStore.ts";
-import { rollsText } from "./round.ts";
+import { rollsText } from "../table/round.ts";
 
 /** The Table's record of what the players took back; the GM may neither read nor change it (see permissions.ts). */
 export const UNDONE_FILE = "undone.md";

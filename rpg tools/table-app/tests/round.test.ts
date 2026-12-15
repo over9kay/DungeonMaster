@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 import type { TableRoll } from "../shared/protocol.ts";
-import { buildTableNote, formatRound, openingPrompt } from "../server/round.ts";
-import { bolGame } from "./tableHelpers.ts";
+import { buildTableNote, formatRound, openingPrompt } from "../server/table/round.ts";
+import { bolGame } from "./helpers/tableHelpers.ts";
 
 const bear = { id: 1, label: "Bear", heroName: "Bear", playerName: null };
 const wolf = { id: 2, label: "Wolf", heroName: "Wolf", playerName: null };

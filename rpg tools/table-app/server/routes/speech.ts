@@ -1,7 +1,7 @@
 import express from "express";
-import type { SpeechService } from "../speechService.ts";
+import type { SpeechService } from "../voice/speechService.ts";
 import type { Table } from "../table.ts";
-import type { VoiceRouter } from "../voices.ts";
+import type { VoiceRouter } from "../voice/voices.ts";
 
 export interface SpeechRouteDeps {
   speech: SpeechService;

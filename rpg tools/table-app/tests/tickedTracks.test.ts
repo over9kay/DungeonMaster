@@ -4,7 +4,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { expect, test } from "vitest";
-import { applyClick, applyGmFight, describeBoard, emptyBoard, loadBoard, saveBoard, type GmFightCall } from "../server/fightBoard.ts";
+import { applyClick, applyGmFight, describeBoard, emptyBoard, loadBoard, saveBoard, type GmFightCall } from "../server/table/fightBoard.ts";
 import { boxLabel, isTicked, scenePage, sceneSchema, tickedText, type Board, type FightClick, type SceneDef } from "../shared/scene.ts";
 import { foeLine, stripText } from "../web/fight.ts";
 

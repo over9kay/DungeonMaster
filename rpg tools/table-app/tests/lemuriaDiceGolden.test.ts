@@ -5,8 +5,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { expect, test } from "vitest";
 import { loadPack } from "../server/systems/registry.ts";
-import { recordLemuriaDice } from "./lemuriaDice.ts";
-import { LEMURIA_DICE } from "./lemuriaSheets.ts";
+import { recordLemuriaDice } from "./helpers/lemuriaDice.ts";
+import { LEMURIA_DICE } from "./helpers/lemuriaSheets.ts";
 
 const file = path.join(import.meta.dirname, "fixtures", "lemuria-dice.golden.json");
 

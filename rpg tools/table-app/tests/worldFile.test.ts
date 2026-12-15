@@ -2,9 +2,9 @@
 import fs from "node:fs";
 import path from "node:path";
 import { beforeEach, expect, test } from "vitest";
-import { readWorld, WORLD_CUT, WORLD_MAX } from "../server/worldFile.ts";
+import { readWorld, WORLD_CUT, WORLD_MAX } from "../server/saga/worldFile.ts";
 import { applyServer, initialState } from "../web/store.ts";
-import { last, makeTable, resetTable, root, SAGA, sent, start } from "./tableHelpers.ts";
+import { last, makeTable, resetTable, root, SAGA, sent, start } from "./helpers/tableHelpers.ts";
 
 beforeEach(resetTable);
 const file = () => path.join(root, SAGA, "world.md");

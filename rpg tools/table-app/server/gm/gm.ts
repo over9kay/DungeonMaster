@@ -4,7 +4,7 @@ import { query } from "@anthropic-ai/claude-agent-sdk";
 import path from "node:path";
 import { ALLOWED_TOOLS, BUILTIN_TOOLS, makeCanUseTool, makePreToolUseHook, type GmAccess } from "./permissions.ts";
 import { LEGACY_SKILL } from "./skill.ts";
-import { makeTableToolServer, type PictureHooks } from "./tools/tableTools.ts";
+import { makeTableToolServer, type PictureHooks } from "../tools/tableTools.ts";
 import type { GmProvider } from "./gmProvider.ts";
 
 export type QueryFn = typeof query;

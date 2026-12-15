@@ -3,7 +3,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { expect, test } from "vitest";
-import { applyClick, applyGmFight, describeBoard, emptyBoard, type GmFightCall } from "../server/fightBoard.ts";
+import { applyClick, applyGmFight, describeBoard, emptyBoard, type GmFightCall } from "../server/table/fightBoard.ts";
 import { sceneSchema, type Board, type FightClick, type SceneDef } from "../shared/scene.ts";
 import { tagsWithoutLane } from "../web/fight.ts";
 

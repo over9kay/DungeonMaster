@@ -2,7 +2,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { beforeEach, expect, test } from "vitest";
-import { assignVoice, Cast, CAST_FILE, castOptions, normalizeName, POOL, type Character } from "../server/cast.ts";
+import { assignVoice, Cast, CAST_FILE, castOptions, normalizeName, POOL, type Character } from "../server/voice/cast.ts";
 
 const id = (name: string) => `azure:${name}`;
 /** Every pool voice is on offer, as with a working Azure key. */

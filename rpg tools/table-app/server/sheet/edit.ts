@@ -1,12 +1,12 @@
 // A click on a live number changes one number or one box in party.md, the Game Master's own file. Only those
 // characters change: line ends, a BOM, other pairs on the line and any words after the number stay byte for byte, so
 // the GM's next Edit still finds its text.
-import fs from "node:fs";
 import path from "node:path";
 import { COUNTER_HIGHEST, type SheetDef, type Tracker } from "../../shared/sheet.ts";
-import { HEADING, headingKind, heroNameOf } from "../party.ts";
+import { HEADING, headingKind, heroNameOf } from "../saga/party.ts";
 import { linesOf, pairsOf, type TextLine } from "./lines.ts";
 import { readCounterValue, readPairValue, readSheet, readTickedValue } from "./read.ts";
+import { writeWholeFile } from "../wholeFile.ts";
 
 /** One step up or down (the page sends 1 or -1), or one box of a ticked track, counted from 0, set or cleared. */
 export type SheetChange = { step: number } | { tick: number; on: boolean };
@@ -133,13 +133,5 @@ export function changeTracker(md: string, hero: string, sheet: SheetDef, tracker
 
 /** Writes party.md whole: first party.md.tmp, then renamed over it. Throws when that fails. */
 export function writePartyFile(campaignDir: string, text: string): void {
-  const file = path.join(campaignDir, "party.md");
-  const tmp = `${file}.tmp`;
-  try {
-    fs.writeFileSync(tmp, text, "utf8");
-    fs.renameSync(tmp, file);
-  } catch (e) {
-    fs.rmSync(tmp, { force: true });
-    throw e;
-  }
+  writeWholeFile(path.join(campaignDir, "party.md"), text);
 }

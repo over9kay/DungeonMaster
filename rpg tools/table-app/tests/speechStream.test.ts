@@ -1,9 +1,9 @@
 import { expect, test } from "vitest";
 import { detectLanguage } from "../server/language.ts";
-import { statusPattern } from "../server/speechFilter.ts";
-import { SpeechStream, type Utterance } from "../server/speechStream.ts";
+import { statusPattern } from "../server/voice/speechFilter.ts";
+import { SpeechStream, type Utterance } from "../server/voice/speechStream.ts";
 import { statusWords } from "../shared/sheet.ts";
-import { LEMURIA_SHEET } from "./lemuriaSheets.ts";
+import { LEMURIA_SHEET } from "./helpers/lemuriaSheets.ts";
 
 const texts = (u: Utterance[]) => u.map((x) => x.text);
 

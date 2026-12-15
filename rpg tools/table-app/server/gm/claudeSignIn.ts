@@ -1,7 +1,7 @@
 import { spawn as nodeSpawn } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
-import type { AccountLine, SignInInfo } from "../shared/protocol.ts";
+import type { AccountLine, SignInInfo } from "../../shared/protocol.ts";
 
 /** The parts of a started program this file uses, so tests can hand in a fake one. */
 export interface SignInChild {

@@ -2,10 +2,10 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { beforeEach, expect, test } from "vitest";
-import type { GmSession } from "../server/gm.ts";
+import type { GmSession } from "../server/gm/gm.ts";
 import { Table } from "../server/table.ts";
 import type { ClientMsg, ServerMsg } from "../shared/protocol.ts";
-import { FakeGm, fixture, gms, last, makeTable as makeTableWith, noFakes, resetTable, root, SAGA, sent, start, SYSTEMS_DIR } from "./tableHelpers.ts";
+import { FakeGm, fixture, gms, last, makeTable as makeTableWith, noFakes, resetTable, root, SAGA, sent, start, SYSTEMS_DIR } from "./helpers/tableHelpers.ts";
 
 // The evening itself: starting, rounds, the GM's words and voice, models, voices, accounts, deleting a campaign, quitting.
 // Pictures and maps are in tablePictures.test.ts, going back in tableGoBack.test.ts.

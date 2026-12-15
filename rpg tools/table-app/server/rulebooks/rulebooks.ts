@@ -1,9 +1,9 @@
 import fs from "node:fs";
 import path from "node:path";
-import { chosenFile, pageFileName, printedPage, withChosen, type Book, type ChosenBooks } from "../shared/books.ts";
-import type { ClientMsg, RulebookFile, RulebookInfo, RulebooksInfo } from "../shared/protocol.ts";
+import { chosenFile, pageFileName, printedPage, withChosen, type Book, type ChosenBooks } from "../../shared/books.ts";
+import type { ClientMsg, RulebookFile, RulebookInfo, RulebooksInfo } from "../../shared/protocol.ts";
 import { openPdf as openPdfFile, type OpenPdf } from "./pdfText.ts";
-import { loadPacks, type Pack } from "./systems/registry.ts";
+import { loadPacks, type Pack } from "../systems/registry.ts";
 
 // The rulebooks as text. The owner's books are PDFs in the `Rules` folder; the Game Master cannot open those. For a
 // book the owner has chosen, the Table reads the PDF once and writes one small text file per page into

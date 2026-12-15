@@ -7,7 +7,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { listCampaigns } from "./campaigns.ts";
-import type { TableConfig } from "./paths.ts";
+import type { TableConfig } from "../paths.ts";
 import { exportSaga as realExportSaga } from "./sagaTransfer.ts";
 import { writeZip, zipNameOk, ZipError, type ZipEntry } from "./sagaZip.ts";
 

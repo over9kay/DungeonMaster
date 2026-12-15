@@ -2,14 +2,14 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { beforeEach, expect, test, vi } from "vitest";
-import { listCampaigns } from "../server/campaigns.ts";
-import { readZip, writeZip, ZipError, type ZipEntry } from "../server/sagaZip.ts";
-import { SAGA_EXT, exportSaga, importSaga, newerVersion } from "../server/sagaTransfer.ts";
-import { SYSTEMS_DIR } from "./tableHelpers.ts";
+import { listCampaigns } from "../server/saga/campaigns.ts";
+import { readZip, writeZip, ZipError, type ZipEntry } from "../server/saga/sagaZip.ts";
+import { SAGA_EXT, exportSaga, importSaga, newerVersion } from "../server/saga/sagaTransfer.ts";
+import { SYSTEMS_DIR } from "./helpers/tableHelpers.ts";
 
 // The real codec, with readZip watched so a test can hand the import entries no honest file would hold.
-vi.mock("../server/sagaZip.ts", async (original) => {
-  const real = await original<typeof import("../server/sagaZip.ts")>();
+vi.mock("../server/saga/sagaZip.ts", async (original) => {
+  const real = await original<typeof import("../server/saga/sagaZip.ts")>();
   return { ...real, readZip: vi.fn(real.readZip) };
 });
 

@@ -1,11 +1,11 @@
 import fs from "node:fs";
 import path from "node:path";
 import { beforeEach, expect, test } from "vitest";
-import type { GmSession } from "../server/gm.ts";
-import { GmModels } from "../server/models.ts";
+import type { GmSession } from "../server/gm/gm.ts";
+import { GmModels } from "../server/gm/models.ts";
 import { Table } from "../server/table.ts";
 import type { ClientMsg } from "../shared/protocol.ts";
-import { FakeGm, gms, last, resetTable, root, SAGA, sent, start, SYSTEMS_DIR } from "./tableHelpers.ts";
+import { FakeGm, gms, last, resetTable, root, SAGA, sent, start, SYSTEMS_DIR } from "./helpers/tableHelpers.ts";
 
 // Choosing which AI plays the Game Master: Claude or Google, also in the middle of an evening.
 
@@ -170,7 +170,7 @@ test("nor take over an evening that Claude plays from such a skill", async () =>
 });
 
 test("the whole way round: a Google GM on the stand-in CLI plays at the Table, and its dice show on screen", async () => {
-  const { AgyGmSession } = await import("../server/agyGm.ts");
+  const { AgyGmSession } = await import("../server/gm/agyGm.ts");
   const FAKE = path.join(import.meta.dirname, "fixtures", "fake-agy.mjs");
   const models = new GmModels({ chosen: "google" });
   models.setGoogle({ installed: true, ready: true, models: [] });

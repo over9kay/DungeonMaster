@@ -4,12 +4,12 @@
 import fs from "node:fs";
 import path from "node:path";
 import { expect, test } from "vitest";
-import { parseParty } from "../server/party.ts";
+import { parseParty } from "../server/saga/party.ts";
 import { DiceButtons, DiceTrayBody } from "../web/components/DiceTray.tsx";
 import { chooseSheetValue, DEFAULT_DICE, pairChoices, stepExtra } from "../web/dice.ts";
 import { mainRoll } from "../shared/dice.ts";
-import { LEMURIA_DICE, LEMURIA_SHEET } from "./lemuriaSheets.ts";
-import { markup } from "./render.ts";
+import { LEMURIA_DICE, LEMURIA_SHEET } from "./helpers/lemuriaSheets.ts";
+import { markup } from "./helpers/render.ts";
 
 const golden = JSON.parse(fs.readFileSync(path.join(import.meta.dirname, "fixtures", "lemuria-tray.golden.json"), "utf8")) as { tray1: string; tray2: string; btn: string; trayCara: string; btns: string[] };
 const bear = parseParty(

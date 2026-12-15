@@ -1,10 +1,10 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { runCodex, type CodexRun } from "../codexRun.ts";
+import { runCodex, type CodexRun } from "./codexRun.ts";
 import { PictureError, type PictureRequest } from "./cloudflare.ts";
 
-export type { CodexRun } from "../codexRun.ts";
+export type { CodexRun } from "./codexRun.ts";
 
 export interface CodexDeps {
   /** Runs the Codex program with these arguments in this folder. */

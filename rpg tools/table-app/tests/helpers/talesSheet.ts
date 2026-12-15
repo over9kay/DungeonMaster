@@ -1,7 +1,7 @@
 // "Tales of the Loop Road": a made-up game that exists only for the tests. Its sheet uses every kind of tracker a
 // pack can name (a pool, counters, counted and ticked boxes, slots, tags), both ways of writing boxes, every way of
 // writing a rating group, and two lists. The party below has the habits a sheet reader has to live with.
-import { sheetSchema, type SheetDef } from "../shared/sheet.ts";
+import { sheetSchema, type SheetDef } from "../../shared/sheet.ts";
 
 /** The Loop Road's sheet, as its pack would say it. */
 export const TALES_SHEET: SheetDef = sheetSchema.parse({

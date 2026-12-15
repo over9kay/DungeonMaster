@@ -4,7 +4,7 @@
 import { describe, expect, test } from "vitest";
 import { addGroups, diceSchema, extraWords, hitWords, kindOf, ladderName, mainRoll, rollById } from "../shared/dice.ts";
 import { systemSchema } from "../shared/system.ts";
-import { LEMURIA_DICE, LEMURIA_SHEET } from "./lemuriaSheets.ts";
+import { LEMURIA_DICE, LEMURIA_SHEET } from "./helpers/lemuriaSheets.ts";
 
 type Entry = Record<string, unknown>;
 const gm = { examples: "Example: 2d6 -> {count:2,sides:6}." };

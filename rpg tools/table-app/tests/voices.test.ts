@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { DEFAULT_VOICES, VoiceRouter, parseVoiceId, voiceOptions } from "../server/voices.ts";
+import { DEFAULT_VOICES, VoiceRouter, parseVoiceId, voiceOptions } from "../server/voice/voices.ts";
 
 const piperList = [
   { name: "de_DE-karlsson-low", lang: "de" as const, speakers: [] },

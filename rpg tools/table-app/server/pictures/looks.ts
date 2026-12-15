@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { writeWholeFile } from "../wholeFile.ts";
 
 /** How one hero looks, for the image model. Lives in the campaign folder as looks.json. */
 export interface HeroLook {
@@ -97,9 +98,7 @@ export function setHeroLook(campaignDir: string, hero: string, look: HeroLook, a
   const stored: HeroLook = { label, looks: withoutNames(look.looks, names), portrait: look.portrait };
   looks.heroes[hero] = stored;
   const file = path.join(campaignDir, FILE);
-  const tmp = `${file}.tmp`;
   // The style is written only when the campaign has one of its own: otherwise it keeps following its game.
-  fs.writeFileSync(tmp, JSON.stringify(hasOwnStyle(campaignDir) ? looks : { heroes: looks.heroes }, null, 2));
-  fs.renameSync(tmp, file);
+  writeWholeFile(file, JSON.stringify(hasOwnStyle(campaignDir) ? looks : { heroes: looks.heroes }, null, 2));
   return stored;
 }

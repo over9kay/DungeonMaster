@@ -3,6 +3,7 @@ import path from "node:path";
 import { z } from "zod";
 import { isLook, type LookId } from "../../shared/looks.ts";
 import { SYSTEM_ID } from "../../shared/system.ts";
+import { writeWholeFile } from "../wholeFile.ts";
 
 // campaign.json: the small file in a campaign's folder that says which game it is played with. It is the Table's
 // file: the Game Master may read it and never write it, and going back leaves it alone.
@@ -79,13 +80,10 @@ export function setCampaignLook(campaignDir: string, look: LookId | null): boole
   if (look === null) delete next.look;
   else next.look = look;
   const file = path.join(campaignDir, CAMPAIGN_FILE);
-  const tmp = `${file}.tmp`;
   try {
-    fs.writeFileSync(tmp, JSON.stringify(next, null, 2) + "\n");
-    fs.renameSync(tmp, file);
+    writeWholeFile(file, JSON.stringify(next, null, 2) + "\n");
     return true;
   } catch (err) {
-    fs.rmSync(tmp, { force: true });
     console.error("Could not write the campaign's look:", err);
     return false;
   }

@@ -3,9 +3,9 @@ import fs from "node:fs";
 import path from "node:path";
 import { listCampaigns, safeFolderName, setAsideCampaign, uniqueFolderName } from "./campaigns.ts";
 import { readZip, writeZip, ZipError, type ZipEntry } from "./sagaZip.ts";
-import { DEFAULT_SYSTEM, isCampaignFile, readCampaignFile } from "./systems/campaignFile.ts";
-import { packFor } from "./systems/registry.ts";
-import { SYSTEM_ID } from "../shared/system.ts";
+import { DEFAULT_SYSTEM, isCampaignFile, readCampaignFile } from "../systems/campaignFile.ts";
+import { packFor } from "../systems/registry.ts";
+import { SYSTEM_ID } from "../../shared/system.ts";
 
 /** The ending of a saga carried to another PC as one file. */
 export const SAGA_EXT = ".lemuria";

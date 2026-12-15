@@ -1,11 +1,11 @@
 import fs from "node:fs";
 import path from "node:path";
 import { expect, test } from "vitest";
-import { parseParty } from "../server/party.ts";
+import { parseParty } from "../server/saga/party.ts";
 import type { Hero } from "../shared/protocol.ts";
 import { ratingValues } from "../shared/sheet.ts";
 import { heroForLane, signed, writtenSheet } from "../web/sheet.ts";
-import { LEMURIA_SHEET } from "./lemuriaSheets.ts";
+import { LEMURIA_SHEET } from "./helpers/lemuriaSheets.ts";
 
 // The page no longer reads a sheet: the server reads it with the game's pack, and the page shows what it is sent.
 // These cases hold the server's reading to what the page used to make of the same text, and the page's small

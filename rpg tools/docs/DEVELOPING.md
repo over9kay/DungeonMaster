@@ -29,6 +29,25 @@ Old plans and records: `archive\` (history only).
 | A saga's character voices | `cast.json` in the saga folder (never in go-back copies; the GM may not touch it) |
 | Dev server config for Claude's preview | `C:\AIProjects\BarbariansOfLemuria\.claude\launch.json` (absolute paths; only on this PC, no longer in git) |
 
+**How the program's code is laid out** (`rpg tools\table-app`):
+
+| Folder | What is in it |
+|---|---|
+| `server\` | The program behind the page. At the top only what everything shares: `index.ts` and `app.ts` (the start), `table.ts` (one evening at the Table), `config.ts`, `paths.ts`, `accounts.ts`, and small helpers (`jsonFile.ts`, `envFile.ts`, `wholeFile.ts`, `instance.ts`, `logTail.ts`, `origin.ts`, `language.ts`). |
+| `server\gm\` | The Game Master and the AIs that play it: Claude (`gm.ts`, `claudeSignIn.ts`), Google (`agy.ts`, `agyGm.ts`, `acp.ts`), which one (`gmProvider.ts`, `models.ts`), its instructions (`skill.ts`) and what it may touch (`permissions.ts`). |
+| `server\table\` | The parts of an evening that `table.ts` uses: rounds, dice, fights (`fightBoard.ts`), pictures, going back, what the GM has not been told yet (`untold.ts`). |
+| `server\tools\` | The tools the GM is given: dice, fights, the Table's own tools, the file tools and the loopback MCP server for a Google GM. |
+| `server\saga\` | A saga's files and folders: the list of sagas, the saved evening, the party file, go-back copies, export and import, backups, the welcome on a new PC. |
+| `server\sheet\`, `server\systems\` | Reading and changing character sheets; the games' packs and `campaign.json`. |
+| `server\voice\` | Speech: the local speech service, Azure voices, the voices list, each saga's cast, and what is kept out of the GM's voice. |
+| `server\pictures\`, `server\rulebooks\`, `server\addons\`, `server\routes\` | The painters and the gallery; the rulebooks as text; installing speech and pictures; the web addresses and the socket. |
+| `web\` | The page (Preact): `components\`, `themes\`, the sounds in `public\ambience\`. |
+| `shared\` | What the server and the page both use: the messages between them (`protocol.ts`) and the schemas of a pack. |
+| `electron\` | The window. |
+| `tests\` | One `*.test.ts` per subject; what several tests share is in `tests\helpers\`, recorded data and made-up packs in `tests\fixtures\`. |
+| `scripts\` | Building, making the Setup and its checks. |
+| `speech\`, `pictures-local\` | The Python helpers for local speech and local pictures. |
+
 **Which speech and pictures setup is used:** `server\addons\locate.ts` looks first for an add-on in
 `%LOCALAPPDATA%\Lemuria Table\addons\<id>\installed.json`. If there is none, it falls back to the hand-made `.venv`
 in the program folder. This PC has no add-ons, so it runs speech from `table-app\speech\.venv`. The local pictures
@@ -44,15 +63,15 @@ in the program folder. This PC has no add-ons, so it runs speech from `table-app
 - The **rulebooks** are `Rules` inside the working folder, or nothing (also nothing when `Rules` is itself a saga).
   The GM is not given that folder: it gets the page folders of the books chosen for the game (below).
 - `placesOf(workFolder)` gives all three; the start and the welcome both use it. In the welcome, choosing a
-  project's `Campaigns` folder takes the folder around it (`server\welcome.ts`), so the rulebooks and Claude's
+  project's `Campaigns` folder takes the folder around it (`server\saga\welcome.ts`), so the rulebooks and Claude's
   memory of the evenings stay in reach.
 
-**What the GM may touch** (`server\permissions.ts`, `GmAccess`): it reads and writes only inside the one saga being
+**What the GM may touch** (`server\gm\permissions.ts`, `GmAccess`): it reads and writes only inside the one saga being
 played, and reads its skill (or, on the Table's own instructions, the pack of the game being played) and the page
 folders of the rulebooks chosen for that game. Everything else is closed: the PDFs and other games' books, other sagas, the working folder itself,
 `rpg tools`, `.git`, `.claude`, the data folder, the backups. The GM is told the saga's folder as a path from the
 working folder (`Campaigns\<saga>`). Claude's automatic notes and its view of git are switched off for the GM
-(`server\gm.ts`); without that it would be shown the branch and the names of changed files, which are saga files.
+(`server\gm\gm.ts`); without that it would be shown the branch and the names of changed files, which are saga files.
 
 How folder names are compared there: Windows and JavaScript do not fold letters alike (JavaScript's lower case
 takes the Kelvin sign for a k; Windows keeps the two apart as different folders). So what **opens** something
@@ -62,17 +81,17 @@ or a space, or with a `:` after the drive, is refused outright (Windows opens th
 never write `CLAUDE.md`, `.claude`, `.mcp.json`, `AGENTS.md`, `GEMINI.md`, `.agents` or `.gemini` anywhere in its
 saga (`AGENT_NAMES`): files one of the AIs would take for its own instructions.
 
-**Which AI plays the GM** (`server\gmProvider.ts`): the setting `model` says it. `null` or a Claude model id is
-Claude (`server\gm.ts` `GmSession`, the Agent SDK on the PC's Claude sign-in). `"google"` (the usual model) or
+**Which AI plays the GM** (`server\gm\gmProvider.ts`): the setting `model` says it. `null` or a Claude model id is
+Claude (`server\gm\gm.ts` `GmSession`, the Agent SDK on the PC's Claude sign-in). `"google"` (the usual model) or
 `"google:<id>"` is Google, through Google's official **Antigravity CLI** (`agy`, on the PC's Google sign-in, so a
-Google AI plan; the Gemini CLI stopped serving those plans in June 2026): `server\agyGm.ts` `AgyGmSession`. Both are
-a `GmRunner` (`server\gm.ts`); `makeGm` in `server\app.ts` picks one by `providerOf(model)`.
-- `server\agy.ts` finds `agy.exe` (`LEMURIA_AGY`, else absolute `PATH` entries, else the usual install places),
+Google AI plan; the Gemini CLI stopped serving those plans in June 2026): `server\gm\agyGm.ts` `AgyGmSession`. Both are
+a `GmRunner` (`server\gm\gm.ts`); `makeGm` in `server\app.ts` picks one by `providerOf(model)`.
+- `server\gm\agy.ts` finds `agy.exe` (`LEMURIA_AGY`, else absolute `PATH` entries, else the usual install places),
   asks it for its models (`agy models`, which also tells whether it is signed in) and opens its sign-in
   (`agy login` in a window of its own). Keys that would be billed per use (`GEMINI_API_KEY`, `GOOGLE_API_KEY`, the
   Vertex and Cloud ones) are taken out of its environment.
 - `AgyGmSession` runs `agy acp --stdio` (the Agent Client Protocol: JSON-RPC 2.0, one message per line,
-  `server\acp.ts`), one process per evening, in an **empty folder of the Table's own** per saga
+  `server\gm\acp.ts`), one process per evening, in an **empty folder of the Table's own** per saga
   (`%APPDATA%\Lemuria Table\google-gm\<hash>`, `agyWorkFolder`), never the saga's folder: the CLI may read its
   working folder without asking. It opens or loads the conversation (`session/new`, `session/load`), hands the
   Table's note as a system-prompt addition (`_meta.antigravity.systemPrompt.append`, after `agyToolsNote`), and
@@ -87,13 +106,13 @@ a `GmRunner` (`server\gm.ts`); `makeGm` in `server\app.ts` picks one by `provide
   and clears the points (`changeGm` in `server\table.ts`); the saved evening keeps which AI its conversation belongs
   to (`gmProvider` in `table-state.json`), so a resume on the other AI starts with a recap too.
 - A Google GM needs the Table's own instructions: with a skill installed for Claude the evening refuses to start.
-- The GM menu groups the options by AI (`server\models.ts`, `group` on each option); Google's part says when the
+- The GM menu groups the options by AI (`server\gm\models.ts`, `group` on each option); Google's part says when the
   CLI is missing or signed out. Tests drive a stand-in CLI, `tests\fixtures\fake-agy.mjs`.
 
 **A saved evening whose memory is gone:** Claude keeps a conversation for a limited time (30 days unless its
 settings say otherwise) and only on the PC and under the working folder where it was played. When a resume finds
 it gone, the Table clears the link, tells the players once, and the GM opens with a recap from the saga's record
-(`server\gm.ts` `lostMemory`, `server\table.ts` `sendToGm`). Points to go back to start again from that reply.
+(`server\gm\gm.ts` `lostMemory`, `server\table.ts` `sendToGm`). Points to go back to start again from that reply.
 Two things are **owed** to the GM until they have got through, and are sent again with the next prompt otherwise
 (`movedOwed`, `recapOwed` in `server\table\evening.ts`): the line saying where the saga's folder is now (until a
 whole reply; only then is `campaignPath` saved), and the request for a recap (until the GM has written anything).
@@ -190,7 +209,7 @@ A file that is there and cannot be read never counts as any game: the campaign i
 cannot be started. The GM may read the file and never write it, going back leaves it alone, and it travels with
 the saga in exports and backups.
 
-**Where the GM's instructions come from** (`server\skill.ts`, `findGmSkill`) depends on what `GMSkill\SKILL.md` is:
+**Where the GM's instructions come from** (`server\gm\skill.ts`, `findGmSkill`) depends on what `GMSkill\SKILL.md` is:
 
 - **The core for every game** (named `tabletop-game-master`), which it is since the switch on 2026-12-06: the Table
   hands the GM the core and the pack's start files as text, at the end of its notes. Claude's installed skills are
@@ -280,7 +299,7 @@ Lemuria is held to what the old, fixed reader made of its sheets: `tests\lemuria
 in `tests\fixtures\lemuria-sheets.golden.json` (numbers, sheet window and the whole file after every click) and
 lists the few differences that are meant. More meant differences are not in that record, because none of its
 sheets has the case (a list with commas and a semicolon inside a bracket is shown thing by thing, a line written
-twice is shown twice, and others): the last test of that file pins each, and `HANDOFF.md` lists them. A made-up game with every kind of tracker is in
+twice is shown twice, and others): the last test of that file pins each, and `archive\2026-12-07-overhaul-handoff.md` lists them. A made-up game with every kind of tracker is in
 `tests\fixtures\packs\tales` (never put it into `GMSkill\systems`); `tests\talesTable.test.ts` plays it on the whole
 Table. To see it on screen, copy the packs folder and `SKILL.md` to a throwaway skill folder, add the `tales`
 folder to its `systems`, point `LEMURIA_SKILL` there and start a campaign whose `campaign.json` says
@@ -443,7 +462,7 @@ the Game Master makes, dice of several
 sizes in one roll, and a pool whose hit number the player sets.
 
 **Scenes from the pack** (`scene` in `system.json`, format 4; `shared\scene.ts` has the schema, the types and the
-small helpers both sides use; `server\fightBoard.ts` keeps the board, `server\tools\fightTools.ts` builds the GM's
+small helpers both sides use; `server\table\fightBoard.ts` keeps the board, `server\tools\fightTools.ts` builds the GM's
 three tools from the pack, `web\fight.ts` and `web\components\FightPanel.tsx` draw it). A fight is a scene of the
 game: who is in it, what is counted on them, who acts when, and what lies on the scene. A pack without `scene`
 has no fight overview and the GM gets no fight tools. The parts:
@@ -505,10 +524,10 @@ from before stage 2c does not read the new file (it sets it aside as broken and 
 
 Lemuria's scene is held to a record made with the code before this stage
 (`tests\fixtures\lemuria-fight.golden.json`, 70 steps of a fight, the three tools as the GM sees them, the panel
-as drawn; `tests\lemuriaFightGolden.test.ts`). `tests\lemuriaFight.ts` lets the older fight tests speak the old
+as drawn; `tests\lemuriaFightGolden.test.ts`). `tests\helpers\lemuriaFight.ts` lets the older fight tests speak the old
 shapes. The made-up game (`tests\fixtures\packs\tales`) uses every part (`tests\talesScene.test.ts`).
 
-**The campaign's `world.md`** (`server\worldFile.ts`): a file of that name in the campaign folder is sent to the
+**The campaign's `world.md`** (`server\saga\worldFile.ts`): a file of that name in the campaign folder is sent to the
 page with the evening and whenever it changes (the same watcher as `party.md`), and the top bar gets a **World**
 button that shows it. It is for what every player may know (Fate: the world the group made, its issues, faces and
 places); a pack's prose tells the GM to write it. At most 60,000 characters are shown.
@@ -544,7 +563,7 @@ says outside a game (the start page, import and export, backups, the welcome) sa
 name no game. Names on disk did not change: the data folder is still `Lemuria Table`, a campaign file still ends
 in `.lemuria`, a backup still has a `sagas` folder.
 
-**A campaign file** (`server\sagaTransfer.ts`) is a zip with `lemuria-saga.json`: `format`, `saga`, `exported`,
+**A campaign file** (`server\saga\sagaTransfer.ts`) is a zip with `lemuria-saga.json`: `format`, `saga`, `exported`,
 `app`, and since 2.0.0 `system`, `game` and `pack` (the pack's version). Lemuria's stays `format: 1` (a Table from
 before 2.0.0 reads only that); other games are `format: 2`. Import refuses a file whose game this Table does not
 have or whose `pack` is newer than this Table's (`gameMissing`). A file without `system` is an old Lemuria one.
@@ -594,7 +613,7 @@ the pack's page references would not match. `pages` maps the PDF's pages to prin
 page `file` on, the printed number counts up from `printed` (`null`: no printed numbers from there on). Check the
 numbers against the book before writing them (page labels in the PDF, or the number printed on a few pages).
 
-**The Rulebooks page** (`server\rulebooks.ts`, `server\pdfText.ts`, `web\components\RulebooksPanel.tsx`): the owner
+**The Rulebooks page** (`server\rulebooks\rulebooks.ts`, `server\rulebooks\pdfText.ts`, `web\components\RulebooksPanel.tsx`): the owner
 says which PDF in `Rules` is which book; the choice is kept in this PC's `settings.json` (`books`), never in the
 pack or a saga. The Table reads the PDF in the program itself (the `unpdf` package, which carries PDF.js; nothing is
 installed and nothing leaves the PC) and writes `Rules\.text\<game>\<book>\p0067.txt` (printed page 67) or
@@ -633,12 +652,12 @@ putting its pages in place, taking a book away):
 
 **What the GM gets:** at the start of an evening the page folders of the books that are ready for that game, as
 read-only folders (`Table`, `books` in its deps; `Rulebooks.ready`), and one more numbered rule in the Table's
-notes that names each book and its folder and says how pages are named (`booksRule` in `server\round.ts`). With no
+notes that names each book and its folder and says how pages are named (`booksRule` in `server\table\round.ts`). With no
 book ready the notes are exactly what they were. A book that is chosen but not at hand (there is no up-to-date
 text copy of it) is said in one notice when the evening starts (`booksNotAtHand` in the Table's deps, `notAtHandNote`);
 nothing is waited for there. A search without a folder, or one that names a folder around a book's
 pages, is refused with a sentence that names a rulebook's folder too when books are at hand (`searchNeedsFolder`
-in `server\permissions.ts`). **Never copy a page's text into the repository, a doc or chat.**
+in `server\gm\permissions.ts`). **Never copy a page's text into the repository, a doc or chat.**
 
 **Each pack has a rules quiz** (`GMSkill\quizzes\<name>.md`): questions with answers checked against the rulebook,
 in our own words, with printed page numbers and a pass mark. It is not part of the pack: the GM is never handed it
@@ -662,7 +681,7 @@ else and point `LEMURIA_SKILL` at the copy (below).
 | `LEMURIA_TRACE=1` | Print into the black window, with every reply, which tools, skills and commands the GM is really offered |
 | `LEMURIA_AGY` | Use this `agy.exe` (Google's Antigravity CLI) for a Google GM instead of looking for it |
 
-See `server\paths.ts` and `server\welcome.ts`.
+See `server\paths.ts` and `server\saga\welcome.ts`.
 
 ## Testing safely
 

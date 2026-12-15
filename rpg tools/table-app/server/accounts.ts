@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import type { AccountLine, AccountsInfo, ClientMsg, KeyService } from "../shared/protocol.ts";
-import { readAzureKey, type AzureKey } from "./azureVoice.ts";
+import { readAzureKey, type AzureKey } from "./voice/azureVoice.ts";
 import { writeEnv } from "./envFile.ts";
 import { readKey, type CloudflareKey } from "./pictures/cloudflare.ts";
 

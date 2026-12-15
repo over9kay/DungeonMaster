@@ -2,12 +2,12 @@ import fs from "node:fs";
 import path from "node:path";
 import express from "express";
 import type { ServerMsg } from "../../shared/protocol.ts";
-import { listCampaigns } from "../campaigns.ts";
+import { listCampaigns } from "../saga/campaigns.ts";
 import type { AppPaths } from "../paths.ts";
-import { exportSaga, importSaga } from "../sagaTransfer.ts";
-import { ZipError } from "../sagaZip.ts";
+import { exportSaga, importSaga } from "../saga/sagaTransfer.ts";
+import { ZipError } from "../saga/sagaZip.ts";
 import type { Table } from "../table.ts";
-import type { Welcome } from "../welcome.ts";
+import type { Welcome } from "../saga/welcome.ts";
 
 export interface SagaRouteDeps {
   /** An object, because the welcome may still change `paths.campaigns`. */

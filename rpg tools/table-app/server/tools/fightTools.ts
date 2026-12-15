@@ -1,11 +1,11 @@
 // The Game Master's three fight tools (start_fight, update_fight, end_fight), made from what the game's pack says
 // about its scenes: the words for opponents, what is counted on each kind and which tool words change it, the tags,
 // the order of action, the counters. The tools' own descriptions are the pack's sentences. What a call does is in
-// server\fightBoard.ts; here is only what the Game Master is told it may send.
+// server\table\fightBoard.ts; here is only what the Game Master is told it may send.
 import { tool } from "@anthropic-ai/claude-agent-sdk";
 import { z } from "zod";
 import { amountArg, listWords, startArg, type SceneDef } from "../../shared/scene.ts";
-import { HERO_WORDS, type GmFightCall, type PartyWords } from "../fightBoard.ts";
+import { HERO_WORDS, type GmFightCall, type PartyWords } from "../table/fightBoard.ts";
 
 type Fight = (call: GmFightCall) => Promise<{ ok: boolean; text: string }>;
 

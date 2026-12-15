@@ -1,9 +1,9 @@
 import fs from "node:fs";
 import path from "node:path";
-import type { Hero, Lane, Party } from "../shared/protocol.ts";
-import { NO_SHEET, type SheetDef } from "../shared/sheet.ts";
-import { pairsOf } from "./sheet/lines.ts";
-import { readSheet } from "./sheet/read.ts";
+import type { Hero, Lane, Party } from "../../shared/protocol.ts";
+import { NO_SHEET, type SheetDef } from "../../shared/sheet.ts";
+import { pairsOf } from "../sheet/lines.ts";
+import { readSheet } from "../sheet/read.ts";
 
 /** A "## Heading" line; group 1 is the heading text. */
 export const HEADING = /^##\s+(.*)$/s;

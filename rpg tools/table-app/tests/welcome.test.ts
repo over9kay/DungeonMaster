@@ -3,7 +3,7 @@ import os from "node:os";
 import path from "node:path";
 import { beforeEach, expect, test, vi } from "vitest";
 import { readConfig, validateCampaignsFolder, writeConfig } from "../server/paths.ts";
-import { prepareCampaignsFolder, startupFolderPlan, Welcome, welcomeStart, type WelcomeDeps, type WelcomeStart } from "../server/welcome.ts";
+import { prepareCampaignsFolder, startupFolderPlan, Welcome, welcomeStart, type WelcomeDeps, type WelcomeStart } from "../server/saga/welcome.ts";
 import type { ServerMsg, WelcomeInfo } from "../shared/protocol.ts";
 
 const win = path.win32;

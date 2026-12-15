@@ -21,9 +21,9 @@ import { FightPanel, FightStrip } from "../web/components/FightPanel.tsx";
 import { LaneConditions, LaneTurn, TagEditor } from "../web/components/LaneStats.tsx";
 import { foeLine, stripText } from "../web/fight.ts";
 import { initialState } from "../web/store.ts";
-import { applyClick, applyGmFight, describeBoard, describeHeroConditions, emptyBoard, fromOld, LEMURIA_SCENE, type OldBoard } from "./lemuriaFight.ts";
-import { NAMES, SHOWN, STEPS } from "./lemuriaFightScript.ts";
-import { markup } from "./render.ts";
+import { applyClick, applyGmFight, describeBoard, describeHeroConditions, emptyBoard, fromOld, LEMURIA_SCENE, type OldBoard } from "./helpers/lemuriaFight.ts";
+import { NAMES, SHOWN, STEPS } from "./helpers/lemuriaFightScript.ts";
+import { markup } from "./helpers/render.ts";
 
 const golden = JSON.parse(fs.readFileSync(path.join(import.meta.dirname, "fixtures", "lemuria-fight.golden.json"), "utf8"));
 const PAGE = scenePage(LEMURIA_SCENE);
