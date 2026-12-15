@@ -8,6 +8,7 @@ import { downloadFile, runQuietly } from "../addons/run.ts";
 import { LOCAL_PICTURES_DIR, LOCAL_PICTURES_PORT, PROGRAM, SPEECH_DIR, SPEECH_PORT, type Settings } from "../config.ts";
 import type { AppPaths } from "../paths.ts";
 import { CloudflarePainter, readKey } from "../pictures/cloudflare.ts";
+import { findCodex } from "../gm/codex.ts";
 import { CodexPainter } from "../pictures/codexPainter.ts";
 import { LocalPainter } from "../pictures/localPainter.ts";
 import { SwitchingPainter } from "../pictures/switchingPainter.ts";
@@ -16,8 +17,20 @@ import { AzureVoice, readAzureKey } from "../voice/azureVoice.ts";
 import { SpeechService } from "../voice/speechService.ts";
 import { VoiceRouter } from "../voice/voices.ts";
 
-/** OpenAI's Codex CLI, as the program brings it: it paints on this PC's ChatGPT sign-in. */
+/** OpenAI's Codex CLI, where the program brings it (a Setup leaves it out: there an installed Codex is looked for). */
 export const CODEX_BIN = path.join(PROGRAM, "node_modules", "@openai", "codex", "bin", "codex.js");
+/** The last answer to where Codex is, and when it was looked for. */
+let codexFound: { at: number; bin: string | null } | null = null;
+/**
+ * Where Codex is on this PC now: the program's own copy first. The painters are asked about it often (each time a
+ * window is told what can paint), and on a PC without Codex every look reads Windows' stored PATH, so that answer is
+ * kept for half a minute; `fresh` looks again at once (the Accounts & keys page, a ChatGPT GM about to answer).
+ */
+export function codexBin(opts: { fresh?: boolean } = {}): string | null {
+  const now = Date.now();
+  if (opts.fresh || !codexFound || now - codexFound.at > 30_000) codexFound = { at: now, bin: findCodex({ bundled: CODEX_BIN }) };
+  return codexFound.bin;
+}
 
 /**
  * The pictures and the voices. Pictures come from Cloudflare's free tier, from this PC's graphics card, or from
@@ -28,7 +41,7 @@ export function speechAndPictures(deps: { settings: Settings; save: (change: Par
   const { settings, save, paths } = deps;
   const locate = (id: "speech" | "pictures") => locateAddon(id, { addons: paths.addons, program: PROGRAM });
   const localPainter = new LocalPainter({ dir: LOCAL_PICTURES_DIR, port: LOCAL_PICTURES_PORT, locate: () => locate("pictures") });
-  const codexPainter = new CodexPainter({ bin: CODEX_BIN });
+  const codexPainter = new CodexPainter({ bin: () => codexBin() });
   const painter = new SwitchingPainter({
     source: settings.pictures,
     // The key file is read on every picture, so filling it in needs no restart.

@@ -2,7 +2,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { beforeEach, expect, test } from "vitest";
-import { Accounts, checkChatgpt, checkClaude, cleanKey } from "../server/accounts.ts";
+import { Accounts, checkClaude, cleanKey } from "../server/accounts.ts";
 import { readAzureKey } from "../server/voice/azureVoice.ts";
 import { writeEnv } from "../server/envFile.ts";
 import { readKey } from "../server/pictures/cloudflare.ts";
@@ -140,6 +140,30 @@ test("the Google line keeps what is left of the plan; a Google check that fails 
   expect(broken.google).toEqual({ installed: true, state: "unknown", detail: "Google's Antigravity CLI did not answer." });
 });
 
+test("the ChatGPT line says whether Codex is installed and keeps what is left of the plan; a check that fails does not break the page", async () => {
+  const allowance = [
+    { window: "5h", left: 75 },
+    { window: "week", left: 40, resets: "2026-12-21T11:09:00.000Z" },
+  ];
+  const page = (chatgpt: () => Promise<any>) =>
+    new Accounts({
+      cloudflareFile: cf,
+      azureFile: az,
+      claude: async () => ({ state: "ok", detail: "Signed in." }),
+      chatgpt,
+      azureUsage: () => ({ used: 0, limit: 450000 }),
+      thisPc: () => ({ pictures: false, speech: false }),
+    });
+  const ready = { state: "ok", detail: "Signed in with ChatGPT (Plus plan).", installed: true, allowance };
+  expect((await page(async () => ready).info()).chatgpt).toEqual(ready);
+  const missing = { state: "missing", detail: "Codex is not installed on this PC.", installed: false };
+  expect((await page(async () => missing).info()).chatgpt).toEqual(missing);
+  const broken = await page(async () => {
+    throw new Error("boom");
+  }).info();
+  expect(broken.chatgpt).toEqual({ state: "unknown", detail: "OpenAI's Codex did not answer." });
+});
+
 test("a key that looks wrong is not stored at all", async () => {
   fs.writeFileSync(cf, `CLOUDFLARE_ACCOUNT_ID=${ACCOUNT}\nCLOUDFLARE_API_TOKEN=${TOKEN}\n`);
   const info = await make().save({ type: "saveKey", service: "cloudflare", accountId: "nope", token: "x" });
@@ -171,10 +195,6 @@ test("the sign-ins are told apart from developer keys", async () => {
   expect((await checkClaude(async () => ({}))).state).toBe("missing");
   expect((await checkClaude(async () => { throw new Error("x"); })).state).toBe("unknown");
   expect((await checkClaude(async () => ({ tokenSource: "oauth" }))).state).toBe("ok");
-  expect((await checkChatgpt(true, async () => "Logged in using ChatGPT")).state).toBe("ok");
-  expect((await checkChatgpt(true, async () => "Logged in using an API key - sk-***")).state).toBe("bad");
-  expect((await checkChatgpt(true, async () => "Not logged in")).state).toBe("missing");
-  expect((await checkChatgpt(false, async () => "Logged in using ChatGPT")).state).toBe("missing");
 });
 
 test("claude auth status: not signed in → missing", async () => {

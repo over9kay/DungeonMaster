@@ -100,6 +100,8 @@ export function AccountsPanel({ accounts, addons, signIn, logNote, backups, back
   const [removing, setRemoving] = useState<KeyService | null>(null);
   /** A window for installing Google's CLI or signing in to Google was opened on this PC; the page checks again when it closes. */
   const [googleWindow, setGoogleWindow] = useState<"install" | "signIn" | null>(null);
+  /** The same for OpenAI's Codex, through which ChatGPT plays. */
+  const [chatgptWindow, setChatgptWindow] = useState<"install" | "signIn" | null>(null);
   /** Copy log was pressed; its answer arrives as a note on the page behind this panel. */
   const [logAsked, setLogAsked] = useState(false);
   /** The answer that was there before this click: only a newer one is shown. */
@@ -124,6 +126,7 @@ export function AccountsPanel({ accounts, addons, signIn, logNote, backups, back
     if (!accounts || accounts === before.current) return;
     setWaiting(false);
     setGoogleWindow(null);
+    setChatgptWindow(null);
     if (accounts.said?.ok) {
       setCf({ accountId: "", token: "" });
       setAz({ key: "", region: "" });
@@ -180,8 +183,8 @@ export function AccountsPanel({ accounts, addons, signIn, logNote, backups, back
           </div>
         </header>
         <p class="accounts-intro">
-          Everything the Table uses. Nothing here is billed per use: the Game Master (Claude or Google) and ChatGPT run on your subscriptions, Cloudflare and Azure on their free
-          allowances. A key you store stays on this PC and is never shown again.
+          Everything the Table uses. Nothing here is billed per use: the Game Master (Claude, Google or ChatGPT) and ChatGPT's pictures run on your subscriptions,
+          Cloudflare and Azure on their free allowances. A key you store stays on this PC and is never shown again.
         </p>
         {shown?.said && !waiting && (
           <p class={`accounts-said ${shown.said.ok ? "" : "is-error"}`} role="status">
@@ -253,14 +256,37 @@ export function AccountsPanel({ accounts, addons, signIn, logNote, backups, back
         <section class="account">
           <div class="account-head">
             <h3>ChatGPT</h3>
-            <span class="account-use">the best pictures, slowly</span>
+            <span class="account-use">the Game Master, if you like, and the best pictures</span>
             <Status line={line("chatgpt")} />
           </div>
           <p>{detail("chatgpt")}</p>
-          <p class="account-how">Pictures are made through the Codex app's sign-in on this PC. To sign in, or to change the account, open the Codex app.</p>
+          {!waiting && shown?.chatgpt?.allowance?.length ? <AllowanceList allowance={shown.chatgpt.allowance} plan="ChatGPT plan" /> : null}
+          <p class="account-how">
+            ChatGPT plays the GM and paints through OpenAI's Codex on this PC, signed in with your ChatGPT account. No developer key is used; the plan's own limits
+            apply, and what is left of them shows here. Choose a ChatGPT model in the "GM" menu under Settings.
+          </p>
           <div class="account-actions">
-            <Link href="https://chatgpt.com/">Open ChatGPT</Link>
+            {shown?.chatgpt?.installed === false ? (
+              <>
+                <button type="button" class="btn btn-small" disabled={waiting || chatgptWindow !== null} onClick={() => send({ type: "chatgptInstall" }) && setChatgptWindow("install")}>
+                  Install Codex
+                </button>
+                <Link href="https://github.com/openai/codex">Get it from OpenAI</Link>
+              </>
+            ) : (
+              <button type="button" class="btn btn-small" disabled={waiting || chatgptWindow !== null} onClick={() => send({ type: "chatgptSignIn" }) && setChatgptWindow("signIn")}>
+                Sign in to ChatGPT
+              </button>
+            )}
           </div>
+          {chatgptWindow && (
+            <p class="account-how" role="status">
+              {chatgptWindow === "install"
+                ? "A window opened in which OpenAI's own installer fetches Codex. Answer its questions there."
+                : "A window opened in which you sign in with your ChatGPT account (it opens your browser)."}{" "}
+              When that window closes, this page checks again by itself.
+            </p>
+          )}
         </section>
 
         <section class="account">

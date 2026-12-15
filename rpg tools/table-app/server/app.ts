@@ -5,7 +5,7 @@ import { query } from "@anthropic-ai/claude-agent-sdk";
 import express from "express";
 import { WebSocket } from "ws";
 import type { ServerMsg } from "../shared/protocol.ts";
-import { Accounts, checkChatgpt, checkClaude } from "./accounts.ts";
+import { Accounts, checkClaude } from "./accounts.ts";
 import { PORT, PROGRAM, SKILLS_DIR, VERSION, loadSettings, saveSettings, type Settings } from "./config.ts";
 import { ClaudeSignIn, claudeAuthStatus, claudeExe } from "./gm/claudeSignIn.ts";
 import { fetchAccount } from "./gm/models.ts";
@@ -13,7 +13,6 @@ import { findGmSkill } from "./gm/skill.ts";
 import { listenOnPort } from "./instance.ts";
 import { isLocalHost } from "./origin.ts";
 import { RULEBOOKS_FOLDER, placesOf, rulebooksPlace, type AppPaths } from "./paths.ts";
-import { codexLoginStatus } from "./pictures/codexRun.ts";
 import { apiRouter } from "./routes/api.ts";
 import { addPageRoutes } from "./routes/pages.ts";
 import { attachSockets } from "./routes/socket.ts";
@@ -22,7 +21,7 @@ import { Welcome } from "./saga/welcome.ts";
 import { tableBackups } from "./startup/backups.ts";
 import { openFolders } from "./startup/folders.ts";
 import { gmChoice } from "./startup/gmChoice.ts";
-import { CODEX_BIN, addonManager, speechAndPictures, startSpeech } from "./startup/speechAndPictures.ts";
+import { addonManager, codexBin, speechAndPictures, startSpeech } from "./startup/speechAndPictures.ts";
 import { watchCampaignFiles } from "./startup/watchFiles.ts";
 import { Table } from "./table.ts";
 
@@ -66,18 +65,18 @@ export async function startTable(opts: StartOptions): Promise<RunningTable> {
   const settings = loadSettings(paths.settingsFile);
   // Pictures and voices, and what of them runs on this PC (startup\speechAndPictures.ts).
   const helpers = speechAndPictures({ settings, save, paths, tell: (text) => table.tell(text) });
-  const { localPainter, codexPainter, painter, speech, azureVoice, voiceRouter } = helpers;
+  const { localPainter, painter, speech, azureVoice, voiceRouter } = helpers;
 
   // Which AI plays the GM (startup\gmChoice.ts).
-  const gm = gmChoice({ settings, save, appData: paths.appData, announceModels: () => table.announceModels() });
+  const gm = gmChoice({ settings, save, appData: paths.appData, announceModels: () => table.announceModels(), codexBin: () => codexBin({ fresh: true }) });
 
-  // The "Accounts & keys" page: the two sign-ins, the two keys, and what runs on this PC.
+  // The "Accounts & keys" page: the sign-ins (Claude, Google, ChatGPT), the two keys, and what runs on this PC.
   const accounts = new Accounts({
     cloudflareFile: paths.cloudflareEnv,
     azureFile: paths.azureEnv,
     claude: () => checkClaude(() => fetchAccount(query)),
     google: gm.checkGoogle,
-    chatgpt: () => checkChatgpt(codexPainter.installed, () => codexLoginStatus(CODEX_BIN)),
+    chatgpt: gm.checkChatgpt,
     azureUsage: () => azureVoice.usage(),
     thisPc: () => ({ pictures: localPainter.installed, speech: speech.status === "ready" || speech.status === "loading" }),
     onChange: async (service) => {
@@ -148,6 +147,7 @@ export async function startTable(opts: StartOptions): Promise<RunningTable> {
   }
   gm.askClaudeModels();
   gm.lookForGoogle();
+  gm.lookForChatgpt();
 
   // The welcome on a new PC: the campaigns folder, Claude, speech and pictures.
   const welcome = new Welcome({
@@ -203,7 +203,7 @@ export async function startTable(opts: StartOptions): Promise<RunningTable> {
   app.use("/api", apiRouter({ port: () => port, speech, voiceRouter, table, paths, welcome, broadcast }));
   addPageRoutes(app, { table, program: PROGRAM });
 
-  // A window for signing in to Google or installing its CLI: once it has closed (or could not be opened), every
+  // A window for signing in to Google or ChatGPT, or for installing their programs: once it has closed (or could not be opened), every
   // window's Accounts & keys page shows what changed, without "Check again".
   const recheckAccounts = () =>
     void accounts
@@ -233,6 +233,8 @@ export async function startTable(opts: StartOptions): Promise<RunningTable> {
     copyText: opts.copyText,
     googleSignIn: thenRecheck(gm.openGoogleSignIn),
     googleInstall: thenRecheck(gm.installGoogle),
+    chatgptSignIn: thenRecheck(gm.openChatgptSignIn),
+    chatgptInstall: thenRecheck(gm.installChatgpt),
   });
 
   const stopWatching = watchCampaignFiles(table);

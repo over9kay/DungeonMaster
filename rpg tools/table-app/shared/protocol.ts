@@ -347,6 +347,9 @@ export type ClientMsg =
   /** Google as Game Master: a console window on this PC for signing in to Google, or for installing the Antigravity CLI. */
   | { type: "googleSignIn" }
   | { type: "googleInstall" }
+  /** ChatGPT as Game Master and painter: a console window on this PC for signing in to ChatGPT, or for installing OpenAI's Codex. */
+  | { type: "chatgptSignIn" }
+  | { type: "chatgptInstall" }
   /** Signing this PC in to Claude from the window. */
   | { type: "claudeSignIn"; action: "check" | "start" | "cancel" }
   | { type: "claudeSignIn"; action: "code"; code: string }
@@ -434,7 +437,8 @@ export interface AccountsInfo {
   claude: AccountLine;
   /** Google's Antigravity CLI, through which Google can play the Game Master. Absent on a Table without it. */
   google?: AccountLine & { installed: boolean; allowance?: PlanAllowance[] };
-  chatgpt: AccountLine;
+  /** OpenAI's Codex, through which ChatGPT plays the Game Master and paints the best pictures. */
+  chatgpt: AccountLine & { installed?: boolean; allowance?: PlanAllowance[] };
   cloudflare: AccountLine;
   azure: AccountLine & { used?: number; limit?: number };
   thisPc: { pictures: boolean; speech: boolean };

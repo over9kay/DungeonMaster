@@ -118,12 +118,17 @@ export function wireGm(host: TalkHost, e: Evening): void {
   e.gm.on("error", (text) => host.appendItem(e, { kind: "notice", id: randomUUID(), level: "error", text: withOtherGm(host.deps, e, text) }));
 }
 
-/** When one AI's limit is reached and another can play on this PC, the players are told they may switch. */
+/**
+ * When Claude's limit is reached and another AI can play on this PC, the players are told they may switch. (Google's
+ * and ChatGPT's own sentences already say that another GM can be chosen.)
+ */
 function withOtherGm(deps: TableDeps, e: Evening, text: string): string {
   const provider = e.gm.provider ?? "claude";
   if (provider !== "claude" || !/usage limit/i.test(text)) return text;
-  const google = deps.models?.info().options.some((o) => providerOf(o.id) === "google" && !o.disabled) ?? false;
-  return google ? `${text} Or choose a Google model in the GM menu under Settings to play on now; it starts with a short recap.` : text;
+  const options = deps.models?.info().options ?? [];
+  const ready = (ai: GmProvider) => options.some((o) => providerOf(o.id) === ai && !o.disabled);
+  const others = [ready("google") ? "a Google model" : null, ready("chatgpt") ? "a ChatGPT model" : null].filter((o) => o !== null);
+  return others.length ? `${text} Or choose ${others.join(" or ")} in the GM menu under Settings to play on now; it starts with a short recap.` : text;
 }
 
 /**

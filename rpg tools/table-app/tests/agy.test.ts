@@ -1,6 +1,7 @@
 import path from "node:path";
 import { expect, test } from "vitest";
-import { agyEnv, agyStatus, allowanceWindow, allowanceWindowOfMinutes, antigravityAppInstalled, findAgy, parseAgyModels, parseAgyUsage, parseRegPath, runAgy } from "../server/gm/agy.ts";
+import { agyEnv, agyStatus, antigravityAppInstalled, findAgy, parseAgyModels, parseAgyUsage, runAgy } from "../server/gm/agy.ts";
+import { allowanceWindow, allowanceWindowOfMinutes, parseRegPath } from "../server/gm/programs.ts";
 import { allowanceText } from "../web/components/Allowance.tsx";
 import { googleModel, providerOf } from "../server/gm/gmProvider.ts";
 

@@ -1,8 +1,9 @@
-import { execFileSync, spawn, type ChildProcess, type SpawnOptions } from "node:child_process";
+import { spawn, type ChildProcess, type SpawnOptions } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import type { AccountLine, PlanAllowance } from "../../shared/protocol.ts";
+import { allowanceWindow, entries, isFile, openConsole, pathFolders, storedWindowsPath } from "./programs.ts";
 
 // Google's official Antigravity CLI (`agy`): the program through which a Google sign-in (a Google AI plan, also the
 // free one) plays the Game Master. The Table never sees the sign-in itself: it only starts the unmodified program, as
@@ -30,15 +31,6 @@ export function agyEnv(base: NodeJS.ProcessEnv = process.env): NodeJS.ProcessEnv
 /** The Antigravity CLI's name in winget, Windows' own installer, with which the window can install it. */
 export const WINGET_ID = "Google.AntigravityCLI";
 
-/** The entries of a folder, or none. */
-function entries(dir: string): string[] {
-  try {
-    return fs.readdirSync(dir);
-  } catch {
-    return [];
-  }
-}
-
 /** The places the installers put `agy`, besides the PATH: Google's own installer, and winget's. */
 function usualPlaces(env: NodeJS.ProcessEnv, home: string, win: boolean, list: (dir: string) => string[]): string[] {
   if (!win) return [path.posix.join(home, ".local", "bin", "agy"), "/usr/local/bin/agy", "/opt/homebrew/bin/agy"];
@@ -60,44 +52,6 @@ function usualPlaces(env: NodeJS.ProcessEnv, home: string, win: boolean, list: (
   ];
 }
 
-/** One stored PATH value as `reg query` prints it, with its %NAMES% filled in from these surroundings. */
-export function parseRegPath(text: string, env: NodeJS.ProcessEnv): string {
-  const m = /^\s*Path\s+REG_(?:EXPAND_)?SZ\s+(.*)$/im.exec(text);
-  if (!m) return "";
-  const lower = new Map(Object.entries(env).map(([k, v]) => [k.toLowerCase(), v]));
-  return m[1].trim().replace(/%([^%;]+)%/g, (all, name: string) => lower.get(name.toLowerCase()) ?? all);
-}
-
-/**
- * The PATH as Windows has it stored now, for the owner and for the whole PC. An installer that ran after the Table
- * started adds its folder there, and the Table's own PATH (a copy taken when it started) does not have it yet: this
- * is how "Check again" finds a program installed a minute ago without the Table being started again.
- */
-export function storedWindowsPath(env: NodeJS.ProcessEnv = process.env): string {
-  const reg = path.win32.join(env.SystemRoot || env.windir || "C:\\Windows", "System32", "reg.exe");
-  const keys = ["HKCU\\Environment", "HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Environment"];
-  const parts: string[] = [];
-  for (const key of keys) {
-    try {
-      const out = execFileSync(reg, ["query", key, "/v", "Path"], { encoding: "utf8", windowsHide: true, timeout: 5_000, stdio: ["ignore", "pipe", "ignore"] });
-      const value = parseRegPath(out, env);
-      if (value) parts.push(value);
-    } catch {
-      // no such value, or reg.exe missing: nothing more to look in
-    }
-  }
-  return parts.join(";");
-}
-
-/** Every full folder named in a PATH value, in its order. A relative entry would find a program in whatever folder the Table happens to run in. */
-function pathFolders(value: string, win: boolean): string[] {
-  const P = win ? path.win32 : path.posix;
-  return value
-    .split(win ? ";" : ":")
-    .map((dir) => dir.trim().replace(/^"(.*)"$/, "$1"))
-    .filter((d) => d && P.isAbsolute(d) && (!win || /^[A-Za-z]:[\\/]/.test(d)));
-}
-
 /**
  * Where `agy` is on this PC, or null. `LEMURIA_AGY` names it outright (the tests' stand-in, or an unusual place).
  * Then the Table's PATH, the installers' usual places, and the PATH Windows has stored by now (see storedWindowsPath:
@@ -109,13 +63,7 @@ export function findAgy(
 ): string | null {
   const env = opts.env ?? process.env;
   const win = (opts.platform ?? process.platform) === "win32";
-  const exists = opts.exists ?? ((p: string) => {
-    try {
-      return fs.statSync(p).isFile();
-    } catch {
-      return false;
-    }
-  });
+  const exists = opts.exists ?? isFile;
   const named = env.LEMURIA_AGY?.trim();
   if (named) return exists(named) ? named : null;
   const name = win ? "agy.exe" : "agy";
@@ -243,26 +191,6 @@ export async function agyStatus(bin: string | null, run = runAgy, more: { app?: 
   return { ...signedOut, line: { state: "unknown", detail: "The Antigravity CLI did not say whether it is signed in. Press \"Sign in to Google\", then \"Check again\"." } };
 }
 
-/** A window of a plan's allowance in plain words: "week", "day", "5h" (hours), "month", or the program's own words. */
-export function allowanceWindow(raw: string): string {
-  const s = raw.trim().toLowerCase();
-  if (/week/.test(s)) return "week";
-  if (/\bday\b|daily|\b24\s*h/.test(s)) return "day";
-  if (/month/.test(s)) return "month";
-  const hours = /(\d{1,3})\s*-?\s*h(?:ours?|rs?)?\b/.exec(s);
-  if (hours) return `${Number(hours[1])}h`;
-  return raw.trim().replace(/\s+/g, " ").slice(0, 40);
-}
-
-/** A window given in minutes (ChatGPT says it so) in the same plain words. */
-export function allowanceWindowOfMinutes(minutes: number): string {
-  if (minutes === 7 * 24 * 60) return "week";
-  if (minutes === 24 * 60) return "day";
-  if (minutes >= 28 * 24 * 60 && minutes <= 31 * 24 * 60) return "month";
-  if (minutes > 0 && minutes % 60 === 0) return `${minutes / 60}h`;
-  return `${Math.round(minutes)} min`;
-}
-
 const text = (v: unknown) => (typeof v === "string" ? v.trim() : "");
 
 /** A time worth showing: a real date after 2001 (the program gives 1970 where it has none). */
@@ -336,40 +264,12 @@ export function parseAgyUsage(out: string): PlanAllowance[] {
 }
 
 /**
- * Opens a console window of its own (Windows only) in which a program runs, and calls onClosed once that window has
- * closed. When the program fails, the window waits for a key, so what it said can be read. The program's path and
- * its words are checked first: nothing in them may be taken by Windows' command line for a command of its own.
- */
-function openConsole(title: string, program: string, args: string[], onClosed?: () => void): boolean {
-  const comspec = process.env.ComSpec || "C:\\Windows\\System32\\cmd.exe";
-  const unsafe = /["%^&|<>!]/;
-  if (process.platform !== "win32" || unsafe.test(program) || unsafe.test(comspec) || !args.every((a) => /^[A-Za-z0-9._:\/=-]+$/.test(a))) return false;
-  try {
-    // start "<title>" /wait cmd /d /c ""<program>" <words> || pause": a window of its own, which this hidden cmd waits for.
-    const run = `""${program}" ${args.join(" ")} || pause"`;
-    const child = spawn(comspec, ["/d", "/c", `start "${title}" /wait "${comspec}" /d /c ${run}`], {
-      windowsVerbatimArguments: true,
-      windowsHide: true,
-      detached: true,
-      stdio: "ignore",
-      env: agyEnv(),
-    });
-    child.on("error", () => {});
-    child.once("exit", () => onClosed?.());
-    child.unref();
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-/**
  * Opens a console window in which `agy login` runs, so the owner can sign in with their Google account (Antigravity
  * then opens the browser). Windows only; the Table never sees what is typed there. onClosed: the window has closed.
  */
 export function openAgySignIn(bin: string, onClosed?: () => void): boolean {
   if (!/\.exe$/i.test(bin)) return false;
-  return openConsole("Sign in to Google for The Table", bin, ["login"], onClosed);
+  return openConsole("Sign in to Google for The Table", bin, ["login"], { env: agyEnv(), onClosed });
 }
 
 /**
@@ -377,5 +277,5 @@ export function openAgySignIn(bin: string, onClosed?: () => void): boolean {
  * asks (its terms, for one) is answered there by the owner. Windows only. onClosed: the window has closed.
  */
 export function openAgyInstall(onClosed?: () => void): boolean {
-  return openConsole("Install Google's Antigravity CLI for The Table", "winget", ["install", "--id", WINGET_ID, "--exact", "--source", "winget"], onClosed);
+  return openConsole("Install Google's Antigravity CLI for The Table", "winget", ["install", "--id", WINGET_ID, "--exact", "--source", "winget"], { onClosed });
 }

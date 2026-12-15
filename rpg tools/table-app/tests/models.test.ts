@@ -129,3 +129,49 @@ test("the GM menu is one plain list with Claude alone, and grouped by AI with an
     { group: "Google", options: [google] },
   ]);
 });
+
+test("ChatGPT's models stand in a group of their own after Google's; each AI's usual model is named apart", () => {
+  const m = new GmModels({ chosen: null });
+  m.setList(offered);
+  const claudeOnly = m.info().options;
+  expect(m.setGoogle({ installed: true, ready: true, models: googleModels })).toBe(true);
+  expect(m.setChatgpt({ installed: true, ready: true, models: [{ id: "gpt-test-large", name: "GPT Test Large" }, { id: "gpt-test-small", name: "GPT Test Small" }] })).toBe(true);
+  expect(m.setChatgpt({ installed: true, ready: true, models: [{ id: "gpt-test-large", name: "GPT Test Large" }, { id: "gpt-test-small", name: "GPT Test Small" }] })).toBe(false);
+  const options = m.info().options;
+  expect(options.slice(0, claudeOnly.length)).toEqual(claudeOnly);
+  expect(options.filter((o) => o.group === "ChatGPT")).toEqual([
+    { id: "chatgpt", label: "Usual", note: expect.stringMatching(/^Codex's usual model\. On your ChatGPT plan/), group: "ChatGPT" },
+    { id: "chatgpt:gpt-test-large", label: "GPT Test Large", note: expect.stringMatching(/ChatGPT plan/), group: "ChatGPT" },
+    { id: "chatgpt:gpt-test-small", label: "GPT Test Small", note: expect.stringMatching(/ChatGPT plan/), group: "ChatGPT" },
+  ]);
+  // Google's group comes first, then ChatGPT's.
+  expect([...new Set(options.flatMap((o) => (o.group ? [o.group] : [])))]).toEqual(["Google", "ChatGPT"]);
+  expect(m.choose("chatgpt:gpt-test-small")).toBe(true);
+  expect(m.current()).toBe("chatgpt:gpt-test-small");
+  expect(m.choose("chatgpt")).toBe(true);
+  expect(m.choose("chatgpt:made-up")).toBe(false);
+  // ChatGPT names its usual model when it answers; Google's usual one stays as it was.
+  expect(m.noteUsual("chatgpt:gpt-test-large")).toBe(true);
+  // A chosen model answering says nothing about which one is the usual.
+  expect(m.choose("chatgpt:gpt-test-small")).toBe(true);
+  expect(m.noteUsual("chatgpt:gpt-test-small")).toBe(false);
+  expect(m.choose("chatgpt")).toBe(true);
+  expect(m.info().options.find((o) => o.id === "chatgpt")!.label).toBe("Usual (GPT Test Large)");
+  expect(m.info().options.find((o) => o.id === "google")!.label).toBe("Usual");
+});
+
+test("a ChatGPT whose Codex is missing or not signed in is one line that cannot be chosen", () => {
+  const m = new GmModels({ chosen: null });
+  m.setChatgpt({ installed: false, ready: false, models: [] });
+  expect(m.info().options.filter((o) => o.group)).toEqual([{ id: "chatgpt:-", label: "Not installed (see Accounts & keys)", note: "Install OpenAI's Codex to let ChatGPT play the Game Master.", group: "ChatGPT", disabled: true }]);
+  expect(m.choose("chatgpt:-")).toBe(false);
+  expect(m.choose("chatgpt")).toBe(false);
+  m.setChatgpt({ installed: true, ready: false, models: [] });
+  expect(m.info().options.filter((o) => o.group).map((o) => o.note)).toEqual(["Sign in to Codex with your ChatGPT account to let ChatGPT play the Game Master."]);
+  // A ChatGPT model chosen earlier stays shown, as not available now; the list a conversation names counts as signed in.
+  const kept = new GmModels({ chosen: "chatgpt:gpt-test-large" });
+  kept.setChatgpt({ installed: false, ready: false, models: [] });
+  expect(kept.info().options.at(-1)).toEqual({ id: "chatgpt:gpt-test-large", label: "gpt-test-large (not available now)", note: "OpenAI's Codex is not installed or not signed in on this PC.", group: "ChatGPT" });
+  expect(kept.setOtherModels("chatgpt", [{ id: "gpt-test-large", name: "GPT Test Large" }])).toBe(true);
+  expect(kept.info().options.find((o) => o.id === "chatgpt:gpt-test-large")!.label).toBe("GPT Test Large");
+});

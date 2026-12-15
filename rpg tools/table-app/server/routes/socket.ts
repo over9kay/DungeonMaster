@@ -5,6 +5,7 @@ import type { ClientMsg, RulebooksInfo, ServerMsg } from "../../shared/protocol.
 import type { AddonManager } from "../addons/manager.ts";
 import type { BackupResult } from "../saga/backup.ts";
 import { AGY_DOWNLOAD } from "../gm/agy.ts";
+import { CODEX_DOWNLOAD } from "../gm/codex.ts";
 import type { ClaudeSignIn } from "../gm/claudeSignIn.ts";
 import { copyLog } from "../logTail.ts";
 import { isLocalHost, isLocalOrigin } from "../origin.ts";
@@ -35,6 +36,10 @@ export interface SocketDeps {
   googleSignIn?: () => boolean;
   /** Opens the window in which winget installs Google's Antigravity CLI. False when it cannot be opened here. */
   googleInstall?: () => boolean;
+  /** Opens the window in which OpenAI's Codex signs in with a ChatGPT account. False when it cannot be opened here. */
+  chatgptSignIn?: () => boolean;
+  /** Opens the window in which OpenAI's own installer installs Codex. False when it cannot be opened here. */
+  chatgptInstall?: () => boolean;
 }
 
 /** The windows' WebSocket at /ws: what a new window is told first, and where each message goes. */
@@ -84,6 +89,14 @@ export function attachSockets(server: http.Server, deps: SocketDeps): void {
       }
       if (msg.type === "googleInstall") {
         if (!deps.googleInstall?.()) table.tell(`The install window could not be opened here. Get Google's Antigravity CLI from ${AGY_DOWNLOAD}, then press "Check again".`);
+        return;
+      }
+      if (msg.type === "chatgptSignIn") {
+        if (!deps.chatgptSignIn?.()) table.tell("The sign-in window could not be opened here. Open a terminal and type: codex login");
+        return;
+      }
+      if (msg.type === "chatgptInstall") {
+        if (!deps.chatgptInstall?.()) table.tell(`The install window could not be opened here. Get OpenAI's Codex from ${CODEX_DOWNLOAD}, then press "Check again".`);
         return;
       }
       if (msg.type === "claudeSignIn") {

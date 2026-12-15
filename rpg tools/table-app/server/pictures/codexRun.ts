@@ -1,4 +1,4 @@
-import { spawn } from "node:child_process";
+import { spawnCodex } from "../gm/codex.ts";
 
 /** How a run of the Codex program ended, and what it printed. */
 export interface CodexRun {
@@ -19,15 +19,20 @@ export function runCodex(
   return new Promise((resolve) => {
     let output = "";
     let timedOut = false;
-    // Codex is a Node program: it is run with the same Node the Table runs on. No shell is
-    // involved, so nothing in the picture's description can be read as a command. In the window,
-    // process.execPath is the window program; ELECTRON_RUN_AS_NODE makes it run as plain Node.
-    const child = spawn(process.execPath, [bin, ...args], { cwd: opts.cwd, windowsHide: true, stdio: ["ignore", "pipe", "pipe"], env: { ...process.env, ELECTRON_RUN_AS_NODE: "1" } });
+    // Codex's own script runs on the same Node the Table runs on (in the window, ELECTRON_RUN_AS_NODE makes the window
+    // program plain Node); an installed codex.exe runs as it is. No shell is involved, so nothing in the picture's
+    // description can be read as a command, and no developer key is passed on.
+    let child: ReturnType<typeof spawnCodex>;
+    try {
+      child = spawnCodex(bin, args, { cwd: opts.cwd, stdio: ["ignore", "pipe", "pipe"] });
+    } catch (e) {
+      return resolve({ code: null, output, timedOut, error: e instanceof Error ? e : new Error(String(e)) });
+    }
     const keep = (chunk: Buffer) => {
       if (output.length < opts.maxOutput) output += chunk.toString("utf8");
     };
-    child.stdout.on("data", keep);
-    child.stderr.on("data", keep);
+    child.stdout?.on("data", keep);
+    child.stderr?.on("data", keep);
     const timer = setTimeout(() => {
       timedOut = true;
       child.kill();
@@ -39,11 +44,4 @@ export function runCodex(
     child.once("error", (e) => done(null, e));
     child.once("exit", (code) => done(code));
   });
-}
-
-/** What "codex login status" prints. The sign-in file itself is never read. */
-export async function codexLoginStatus(bin: string): Promise<string> {
-  const run = await runCodex(bin, ["login", "status"], { timeoutMs: 15_000, maxOutput: 4000 });
-  if (run.error) throw run.error;
-  return run.output;
 }
