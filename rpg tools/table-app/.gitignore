@@ -1,6 +1,5 @@
 node_modules
 dist
-trials/out
 .superpowers
 speech/.venv
 speech/voices/*.onnx

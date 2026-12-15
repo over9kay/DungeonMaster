@@ -19,6 +19,9 @@ not a developer: explain in plain words.
   `tests\helpers`. The table in `DEVELOPING.md`, "How the program's code is laid out", says what is where. No
   behaviour changed. The two files of over 1000 lines were split the same day: `server\table.ts` into parts in
   `server\table` (`start.ts`, `gmTalk.ts`, `startPage.ts`, `voices.ts`), the fight board into `server\table\fightBoard\`.
+- **The docs were brought up to date on 2026-12-15:** the player's guide (`table-app\README.md`) covers dice,
+  fights, background sound and the looks and names all three packs; `STATUS.md` lost the open items that were done
+  and says that the Setup in `Installer\` is 2.1.0 and lacks what came after it (the fight tab, Google as GM).
 
 ## What needs the owner's word
 

@@ -190,7 +190,7 @@ looks in `GMSkill` first and uses `gm-skill` only where `GMSkill` does not exist
 
 - `system.json`, for the Table: the game's name, its version, what it calls things (`words`: a campaign is a
   "saga", a character a "hero"), which of its files the GM is handed at the start (`prose.start`, `rules.md`
-  first), how its character sheets are read (`sheet`, below), what its dice are (`dice`, below) and what its fights are (`scene`, below). Its `format` is 7 since stage 5 (4: fights from the pack, 5: looks, 6: Fate's late follow-ups and tag options, 7: Shadowrun's limits, penalties and paid Push the Limit);
+  first), how its character sheets are read (`sheet`, below), what its dice are (`dice`, below) and what its fights are (`scene`, below). Its `format` is 8 since the city sounds (4: fights from the pack, 5: looks, 6: Fate's late follow-ups and tag options, 7: Shadowrun's limits, penalties and paid Push the Limit, 8: the sounds a game offers);
   a pack of an older format is refused as made for an older Table. It is read strictly (`shared\system.ts`): an entry the Table does not know refuses the whole pack, so a
   pack made for a later Table is never half understood.
 - The `.md` files, for the GM: the rules in the pack author's own words. `table.md` is different: it holds the
@@ -727,6 +727,8 @@ See `server\paths.ts` and `server\saga\welcome.ts`.
 - Voices: the hand-made setup reads `speech\voices` (the two standard voices `de_DE-karlsson-low` and
   `en_GB-alan-medium`). Any other Piper voice (`.onnx` plus `.onnx.json`) put there shows up in the Voices menu after
   a restart. More voices: huggingface.co/rhasspy/piper-voices.
+- `speech\smoke.py` checks a running speech service end to end without a microphone: it has the service speak a
+  German and an English line, sends both back to be transcribed, and prints the transcripts and timings.
 
 ## Git
 

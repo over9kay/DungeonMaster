@@ -5,7 +5,7 @@ plays the same games, by the same rules, as the PC the Setup was made on.
 
 ## What to put on the USB stick (at home)
 
-1. **The installer:** copy the Setup file (`The Table Setup 2.0.0.exe`, about 300 MB) from
+1. **The installer:** copy the Setup file (`The Table Setup 2.1.0.exe`, about 300 MB) from
    `C:\AIProjects\BarbariansOfLemuria\Installer\` onto the stick. You need it the first time, and again whenever the
    Table at home got a newer Setup (see "When a campaign is refused" below).
 2. **The campaign:** start the Table at home. On the start page, press **Export** on the campaign's card and save the
@@ -42,7 +42,7 @@ plays the same games, by the same rules, as the PC the Setup was made on.
   play; the GM just cannot look up a page of the book.
 - **Help** in the top bar has **How to play** (the keys and buttons).
 - **Which version?** The bottom line of the start page shows the Table's version and the version of each game's
-  rules, for example `The Table 2.0.0 · Lemuria 1.8.0 · Fate 1.2.0 · Shadowrun 1.1.0` (Help shows the same on the
+  rules, for example `The Table 2.1.0 · Lemuria 1.8.0 · Fate 1.2.0 · Shadowrun 2.0.0` (Help shows the same on the
   start page; during an evening it shows only the game being played). When both start pages show the same line,
   the two PCs play by the same rules.
 

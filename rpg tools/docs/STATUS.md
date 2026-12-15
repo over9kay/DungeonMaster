@@ -51,10 +51,11 @@ own branch and pull request, merged on the owner's word; the record is `archive\
 | 2026-12-06 | City sounds (merged as pull request 13): **thirteen new background sounds for Shadowrun** (city street, city at night, rain on a city street, bar, outside a nightclub, factory, abandoned building, office, server room, parking garage, underpass, sirens, gunfight; Freesound CC0). A pack names the sounds its game offers (format 8); Lemuria and Fate keep the old fourteen. |
 | 2026-12-06 | Overhaul stage 7 (merged as pull request 14 on the owner's word, with the city sounds' pull request 13): **The Table 2.0.0**. The window, shortcut and Setup are called "The Table"; the new Setup installs over the old one. The start page and Help show the program's and each game's version. A campaign file names its game and rules version and is refused, in a plain sentence, on a PC that lacks the game or has older rules; files of games other than Lemuria are format 2, which an older Table refuses. Tried with the real Setup over the 1.0.0 one. |
 | 2026-12-07 | Shadowrun full depth (merged, pull request 15; Setup 2.1.0 carries it): the Shadowrun pack 2.0.0 covers the whole Core Rulebook; Run & Gun, Street Grimoire and Run Faster are optional rules chosen at session zero; three more books on the Rulebooks page. Rules quiz 31 of 32 with the real Game Master. |
-| 2026-12-15 | **Google can play the Game Master** (branch `claude/project-thread-v76dq6`). The GM menu under Settings has a part per AI: Claude's models, and Google's Gemini models once Google's Antigravity CLI (`agy`) is installed and signed in on the PC (a Google AI plan; the Gemini CLI no longer serves those plans). Accounts & keys has a Google line with a sign-in button. The AI can be changed during an evening (the new one opens with a recap). When Claude's limit is reached, the notice points to the Google option. Tested against a stand-in CLI only, not the real `agy`. |
 | 2026-12-08 | **The fight gets its own tab.** While a fight is on, the pictures column has two tabs: the fight, which now gets the whole height so every opponent shows, and the map and pictures. A fight that starts opens on the fight tab; a map or picture that comes in during the fight marks the map tab "new" instead of taking the fight away. Outside a fight the column is as before. |
+| 2026-12-15 | **Google can play the Game Master** (pull request 18, merged). The GM menu under Settings has a part per AI: Claude's models, and Google's Gemini models once Google's Antigravity CLI (`agy`) is installed and signed in on the PC (a Google AI plan; the Gemini CLI no longer serves those plans). Accounts & keys has a Google line with a sign-in button. The AI can be changed during an evening (the new one opens with a recap). When Claude's limit is reached, the notice points to the Google option. Tested against a stand-in CLI only, not the real `agy`. |
 | 2026-12-15 | Code tidy-up, no change in behaviour: the server's files sorted into folders by topic (`server\gm`, `saga`, `voice`, `rulebooks`, `table`, `pictures`), the tests' helpers in `tests\helpers`, one helper for writing a file whole, a short `HANDOFF.md` (the overhaul's long one is in `archive\`), and GitHub runs the type check and the tests on Windows for every pull request |
 | 2026-12-15 | The two longest files split, no change in behaviour: `server\table.ts` keeps the Table and what the windows send it, with the start of an evening, talking to the GM, the start page's lists and voices in files of their own in `server\table`; the fight board is seven parts in `server\table\fightBoard`. And the −/+ beside a player's numbers can now be reached with Tab and by a tap, not only with the mouse |
+| 2026-12-15 | Docs brought up to date: the player's guide (`table-app\README.md`) now covers dice, fights, background sound and the looks and names all three packs; the version numbers and the Setup's name follow 2.1.0; open items that were done are gone from this file |
 
 ## Decisions in force
 
@@ -182,19 +183,16 @@ own branch and pull request, merged on the owner's word; the record is `archive\
   Table's own GM instructions (refused with a skill installed for Claude); the GM menu learns Google's models when
   the Table starts or Accounts & keys is opened.
 
-- **Overhaul, waiting for the owner (2026-12-06):** removing the plugin copy of the old Lemuria skill in the Claude
-  app, which ordinary chats would otherwise still offer beside the new skill (the Table is not touched by it).
-  Stages 0, 1 and 6 are merged into `main` (pull requests 2, 3 and 4 of https://github.com/over9kay/DungeonMaster).
-  The owner chose the Lemuria book on the Rulebooks page of their real Table on 2026-12-06 (234 pages copied).
-- **Overhaul, left for later stages on purpose:** what stage 3 left out (`archive\2026-12-07-overhaul-handoff.md`, "Stage 3": typefaces and corners by look, the look
-  chosen while creating a campaign, paper sets by look); general table manners
-  that today stand only in the Lemuria pack (a default for sex and gore, ending on a cliffhanger, hooks from the
-  characters' back-stories) get a general form in the core when the second pack is written (stage 4), and the
-  notes' "a hero" then needs "an" for a word such as "investigator".
+- **Waiting for the owner (2026-12-06):** removing the plugin copy of the old Lemuria skill in the Claude app,
+  which ordinary chats would otherwise still offer beside the new skill (the Table is not touched by it).
+- **Overhaul, left out on purpose:** what stage 3 left out (`archive\2026-12-07-overhaul-handoff.md`, "Stage 3": typefaces and corners by look, the look
+  chosen while creating a campaign, paper sets by look); and general table manners that still stand only in the
+  Lemuria pack (a default for sex and gore, ending on a cliffhanger, hooks from the characters' back-stories) have
+  no general form in the core yet. Both are changes to the skill, so the owner's word comes first.
 
-- **Compact player boxes merged (2026-12-05):** `compact-player-lanes` is in `main` (`2d18eb6`), rebuilt, and
-  1007 tests pass there. The Setup.exe in `Installer\` does not have it yet (a new `npm run dist` downloads about
-  110 MB; ask the owner first).
+- **The Setup in `Installer\` is 2.1.0 (2026-12-07).** It does not have what came after it: the fight's own tab,
+  Google as GM, the −/+ reached by Tab and by a tap. A new Setup (`npm run dist`) downloads about 110 MB; ask the
+  owner first.
 - **Compact player boxes, known limits:** six players, or several boxes with rolls waiting, still scroll a little. In a
   narrow window (under 60rem) the players' area is still capped at 40% of the height (an older choice, unchanged). The
   −/+ next to the numbers can be reached with Tab and by a tap since 2026-12-15 (checked in a browser with a made-up
@@ -203,10 +201,6 @@ own branch and pull request, merged on the owner's word; the record is `archive\
   which ran one real GM turn there. Two test rolls made there were taken back; a roll that was already waiting in
   another player's box was left as it was.
 
-- **Merged and rebuilt (2026-11-29):** the five branches (`backups` to `background-sound`) are in `main`, Grant is the
-  German narrator in this PC's settings (old settings kept as `settings.before-grant.json` in the data folder), and
-  `Installer\The Lemuria Table Setup 1.0.0.exe` (23:52) was rebuilt from `main`. Its built-in check passed, and the
-  14 sounds, their credits and the new code were seen inside it. It has not been installed and played yet.
 - **Background sound, to be heard by the owner:** the loops were never listened to by Claude. A scene that sounds wrong
   can be swapped for another CC0 recording (see `make-ambience-loops.sh`). The cave is quieter than the rest (its drips
   are loud peaks). On a resumed evening the GM may set its own scene over the players' last choice.
