@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import path from "node:path";
+import { joinPath, rulesOf } from "../pathRules.ts";
 
 const SEGMENT = "[A-Za-z0-9 _.()-]+";
 const PICTURE_PATH = new RegExp(`^(/${SEGMENT}){1,3}\\.(jpg|jpeg|png|svg)$`, "i");
@@ -18,10 +18,11 @@ export function resolvePicture(campaignDir: string, urlPath: string): string | n
   if (!PICTURE_PATH.test(decoded)) return null;
   const segments = decoded.split("/").slice(1);
   if (segments.some((s) => s === "." || s === ".." || s.trim() !== s || s.endsWith("."))) return null;
-  const base = path.win32.join(campaignDir, "pictures");
-  const file = path.win32.join(base, ...segments);
-  const rel = path.win32.relative(base, file);
-  return rel.startsWith("..") || path.win32.isAbsolute(rel) ? null : file;
+  const rules = rulesOf(campaignDir);
+  const base = joinPath(campaignDir, "pictures");
+  const file = joinPath(base, ...segments);
+  const rel = rules.relative(base, file);
+  return rel.startsWith("..") || rules.isAbsolute(rel) ? null : file;
 }
 
 /**

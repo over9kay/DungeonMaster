@@ -315,7 +315,9 @@ test("the page is told at once that a book is being read, and then how it went; 
 /** Four pages of text, each long enough to count, that name where they come from. */
 const four = (from: string) => ["cover", "one", "two", "three"].map((page) => `${from} ${page}, and long enough to count as a page of text`);
 const PDF = "Tales\\Loop Road 2e.pdf";
-const touch = (year: number) => fs.utimesSync(path.join(rules, PDF), new Date(`${year}-01-01T00:00:00Z`), new Date(`${year}-01-01T00:00:00Z`));
+/** The PDF on the disk (the Table keeps it by its Windows path, with a backslash). */
+const pdfOnDisk = () => path.join(rules, ...PDF.split("\\"));
+const touch = (year: number) => fs.utimesSync(pdfOnDisk(), new Date(`${year}-01-01T00:00:00Z`), new Date(`${year}-01-01T00:00:00Z`));
 const fails = (code: string) => Object.assign(new Error(`a test's ${code}`), { code });
 
 test("a book taken away while it is still being read does not come back", async () => {
@@ -553,7 +555,7 @@ test("the evening is told which chosen books are not at hand", async () => {
   expect(table.notAtHand(pack())).toEqual([]);
   fs.rmSync(path.join(rules, TEXT_FOLDER), { recursive: true });
   expect(table.notAtHand(pack())).toEqual(["Tales of the Loop Road"]);
-  fs.rmSync(path.join(rules, PDF));
+  fs.rmSync(pdfOnDisk());
   expect(table.notAtHand(pack())).toEqual(["Tales of the Loop Road"]);
   // The rulebooks folder itself is gone.
   expect(books({ rulesDir: () => null }).notAtHand(pack())).toEqual(["Tales of the Loop Road"]);

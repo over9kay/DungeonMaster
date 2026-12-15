@@ -42,9 +42,10 @@ uv, speech or picture add-ons, models).
 - **A test Table needs its own backup folder** (see "Testing safely" in `DEVELOPING.md`).
 - **Backups are about 190 MB each**, because the project's history holds the sagas' pictures.
 - **Claude's 30 days** were left alone; the recap is the way out.
-- **On Linux (a cloud session) 83 tests fail** in ten files, because they need Windows paths. Compare with that
-  number before and after a change. GitHub runs the type check and all tests on Windows for every pull request
-  (`.github\workflows\tests.yml`).
+- **All tests pass on Linux too** (a cloud session), since version 2.2.0: Windows-looking paths in the tests keep
+  Windows' rules, and real temporary folders there follow that system's own (`server\pathRules.ts`). Only the three
+  tests that make zips with Windows' own tools run on Windows alone. GitHub runs the type check and all tests on
+  Windows for every pull request (`.github\workflows\tests.yml`).
 - Heredocs in the Bash tool halve backslashes. Write Windows paths in tests with the Edit tool.
 - There is no `gh` on the owner's PC: pull requests are opened and read in the app's browser pane, where the owner
   is signed in to GitHub, or from a cloud session.

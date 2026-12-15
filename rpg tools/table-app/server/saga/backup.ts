@@ -10,8 +10,9 @@ import { listCampaigns } from "./campaigns.ts";
 import type { TableConfig } from "../paths.ts";
 import { exportSaga as realExportSaga } from "./sagaTransfer.ts";
 import { writeZip, zipNameOk, ZipError, type ZipEntry } from "./sagaZip.ts";
+import { fullPath, joinPath, rulesOf, sameRules } from "../pathRules.ts";
 
-const win = path.win32;
+// Paths follow Windows' rules (pathRules.ts).
 
 /** "Lemuria backup 2026-11-29 2105.zip": the only files this code ever makes or removes in the backup folder. */
 const NAME = /^Lemuria backup (\d{4})-(\d{2})-(\d{2}) (\d{2})(\d{2})\.zip$/;
@@ -60,8 +61,9 @@ export type BackupResult = { status: "done"; file: string; text: string } | { st
 /** The folder from config.json when it is a full path; otherwise Documents\Lemuria Table Backups. */
 export function backupFolderFor(config: TableConfig, documentsDir: string): string {
   const chosen = config.backupFolder?.trim();
-  if (chosen && (/^[a-zA-Z]:[\\/]/.test(chosen) || /^\\\\[^\\?.]/.test(chosen))) return win.resolve(chosen);
-  return win.join(documentsDir, DEFAULT_FOLDER);
+  // (Off Windows, the tests' real folders are /-paths: full paths of that system.)
+  if (chosen && (/^[a-zA-Z]:[\\/]/.test(chosen) || /^\\\\[^\\?.]/.test(chosen) || rulesOf(chosen) !== path.win32)) return fullPath(chosen);
+  return joinPath(documentsDir, DEFAULT_FOLDER);
 }
 
 const two = (n: number) => String(n).padStart(2, "0");
@@ -124,7 +126,7 @@ export function pruneBackups(folder: string, log: (line: string) => void = conso
   for (const b of all) {
     if (keep.has(b.name)) continue;
     try {
-      fs.rmSync(win.join(folder, b.name));
+      fs.rmSync(joinPath(folder, b.name));
       removed.push(b.name);
     } catch (e) {
       log(`Could not remove the old backup ${b.name}: ${e instanceof Error ? e.message : e}`);
@@ -171,12 +173,13 @@ const neverTaken = (name: string) => /\.env$/i.test(name) || name.toLowerCase().
  * Null when neither is a git working copy.
  */
 export function gitRootFor(program: string, exists: (p: string) => boolean = fs.existsSync): { root: string; whole: boolean } | null {
-  const own = win.resolve(program);
-  if (exists(win.join(own, ".git"))) return { root: own, whole: false };
-  const tools = win.dirname(own);
-  if (win.basename(tools).toLowerCase() !== "rpg tools") return null;
-  const project = win.dirname(tools);
-  return exists(win.join(project, ".git")) ? { root: project, whole: true } : null;
+  const rules = rulesOf(program);
+  const own = rules.resolve(program);
+  if (exists(joinPath(own, ".git"))) return { root: own, whole: false };
+  const tools = rules.dirname(own);
+  if (rules.basename(tools).toLowerCase() !== "rpg tools") return null;
+  const project = rules.dirname(tools);
+  return exists(joinPath(project, ".git")) ? { root: project, whole: true } : null;
 }
 
 /** Inside a backup's sagas folder: the sagas that lay outside the campaigns folder. */
@@ -248,7 +251,7 @@ export async function makeBackup(o: BackupOptions): Promise<BackupResult> {
   const writeFile = o.writeFile ?? ((file: string, data: Buffer) => fs.promises.writeFile(file, data));
   const folder = o.folder;
   const fileName = backupFileName(now);
-  const target = win.join(folder, fileName);
+  const target = joinPath(folder, fileName);
   const partial = `${target}.partial`;
   const cantWrite = `The backup could not be saved: the folder ${folder} can not be written to. Is the drive plugged in?`;
 
@@ -260,7 +263,7 @@ export async function makeBackup(o: BackupOptions): Promise<BackupResult> {
   // A backup cut off earlier (the PC was switched off) leaves a partial file: never a whole backup, so it goes.
   try {
     for (const name of fs.readdirSync(folder)) {
-      if (PARTIAL.test(name)) fs.rmSync(win.join(folder, name), { force: true });
+      if (PARTIAL.test(name)) fs.rmSync(joinPath(folder, name), { force: true });
     }
   } catch {
     // only tidying
@@ -286,7 +289,7 @@ export async function makeBackup(o: BackupOptions): Promise<BackupResult> {
     };
     // Sagas still lying directly in the working folder, beside the campaigns folder: the Table does not list them,
     // but a backup that left them out would say "every saga" and not hold them.
-    const outside = o.workFolder && win.resolve(o.workFolder).toLowerCase() !== win.resolve(o.campaigns).toLowerCase() ? o.workFolder : null;
+    const outside = o.workFolder && !(sameRules(o.workFolder, o.campaigns) && fullPath(o.workFolder).toLowerCase() === fullPath(o.campaigns).toLowerCase()) ? o.workFolder : null;
     const sagas = [...sagasOf(o.campaigns).map((saga) => ({ root: o.campaigns, saga, stray: false })), ...(outside ? sagasOf(outside).map((saga) => ({ root: outside, saga, stray: true })) : [])];
     // A backup is for the sagas. With none to pack (none yet, or the Table looks in the wrong folder) no file is
     // made: an empty backup would look like a good one and, twenty of them later, push the good ones out.
@@ -341,13 +344,14 @@ export async function makeBackup(o: BackupOptions): Promise<BackupResult> {
 
     // The owner's notes beside the program, only in the working copy ("rpg tools\table-app").
     checkTime();
-    const tools = win.dirname(win.resolve(o.program));
-    const isDevCopy = win.basename(tools).toLowerCase() === "rpg tools";
+    const programRules = rulesOf(o.program);
+    const tools = programRules.dirname(programRules.resolve(o.program));
+    const isDevCopy = programRules.basename(tools).toLowerCase() === "rpg tools";
     if (isDevCopy) {
-      const wanted = [...TOOLS_FILES, ...TOOLS_FOLDERS.flatMap((folder) => filesUnder(win.join(tools, folder)).map((f) => `${folder}/${f}`))];
+      const wanted = [...TOOLS_FILES, ...TOOLS_FOLDERS.flatMap((folder) => filesUnder(joinPath(tools, folder)).map((f) => `${folder}/${f}`))];
       for (const rel of wanted) {
         if (neverTaken(rel) || !zipNameOk(`rpg-tools/${rel}`)) continue;
-        const abs = win.join(tools, ...rel.split("/"));
+        const abs = joinPath(tools, ...rel.split("/"));
         try {
           if (!fs.lstatSync(abs).isFile()) continue;
           entries.push({ name: `rpg-tools/${rel}`, data: fs.readFileSync(abs) });
@@ -360,7 +364,7 @@ export async function makeBackup(o: BackupOptions): Promise<BackupResult> {
     // The Table's settings, by name only.
     const data: string[] = [];
     for (const name of DATA_FILES) {
-      const abs = win.join(o.appData, name);
+      const abs = joinPath(o.appData, name);
       try {
         if (!fs.lstatSync(abs).isFile()) continue;
         entries.push({ name: `data/${name}`, data: fs.readFileSync(abs) });
@@ -370,7 +374,7 @@ export async function makeBackup(o: BackupOptions): Promise<BackupResult> {
       }
     }
 
-    entries.unshift({ name: "README.txt", data: Buffer.from(readme({ when: now, sagas: packed, strays, skipped, code: codeProblem, bundle: bundleName, whole: repo?.whole ?? false, project: repo ? win.basename(repo.root) : "", tools: isDevCopy, data })) });
+    entries.unshift({ name: "README.txt", data: Buffer.from(readme({ when: now, sagas: packed, strays, skipped, code: codeProblem, bundle: bundleName, whole: repo?.whole ?? false, project: repo ? rulesOf(repo.root).basename(repo.root) : "", tools: isDevCopy, data })) });
 
     checkTime();
     let zip: Buffer;

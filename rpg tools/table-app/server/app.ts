@@ -8,7 +8,7 @@ import type { ServerMsg } from "../shared/protocol.ts";
 import { sweepUnfinishedImports } from "./saga/sagaTransfer.ts";
 import os from "node:os";
 import { LOCAL_PICTURES_DIR, LOCAL_PICTURES_PORT, PORT, PROGRAM, SKILLS_DIR, SPEECH_DIR, SPEECH_PORT, VERSION, loadSettings, saveSettings, type Settings } from "./config.ts";
-import { placesOf, resolvePaths } from "./paths.ts";
+import { placesOf, resolvePaths, within } from "./paths.ts";
 import { LocalPainter } from "./pictures/localPainter.ts";
 import { SwitchingPainter } from "./pictures/switchingPainter.ts";
 import { CodexPainter } from "./pictures/codexPainter.ts";
@@ -112,10 +112,7 @@ export async function startTable(opts: StartOptions): Promise<RunningTable> {
   // They hold every saga, so the GM may never look into them, even when the folder lies inside the campaigns folder.
   const backupFolder = backupFolderFor(readConfig(paths.configFile), opts.documentsDir ?? path.join(os.homedir(), "Documents"));
   // (Not when the backup folder holds the campaigns folder itself: that would shut the GM out of every saga.)
-  const holdsCampaigns = (() => {
-    const rel = path.win32.relative(path.win32.resolve(backupFolder).toLowerCase(), path.win32.resolve(paths.campaigns).toLowerCase());
-    return rel === "" || (!rel.startsWith("..") && !path.win32.isAbsolute(rel));
-  })();
+  const holdsCampaigns = within(paths.campaigns, backupFolder);
   if (holdsCampaigns) console.error(`The backup folder ${backupFolder} holds the campaigns folder; choose another one in config.json.`);
   else paths.privateDirs.push(backupFolder);
   console.log(`Backups: ${backupFolder}`);

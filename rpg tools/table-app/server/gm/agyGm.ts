@@ -9,6 +9,7 @@ import { spawnAgy, type AgyModel } from "./agy.ts";
 import type { GmEvents, GmOptions, GmRunner } from "./gm.ts";
 import { googleId, googleModel } from "./gmProvider.ts";
 import { isPathAllowed, type GmAccess } from "./permissions.ts";
+import { fullPath, joinPath } from "../pathRules.ts";
 import { fileToolList } from "../tools/fileTools.ts";
 import { LoopbackMcp } from "../tools/mcpHttp.ts";
 import { tableToolList } from "../tools/tableTools.ts";
@@ -18,7 +19,6 @@ import { tableToolList } from "../tools/tableTools.ts";
 // tools as Claude (over the loopback MCP server in tools/mcpHttp.ts, its files through the same gate as Claude's) and
 // answers its requests for permission: only reading what the GM may read is allowed, nothing else of its own tools.
 
-const win = path.win32;
 const NO_CAMPAIGN = "<no campaign>";
 const START_TIMEOUT_MS = 30_000;
 const SESSION_TIMEOUT_MS = 90_000;
@@ -106,7 +106,7 @@ export interface AgyGmDeps {
  * Table's gate (the Read tool and the permission answers here), which keeps what the players undid out of reach.
  */
 export function agyWorkFolder(base: string, campaignDir: string): string {
-  const key = createHash("sha256").update(path.win32.resolve(campaignDir).toLowerCase()).digest("hex").slice(0, 16);
+  const key = createHash("sha256").update(fullPath(campaignDir).toLowerCase()).digest("hex").slice(0, 16);
   return path.join(base, key);
 }
 
@@ -141,7 +141,7 @@ export class AgyGmSession extends EventEmitter<GmEvents> implements GmRunner {
     this.model = opts.model ?? null;
     this.access = {
       workFolder: opts.projectRoot,
-      campaignDir: opts.campaignDir ?? win.join(opts.projectRoot, NO_CAMPAIGN),
+      campaignDir: opts.campaignDir ?? joinPath(opts.projectRoot, NO_CAMPAIGN),
       skillsDir: opts.skillsDir,
       noSkills: opts.noSkills === true,
       readOnlyDirs: opts.readOnlyDirs ?? [],

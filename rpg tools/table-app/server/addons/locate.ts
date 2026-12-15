@@ -1,7 +1,5 @@
 import fs from "node:fs";
-import path from "node:path";
-
-const win = path.win32;
+import { joinPath } from "../pathRules.ts";
 
 export type AddonId = "speech" | "pictures";
 
@@ -25,19 +23,19 @@ export interface Located {
 
 /** The add-on's own folder. */
 export function addonDir(addons: string, id: AddonId): string {
-  return win.join(addons, id);
+  return joinPath(addons, id);
 }
 
 /** Which installation of an add-on is used: the one from the window first, then the old hand-made one. */
 export function locateAddon(id: AddonId, opts: { addons: string; program: string; exists?: (p: string) => boolean }): Located | null {
   const exists = opts.exists ?? fs.existsSync;
-  const codeDir = win.join(opts.program, CODE_FOLDER[id]);
+  const codeDir = joinPath(opts.program, CODE_FOLDER[id]);
   const dir = addonDir(opts.addons, id);
-  const python = win.join(dir, "venv", "Scripts", "python.exe");
-  if (exists(win.join(dir, MARKER)) && exists(python)) {
-    return { python, codeDir, ...(id === "speech" ? { voicesDir: win.join(dir, "voices") } : {}), modelsDir: win.join(dir, "models"), where: "addon" };
+  const python = joinPath(dir, "venv", "Scripts", "python.exe");
+  if (exists(joinPath(dir, MARKER)) && exists(python)) {
+    return { python, codeDir, ...(id === "speech" ? { voicesDir: joinPath(dir, "voices") } : {}), modelsDir: joinPath(dir, "models"), where: "addon" };
   }
-  const old = win.join(codeDir, ".venv", "Scripts", "python.exe");
-  if (exists(old)) return { python: old, codeDir, ...(id === "speech" ? { voicesDir: win.join(codeDir, "voices") } : {}), where: "program" };
+  const old = joinPath(codeDir, ".venv", "Scripts", "python.exe");
+  if (exists(old)) return { python: old, codeDir, ...(id === "speech" ? { voicesDir: joinPath(codeDir, "voices") } : {}), where: "program" };
   return null;
 }

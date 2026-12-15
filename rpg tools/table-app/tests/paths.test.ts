@@ -24,14 +24,14 @@ test("app data defaults to %APPDATA%\\Lemuria Table, and LEMURIA_DATA overrides 
 
 test("files live in app data, never in the program folder", () => {
   const p = resolvePaths({ program: PROGRAM, env: { LEMURIA_DATA: tmp }, home: HOME, exists: none });
-  expect(p.configFile).toBe(path.win32.join(tmp, "config.json"));
-  expect(p.settingsFile).toBe(path.win32.join(tmp, "settings.json"));
-  expect(p.cloudflareEnv).toBe(path.win32.join(tmp, "cloudflare.env"));
-  expect(p.azureEnv).toBe(path.win32.join(tmp, "azure.env"));
-  expect(p.azureUsage).toBe(path.win32.join(tmp, "azure-usage.json"));
-  expect(p.quitFlag).toBe(path.win32.join(tmp, "quit.flag"));
-  expect(p.undoHistory).toBe(path.win32.join(tmp, "undo-history"));
-  expect(p.deletedCampaigns).toBe(path.win32.join(tmp, "deleted campaigns"));
+  expect(p.configFile).toBe(path.join(tmp, "config.json"));
+  expect(p.settingsFile).toBe(path.join(tmp, "settings.json"));
+  expect(p.cloudflareEnv).toBe(path.join(tmp, "cloudflare.env"));
+  expect(p.azureEnv).toBe(path.join(tmp, "azure.env"));
+  expect(p.azureUsage).toBe(path.join(tmp, "azure-usage.json"));
+  expect(p.quitFlag).toBe(path.join(tmp, "quit.flag"));
+  expect(p.undoHistory).toBe(path.join(tmp, "undo-history"));
+  expect(p.deletedCampaigns).toBe(path.join(tmp, "deleted campaigns"));
   expect(p.privateDirs).toEqual([PROGRAM, tmp, `${HOME}\\AppData\\Local\\Lemuria Table\\addons`, `${HOME}\\.claude`]);
   expect(resolvePaths({ program: PROGRAM, env: { LEMURIA_DATA: tmp, LOCALAPPDATA: "D:\\Local" }, home: HOME, exists: none }).addons).toBe("D:\\Local\\Lemuria Table\\addons");
   expect(resolvePaths({ program: PROGRAM, env: { LEMURIA_DATA: tmp, LEMURIA_ADDONS: "E:\\Addons" }, home: HOME, exists: none }).addons).toBe("E:\\Addons");
@@ -53,7 +53,7 @@ test("campaigns folder: LEMURIA_CAMPAIGNS, then config.json, then the old layout
 });
 
 test("a campaigns folder in config.json that is not allowed is ignored", () => {
-  for (const bad of ["C:\\", HOME, "C:\\Windows", tmp, `${tmp}\\sub`, "relative\\folder", ""]) {
+  for (const bad of ["C:\\", HOME, "C:\\Windows", tmp, path.join(tmp, "sub"), "relative\\folder", ""]) {
     writeConfig(path.join(tmp, "config.json"), { campaignsFolder: bad });
     const p = resolvePaths({ program: INSTALLED, env: { LEMURIA_DATA: tmp }, home: HOME, exists: none });
     expect(p.campaigns).toBe(`${HOME}\\Documents\\Lemuria Table`);
@@ -223,8 +223,8 @@ test("campaignsPlace and rulebooksPlace look on the disk", () => {
   expect(rulebooksPlace(tmp)).toBeNull();
   fs.mkdirSync(path.join(tmp, "Campaigns"));
   fs.mkdirSync(path.join(tmp, "Rules"));
-  expect(campaignsPlace(tmp)).toBe(path.win32.join(tmp, "Campaigns"));
-  expect(rulebooksPlace(tmp)).toBe(path.win32.join(tmp, "Rules"));
+  expect(campaignsPlace(tmp)).toBe(path.join(tmp, "Campaigns"));
+  expect(rulebooksPlace(tmp)).toBe(path.join(tmp, "Rules"));
   // A file of that name is not a folder.
   const other = fs.mkdtempSync(path.join(os.tmpdir(), "lemuria-paths-"));
   fs.writeFileSync(path.join(other, "Campaigns"), "");
@@ -238,7 +238,7 @@ test("campaignsPlace and rulebooksPlace look on the disk", () => {
 
 test("a folder called Rules that is itself a saga is a saga, not the rulebooks", () => {
   fs.mkdirSync(path.join(tmp, "Rules"));
-  expect(rulebooksPlace(tmp)).toBe(path.win32.join(tmp, "Rules"));
+  expect(rulebooksPlace(tmp)).toBe(path.join(tmp, "Rules"));
   fs.writeFileSync(path.join(tmp, "Rules", "party.md"), "# Party\n");
   // Else every saga's GM could read this one, notes and all.
   expect(rulebooksPlace(tmp)).toBeNull();
@@ -251,7 +251,7 @@ test("placesOf gives the three places of a working folder in one go, as the star
   expect(placesOf(tmp)).toEqual({ workFolder: tmp, campaigns: tmp, rulebooks: null });
   fs.mkdirSync(path.join(tmp, "Campaigns"));
   fs.mkdirSync(path.join(tmp, "Rules"));
-  expect(placesOf(tmp)).toEqual({ workFolder: tmp, campaigns: path.win32.join(tmp, "Campaigns"), rulebooks: path.win32.join(tmp, "Rules") });
+  expect(placesOf(tmp)).toEqual({ workFolder: tmp, campaigns: path.join(tmp, "Campaigns"), rulebooks: path.join(tmp, "Rules") });
   const WORK = "C:\\AIProjects\\BarbariansOfLemuria";
   const tidy = resolvePaths({ program: PROGRAM, env: { LEMURIA_DATA: tmp }, home: HOME, exists: none, isDir: (p) => [`${WORK}\\Campaigns`, `${WORK}\\Rules`].includes(p) });
   expect({ workFolder: tidy.workFolder, campaigns: tidy.campaigns, rulebooks: tidy.rulebooks }).toEqual(placesOf(WORK, { isDir: (p) => [`${WORK}\\Campaigns`, `${WORK}\\Rules`].includes(p), exists: none }));
