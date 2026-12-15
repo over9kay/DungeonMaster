@@ -1,4 +1,4 @@
-<!-- Moved from table-app/trials/FINDINGS.md on 2026-11-29, when the throwaway trial scripts were removed. Still the reference for the Agent SDK message shapes that server/gm/gm.ts handles. -->
+<!-- Moved from table-app/trials/FINDINGS.md on 2026-11-29, when the throwaway trial scripts were removed. Still the reference for the Agent SDK message shapes that server/gm/gm.ts handles. The skill handling below is history: since 2026-12-06 the GM runs with `skills: []` and gets the core and the game's pack as text (DEVELOPING.md, "Where the GM's instructions come from"). -->
 
 # Engine trial findings (25 Nov 2026)
 

@@ -54,8 +54,10 @@ Start menu or the desktop icon (a Setup before 2.0.0 called it *The Lemuria Tabl
    at the bottom is for what the whole table says or does together. **Enter** sends
    everything that has been typed or spoken, from every box, to the GM. **Shift+Enter** makes
    a new line.
-4. Click a hero's **name** to open their character sheet. It and the Lifeblood / Hero Point numbers update
-   by themselves when the GM changes them.
+4. Click a hero's **name** to open their character sheet. It and the numbers beside the name (Lifeblood and Hero
+   Points in Lemuria, fate points and stress in Fate, the condition monitors and Edge in Shadowrun) update by
+   themselves when the GM changes them. Move the mouse over a number to show its − and + (on a touch screen tap
+   the number; with the keyboard, Tab reaches them).
    After sending, the keyboard leaves the text box by itself (as after **Esc**), so the
    talk keys work at once.
 5. **Stop** interrupts a GM reply (it can take up to ten seconds to react).
@@ -128,6 +130,32 @@ after going back, with a short recap of the story up to that point.
   played before this was added. **Start a new evening** begins a new chat and clears the
   restore points of the last one; **Resume last evening** keeps them.
 
+## Dice and fights
+
+- **Roll** in your box rolls the game's usual dice (Lemuria's Task Roll, Fate's four dice, a Shadowrun pool). The
+  arrow beside it opens a tray next to the box with everything else the game rolls, with the numbers from your
+  sheet already filled in. The result shows as a card in your box and goes to the GM with the next round; the GM
+  reads it against the target, the Table only rolls and shows. A roll that has not gone to the GM yet can be taken
+  back. Where the game allows it, a roll can be changed after it is seen (an invoke in Fate, Edge in Shadowrun);
+  the Table takes the cost from your sheet and refuses when it cannot be paid.
+- **The GM's own rolls** appear in the story, so everyone sees them; the GM can also roll in secret.
+- **Fights:** when the GM opens a fight, the right-hand area gets a tab for it (headed with the game's word and
+  the round, such as "Fight · Round 2") that shows every opponent with what the game counts on them, the order of
+  action, and the scene's tags, counters and zones, as the game has them. A click on a track changes one number or
+  one box, as on a hero's box. The fight gets the whole height; the **Map** tab beside it holds the maps and
+  pictures and says "new" when one comes in during the fight.
+
+## Background sound and the look
+
+- **Sound** in the top bar turns the background sound on or off (its volume is under Settings). The GM sets the
+  scene, a tavern, a storm, a city street at night, as the story moves, and you can pick another scene yourself. It
+  turns quieter while the GM speaks or a player talks. Each window keeps its own choice.
+- **The look** of the page follows the game: torchlit for Lemuria, lantern for Fate, neon for Shadowrun. A campaign
+  can take another look from the menu on its card on the start page (the three dots), or under Settings during an
+  evening.
+- **World** in the top bar shows the campaign's `world.md` when the game keeps one (Fate: the world the group made,
+  its issues, faces and places).
+
 ## The GM skill
 
 The Game Master's instructions are the folder `rpg tools\GMSkill`: `SKILL.md` is the part
@@ -153,8 +181,8 @@ folder's own text, which the chat says in one line at the start of the evening.
 ## The games' packs, and which game a saga is played with
 
 Everything the Table and the GM know about one game is that game's **pack**: a folder in
-`rpg tools\GMSkill\systems`. There is one so far, `bol`, for Barbarians of Lemuria. More games
-come as more packs.
+`rpg tools\GMSkill\systems`. There are three: `bol` for Barbarians of Lemuria, `fate` for Fate Core and
+`shadowrun-5` for Shadowrun, Fifth Edition. More games come as more packs.
 
 - A saga says which game it is in a small file in its own folder, `campaign.json`. A new saga
   gets it when it is made. Your sagas from before the packs have no such file and are played
