@@ -59,7 +59,36 @@ takes the Kelvin sign for a k; Windows keeps the two apart as different folders)
 (`isInside`) compares only a-z without their case and every other letter exactly, and what **closes** something
 (`mayBeInside`, `mayBeNamed`) counts any folding that makes two names equal. A path with a name ending in a dot
 or a space, or with a `:` after the drive, is refused outright (Windows opens those as another name). The GM can
-never write `CLAUDE.md`, `.claude` or `.mcp.json` anywhere in its saga.
+never write `CLAUDE.md`, `.claude`, `.mcp.json`, `AGENTS.md`, `GEMINI.md`, `.agents` or `.gemini` anywhere in its
+saga (`AGENT_NAMES`): files one of the AIs would take for its own instructions.
+
+**Which AI plays the GM** (`server\gmProvider.ts`): the setting `model` says it. `null` or a Claude model id is
+Claude (`server\gm.ts` `GmSession`, the Agent SDK on the PC's Claude sign-in). `"google"` (the usual model) or
+`"google:<id>"` is Google, through Google's official **Antigravity CLI** (`agy`, on the PC's Google sign-in, so a
+Google AI plan; the Gemini CLI stopped serving those plans in June 2026): `server\agyGm.ts` `AgyGmSession`. Both are
+a `GmRunner` (`server\gm.ts`); `makeGm` in `server\app.ts` picks one by `providerOf(model)`.
+- `server\agy.ts` finds `agy.exe` (`LEMURIA_AGY`, else absolute `PATH` entries, else the usual install places),
+  asks it for its models (`agy models`, which also tells whether it is signed in) and opens its sign-in
+  (`agy login` in a window of its own). Keys that would be billed per use (`GEMINI_API_KEY`, `GOOGLE_API_KEY`, the
+  Vertex and Cloud ones) are taken out of its environment.
+- `AgyGmSession` runs `agy acp --stdio` (the Agent Client Protocol: JSON-RPC 2.0, one message per line,
+  `server\acp.ts`), one process per evening, in an **empty folder of the Table's own** per saga
+  (`%APPDATA%\Lemuria Table\google-gm\<hash>`, `agyWorkFolder`), never the saga's folder: the CLI may read its
+  working folder without asking. It opens or loads the conversation (`session/new`, `session/load`), hands the
+  Table's note as a system-prompt addition (`_meta.antigravity.systemPrompt.append`, after `agyToolsNote`), and
+  sets the mode to `default`, so every tool of its own asks first.
+- The Table's tools reach it over a **loopback MCP server** (`server\tools\mcpHttp.ts`: `127.0.0.1`, a random
+  port, a bearer secret made for the evening): the same `tableToolList` as Claude's plus `Read`, `Write`, `Edit`,
+  `Glob` and `Grep` (`server\tools\fileTools.ts`), each through `denyReason`, so the same gate as Claude's.
+- Its own tools ask by `session/request_permission`; `permissionFor` allows the Table's MCP calls and reads that
+  `isPathAllowed` allows, and refuses everything else (writing, commands, the web, the browser).
+- It cannot cut its memory back to a message (`rewinds: false`): going back drops the conversation, keeps the
+  points, and owes a recap (`server\table\goBack.ts`). Changing to the other AI during an evening does the same
+  and clears the points (`changeGm` in `server\table.ts`); the saved evening keeps which AI its conversation belongs
+  to (`gmProvider` in `table-state.json`), so a resume on the other AI starts with a recap too.
+- A Google GM needs the Table's own instructions: with a skill installed for Claude the evening refuses to start.
+- The GM menu groups the options by AI (`server\models.ts`, `group` on each option); Google's part says when the
+  CLI is missing or signed out. Tests drive a stand-in CLI, `tests\fixtures\fake-agy.mjs`.
 
 **A saved evening whose memory is gone:** Claude keeps a conversation for a limited time (30 days unless its
 settings say otherwise) and only on the PC and under the working folder where it was played. When a resume finds
@@ -631,6 +660,7 @@ else and point `LEMURIA_SKILL` at the copy (below).
 | `LEMURIA_WELCOME=1` | Show the welcome screen on this PC, for testing (only when `LEMURIA_CAMPAIGNS` is not set) |
 | `LEMURIA_SKILL` | Use another GM skill folder (a `SKILL.md` and `systems\`) instead of `rpg tools\GMSkill`, to try a changed skill or pack on throwaway folders |
 | `LEMURIA_TRACE=1` | Print into the black window, with every reply, which tools, skills and commands the GM is really offered |
+| `LEMURIA_AGY` | Use this `agy.exe` (Google's Antigravity CLI) for a Google GM instead of looking for it |
 
 See `server\paths.ts` and `server\welcome.ts`.
 

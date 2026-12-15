@@ -113,6 +113,8 @@ export interface AccountsDeps {
   cloudflareFile: string;
   azureFile: string;
   claude: () => Promise<AccountLine>;
+  /** Google's Antigravity CLI, for a Google Game Master. Absent: the page shows nothing of Google. */
+  google?: () => Promise<AccountLine & { installed: boolean }>;
   chatgpt: () => Promise<AccountLine>;
   azureUsage: () => { used: number; limit: number };
   thisPc: () => AccountsInfo["thisPc"];
@@ -138,13 +140,14 @@ export class Accounts {
         check.catch((): AccountLine => ({ state: "unknown", detail: `${name} did not answer.` })),
         new Promise<AccountLine>((resolve) => setTimeout(() => resolve({ state: "unknown", detail: `${name} did not answer in time. Press "Check again".` }), SIGN_IN_TIMEOUT_MS).unref?.()),
       ]);
-    const [claude, chatgpt, cloudflare, azure] = await Promise.all([
+    const [claude, google, chatgpt, cloudflare, azure] = await Promise.all([
       within(deps.claude(), "Claude"),
+      deps.google ? within(deps.google(), "Google's Antigravity CLI").then((line) => ({ installed: true, ...line })) : Promise.resolve(null),
       within(deps.chatgpt(), "The ChatGPT painter"),
       checkCloudflare(readKey(deps.cloudflareFile), deps.fetch),
       checkAzure(readAzureKey(deps.azureFile), deps.azureUsage(), deps.fetch),
     ]);
-    return { claude, chatgpt, cloudflare, azure, thisPc: deps.thisPc(), said };
+    return { claude, ...(google ? { google } : {}), chatgpt, cloudflare, azure, thisPc: deps.thisPc(), said };
   }
 
   async save(msg: SaveMsg): Promise<AccountsInfo> {

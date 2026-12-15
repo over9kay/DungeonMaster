@@ -1,4 +1,6 @@
 import type { GmModelInfo, GmModelOption } from "../shared/protocol.ts";
+import type { AgyModel } from "./agy.ts";
+import { GOOGLE, googleId, googleModel, providerOf } from "./gmProvider.ts";
 
 const USUAL = "default";
 const USUAL_NOTE = "The model this PC normally uses.";
@@ -33,10 +35,25 @@ export function modelOptions(list: unknown): (GmModelOption & { resolved?: strin
   return out.length > 1 ? out : FALLBACK_MODELS;
 }
 
-/** Remembers which Claude model plays the Game Master. It can be changed while playing. */
+/** At most this many of Google's models are offered (Antigravity lists one per thinking level). */
+const MAX_GOOGLE = 16;
+const GROUP_GOOGLE = "Google";
+const GOOGLE_NOTE = "On your Google AI plan, through Google's Antigravity CLI. Nothing is billed per reply.";
+
+/** What is known of Google on this PC: whether its CLI is there and signed in, and the models it offers. */
+export interface GoogleState {
+  installed: boolean;
+  ready: boolean;
+  models: AgyModel[];
+}
+
+/** Remembers which model plays the Game Master, of Claude's or Google's. It can be changed while playing. */
 export class GmModels {
   private options: (GmModelOption & { resolved?: string })[] = FALLBACK_MODELS;
   private usual = "";
+  /** Null until Google has been looked for: then nothing of Google is shown. */
+  private google: GoogleState | null = null;
+  private googleUsual = "";
   private chosen: string | null;
   private readonly onChange?: (model: string | null) => void;
 
@@ -50,9 +67,34 @@ export class GmModels {
     this.options = modelOptions(list);
   }
 
-  /** The GM answered on the usual model and it was this one. True when that is news. */
+  /** What was found of Google on this PC. True when the menu changed. */
+  setGoogle(state: GoogleState): boolean {
+    const models = state.ready && state.models.length ? state.models : state.ready ? (this.google?.models ?? []) : [];
+    const next: GoogleState = { installed: state.installed, ready: state.ready, models: models.filter((m) => SAFE_ID.test(m.id)).slice(0, MAX_GOOGLE) };
+    if (JSON.stringify(next) === JSON.stringify(this.google)) return false;
+    this.google = next;
+    return true;
+  }
+
+  /** Google named the models of its sign-in when a conversation was opened. True when the menu changed. */
+  setGoogleModels(models: AgyModel[]): boolean {
+    if (!models.length) return false;
+    return this.setGoogle({ installed: true, ready: true, models });
+  }
+
+  /**
+   * The GM answered on the usual model of its AI and it was this one. True when that is news for the menu (only while
+   * the usual one is chosen: a chosen model is already named).
+   */
   noteUsual(model: string): boolean {
-    if (typeof model !== "string" || !SAFE_ID.test(model) || model === this.usual) return false;
+    if (typeof model !== "string") return false;
+    if (providerOf(model) === "google") {
+      const id = googleModel(model);
+      if (!id || !SAFE_ID.test(id) || id === this.googleUsual) return false;
+      this.googleUsual = id;
+      return this.chosen === GOOGLE;
+    }
+    if (this.chosen !== null || !SAFE_ID.test(model) || model === this.usual) return false;
     this.usual = model;
     return true;
   }
@@ -70,12 +112,34 @@ export class GmModels {
       label: o.id === USUAL && usualName ? `Usual (${usualName})` : o.label,
       note: o.note,
     }));
-    if (!options.some((o) => o.id === chosen)) options.push({ id: chosen, label: chosen, note: "Set in settings.json." });
+    options.push(...this.googleOptions());
+    if (!options.some((o) => o.id === chosen)) {
+      options.push(
+        providerOf(chosen) === "google"
+          ? { id: chosen, label: `${googleModel(chosen) ?? "Usual"} (not available now)`, note: "Google's Antigravity CLI is not installed or not signed in on this PC.", group: GROUP_GOOGLE }
+          : { id: chosen, label: chosen, note: "Set in settings.json." },
+      );
+    }
     return { options, chosen };
   }
 
+  /** Google's part of the menu: its models when its CLI is ready, else one line that says what is missing. */
+  private googleOptions(): GmModelOption[] {
+    const g = this.google;
+    if (!g) return [];
+    if (!g.installed) return [{ id: `${GOOGLE}:-`, label: "Not installed (see Accounts & keys)", note: "Install Google's Antigravity CLI to let Google play the Game Master.", group: GROUP_GOOGLE, disabled: true }];
+    if (!g.ready) return [{ id: `${GOOGLE}:-`, label: "Not signed in (see Accounts & keys)", note: "Sign in to Google's Antigravity CLI to let Google play the Game Master.", group: GROUP_GOOGLE, disabled: true }];
+    const usualName = this.googleUsual ? (g.models.find((m) => m.id === this.googleUsual)?.name ?? this.googleUsual) : "";
+    return [
+      { id: GOOGLE, label: usualName ? `Usual (${usualName})` : "Usual", note: `Antigravity's usual model. ${GOOGLE_NOTE}`, group: GROUP_GOOGLE },
+      ...g.models.map((m) => ({ id: googleId(m.id), label: m.name, note: GOOGLE_NOTE, group: GROUP_GOOGLE })),
+    ];
+  }
+
   choose(id: unknown): boolean {
-    if (typeof id !== "string" || !this.options.some((o) => o.id === id)) return false;
+    if (typeof id !== "string") return false;
+    const google = providerOf(id) === "google";
+    if (google ? !this.googleOptions().some((o) => o.id === id && !o.disabled) : !this.options.some((o) => o.id === id)) return false;
     this.chosen = id === USUAL ? null : id;
     this.onChange?.(this.chosen);
     return true;

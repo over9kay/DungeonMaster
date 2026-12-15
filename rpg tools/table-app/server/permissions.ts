@@ -19,6 +19,11 @@ const FILE_TOOLS = new Set(["Read", "Write", "Edit"]);
 const SEARCH_TOOLS = new Set(["Glob", "Grep"]);
 const WRITE_TOOLS = new Set(["Write", "Edit"]);
 const DENIED = "Not available at the table.";
+/**
+ * Names an AI would take for its own instructions or settings: Claude's, and those of Google's Antigravity (which
+ * reads AGENTS.md and GEMINI.md, and keeps its settings in .agents and .gemini). The GM never writes one in a saga.
+ */
+const AGENT_NAMES = [...CLAUDE_NAMES, "agents.md", "gemini.md", ".agents", ".gemini"];
 /** The refusal that says how to search. With the Table's own instructions there is no skill, so none is named. */
 const searchNeedsFolder = (access: GmAccess) =>
   `Not available at the table. Search inside one folder: pass \`path\` set to the campaign folder${access.noSkills ? "" : " (or the skill's folder)"}${access.readOnlyDirs?.length ? " (or a rulebook's folder)" : ""}, and keep the pattern inside it.`;
@@ -134,7 +139,7 @@ export function isPathAllowed(toolName: string, filePath: string, access: GmAcce
     // Files Claude would take for its own instructions or settings are never part of a saga (a saga file refuses
     // them too): a GM talked into writing one would be steered by it on every later evening.
     const planted = below.some((rel) =>
-      rel.split(/[\\/]/).some((segment) => CLAUDE_NAMES.some((name) => maybeSameName(segment, name))),
+      rel.split(/[\\/]/).some((segment) => AGENT_NAMES.some((name) => maybeSameName(segment, name))),
     );
     return inCampaign && !planted;
   }
@@ -151,8 +156,11 @@ function isContainedPattern(pattern: unknown): boolean {
   return !pattern.includes("..") && !pattern.includes("~") && !/^([a-zA-Z]:|[\\/])/.test(pattern.trim());
 }
 
-/** The one decision. Returns null when the call may go ahead, otherwise the reason it may not. */
-function denyReason(toolName: string, input: Record<string, unknown>, access: GmAccess): string | null {
+/**
+ * The one decision. Returns null when the call may go ahead, otherwise the reason it may not. Used for Claude's own
+ * tools and for the Table's file tools that another AI is given (tools/fileTools.ts), under the same names.
+ */
+export function denyReason(toolName: string, input: Record<string, unknown>, access: GmAccess): string | null {
   if (!ALLOWED_TOOLS.includes(toolName)) return DENIED;
   if (toolName === "Skill" && access.noSkills) return DENIED;
   if (FILE_TOOLS.has(toolName)) {

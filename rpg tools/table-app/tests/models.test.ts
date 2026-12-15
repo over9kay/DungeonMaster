@@ -69,3 +69,63 @@ test("a model from settings.json that is not in the menu stays usable and is sho
   expect(m.choose("haiku")).toBe(true);
   expect(m.info().options.some((o) => o.id === "claude-opus-4-8")).toBe(false);
 });
+
+const googleModels = [
+  { id: "gemini-4-neon", name: "Gemini 4 Neon" },
+  { id: "gemini-4-flash", name: "Gemini 4 Flash" },
+];
+
+test("Google's models stand in their own group once Antigravity is signed in; Claude's menu is as before", () => {
+  const m = new GmModels({ chosen: null });
+  m.setList(offered);
+  const claudeOnly = m.info().options;
+  expect(claudeOnly.some((o) => o.group)).toBe(false);
+  expect(m.setGoogle({ installed: true, ready: true, models: googleModels })).toBe(true);
+  expect(m.setGoogle({ installed: true, ready: true, models: googleModels })).toBe(false);
+  const options = m.info().options;
+  expect(options.slice(0, claudeOnly.length)).toEqual(claudeOnly);
+  expect(options.slice(claudeOnly.length)).toEqual([
+    { id: "google", label: "Usual", note: expect.stringMatching(/^Antigravity's usual model\./), group: "Google" },
+    { id: "google:gemini-4-neon", label: "Gemini 4 Neon", note: expect.stringMatching(/Google AI plan/), group: "Google" },
+    { id: "google:gemini-4-flash", label: "Gemini 4 Flash", note: expect.stringMatching(/Google AI plan/), group: "Google" },
+  ]);
+  expect(m.choose("google:gemini-4-flash")).toBe(true);
+  expect(m.current()).toBe("google:gemini-4-flash");
+  expect(m.choose("google")).toBe(true);
+  expect(m.current()).toBe("google");
+  expect(m.choose("google:made-up")).toBe(false);
+  // Google names its usual model when it answers; the menu then shows it.
+  expect(m.noteUsual("google:gemini-4-neon")).toBe(true);
+  expect(m.info().options.find((o) => o.id === "google")!.label).toBe("Usual (Gemini 4 Neon)");
+  // A Claude model answering while Google is chosen changes nothing.
+  expect(m.noteUsual("claude-haiku-5-5")).toBe(false);
+});
+
+test("a Google that is missing or not signed in is one line that cannot be chosen", () => {
+  const m = new GmModels({ chosen: null });
+  m.setGoogle({ installed: false, ready: false, models: [] });
+  expect(m.info().options.filter((o) => o.group)).toEqual([{ id: "google:-", label: "Not installed (see Accounts & keys)", note: expect.any(String), group: "Google", disabled: true }]);
+  expect(m.choose("google:-")).toBe(false);
+  expect(m.choose("google")).toBe(false);
+  m.setGoogle({ installed: true, ready: false, models: [] });
+  expect(m.info().options.filter((o) => o.group).map((o) => o.label)).toEqual(["Not signed in (see Accounts & keys)"]);
+  // A Google model chosen earlier stays shown, as not available now.
+  const kept = new GmModels({ chosen: "google:gemini-4-neon" });
+  kept.setGoogle({ installed: true, ready: false, models: [] });
+  expect(kept.info().chosen).toBe("google:gemini-4-neon");
+  expect(kept.info().options.at(-1)).toEqual({ id: "google:gemini-4-neon", label: "gemini-4-neon (not available now)", note: expect.any(String), group: "Google" });
+  // The list a conversation names counts as being signed in.
+  expect(kept.setGoogleModels(googleModels)).toBe(true);
+  expect(kept.info().options.find((o) => o.id === "google:gemini-4-neon")!.label).toBe("Gemini 4 Neon");
+});
+
+test("the GM menu is one plain list with Claude alone, and grouped by AI with another", async () => {
+  const { modelGroups } = await import("../web/components/OptionsBar.tsx");
+  const claude = [{ id: "default", label: "Usual", note: "" }, { id: "opus", label: "Opus", note: "" }];
+  expect(modelGroups(claude)).toEqual([{ group: null, options: claude }]);
+  const google = { id: "google", label: "Usual", note: "", group: "Google" };
+  expect(modelGroups([...claude, google])).toEqual([
+    { group: "Claude", options: claude },
+    { group: "Google", options: [google] },
+  ]);
+});

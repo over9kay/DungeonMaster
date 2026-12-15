@@ -21,6 +21,9 @@ import { Accounts, checkChatgpt, checkClaude } from "./accounts.ts";
 import { SpeechService } from "./speechService.ts";
 import { CloudflarePainter, readKey } from "./pictures/cloudflare.ts";
 import { GmSession } from "./gm.ts";
+import { AgyGmSession } from "./agyGm.ts";
+import { agyStatus, findAgy, openAgySignIn } from "./agy.ts";
+import { providerOf } from "./gmProvider.ts";
 import { findGmSkill } from "./skill.ts";
 import { isLocalHost } from "./origin.ts";
 import { acquireInstance, instancePipe, listenOnPort } from "./instance.ts";
@@ -170,14 +173,22 @@ export async function startTable(opts: StartOptions): Promise<RunningTable> {
     onProblem: (text) => table.tell(text),
   });
 
-  // Which Claude model plays the GM: chosen in the window, changeable while playing, remembered.
+  // Which model plays the GM, Claude's or Google's: chosen in the window, changeable while playing, remembered.
   const gmModels = new GmModels({ chosen: settings.model, onChange: (model) => save({ model }) });
+  // Google plays through its Antigravity CLI when that is installed and signed in on this PC. It is looked for at the
+  // start and each time the Accounts & keys page asks; the menu offers Google's models once it is ready.
+  const checkGoogle = async () => {
+    const found = await agyStatus(findAgy());
+    if (gmModels.setGoogle(found)) table.announceModels();
+    return { ...found.line, installed: found.installed };
+  };
 
   // The "Accounts & keys" page: the two sign-ins, the two keys, and what runs on this PC.
   const accounts = new Accounts({
     cloudflareFile: CLOUDFLARE_ENV,
     azureFile: AZURE_ENV,
     claude: () => checkClaude(() => fetchAccount(query)),
+    google: checkGoogle,
     chatgpt: () => checkChatgpt(codexPainter.installed, () => codexLoginStatus(CODEX_BIN)),
     azureUsage: () => azureVoice.usage(),
     thisPc: () => ({ pictures: localPainter.installed, speech: speech.status === "ready" || speech.status === "loading" }),
@@ -217,7 +228,17 @@ export async function startTable(opts: StartOptions): Promise<RunningTable> {
     skillsDir: SKILLS_DIR,
     systemsDir: path.join(paths.skillBackup, "systems"),
     settings,
-    makeGm: (opts) => new GmSession(opts),
+    // Google's models play through its Antigravity CLI; every other model is Claude's.
+    makeGm: (opts) =>
+      providerOf(opts.model) === "google"
+        ? new AgyGmSession(opts, {
+            bin: () => findAgy(),
+            workBase: path.join(paths.appData, "google-gm"),
+            onModels: (models) => {
+              if (gmModels.setGoogleModels(models)) table.announceModels();
+            },
+          })
+        : new GmSession(opts),
     painter,
     voices: voiceRouter,
     // The "Characters speak in their own voices" switch in the Voices panel.
@@ -255,6 +276,9 @@ export async function startTable(opts: StartOptions): Promise<RunningTable> {
       })
       .catch((e) => console.error("Could not ask Claude for its list of models:", e instanceof Error ? e.message : e));
   askModels();
+  void checkGoogle()
+    .then((g) => console.log(g.state === "ok" ? "Google's Antigravity CLI is signed in: Google can play the GM." : g.installed ? "Google's Antigravity CLI is installed but not ready." : "Google's Antigravity CLI is not installed."))
+    .catch((e) => console.error("Could not look for Google's Antigravity CLI:", e instanceof Error ? e.message : e));
 
   // The welcome on a new PC: the campaigns folder, Claude, speech and pictures.
   const welcome = new Welcome({
@@ -349,7 +373,10 @@ export async function startTable(opts: StartOptions): Promise<RunningTable> {
   addPageRoutes(app, { table, program: PROGRAM });
 
   const server = http.createServer(app);
-  attachSockets(server, { sockets, port: () => port, paths, configStatus, welcome, signIn, table, addons, backupInfo, runBackup, rulebooks, broadcast, copyText: opts.copyText });
+  attachSockets(server, { sockets, port: () => port, paths, configStatus, welcome, signIn, table, addons, backupInfo, runBackup, rulebooks, broadcast, copyText: opts.copyText, googleSignIn: () => {
+    const bin = findAgy();
+    return bin !== null && openAgySignIn(bin);
+  } });
 
   // Watch the active campaign's party.md so sheets and lane numbers stay live, and its world.md so the players
   // read it as the Game Master last wrote it.

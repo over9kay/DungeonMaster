@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "preact/hooks";
 import { isLook, LOOK_IDS, lookInfo } from "../../shared/looks.ts";
 import { gameWords } from "../words.ts";
 import { gameSounds, isSceneId, sceneLabel } from "../../shared/ambience.ts";
-import type { ClientMsg, PictureSource } from "../../shared/protocol.ts";
+import type { ClientMsg, GmModelOption, PictureSource } from "../../shared/protocol.ts";
 import type { Ambience } from "../useAmbience.ts";
 import type { UiState } from "../store.ts";
 import type { Speech } from "../useSpeech.ts";
@@ -27,7 +27,7 @@ interface Props {
 /**
  * The options at the top of every screen. In the bar itself: microphone, the GM's voice, and the background sound
  * with its scene. Behind Settings: the narrator voices, the voice's speed, the sound's volume, where pictures come
- * from, which Claude model plays the GM, and the look. Behind Help: the keys and the guide.
+ * from, which AI and model plays the GM, and the look. Behind Help: the keys and the guide.
  */
 /** Said on the window when a panel of the bar opens, and when the table's Keys panel does: each closes for the other. */
 export const PANEL_OPENS = "table-panel-opens";
@@ -132,7 +132,7 @@ export function OptionsBar({ state, send, speech, ambience, onKeys, children }: 
         type="button"
         class={`btn btn-small btn-toggle ${settingsOpen ? "is-on" : ""}`}
         aria-expanded={settingsOpen}
-        title="Voices, voice speed, sound volume, where pictures come from, which Claude model plays the Game Master, and the look"
+        title="Voices, voice speed, sound volume, where pictures come from, which AI and model plays the Game Master, and the look"
         onClick={() => (setSettingsOpen(!settingsOpen), setHelpOpen(false))}
       >
         Settings
@@ -227,21 +227,30 @@ export function OptionsBar({ state, send, speech, ambience, onKeys, children }: 
       {state.model && (
         <label
           class="picture-source"
-          title={`Which Claude model plays the Game Master. A change counts from the GM's next reply; the story carries on. ${
+          title={`Which AI and model plays the Game Master. A change counts from the GM's next reply; the story carries on (another AI starts with a short recap). ${
             state.model.options.find((o) => o.id === state.model!.chosen)?.note ?? ""
           }`}
         >
           GM
           <select
             value={state.model.chosen}
-            aria-label="Which Claude model plays the Game Master"
+            aria-label="Which AI and model plays the Game Master"
             onChange={(e) => send({ type: "setModel", model: (e.target as HTMLSelectElement).value })}
           >
-            {state.model.options.map((o) => (
-              <option value={o.id} key={o.id} title={o.note}>
-                {o.label}
-              </option>
-            ))}
+            {modelGroups(state.model.options).map(({ group, options }) => {
+              const rows = options.map((o) => (
+                <option value={o.id} key={o.id} title={o.note} disabled={o.disabled}>
+                  {o.label}
+                </option>
+              ));
+              return group ? (
+                <optgroup label={group} key={group}>
+                  {rows}
+                </optgroup>
+              ) : (
+                rows
+              );
+            })}
           </select>
         </label>
       )}
@@ -288,4 +297,14 @@ export function OptionsBar({ state, send, speech, ambience, onKeys, children }: 
       {readingGuide && <GuidePanel games={state.screen === "table" ? (state.game ? [state.game] : []) : state.systems.filter((s) => !s.problem) as GuideGame[]} onClose={() => setReadingGuide(false)} />}
     </div>
   );
+}
+
+/**
+ * The GM menu's rows by AI. With Claude alone it is one plain list, as it always was; with another AI each AI's
+ * models stand under its name (Claude's have no group of their own).
+ */
+export function modelGroups(options: GmModelOption[]): { group: string | null; options: GmModelOption[] }[] {
+  const others = [...new Set(options.flatMap((o) => (o.group ? [o.group] : [])))];
+  if (!others.length) return [{ group: null, options }];
+  return [{ group: "Claude", options: options.filter((o) => !o.group) }, ...others.map((g) => ({ group: g, options: options.filter((o) => o.group === g) }))];
 }

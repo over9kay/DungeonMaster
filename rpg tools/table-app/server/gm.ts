@@ -5,6 +5,7 @@ import path from "node:path";
 import { ALLOWED_TOOLS, BUILTIN_TOOLS, makeCanUseTool, makePreToolUseHook, type GmAccess } from "./permissions.ts";
 import { LEGACY_SKILL } from "./skill.ts";
 import { makeTableToolServer, type PictureHooks } from "./tools/tableTools.ts";
+import type { GmProvider } from "./gmProvider.ts";
 
 export type QueryFn = typeof query;
 
@@ -33,6 +34,28 @@ export interface GmEvents {
    * wrote none); `complete` is false when the turn was stopped or failed.
    */
   turn: [at: string | null, complete: boolean];
+}
+
+/**
+ * What the Table needs of a Game Master, whichever AI plays it: Claude (GmSession, below) or Google
+ * (AgyGmSession in agyGm.ts). Each send() is one reply; the events say what it wrote.
+ */
+export interface GmRunner extends EventEmitter<GmEvents> {
+  /** Which AI this is. Absent: Claude (the fakes in the tests). */
+  readonly provider?: GmProvider;
+  /**
+   * False when this AI cannot cut its memory back to an earlier message: going back then starts its memory afresh,
+   * with a recap from the saga's record. Absent: it can.
+   */
+  readonly rewinds?: boolean;
+  sessionId: string | undefined;
+  readonly busy: boolean;
+  send(prompt: string): Promise<void>;
+  stop(): void;
+  setModel(model: string | null): void;
+  rewindTo(at: string): void;
+  /** The evening is over: anything the GM keeps running (a helper program) is ended. */
+  close?(): void;
 }
 
 export interface GmOptions {
@@ -95,7 +118,9 @@ const LOST_MEMORY_PATTERN = /no conversation found with session id|this session 
  * One Game Master conversation. Each send() is one Agent SDK query that resumes the same session.
  * Only the GM's finished words leave this class: thinking, tool calls and tool results never do.
  */
-export class GmSession extends EventEmitter<GmEvents> {
+export class GmSession extends EventEmitter<GmEvents> implements GmRunner {
+  readonly provider = "claude" as const;
+  readonly rewinds = true;
   sessionId: string | undefined;
   private running = false;
   private abort: AbortController | null = null;

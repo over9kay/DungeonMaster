@@ -353,7 +353,7 @@ export function SetupScreen({ state, send, speech, online = true }: { state: UiS
           {state.setupNote ?? ""}
         </span>
         <OptionsBar state={state} send={send} speech={speech}>
-          <button type="button" class={`btn btn-small btn-toggle ${accountsOpen ? "is-on" : ""}`} title="The sign-ins and keys the Table uses: Claude, ChatGPT, Cloudflare and Azure" onClick={() => setAccountsOpen(true)}>
+          <button type="button" class={`btn btn-small btn-toggle ${accountsOpen ? "is-on" : ""}`} title="The sign-ins and keys the Table uses: Claude, Google, ChatGPT, Cloudflare and Azure" onClick={() => setAccountsOpen(true)}>
             Accounts &amp; keys
           </button>
           <button type="button" class={`btn btn-small btn-toggle ${rulebooksOpen ? "is-on" : ""}`} title="Your rulebook PDFs: which one the Game Master may look things up in" onClick={() => setRulebooksOpen(true)}>

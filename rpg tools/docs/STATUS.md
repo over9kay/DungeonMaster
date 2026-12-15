@@ -1,6 +1,6 @@
 # The Lemuria Table: status
 
-Last updated 2026-12-06. Built features come from the git log and the records in `archive\`.
+Last updated 2026-12-15. Built features come from the git log and the records in `archive\`.
 
 **The overhaul in progress (2026-12-06):** the Table is being rebuilt to run several games (Barbarians of Lemuria,
 Fate Core, Shadowrun 5) from one GM skill plus a pack per game. The plan, its twelve decisions and the mockups are a
@@ -51,6 +51,7 @@ stage by stage, each on its own branch and pull request, merged only on the owne
 | 2026-12-06 | City sounds (merged as pull request 13): **thirteen new background sounds for Shadowrun** (city street, city at night, rain on a city street, bar, outside a nightclub, factory, abandoned building, office, server room, parking garage, underpass, sirens, gunfight; Freesound CC0). A pack names the sounds its game offers (format 8); Lemuria and Fate keep the old fourteen. |
 | 2026-12-06 | Overhaul stage 7 (merged as pull request 14 on the owner's word, with the city sounds' pull request 13): **The Table 2.0.0**. The window, shortcut and Setup are called "The Table"; the new Setup installs over the old one. The start page and Help show the program's and each game's version. A campaign file names its game and rules version and is refused, in a plain sentence, on a PC that lacks the game or has older rules; files of games other than Lemuria are format 2, which an older Table refuses. Tried with the real Setup over the 1.0.0 one. |
 | 2026-12-07 | Shadowrun full depth (merged, pull request 15; Setup 2.1.0 carries it): the Shadowrun pack 2.0.0 covers the whole Core Rulebook; Run & Gun, Street Grimoire and Run Faster are optional rules chosen at session zero; three more books on the Rulebooks page. Rules quiz 31 of 32 with the real Game Master. |
+| 2026-12-15 | **Google can play the Game Master** (branch `claude/project-thread-v76dq6`). The GM menu under Settings has a part per AI: Claude's models, and Google's Gemini models once Google's Antigravity CLI (`agy`) is installed and signed in on the PC (a Google AI plan; the Gemini CLI no longer serves those plans). Accounts & keys has a Google line with a sign-in button. The AI can be changed during an evening (the new one opens with a recap). When Claude's limit is reached, the notice points to the Google option. Tested against a stand-in CLI only, not the real `agy`. |
 | 2026-12-08 | **The fight gets its own tab.** While a fight is on, the pictures column has two tabs: the fight, which now gets the whole height so every opponent shows, and the map and pictures. A fight that starts opens on the fight tab; a map or picture that comes in during the fight marks the map tab "new" instead of taking the fight away. Outside a fight the column is as before. |
 
 ## Decisions in force
@@ -59,6 +60,9 @@ stage by stage, each on its own branch and pull request, merged only on the owne
 - **Speech runs on the PC itself** (Whisper and Piper). Azure voices are an optional extra.
 - **The GM runs on the PC's own Claude sign-in** (the claude.ai login of Claude Code / the Claude app), never an API
   key. Each PC's own plan and limits apply.
+- **Google as GM runs on the PC's own Google sign-in** through Google's official Antigravity CLI (decided
+  2026-12-15, the owner has Google AI Plus), never an API key; billed keys are kept from the CLI. The unmodified CLI
+  is run as a tool from the Table, as Google's terms allow; its sign-in is never read or reused by the Table.
 - **No publishing** (decided 2026-11-28). The Table is only for this PC and a friend's PC, installed with Setup.exe.
   The sharing plans in `archive\` (approval request, open source, GitHub Releases, signing) are dropped.
 - **The standard Piper voices stay** (`de_DE-karlsson-low`, `en_GB-alan-medium`), although their licence terms are
@@ -167,6 +171,14 @@ stage by stage, each on its own branch and pull request, merged only on the owne
   turning down under the GM voice were checked by tests only, not heard.
 
 ## Open items
+
+- **Google as GM, not tried for real yet (2026-12-15):** built and tested against a stand-in CLI that follows the
+  Agent Client Protocol as `agy acp` documents it; never run with the real `agy` and a Google sign-in. To check on
+  the PC: install the CLI, sign in from Accounts & keys, choose a Google model, play a throwaway saga (a roll, a
+  picture, a sheet change, Stop, go back, resume). Known limits: Google AI Plus has a small weekly quota; going back
+  restarts Google's memory with a recap; switching AI clears the points to go back to; a Google GM needs the
+  Table's own GM instructions (refused with a skill installed for Claude); the GM menu learns Google's models when
+  the Table starts or Accounts & keys is opened.
 
 - **Overhaul, waiting for the owner (2026-12-06):** removing the plugin copy of the old Lemuria skill in the Claude
   app, which ordinary chats would otherwise still offer beside the new skill (the Table is not touched by it).

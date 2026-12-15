@@ -14,7 +14,7 @@ pictures-local/__pycache__
 settings.json
 settings.json.tmp
 build
-tools/
+/tools/
 dist-installer/
 gm-skill/
 THIRD-PARTY-NOTICES.txt

@@ -11,7 +11,8 @@ import { Cast, castOptions, normalizeName } from "./cast.ts";
 import { createCampaign, listCampaigns, setAsideCampaign } from "./campaigns.ts";
 import { EveningStore } from "./eveningStore.ts";
 import type { GmSkillSource } from "./skill.ts";
-import type { GmOptions, GmSession } from "./gm.ts";
+import type { GmOptions, GmRunner } from "./gm.ts";
+import { PROVIDER_NAME, providerOf, type GmProvider } from "./gmProvider.ts";
 import { matchLanes, readParty } from "./party.ts";
 import { readWorld } from "./worldFile.ts";
 import { blankTracker } from "./sheet/read.ts";
@@ -60,7 +61,8 @@ export interface TableDeps {
   /** The folder of the games' packs ("systems" in the Table's skill folder). */
   systemsDir: string;
   settings: { model: string | null; sendImmediately: boolean };
-  makeGm: (opts: GmOptions) => GmSession;
+  /** Makes the Game Master: Claude, or another AI when the chosen model is one of its (see gmProvider.ts). */
+  makeGm: (opts: GmOptions) => GmRunner;
   broadcast: (msg: ServerMsg) => void;
   now?: () => Date;
   /** The Table's dice (tests give fixed ones). */
@@ -373,8 +375,26 @@ export class Table {
       case "setModel": {
         const models = this.deps.models;
         if (!models) return;
+        const e = this.evening;
+        const target = typeof msg.model === "string" ? providerOf(msg.model) : null;
+        // Another AI takes over only between replies: the one answering now finishes first.
+        if (e && target && target !== (e.gm.provider ?? "claude") && e.gm.busy) {
+          this.refuse("The GM is still answering. Change the Game Master when it has finished, or press Stop first.");
+          this.announceModels();
+          return;
+        }
+        // Tonight's instructions are a skill installed for Claude, which no other AI can load (as at the start).
+        if (e && target && target !== "claude" && e.gmOptions.useSkill) {
+          this.refuse(`${PROVIDER_NAME[target]} cannot play the Game Master with the instructions on this PC (a skill installed for Claude). Keep Claude as the GM tonight.`);
+          this.announceModels();
+          return;
+        }
         // The running evening keeps its story; only who tells it changes, from the next reply on.
-        if (models.choose(msg.model)) this.evening?.gm.setModel(models.current());
+        if (models.choose(msg.model) && e) {
+          const model = models.current();
+          if (providerOf(model) !== (e.gm.provider ?? "claude")) this.changeGm(e, model);
+          else e.gm.setModel(model);
+        }
         this.announceModels();
         return;
       }
@@ -543,11 +563,43 @@ export class Table {
   private endEvening(): void {
     if (!this.evening) return;
     this.evening.store.flush();
-    this.evening.gm.stop();
-    this.evening.gm.removeAllListeners();
-    // A stopped GM still reports an error event after its listeners are gone; never let that throw.
-    this.evening.gm.on("error", () => {});
+    this.retire(this.evening.gm);
     this.evening = null;
+  }
+
+  /** A GM that no longer plays: stopped, unheard, and its helper program (if it has one) ended. */
+  private retire(gm: GmRunner): void {
+    gm.stop();
+    gm.removeAllListeners();
+    // A stopped GM still reports an error event after its listeners are gone; never let that throw.
+    gm.on("error", () => {});
+    try {
+      gm.close?.();
+    } catch (err) {
+      console.error("Could not end the GM's helper program:", err);
+    }
+  }
+
+  /**
+   * Another AI takes over the running evening. The story, the files and the screen stay; the new GM has no memory of
+   * the evening, so its next reply starts with a recap from the saga's record (as after a lost memory).
+   */
+  private changeGm(e: Evening, model: string | null): void {
+    this.retire(e.gm);
+    e.gm = this.deps.makeGm({ ...e.gmOptions, model });
+    this.wireGm(e);
+    e.lostMemory = false;
+    e.recapOwed = true;
+    e.movedOwed = false;
+    e.store.forgetSession();
+    e.store.setCampaignPath(e.campaignPath);
+    try {
+      fs.rmSync(historyDir(this.deps, e.folder), { recursive: true, force: true });
+    } catch (err) {
+      console.error("The copies for going back could not be removed:", err);
+    }
+    this.deps.broadcast({ type: "points", points: points(e) });
+    this.appendItem(e, { kind: "notice", id: randomUUID(), level: "info", text: otherGmLine(e.gm.provider ?? "claude", e.game.words.campaign) });
   }
 
   /** Shows every window a short message that is not part of the story (and is not saved). */
@@ -594,6 +646,12 @@ export class Table {
     if (skill.from !== "core" && pack.id !== DEFAULT_SYSTEM) {
       return this.refuse(`This campaign cannot be started. It is played with ${pack.system.name}, and the Game Master's instructions on this PC still know Barbarians of Lemuria only.`);
     }
+    // Which AI plays the GM tonight. Another AI than Claude cannot load a skill installed for Claude.
+    const gmModel = this.deps.models ? this.deps.models.current() : this.deps.settings.model;
+    const provider = providerOf(gmModel);
+    if (provider !== "claude" && skill.from === "installed") {
+      return this.refuse(`${PROVIDER_NAME[provider]} cannot play the Game Master with the instructions on this PC (a skill installed for Claude). Choose Claude as the GM in Settings.`);
+    }
     // Characters are written in their game's own layout, so they are only brought along within one game.
     if (isNewSaga && msg.copyHeroesFrom) {
       const from = readCampaignFile(path.join(root, msg.copyHeroesFrom));
@@ -632,6 +690,8 @@ export class Table {
     let booksNote: string | null = null;
     /** How the GM names the campaign's folder: its path from the working folder. */
     let campaignPath = "";
+    /** True when the evening was played by another AI than tonight's: its conversation cannot be continued. */
+    let memoryElsewhere = false;
     try {
       const folder = isNewSaga ? createCampaign(root, msg.newSaga!, msg.copyHeroesFrom, pack.id) : msg.folder!;
       const dir = path.join(root, folder);
@@ -698,7 +758,7 @@ export class Table {
       };
       // Pictures are offered only when a painter exists and has its key.
       const canPaint = Boolean(this.deps.painter) && this.deps.painter!.available !== false;
-      const gm = this.deps.makeGm({
+      const gmOptions: Evening["gmOptions"] = {
         projectRoot: workFolder,
         campaignDir: dir,
         // With the Table's own instructions the GM reads this game's pack and nothing of Claude's skills.
@@ -718,9 +778,6 @@ export class Table {
         }),
         useSkill: skill.from === "installed",
         noSkills: skill.from === "core",
-        sessionId: saved?.sessionId ?? undefined,
-        resumeAt: saved?.resumeAt ?? null,
-        model: this.deps.models ? this.deps.models.current() : this.deps.settings.model,
         drawMap: withEvening<unknown>((e, raw) => drawMap(this.host, e, raw)),
         updateMap: withEvening<unknown>((e, raw) => updateMap(this.host, e, raw)),
         drawInventory: withEvening<unknown>((e, raw) => drawInventory(this.host, e, raw)),
@@ -746,21 +803,34 @@ export class Table {
               describeHero: withEvening<DescribeHeroArgs>((e, args) => describeHero(this.host, e, args)),
             }
           : {}),
-      });
+      };
+      // The saved conversation belongs to the AI that played it: another AI starts without that memory.
+      memoryElsewhere = saved !== null && saved.sessionId !== null && (saved.gmProvider ?? "claude") !== provider;
+      const memory = saved && !memoryElsewhere ? saved : null;
+      const gm = this.deps.makeGm({ ...gmOptions, sessionId: memory?.sessionId ?? undefined, resumeAt: memory?.resumeAt ?? null, model: gmModel });
       // Only now, with everything in hand, does the running evening give way to the new one.
       this.endEvening();
       const store = new EveningStore(dir, this.deps.now);
       // A new evening starts with nothing to go back to: the copies of the last one are cleared away.
       if (!saved) fs.rmSync(historyDir(this.deps, folder), { recursive: true, force: true });
       store.begin(lanes, saved);
+      if (memoryElsewhere) {
+        // As when a memory is lost: the points to go back to name places in the other AI's memory.
+        store.forgetSession();
+        try {
+          fs.rmSync(historyDir(this.deps, folder), { recursive: true, force: true });
+        } catch (err) {
+          console.error("The copies for going back could not be removed:", err);
+        }
+      }
       // A sound saved with the evening that this game no longer offers is not played on (the pack chose its sounds since).
       const keptScene = store.state?.scene ?? null;
       if (keptScene && !gameSounds(game.sounds).includes(keptScene)) store.setScene(null);
       // A conversation that starts now is told today's path from its first words.
-      if (!saved || saved.sessionId === null) store.setCampaignPath(campaignPath);
+      if (!saved || saved.sessionId === null || memoryElsewhere) store.setCampaignPath(campaignPath);
       // The characters' voices. Read here, not with the other files: going back leaves them as they are.
       const cast = Cast.load(dir);
-      evening = { folder, dir, sheet: pack.system.sheet, dice: pack.system.dice, scene: sceneDef, lanes, party, store, gm, partial: new Map(), streams: new Map(), lang: "en", cast, saySeq: 0, painting: Promise.resolve(), picturesThisTurn: 0, picturesThisEvening: 0, finePicturesThisEvening: 0, map: null, mapVersion: 0, mapsThisTurn: 0, toldDrawn: saved ? null : false, canPaint, board, lostMemory: false, movedOwed: false, recapOwed: false, campaignPath, game, gameId: pack.id, gameVersion: pack.system.version, badge: gameInfo(pack).badge, gameLook: gameInfo(pack).look, pictures: { character: pack.system.words.character, ...(pack.system.look?.pictures ? { style: pack.system.look.pictures } : {}) }, ...(pack.system.look ? { about: { about: pack.system.look.about, dice: pack.system.look.dice } } : {}), look: campaignLook(campaignFile.file) ?? gameInfo(pack).look, ownLook: campaignLook(campaignFile.file) !== undefined };
+      evening = { folder, dir, sheet: pack.system.sheet, dice: pack.system.dice, scene: sceneDef, lanes, party, store, gm, gmOptions, partial: new Map(), streams: new Map(), lang: "en", cast, saySeq: 0, painting: Promise.resolve(), picturesThisTurn: 0, picturesThisEvening: 0, finePicturesThisEvening: 0, map: null, mapVersion: 0, mapsThisTurn: 0, toldDrawn: saved ? null : false, canPaint, board, lostMemory: false, movedOwed: false, recapOwed: false, campaignPath, game, gameId: pack.id, gameVersion: pack.system.version, badge: gameInfo(pack).badge, gameLook: gameInfo(pack).look, pictures: { character: pack.system.words.character, ...(pack.system.look?.pictures ? { style: pack.system.look.pictures } : {}) }, ...(pack.system.look ? { about: { about: pack.system.look.about, dice: pack.system.look.dice } } : {}), look: campaignLook(campaignFile.file) ?? gameInfo(pack).look, ownLook: campaignLook(campaignFile.file) !== undefined };
       evening.map = restoreMap(evening);
       holder.evening = evening;
     } catch (err) {
@@ -774,12 +844,13 @@ export class Table {
     this.deps.broadcast(this.snapshot());
     if (skillNote) this.appendItem(evening, { kind: "notice", id: randomUUID(), level: skillNote.startsWith("Neither") ? "error" : "info", text: skillNote });
     if (booksNote) this.appendItem(evening, { kind: "notice", id: randomUUID(), level: "info", text: booksNote });
+    if (memoryElsewhere) this.appendItem(evening, { kind: "notice", id: randomUUID(), level: "info", text: otherGmLine(provider, evening.game.words.campaign) });
     // Resumed after going back (and before the GM answered again): it is told so with the first words.
     const back = saved?.resumeAt ? `${WENT_BACK}
 ` : "";
     // Changes made with the buttons after the GM's last reply (before the Table was closed).
     const told = untoldLine(evening.store.takeUntold());
-    const noMemory = saved !== null && saved.sessionId === null;
+    const noMemory = saved !== null && (saved.sessionId === null || memoryElsewhere);
     // The sitting being continued, or the one before it when that one never got as far as play (see recapFrom).
     const lastTranscript = evening.store.state?.recapFrom ?? null;
     // A GM with its memory remembers the campaign's folder by the path it was last told (an evening saved before the
@@ -843,7 +914,7 @@ export class Table {
       if (busy) e.picturesThisTurn = e.mapsThisTurn = 0;
       broadcast({ type: "busy", busy });
     });
-    e.gm.on("session", (id) => e.store.setSession(id));
+    e.gm.on("session", (id) => e.store.setSession(id, e.gm.provider ?? "claude"));
     // Noted here and acted on in sendToGm, once the failed reply has fully ended.
     e.gm.on("lostMemory", () => {
       e.lostMemory = true;
@@ -863,10 +934,17 @@ export class Table {
     });
     // With "usual" chosen, the GM itself reveals which model that is; the menu then names it.
     e.gm.on("model", (model) => {
-      const models = this.deps.models;
-      if (models && models.current() === null && models.noteUsual?.(model)) this.announceModels();
+      if (this.deps.models?.noteUsual?.(model)) this.announceModels();
     });
-    e.gm.on("error", (text) => this.appendItem(e, { kind: "notice", id: randomUUID(), level: "error", text }));
+    e.gm.on("error", (text) => this.appendItem(e, { kind: "notice", id: randomUUID(), level: "error", text: this.withOtherGm(e, text) }));
+  }
+
+  /** When one AI's limit is reached and another can play on this PC, the players are told they may switch. */
+  private withOtherGm(e: Evening, text: string): string {
+    const provider = e.gm.provider ?? "claude";
+    if (provider !== "claude" || !/usage limit/i.test(text)) return text;
+    const google = this.deps.models?.info().options.some((o) => providerOf(o.id) === "google" && !o.disabled) ?? false;
+    return google ? `${text} Or choose a Google model in the GM menu under Settings to play on now; it starts with a short recap.` : text;
   }
 
   private appendItem(e: Evening, item: ChatItem): void {
@@ -967,4 +1045,9 @@ export class Table {
     e.toldDrawn = drawn;
     await this.sendToGm(e, back + note + (told ? `${told}\n` : "") + prompt);
   }
+}
+
+/** Said when another AI takes over an evening: it has no memory of it yet, and starts with a recap. */
+function otherGmLine(provider: GmProvider, campaign: string): string {
+  return `The Game Master is now played by ${PROVIDER_NAME[provider]}. It has no memory of this evening yet, so its next reply starts with a short recap from the ${campaign}'s record. Points to go back to before now are gone.`;
 }

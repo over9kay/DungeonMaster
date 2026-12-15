@@ -25,7 +25,7 @@ export const GUIDE: GuideSection[] = [
     id: "what",
     heading: "What the Table is",
     blocks: [
-      p("Up to six people play a roleplaying game together at one screen and one keyboard. Claude is the Game Master (GM): it tells the story, plays everyone you meet and runs the rules of the game the campaign is played with."),
+      p("Up to six people play a roleplaying game together at one screen and one keyboard. An AI is the Game Master (GM), Claude or, if you choose it, Google's Gemini: it tells the story, plays everyone you meet and runs the rules of the game the campaign is played with."),
       p("You say what your characters do, by typing or by speaking. The GM answers, and shows pictures and maps along the way."),
       p("Write or speak in German or English, and the GM answers in your language."),
     ],
@@ -156,15 +156,16 @@ export const GUIDE: GuideSection[] = [
       p("**Accounts & keys** on the start page shows every sign-in and key the Table uses, and whether each one works right now."),
       list(
         "Claude, the Game Master, uses this PC's Claude sign-in. If it is not signed in, sign in there.",
+        "Google can play the Game Master too, on your Google AI plan: install Google's Antigravity CLI and sign in to it from there. Then choose a Google model in the **GM** menu under **Settings**.",
         "Keys for extra services, such as quick pictures or more natural voices, are typed in there too. A stored key stays on this PC and is never shown again.",
       ),
     ],
   },
   {
     id: "limits",
-    heading: "Claude's usage limit",
+    heading: "Usage limits",
     blocks: [
-      p("The GM runs on this PC's Claude plan, which has a usage limit. If the limit is reached, the Table says so in the story. Everything is saved; continue when the limit resets."),
+      p("The GM runs on this PC's Claude plan (or Google AI plan), which has a usage limit. If the limit is reached, the Table says so in the story. Everything is saved; continue when the limit resets, or choose the other AI in the **GM** menu and play on: it starts with a short recap."),
       p("In the **GM** menu under **Settings**, bigger models tell richer stories but use the limit up faster; smaller ones are quicker and use less."),
     ],
   },

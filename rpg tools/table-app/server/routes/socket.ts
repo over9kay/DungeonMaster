@@ -30,6 +30,8 @@ export interface SocketDeps {
   rulebooks?: Rulebooks;
   broadcast: (msg: ServerMsg) => void;
   copyText?: (text: string) => void;
+  /** Opens the window in which Google's Antigravity CLI signs in. False when it cannot be opened here. */
+  googleSignIn?: () => boolean;
 }
 
 /** The windows' WebSocket at /ws: what a new window is told first, and where each message goes. */
@@ -73,6 +75,10 @@ export function attachSockets(server: http.Server, deps: SocketDeps): void {
       }
       if (msg.type === "getAccounts") broadcast({ type: "addons", addons: addons.info() });
       if (msg.type === "welcomeFolder" || msg.type === "welcomeStep") return void welcome.handle(msg);
+      if (msg.type === "googleSignIn") {
+        if (!deps.googleSignIn?.()) table.tell("The sign-in window could not be opened here. Open a terminal and type: agy login");
+        return;
+      }
       if (msg.type === "claudeSignIn") {
         if (msg.action === "check") void signIn.check();
         else if (msg.action === "start") signIn.start();
