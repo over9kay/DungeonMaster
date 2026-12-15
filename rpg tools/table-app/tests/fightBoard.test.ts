@@ -4,7 +4,7 @@ import path from "node:path";
 import { expect, test } from "vitest";
 import { makeTableToolServer } from "../server/tools/tableTools.ts";
 // Lemuria's fight, spoken to in its old shape and carried out by today's code (lemuriaFight.ts).
-import { applyClick, applyGmFight, describeBoard, emptyBoard, FIGHT_FILE, LEMURIA_SCENE, loadBoard, saveBoard, type GmFightCall, type OldBoard as Board } from "./lemuriaFight.ts";
+import { applyClick, applyGmFight, describeBoard, emptyBoard, FIGHT_FILE, LEMURIA_SCENE, loadBoard, saveBoard, type GmFightCall, type OldBoard as Board } from "./helpers/lemuriaFight.ts";
 
 const names = ["Bear", "Wolf", "Izzara"];
 
@@ -245,7 +245,7 @@ test("a click that cannot be done is explained in the players' words", () => {
 });
 
 test("a fight.json written before fights became scenes is read as it is, and saved in today's shape", async () => {
-  const real = await import("../server/fightBoard.ts");
+  const real = await import("../server/table/fightBoard.ts");
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "fight-old-"));
   const old = {
     fight: {

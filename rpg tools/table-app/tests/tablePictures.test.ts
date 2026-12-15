@@ -1,11 +1,11 @@
 import fs from "node:fs";
 import path from "node:path";
 import { beforeEach, expect, test } from "vitest";
-import type { GmSession } from "../server/gm.ts";
+import type { GmSession } from "../server/gm/gm.ts";
 import { Table } from "../server/table.ts";
 import type { ChatItem } from "../shared/protocol.ts";
 import { resolvePicture } from "../server/pictures/files.ts";
-import { FakeGm, gms, JPEG, kennels, last, makeTable as makeTableWith, noFakes, painted, resetTable, root, SAGA, sent, start, tableWithSwitch, SYSTEMS_DIR } from "./tableHelpers.ts";
+import { FakeGm, gms, JPEG, kennels, last, makeTable as makeTableWith, noFakes, painted, resetTable, root, SAGA, sent, start, tableWithSwitch, SYSTEMS_DIR } from "./helpers/tableHelpers.ts";
 
 // The GM's pictures: painting, portraits, its own drawings, maps and the inventory sheet.
 

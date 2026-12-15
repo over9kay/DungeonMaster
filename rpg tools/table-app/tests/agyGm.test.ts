@@ -2,9 +2,9 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, expect, test } from "vitest";
-import { AgyGmSession, agyToolsNote, agyWorkFolder, permissionFor } from "../server/agyGm.ts";
-import type { GmOptions } from "../server/gm.ts";
-import type { GmAccess } from "../server/permissions.ts";
+import { AgyGmSession, agyToolsNote, agyWorkFolder, permissionFor } from "../server/gm/agyGm.ts";
+import type { GmOptions } from "../server/gm/gm.ts";
+import type { GmAccess } from "../server/gm/permissions.ts";
 
 // The Google GM against a stand-in for Google's Antigravity CLI (tests/fixtures/fake-agy.mjs), which speaks the same
 // protocol (ACP) and calls the Table's tools over the loopback MCP server as the real one does.

@@ -11,7 +11,7 @@ import { renderMapSvg } from "../../shared/mapRender.ts";
 import { renderInventorySvg, sanitizeInventory } from "../../shared/inventory.ts";
 import { renderDrawingSvg, sanitizeDrawing } from "../../shared/drawing.ts";
 import type { ChatItem } from "../../shared/protocol.ts";
-import { readParty } from "../party.ts";
+import { readParty } from "../saga/party.ts";
 import type { TableDeps } from "../table.ts";
 import type { Evening, TableHost } from "./evening.ts";
 

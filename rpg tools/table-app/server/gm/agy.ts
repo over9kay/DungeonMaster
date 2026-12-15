@@ -2,7 +2,7 @@ import { spawn, type ChildProcess, type SpawnOptions } from "node:child_process"
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import type { AccountLine } from "../shared/protocol.ts";
+import type { AccountLine } from "../../shared/protocol.ts";
 
 // Google's official Antigravity CLI (`agy`): the program through which a Google sign-in (a Google AI plan, also the
 // free one) plays the Game Master. The Table never sees the sign-in itself: it only starts the unmodified program, as

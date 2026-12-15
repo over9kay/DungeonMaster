@@ -4,13 +4,13 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { beforeEach, expect, test } from "vitest";
-import type { GmSession } from "../server/gm.ts";
-import { parseParty } from "../server/party.ts";
+import type { GmSession } from "../server/gm/gm.ts";
+import { parseParty } from "../server/saga/party.ts";
 import { loadPack } from "../server/systems/registry.ts";
 import { Table } from "../server/table.ts";
 import type { ClientMsg, Tracker, TrackerChange } from "../shared/protocol.ts";
-import { FakeGm, gms, last, resetTable, root, SAGA, sent, start, SYSTEMS_DIR } from "./tableHelpers.ts";
-import { TALES_PARTY, TALES_SHEET } from "./talesSheet.ts";
+import { FakeGm, gms, last, resetTable, root, SAGA, sent, start, SYSTEMS_DIR } from "./helpers/tableHelpers.ts";
+import { TALES_PARTY, TALES_SHEET } from "./helpers/talesSheet.ts";
 
 const TALES_PACK = path.join(import.meta.dirname, "fixtures", "packs", "tales");
 const partyFile = () => path.join(root, SAGA, "party.md");

@@ -1,0 +1,43 @@
+# Runs the Table's type check and tests on Windows (the Table is a Windows program, and many tests need
+# Windows paths) for every pull request and for main. See rpg tools\docs\DEVELOPING.md.
+name: Tests
+
+on:
+  pull_request:
+    paths:
+      - "rpg tools/**"
+      - ".github/workflows/tests.yml"
+  push:
+    branches: [main]
+    paths:
+      - "rpg tools/**"
+      - ".github/workflows/tests.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: rpg tools/table-app
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # The skill-split check reads the old skill's text from the history.
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: rpg tools/table-app/package-lock.json
+      # No install scripts: the tests need neither Electron's program nor Codex.
+      - run: npm ci --ignore-scripts
+      - run: npm run typecheck
+      - run: npm test

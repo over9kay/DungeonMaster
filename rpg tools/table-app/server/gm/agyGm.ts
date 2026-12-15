@@ -9,9 +9,9 @@ import { spawnAgy, type AgyModel } from "./agy.ts";
 import type { GmEvents, GmOptions, GmRunner } from "./gm.ts";
 import { googleId, googleModel } from "./gmProvider.ts";
 import { isPathAllowed, type GmAccess } from "./permissions.ts";
-import { fileToolList } from "./tools/fileTools.ts";
-import { LoopbackMcp } from "./tools/mcpHttp.ts";
-import { tableToolList } from "./tools/tableTools.ts";
+import { fileToolList } from "../tools/fileTools.ts";
+import { LoopbackMcp } from "../tools/mcpHttp.ts";
+import { tableToolList } from "../tools/tableTools.ts";
 
 // The Game Master played by Google, through Google's official Antigravity CLI (`agy acp --stdio`, the Agent Client
 // Protocol). The CLI runs its own agent on this PC's Google sign-in; the Table hands it the same notes and the same

@@ -6,7 +6,7 @@ import { expect, test } from "vitest";
 import { CAMPAIGN_FILE, DEFAULT_SYSTEM, isCampaignFile, readCampaignFile, writeCampaignFile } from "../server/systems/campaignFile.ts";
 import { laterProse, loadPack, loadPacks, packFor, startProse, tablePassages } from "../server/systems/registry.ts";
 import { systemSchema } from "../shared/system.ts";
-import { BOL, SYSTEMS_DIR } from "./tableHelpers.ts";
+import { BOL, SYSTEMS_DIR } from "./helpers/tableHelpers.ts";
 
 const SYSTEM = {
   format: 8,

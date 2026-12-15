@@ -1,17 +1,17 @@
-import { LEMURIA_DICE } from "./lemuriaSheets.ts";
+import { LEMURIA_DICE } from "./helpers/lemuriaSheets.ts";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { expect, test } from "vitest";
-import { EveningStore } from "../server/eveningStore.ts";
-import { GmSession, type QueryFn } from "../server/gm.ts";
-import { logUndone, restoreCampaign, snapshotCampaign } from "../server/history.ts";
-import { isPathAllowed } from "../server/permissions.ts";
-import { buildTableNote } from "../server/round.ts";
+import { EveningStore } from "../server/saga/eveningStore.ts";
+import { GmSession, type QueryFn } from "../server/gm/gm.ts";
+import { logUndone, restoreCampaign, snapshotCampaign } from "../server/saga/history.ts";
+import { isPathAllowed } from "../server/gm/permissions.ts";
+import { buildTableNote } from "../server/table/round.ts";
 import { pointFor } from "../shared/goBack.ts";
 import type { ChatItem } from "../shared/protocol.ts";
 import { applyServer, initialState } from "../web/store.ts";
-import { bolGame } from "./tableHelpers.ts";
+import { bolGame } from "./helpers/tableHelpers.ts";
 
 const gm = (id: string, text = id): ChatItem => ({ kind: "gm", id, text, done: true });
 const players = (id: string, text = id): ChatItem => ({ kind: "players", id, entries: [{ laneId: 1, label: "Bear", text }] });

@@ -1,4 +1,4 @@
-import { LEMURIA_DICE } from "./lemuriaSheets.ts";
+import { LEMURIA_DICE } from "./helpers/lemuriaSheets.ts";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";

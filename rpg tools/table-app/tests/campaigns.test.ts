@@ -8,7 +8,7 @@ import {
   safeFolderName,
   setAsideCampaign,
   uniqueFolderName,
-} from "../server/campaigns.ts";
+} from "../server/saga/campaigns.ts";
 
 let root: string;
 const BIN = () => path.join(root, "rpg tools", "deleted campaigns");

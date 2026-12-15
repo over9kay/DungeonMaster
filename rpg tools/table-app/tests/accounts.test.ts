@@ -3,7 +3,7 @@ import os from "node:os";
 import path from "node:path";
 import { beforeEach, expect, test } from "vitest";
 import { Accounts, checkChatgpt, checkClaude, cleanKey } from "../server/accounts.ts";
-import { readAzureKey } from "../server/azureVoice.ts";
+import { readAzureKey } from "../server/voice/azureVoice.ts";
 import { writeEnv } from "../server/envFile.ts";
 import { readKey } from "../server/pictures/cloudflare.ts";
 

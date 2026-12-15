@@ -4,7 +4,7 @@ import { composeScene } from "../pictures/prompt.ts";
 import { DOOR_KINDS, FEATURE_KINDS, FIGURES, SIDES, TERRAINS, TOKEN_KINDS } from "../../shared/map.ts";
 import type { DiceDef } from "../../shared/dice.ts";
 import { makeRollDiceTool, type GmRollArgs, type RollResult } from "./dice.ts";
-import type { GmFightCall } from "../fightBoard.ts";
+import type { GmFightCall } from "../table/fightBoard.ts";
 import type { SceneDef } from "../../shared/scene.ts";
 import { makeFightTools } from "./fightTools.ts";
 import { DEFAULT_SOUNDS, sceneLabel, type SceneId } from "../../shared/ambience.ts";

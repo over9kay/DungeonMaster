@@ -1,8 +1,8 @@
-import type { Lane, RoundEntry, TableRoll } from "../shared/protocol.ts";
-import { DEFAULT_SOUNDS, sceneLabel, type SceneId } from "../shared/ambience.ts";
-import type { SystemWords } from "../shared/system.ts";
-import type { TablePassages } from "./systems/registry.ts";
-import { LEGACY_SKILL } from "./skill.ts";
+import type { Lane, RoundEntry, TableRoll } from "../../shared/protocol.ts";
+import { DEFAULT_SOUNDS, sceneLabel, type SceneId } from "../../shared/ambience.ts";
+import type { SystemWords } from "../../shared/system.ts";
+import type { TablePassages } from "../systems/registry.ts";
+import { LEGACY_SKILL } from "../gm/skill.ts";
 
 /** What the Table's notes and prompts need to know of the game being played: its name, its words, its own passages. */
 export interface NoteGame {

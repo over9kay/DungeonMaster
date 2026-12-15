@@ -1,4 +1,4 @@
-import { LEMURIA_DICE } from "./lemuriaSheets.ts";
+import { LEMURIA_DICE } from "./helpers/lemuriaSheets.ts";
 import { expect, test } from "vitest";
 import type { ServerMsg } from "../shared/protocol.ts";
 import { applyServer, initialState } from "../web/store.ts";

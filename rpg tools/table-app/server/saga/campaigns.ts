@@ -1,9 +1,9 @@
 import fs from "node:fs";
 import path from "node:path";
-import type { CampaignInfo } from "../shared/protocol.ts";
-import { INSTALLER_FOLDER, TOOLS_FOLDER } from "./config.ts";
+import type { CampaignInfo } from "../../shared/protocol.ts";
+import { INSTALLER_FOLDER, TOOLS_FOLDER } from "../config.ts";
 import { parseParty } from "./party.ts";
-import { campaignLook, DEFAULT_SYSTEM, readCampaignFile, writeCampaignFile } from "./systems/campaignFile.ts";
+import { campaignLook, DEFAULT_SYSTEM, readCampaignFile, writeCampaignFile } from "../systems/campaignFile.ts";
 
 const STATE_FILE = "table-state.json";
 

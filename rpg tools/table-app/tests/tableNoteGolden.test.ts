@@ -1,8 +1,8 @@
 import fs from "node:fs";
 import path from "node:path";
 import { expect, test } from "vitest";
-import { buildTableNote, openingPrompt, soundRule } from "../server/round.ts";
-import { BOL, bolGame } from "./tableHelpers.ts";
+import { buildTableNote, openingPrompt, soundRule } from "../server/table/round.ts";
+import { BOL, bolGame } from "./helpers/tableHelpers.ts";
 
 // The proof that nothing changed for Barbarians of Lemuria when the games became packs: the Table's notes and
 // opening words, built from the Lemuria pack, are the same to the letter as the ones the program made before

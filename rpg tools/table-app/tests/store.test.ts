@@ -1,4 +1,4 @@
-import { LEMURIA_DICE } from "./lemuriaSheets.ts";
+import { LEMURIA_DICE } from "./helpers/lemuriaSheets.ts";
 import type { Board } from "../shared/scene.ts";
 import { expect, test } from "vitest";
 import { GROUP_LANE, type ServerMsg, type Tracker } from "../shared/protocol.ts";

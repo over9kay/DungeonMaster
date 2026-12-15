@@ -4,10 +4,10 @@
 // the dice to the record that was written down from the code as it was before dice became general.
 import fs from "node:fs";
 import path from "node:path";
-import { parseParty } from "../server/party.ts";
-import { formatRound, rollLine, rollsText } from "../server/round.ts";
-import { gmRoll, makeRollDiceTool, playerRoll, rollDice, type GmRollArgs } from "../server/tools/dice.ts";
-import type { ClientMsg, TableRoll } from "../shared/protocol.ts";
+import { parseParty } from "../../server/saga/party.ts";
+import { formatRound, rollLine, rollsText } from "../../server/table/round.ts";
+import { gmRoll, makeRollDiceTool, playerRoll, rollDice, type GmRollArgs } from "../../server/tools/dice.ts";
+import type { ClientMsg, TableRoll } from "../../shared/protocol.ts";
 import { LEMURIA_DICE, LEMURIA_SHEET } from "./lemuriaSheets.ts";
 import { dice, fixture, gms, makeTable, resetTable, root, SAGA, sent, start } from "./tableHelpers.ts";
 

@@ -4,12 +4,12 @@ import os from "node:os";
 import path from "node:path";
 import { expect, test } from "vitest";
 import { loadSettings } from "../server/config.ts";
-import { booksRule, buildTableNote } from "../server/round.ts";
+import { booksRule, buildTableNote } from "../server/table/round.ts";
 import { loadPack } from "../server/systems/registry.ts";
 import { booksSchema, chosenFile, pageFileName, printedPage, readChosen, withChosen } from "../shared/books.ts";
 import { bookState, offeredFiles } from "../web/rulebookRules.ts";
 import { applyServer, initialState } from "../web/store.ts";
-import { bolGame } from "./tableHelpers.ts";
+import { bolGame } from "./helpers/tableHelpers.ts";
 
 const BOOK = { id: "core", title: "Tales of the Loop Road", edition: "Second Edition", printing: "The 2019 PDF of 40 pages.", filePages: 40, pages: [{ file: 5, printed: 1 }] };
 const books = (change: (b: any) => void = () => {}) => {

@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { writeWholeFile } from "./wholeFile.ts";
 
 // The Table's small JSON files (config.json, settings.json) hold one object, and the owner may edit them by hand.
 
@@ -30,8 +31,6 @@ export function mergeJsonObject(file: string, change: object): boolean {
   if (read.status === "damaged") return false;
   const current = read.status === "ok" ? read.value : {};
   fs.mkdirSync(path.dirname(file), { recursive: true });
-  const tmp = `${file}.tmp`;
-  fs.writeFileSync(tmp, JSON.stringify({ ...current, ...change }, null, 2) + "\n");
-  fs.renameSync(tmp, file);
+  writeWholeFile(file, JSON.stringify({ ...current, ...change }, null, 2) + "\n");
   return true;
 }

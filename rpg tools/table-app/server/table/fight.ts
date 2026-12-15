@@ -1,8 +1,8 @@
 import fs from "node:fs";
 import path from "node:path";
-import { applyClick, applyGmFight, describeBoard, forPlayers, saveBoard, type GmFightCall } from "../fightBoard.ts";
+import { applyClick, applyGmFight, describeBoard, forPlayers, saveBoard, type GmFightCall } from "./fightBoard.ts";
 import { MAX_TICKED } from "../../shared/sheet.ts";
-import { companionNameOf } from "../party.ts";
+import { companionNameOf } from "../saga/party.ts";
 import { changeTracker, writePartyFile, type SheetChange } from "../sheet/edit.ts";
 import type { Evening, TableHost } from "./evening.ts";
 

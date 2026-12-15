@@ -2,7 +2,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { expect, test } from "vitest";
-import { ALLOWED_TOOLS, isPathAllowed, makeCanUseTool, makePreToolUseHook, type GmAccess } from "../server/permissions.ts";
+import { ALLOWED_TOOLS, isPathAllowed, makeCanUseTool, makePreToolUseHook, type GmAccess } from "../server/gm/permissions.ts";
 
 const ROOT = "C:\\AIProjects\\BarbariansOfLemuria";
 const SK = "C:\\Users\\Admin\\.claude\\skills";

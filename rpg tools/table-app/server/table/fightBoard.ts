@@ -30,7 +30,7 @@ import {
   type TagKindDef,
   type TagOn,
   type TrackDef,
-} from "../shared/scene.ts";
+} from "../../shared/scene.ts";
 import type { Untold } from "./untold.ts";
 
 export const FIGHT_FILE = "fight.json";

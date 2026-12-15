@@ -1,7 +1,7 @@
 import path from "node:path";
 import { expect, test } from "vitest";
-import { agyEnv, agyStatus, findAgy, parseAgyModels, runAgy } from "../server/agy.ts";
-import { googleModel, providerOf } from "../server/gmProvider.ts";
+import { agyEnv, agyStatus, findAgy, parseAgyModels, runAgy } from "../server/gm/agy.ts";
+import { googleModel, providerOf } from "../server/gm/gmProvider.ts";
 
 const FAKE = path.join(import.meta.dirname, "fixtures", "fake-agy.mjs");
 

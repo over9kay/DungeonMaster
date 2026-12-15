@@ -1,4 +1,5 @@
 import fs from "node:fs";
+import { writeWholeFile } from "./wholeFile.ts";
 
 // The key files (cloudflare.env, azure.env) are plain KEY=value lines that the owner may also edit by hand.
 
@@ -43,7 +44,5 @@ export function writeEnv(file: string, values: Record<string, string>): void {
     return `${name}=${value}`;
   });
   for (const [name, value] of left) out.push(`${name}=${value}`);
-  const tmp = `${file}.tmp`;
-  fs.writeFileSync(tmp, out.join("\n") + "\n");
-  fs.renameSync(tmp, file);
+  writeWholeFile(file, out.join("\n") + "\n");
 }

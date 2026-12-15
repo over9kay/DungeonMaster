@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { mergeUntold, untoldLine, type Untold } from "../server/untold.ts";
+import { mergeUntold, untoldLine, type Untold } from "../server/table/untold.ts";
 
 const lb = (from: string, to: string): Untold => ({ key: "hero:Bear:lb", label: "Bear Lifeblood", from, to, kind: "change" });
 

@@ -2,10 +2,10 @@
 // GM's calls and the players' clicks in their old shape. The tests written for that fight still speak this way; here
 // each call is carried out by today's code with the scene of Lemuria's pack, and the answer is put back into the old
 // shape. So those tests hold today's code to what Lemuria's fight did.
-import * as real from "../server/fightBoard.ts";
-import type { GmFightCall } from "../server/fightBoard.ts";
-import type { Board, FightClick, SceneDef } from "../shared/scene.ts";
-import type { Untold } from "../server/untold.ts";
+import * as real from "../../server/table/fightBoard.ts";
+import type { GmFightCall } from "../../server/table/fightBoard.ts";
+import type { Board, FightClick, SceneDef } from "../../shared/scene.ts";
+import type { Untold } from "../../server/table/untold.ts";
 import { BOL } from "./tableHelpers.ts";
 
 export const LEMURIA_SCENE: SceneDef = BOL.system.scene!;

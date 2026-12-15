@@ -2,7 +2,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { beforeEach, expect, test } from "vitest";
-import { EveningStore } from "../server/eveningStore.ts";
+import { EveningStore } from "../server/saga/eveningStore.ts";
 import type { ChatItem, Lane, TableRoll } from "../shared/protocol.ts";
 
 let dir: string;

@@ -5,8 +5,8 @@ import path from "node:path";
 import { expect, test } from "vitest";
 import type { TableRoll } from "../shared/protocol.ts";
 import { RollCard } from "../web/components/RollCard.tsx";
-import { LEMURIA_DICE } from "./lemuriaSheets.ts";
-import { markup } from "./render.ts";
+import { LEMURIA_DICE } from "./helpers/lemuriaSheets.ts";
+import { markup } from "./helpers/render.ts";
 
 const file = path.join(import.meta.dirname, "fixtures", "lemuria-rollcards.golden.json");
 const base = { id: "r", laneId: 1, who: "Bear", at: "2026-12-06T20:00:00.000Z" };

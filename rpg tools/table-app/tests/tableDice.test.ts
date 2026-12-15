@@ -4,7 +4,7 @@ import { beforeEach, expect, test } from "vitest";
 import type { ClientMsg } from "../shared/protocol.ts";
 import { ratingValues } from "../shared/sheet.ts";
 import { rollDice } from "../server/tools/dice.ts";
-import { dice, gms, last, makeTable, resetTable, root, SAGA, sent, start } from "./tableHelpers.ts";
+import { dice, gms, last, makeTable, resetTable, root, SAGA, sent, start } from "./helpers/tableHelpers.ts";
 
 // The Table's dice: the players' dice buttons and the GM's rolls on screen.
 

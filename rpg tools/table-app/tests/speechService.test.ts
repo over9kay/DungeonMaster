@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { SpeechService, type SpeechStatus } from "../server/speechService.ts";
+import { SpeechService, type SpeechStatus } from "../server/voice/speechService.ts";
 
 interface FakeProc {
   exit: (code: number | null) => void;

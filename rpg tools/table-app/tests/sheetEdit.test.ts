@@ -9,7 +9,7 @@ import { sheetSchema, type SheetDef } from "../shared/sheet.ts";
 import { linesOf, pairsOf, type TextLine } from "../server/sheet/lines.ts";
 import { readSheet } from "../server/sheet/read.ts";
 import { changeTracker, toldForm, writePartyFile, type SheetChange } from "../server/sheet/edit.ts";
-import { LEMURIA_SHEET, SESSION_1 } from "./lemuriaSheets.ts";
+import { LEMURIA_SHEET, SESSION_1 } from "./helpers/lemuriaSheets.ts";
 
 const md = SESSION_1;
 // Written as an escape everywhere in this file: the sign itself cannot be seen in an editor, and a tool that saves

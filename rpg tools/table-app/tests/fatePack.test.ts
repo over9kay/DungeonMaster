@@ -4,11 +4,11 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { beforeEach, expect, test } from "vitest";
-import type { GmSession } from "../server/gm.ts";
+import type { GmSession } from "../server/gm/gm.ts";
 import { loadPack } from "../server/systems/registry.ts";
 import { Table } from "../server/table.ts";
 import type { ClientMsg, TableRoll } from "../shared/protocol.ts";
-import { dice as tableDice, FakeGm, gms, resetTable, root, SAGA, sent, start, SYSTEMS_DIR } from "./tableHelpers.ts";
+import { dice as tableDice, FakeGm, gms, resetTable, root, SAGA, sent, start, SYSTEMS_DIR } from "./helpers/tableHelpers.ts";
 
 /** Where the pack is. */
 export const FATE_PACK = path.join(SYSTEMS_DIR, "fate");

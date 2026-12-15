@@ -1,4 +1,4 @@
-import type { VoiceLang, VoiceOption, VoicesInfo } from "../shared/protocol.ts";
+import type { VoiceLang, VoiceOption, VoicesInfo } from "../../shared/protocol.ts";
 
 /** A Piper voice as the speech service lists it. */
 export interface PiperVoiceInfo {

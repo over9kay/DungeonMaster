@@ -1,4 +1,4 @@
-import { detectLanguage, type Lang } from "./language.ts";
+import { detectLanguage, type Lang } from "../language.ts";
 import {
   isFenceMarker,
   parseDialogueLine,

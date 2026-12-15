@@ -2,7 +2,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { beforeEach, expect, test } from "vitest";
-import { AzureVoice, MONTHLY_LIMIT, OnlineVoiceError, REQUESTS_PER_MINUTE, billedChars, buildSsml, readAzureKey } from "../server/azureVoice.ts";
+import { AzureVoice, MONTHLY_LIMIT, OnlineVoiceError, REQUESTS_PER_MINUTE, billedChars, buildSsml, readAzureKey } from "../server/voice/azureVoice.ts";
 
 let dir: string;
 beforeEach(() => {

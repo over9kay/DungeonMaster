@@ -13,10 +13,10 @@ import {
   pruneBackups,
   type BackupOptions,
   type GitRunner,
-} from "../server/backup.ts";
+} from "../server/saga/backup.ts";
 import { readConfig } from "../server/paths.ts";
-import { importSaga } from "../server/sagaTransfer.ts";
-import { readZip, writeZip } from "../server/sagaZip.ts";
+import { importSaga } from "../server/saga/sagaTransfer.ts";
+import { readZip, writeZip } from "../server/saga/sagaZip.ts";
 
 // Everything happens in throwaway folders: a fake "rpg tools" checkout, fake app data, fake sagas.
 let base: string;
@@ -184,7 +184,7 @@ test("git missing or failing: the backup is still made, without the code, and sa
 });
 
 test("a saga that can not be packed is skipped and named in the README", async () => {
-  const { exportSaga } = await import("../server/sagaTransfer.ts");
+  const { exportSaga } = await import("../server/saga/sagaTransfer.ts");
   const result = await makeBackup(
     opts({
       exportSaga: (root, f) => {

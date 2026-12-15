@@ -1,12 +1,12 @@
 import fs from "node:fs";
 import path from "node:path";
 import type { CanUseTool, HookCallback } from "@anthropic-ai/claude-agent-sdk";
-import { CLAUDE_NAMES } from "./campaigns.ts";
-import { INSTALLER_FOLDER, TOOLS_FOLDER } from "./config.ts";
-import { UNDONE_FILE } from "./history.ts";
-import { FIGHT_FILE } from "./fightBoard.ts";
-import { CAST_FILE } from "./cast.ts";
-import { CAMPAIGN_FILE } from "./systems/campaignFile.ts";
+import { CLAUDE_NAMES } from "../saga/campaigns.ts";
+import { INSTALLER_FOLDER, TOOLS_FOLDER } from "../config.ts";
+import { UNDONE_FILE } from "../saga/history.ts";
+import { FIGHT_FILE } from "../table/fightBoard.ts";
+import { CAST_FILE } from "../voice/cast.ts";
+import { CAMPAIGN_FILE } from "../systems/campaignFile.ts";
 
 /** Built-in tools the GM may use. */
 export const BUILTIN_TOOLS = ["Skill", "Read", "Write", "Edit", "Glob", "Grep"];

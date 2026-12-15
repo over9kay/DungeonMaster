@@ -3,10 +3,10 @@
 // lemuriaGolden.test.ts hold the general reader to it.
 import fs from "node:fs";
 import path from "node:path";
-import { diceSchema, type DiceDef } from "../shared/dice.ts";
-import { sheetSchema, type SheetDef } from "../shared/sheet.ts";
+import { diceSchema, type DiceDef } from "../../shared/dice.ts";
+import { sheetSchema, type SheetDef } from "../../shared/sheet.ts";
 
-export const SESSION_1 = fs.readFileSync(path.join(import.meta.dirname, "fixtures", "party-session1.md"), "utf8");
+export const SESSION_1 = fs.readFileSync(path.join(import.meta.dirname, "..", "fixtures", "party-session1.md"), "utf8");
 
 export const LEMURIA_SHEETS: Record<string, string> = {
   "session 1": SESSION_1,

@@ -7,10 +7,10 @@ import path from "node:path";
 import { expect, test } from "vitest";
 import { ratingValues } from "../shared/sheet.ts";
 import { loadPack } from "../server/systems/registry.ts";
-import { parseParty } from "../server/party.ts";
+import { parseParty } from "../server/saga/party.ts";
 import { changeTracker } from "../server/sheet/edit.ts";
 import { writtenSheet } from "../web/sheet.ts";
-import { LEMURIA_SHEET, LEMURIA_SHEETS, LEMURIA_STEPS } from "./lemuriaSheets.ts";
+import { LEMURIA_SHEET, LEMURIA_SHEETS, LEMURIA_STEPS } from "./helpers/lemuriaSheets.ts";
 
 const golden = JSON.parse(fs.readFileSync(path.join(import.meta.dirname, "fixtures", "lemuria-sheets.golden.json"), "utf8"));
 

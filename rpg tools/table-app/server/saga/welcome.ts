@@ -1,9 +1,9 @@
 import fs from "node:fs";
 import path from "node:path";
-import type { ClientMsg, ServerMsg, WelcomeInfo } from "../shared/protocol.ts";
+import type { ClientMsg, ServerMsg, WelcomeInfo } from "../../shared/protocol.ts";
 import { listCampaigns } from "./campaigns.ts";
-import { TOOLS_FOLDER } from "./config.ts";
-import { CAMPAIGNS_FOLDER, RULEBOOKS_FOLDER, campaignsPlace, readConfig, readConfigStatus, validateCampaignsFolder, writeConfig, type TableConfig } from "./paths.ts";
+import { TOOLS_FOLDER } from "../config.ts";
+import { CAMPAIGNS_FOLDER, RULEBOOKS_FOLDER, campaignsPlace, readConfig, readConfigStatus, validateCampaignsFolder, writeConfig, type TableConfig } from "../paths.ts";
 
 // The welcome on a new PC: where the sagas are kept, signing in to Claude, and the add-ons.
 // Nothing here ever moves, renames or deletes a player's file; only the pointer in config.json changes.

@@ -3,13 +3,13 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { expect, test } from "vitest";
-import { GmSession, type QueryFn, type GmOptions } from "../server/gm.ts";
-import { buildTableNote } from "../server/round.ts";
-import { CORE_SKILL, findGmSkill, LEGACY_SKILL } from "../server/skill.ts";
+import { GmSession, type QueryFn, type GmOptions } from "../server/gm/gm.ts";
+import { buildTableNote } from "../server/table/round.ts";
+import { CORE_SKILL, findGmSkill, LEGACY_SKILL } from "../server/gm/skill.ts";
 import { startProse } from "../server/systems/registry.ts";
 import { Table } from "../server/table.ts";
 import type { ServerMsg } from "../shared/protocol.ts";
-import { BOL, bolGame, SYSTEMS_DIR } from "./tableHelpers.ts";
+import { BOL, bolGame, SYSTEMS_DIR } from "./helpers/tableHelpers.ts";
 
 const BODY = "# Dungeon Master\n\n" + "You are the Game Master. The Game Master has the last word. ".repeat(8);
 const FILE = `---\nname: ${LEGACY_SKILL}\ndescription: Run the game.\n---\n\n${BODY}\n`;

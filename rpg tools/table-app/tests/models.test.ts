@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { FALLBACK_MODELS, GmModels, modelOptions } from "../server/models.ts";
+import { FALLBACK_MODELS, GmModels, modelOptions } from "../server/gm/models.ts";
 
 const offered = [
   { value: "default", resolvedModel: "claude-opus-5-5", displayName: "Default (recommended)", description: "Opus 5.5 · Best for everyday, complex tasks" },

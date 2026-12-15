@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
-import { GmSession, type QueryFn } from "../server/gm.ts";
-import { ALLOWED_TOOLS, BUILTIN_TOOLS } from "../server/permissions.ts";
+import { GmSession, type QueryFn } from "../server/gm/gm.ts";
+import { ALLOWED_TOOLS, BUILTIN_TOOLS } from "../server/gm/permissions.ts";
 
 // Message factories shaped as recorded in rpg tools/docs/reference/agent-sdk-findings.md.
 const initMsg = (sid: string) => ({ type: "system", subtype: "init", session_id: sid, skills: [], tools: [] });

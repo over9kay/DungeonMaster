@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 import { gmRoll, makeRollDiceTool, naturalOf, playerRoll, rollDice } from "../server/tools/dice.ts";
-import { parseParty } from "../server/party.ts";
-import { LEMURIA_DICE, LEMURIA_SHEET } from "./lemuriaSheets.ts";
+import { parseParty } from "../server/saga/party.ts";
+import { LEMURIA_DICE, LEMURIA_SHEET } from "./helpers/lemuriaSheets.ts";
 
 const fixed = (values: number[]) => () => values.shift()!;
 

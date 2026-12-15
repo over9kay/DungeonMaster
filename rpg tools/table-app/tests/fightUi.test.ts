@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 import { scenePage } from "../shared/scene.ts";
 import * as ui from "../web/fight.ts";
-import { fromOld, LEMURIA_SCENE, type OldBoard as Board, type OldFoe as Foe } from "./lemuriaFight.ts";
+import { fromOld, LEMURIA_SCENE, type OldBoard as Board, type OldFoe as Foe } from "./helpers/lemuriaFight.ts";
 
 // These tests were written for Lemuria's fight before fights became scenes of the pack. They still speak of foes and
 // conditions; each question is put to today's functions with the scene of Lemuria's pack.
