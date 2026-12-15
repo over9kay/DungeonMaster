@@ -553,7 +553,8 @@ section.lane { gap: 0.25rem; padding: 0.25rem 0.7rem 0.35rem; }
 section.lane .lane-head { gap: 0.4rem; flex-wrap: nowrap; }
 section.lane .lane-head h3 { flex: 1 1 0; min-width: 2.5em; font-size: 1rem; line-height: 1.2; }
 /* The name opens the hero's sheet. */
-.lane-name { all: unset; display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; border-bottom: 1px dotted transparent; }
+/* A long name ("Sennet the Quiet") takes a second line rather than losing its end; only a third is cut away. */
+.lane-name { all: unset; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; max-width: 100%; overflow: hidden; white-space: normal; overflow-wrap: anywhere; line-height: 1.1; cursor: pointer; border-bottom: 1px dotted transparent; }
 .lane-name:hover, .lane-name:focus-visible { border-bottom-color: var(--accent); color: var(--accent-hover); }
 /* LB and HP on the right of the name. */
 section.lane .lane-head .lane-stats { flex: none; margin-left: auto; gap: 0.4rem; flex-wrap: nowrap; }
@@ -642,7 +643,8 @@ section.lane .lane-stats.is-many .ftick { width: 16px; height: 16px; }
 .settings-rows > label { display: grid; grid-template-columns: 6.5rem auto auto; align-items: center; justify-content: start; gap: 0.5rem; width: 100%; }
 .settings-rows .speed input { width: 8rem; }
 .settings-rows select { max-width: 14rem; }
-.help-menu { width: auto; display: flex; gap: 0.5rem; padding: 0.6rem; }
+.help-menu { width: auto; display: flex; align-items: center; gap: 0.5rem; padding: 0.6rem; }
+.help-menu .help-versions { margin: 0 0 0 0.3rem; }
 
 /* An open dice tray stands beside its player's box, over the story; in a narrow window it opens inside the box. */
 .tray-place { display: contents; }
