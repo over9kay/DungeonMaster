@@ -54,6 +54,7 @@ own branch and pull request, merged on the owner's word; the record is `archive\
 | 2026-12-15 | **Google can play the Game Master** (branch `claude/project-thread-v76dq6`). The GM menu under Settings has a part per AI: Claude's models, and Google's Gemini models once Google's Antigravity CLI (`agy`) is installed and signed in on the PC (a Google AI plan; the Gemini CLI no longer serves those plans). Accounts & keys has a Google line with a sign-in button. The AI can be changed during an evening (the new one opens with a recap). When Claude's limit is reached, the notice points to the Google option. Tested against a stand-in CLI only, not the real `agy`. |
 | 2026-12-08 | **The fight gets its own tab.** While a fight is on, the pictures column has two tabs: the fight, which now gets the whole height so every opponent shows, and the map and pictures. A fight that starts opens on the fight tab; a map or picture that comes in during the fight marks the map tab "new" instead of taking the fight away. Outside a fight the column is as before. |
 | 2026-12-15 | Code tidy-up, no change in behaviour: the server's files sorted into folders by topic (`server\gm`, `saga`, `voice`, `rulebooks`, `table`, `pictures`), the tests' helpers in `tests\helpers`, one helper for writing a file whole, a short `HANDOFF.md` (the overhaul's long one is in `archive\`), and GitHub runs the type check and the tests on Windows for every pull request |
+| 2026-12-15 | The two longest files split, no change in behaviour: `server\table.ts` keeps the Table and what the windows send it, with the start of an evening, talking to the GM, the start page's lists and voices in files of their own in `server\table`; the fight board is seven parts in `server\table\fightBoard`. And the −/+ beside a player's numbers can now be reached with Tab and by a tap, not only with the mouse |
 
 ## Decisions in force
 
@@ -194,9 +195,10 @@ own branch and pull request, merged on the owner's word; the record is `archive\
 - **Compact player boxes merged (2026-12-05):** `compact-player-lanes` is in `main` (`2d18eb6`), rebuilt, and
   1007 tests pass there. The Setup.exe in `Installer\` does not have it yet (a new `npm run dist` downloads about
   110 MB; ask the owner first).
-- **Compact player boxes, known limits:** the −/+ next to LB and HP appear only under the mouse, so a touch screen or
-  the keyboard cannot reach them. Six players, or several boxes with rolls waiting, still scroll a little. In a narrow
-  window (under 60rem) the players' area is still capped at 40% of the height (an older choice, unchanged).
+- **Compact player boxes, known limits:** six players, or several boxes with rolls waiting, still scroll a little. In a
+  narrow window (under 60rem) the players' area is still capped at 40% of the height (an older choice, unchanged). The
+  −/+ next to the numbers can be reached with Tab and by a tap since 2026-12-15 (checked in a browser with a made-up
+  page, mouse, keyboard and an emulated touch screen; not yet on a real touch screen).
 - **Mistake on 2026-12-01:** before reading the testing rules, Claude opened the real saga with "Resume last evening",
   which ran one real GM turn there. Two test rolls made there were taken back; a roll that was already waiting in
   another player's box was left as it was.
@@ -210,13 +212,17 @@ own branch and pull request, merged on the owner's word; the record is `archive\
   are loud peaks). On a resumed evening the GM may set its own scene over the players' last choice.
 - **Character voices:** age (old/young) is not used yet when a voice is picked automatically.
 
-- **Large files to split:** `server\table.ts`, `server\table\fightBoard.ts` (each over 1000 lines), `server\app.ts`
-  (one very long function), `web\components\SetupScreen.tsx`, `web\components\DiceTray.tsx`, and the longest tests
-  (`tests\sheetRead.test.ts`, `tests\sheetEdit.test.ts`, `tests\table.test.ts`).
+- **Large files:** the two of over 1000 lines were split on 2026-12-15 (`server\table.ts` is 461 lines, the fight
+  board is seven parts in `server\table\fightBoard\`). Still long: `server\app.ts` (the start of the program, one very
+  long function that ties everything together), `web\components\SetupScreen.tsx`, `web\components\DiceTray.tsx`, `server\rulebooks\rulebooks.ts`, and the
+  longest tests (`tests\sheetRead.test.ts`, `tests\sheetEdit.test.ts`, `tests\table.test.ts`).
 - **Duplicated helpers:** writing a file whole is one helper since 2026-12-15 (`server\wholeFile.ts`); JSON object
   files (`server\jsonFile.ts`), key files (`server\envFile.ts`) and the Codex start-up (`server\pictures\codexRun.ts`)
   each have theirs. Still several ways: reading a JSON file that may be damaged (the saved evening, the cast, the
   fight and the looks each set a broken file aside in their own words).
+- **Packages with known weaknesses (`npm audit`, 2026-12-15):** the one marked critical (`cross-spawn`, used by the
+  Claude SDK and the Setup builder) was updated. 17 remain (16 moderate, 1 high: `tar`, `glob` and others), all in the
+  tools that make the Setup, not in what runs at the table; their fix needs a newer `electron-builder` with breaking changes.
 - **No style checker:** the code has a type check and tests but no linter or formatter.
 - **`.claude\launch.json`** has absolute paths into this PC. It was taken out of git on 2026-12-06 (the file stays on this PC).
 - **Git (since 2026-12-05):** the whole project folder is one repository with a private GitHub remote. It holds the

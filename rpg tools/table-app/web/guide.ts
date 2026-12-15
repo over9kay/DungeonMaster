@@ -111,7 +111,7 @@ export const GUIDE: GuideSection[] = [
     heading: "Character sheets",
     blocks: [
       p("Click a character's name in their box to open their character sheet. [Esc] closes it."),
-      p("The sheet and the numbers beside each name update by themselves when the GM changes them. Which numbers those are depends on the game. Move the mouse over a number to show its − and + buttons."),
+      p("The sheet and the numbers beside each name update by themselves when the GM changes them. Which numbers those are depends on the game. Move the mouse over a number to show its − and + buttons (on a touch screen tap the number; with the keyboard, Tab reaches them)."),
       p("**Roll** in your box rolls the game's usual dice. The arrow beside it opens a tray next to the box with everything else the game rolls."),
     ],
   },

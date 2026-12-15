@@ -18,3 +18,5 @@ build
 dist-installer/
 gm-skill/
 THIRD-PARTY-NOTICES.txt
+# Left behind when the tests run on Linux (a cloud session): Windows paths become file names there.
+\\*
