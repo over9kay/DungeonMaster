@@ -561,18 +561,20 @@ section.lane .lane-head .lane-stats { flex: none; margin-left: auto; gap: 0.4rem
 section.lane .lane-stats .fstat { gap: 0.15rem; }
 section.lane .lane-stats .fstat b { margin-right: 0.1em; }
 section.lane .lane-stats .fstat-num { font-size: 0.95rem; min-width: 1.9em; }
-/* −/+ float over the neighbours while the mouse is on a number, so the name keeps its room. They are cut away
+/* −/+ hang under the number while the mouse rests on it or the keyboard is on it, so the name keeps its room and
+   nothing of the name or the next number is covered (they used to float beside the number, over both). They come a
+   moment after the mouse arrives, so a pointer on its way to the text box does not meet them. They are cut away
    rather than gone: what is cut away takes no click, and Tab still reaches it and so brings it back. On a touch
    screen a tap on the number shows them. */
 section.lane .lane-head .fstat { position: relative; padding-inline: 0.15rem; border-radius: 4px; }
 section.lane .lane-head .fstat:hover, section.lane .lane-head .fstat:focus-within { background: var(--ground-2); }
-section.lane .lane-stats .fstep { position: absolute; top: 50%; transform: translateY(-50%); z-index: 2; width: 22px; height: 22px; font-size: 0.9rem; clip-path: inset(50%); background: var(--ground-3); }
-section.lane .lane-stats .fstep:first-of-type { right: 100%; }
-section.lane .lane-stats .fstep:last-of-type { left: 100%; }
-section.lane .lane-head .fstat:hover .fstep, section.lane .lane-head .fstat:focus-within .fstep { clip-path: none; }
+section.lane .lane-stats .fstep { position: absolute; top: 100%; z-index: 2; width: 22px; height: 22px; font-size: 0.9rem; clip-path: inset(0 0 100% 0); background: var(--ground-3); box-shadow: 0 2px 6px var(--shadow); }
+section.lane .lane-stats .fstep:first-of-type { right: 50%; border-radius: 4px 0 0 4px; }
+section.lane .lane-stats .fstep:last-of-type { left: 50%; border-radius: 0 4px 4px 0; }
+section.lane .lane-head .fstat:hover .fstep { clip-path: inset(0); transition: clip-path 0s 0.25s; }
+section.lane .lane-head .fstat:focus-within .fstep { clip-path: inset(0); transition: none; }
 /* A box with more than two plain numbers (ticked boxes, a third number, a penalty) stays as short as the others:
-   the name shares its line with the dice and the tags, and the numbers get the line below it, in one row. Their
-   −/+ show under a number while the mouse or the keyboard is on it, so no number pushes another off the line. */
+   the name shares its line with the dice and the tags, and the numbers get the line below it, in one row. */
 .players section.lane:has(.lane-stats.is-many) { flex-direction: row; flex-wrap: wrap; align-items: center; align-content: flex-start; column-gap: 0.35rem; }
 section.lane:has(.lane-stats.is-many) > .lane-head, section.lane:has(.lane-stats.is-many) > .lane-tools { display: contents; }
 section.lane:has(.lane-stats.is-many) .lane-head h3 { flex: 1 1 4em; }
@@ -585,12 +587,6 @@ section.lane:has(.lane-stats.is-many) .lane-input { order: 20; flex: 1 0 100%; }
 section.lane:has(.lane-stats.is-many) .lane-rolls { order: 9; flex: 1 0 100%; }
 .players section.lane:has(.lane-stats.is-many) .lane-input { flex: 1 0 100%; }
 section.lane .lane-stats.is-many .fstat-num { min-width: 0; padding-inline: 0.1rem; }
-/* They hang over the line below, so the mouse must rest on the number a moment before they are there: a pointer on its way to the text box does not meet them. (Cut away rather than gone: what is cut away takes no click, and Tab still reaches it.) */
-section.lane .lane-stats.is-many .fstep { top: 100%; transform: none; visibility: visible; opacity: 1; clip-path: inset(0 0 100% 0); }
-section.lane .lane-head .lane-stats.is-many .fstat:hover .fstep { clip-path: inset(0); transition: clip-path 0s 0.25s; }
-section.lane .lane-head .lane-stats.is-many .fstat:focus-within .fstep { clip-path: inset(0); transition: none; }
-section.lane .lane-stats.is-many .fstep:first-of-type { right: 50%; }
-section.lane .lane-stats.is-many .fstep:last-of-type { left: 50%; }
 section.lane .lane-stats.is-many .ftick { width: 16px; height: 16px; }
 /* Dice, sheet, conditions, "your turn", the talk note and the waiting rolls share one wrapping line. */
 .lane-tools { line-height: 1.2; display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 0.35rem; min-width: 0; font-family: var(--font-ui); }
