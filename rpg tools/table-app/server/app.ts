@@ -203,6 +203,19 @@ export async function startTable(opts: StartOptions): Promise<RunningTable> {
   app.use("/api", apiRouter({ port: () => port, speech, voiceRouter, table, paths, welcome, broadcast }));
   addPageRoutes(app, { table, program: PROGRAM });
 
+  // A window for signing in to Google or installing its CLI: once it has closed (or could not be opened), every
+  // window's Accounts & keys page shows what changed, without "Check again".
+  const recheckAccounts = () =>
+    void accounts
+      .info()
+      .then((info) => broadcast({ type: "accounts", accounts: info }))
+      .catch((e) => console.error("Could not check the accounts again:", e instanceof Error ? e.message : e));
+  const thenRecheck = (open: (onClosed: () => void) => boolean) => () => {
+    const opened = open(recheckAccounts);
+    if (!opened) recheckAccounts();
+    return opened;
+  };
+
   const server = http.createServer(app);
   attachSockets(server, {
     sockets,
@@ -218,7 +231,8 @@ export async function startTable(opts: StartOptions): Promise<RunningTable> {
     rulebooks,
     broadcast,
     copyText: opts.copyText,
-    googleSignIn: gm.openGoogleSignIn,
+    googleSignIn: thenRecheck(gm.openGoogleSignIn),
+    googleInstall: thenRecheck(gm.installGoogle),
   });
 
   const stopWatching = watchCampaignFiles(table);

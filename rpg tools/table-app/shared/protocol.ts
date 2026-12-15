@@ -344,8 +344,10 @@ export type ClientMsg =
   | { type: "welcomeFolder"; choice: "typed"; folder: string }
   | { type: "welcomeFolder"; choice: "retry" }
   | { type: "welcomeStep"; step: "folder" | "claude" | "addons" | "done" }
-  /** Signing this PC in to Claude from the window. */
+  /** Google as Game Master: a console window on this PC for signing in to Google, or for installing the Antigravity CLI. */
   | { type: "googleSignIn" }
+  | { type: "googleInstall" }
+  /** Signing this PC in to Claude from the window. */
   | { type: "claudeSignIn"; action: "check" | "start" | "cancel" }
   | { type: "claudeSignIn"; action: "code"; code: string }
   /** Puts the end of the Table's log on the clipboard (the window only), to send to whoever helps. */
@@ -413,11 +415,25 @@ export interface AddonLicence {
   terms: string;
   url: string;
 }
+/**
+ * How much of a plan's included use is left in one of its windows, as the AI's own program tells it (a Google AI
+ * plan through the Antigravity CLI, a ChatGPT plan through Codex).
+ */
+export interface PlanAllowance {
+  /** Which models it is for, where the plan has more than one allowance of the same kind. */
+  group?: string;
+  /** "week", "day", "month", "5h" (a window of so many hours), or the program's own words. */
+  window: string;
+  /** Percent left, 0 to 100. */
+  left: number;
+  /** When it is full again (ISO time), if known. */
+  resets?: string;
+}
 /** Every sign-in and key the Table uses. Keys themselves are never part of it. */
 export interface AccountsInfo {
   claude: AccountLine;
   /** Google's Antigravity CLI, through which Google can play the Game Master. Absent on a Table without it. */
-  google?: AccountLine & { installed: boolean };
+  google?: AccountLine & { installed: boolean; allowance?: PlanAllowance[] };
   chatgpt: AccountLine;
   cloudflare: AccountLine;
   azure: AccountLine & { used?: number; limit?: number };

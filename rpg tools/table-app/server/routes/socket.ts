@@ -4,6 +4,7 @@ import { WebSocket, WebSocketServer } from "ws";
 import type { ClientMsg, RulebooksInfo, ServerMsg } from "../../shared/protocol.ts";
 import type { AddonManager } from "../addons/manager.ts";
 import type { BackupResult } from "../saga/backup.ts";
+import { AGY_DOWNLOAD } from "../gm/agy.ts";
 import type { ClaudeSignIn } from "../gm/claudeSignIn.ts";
 import { copyLog } from "../logTail.ts";
 import { isLocalHost, isLocalOrigin } from "../origin.ts";
@@ -32,6 +33,8 @@ export interface SocketDeps {
   copyText?: (text: string) => void;
   /** Opens the window in which Google's Antigravity CLI signs in. False when it cannot be opened here. */
   googleSignIn?: () => boolean;
+  /** Opens the window in which winget installs Google's Antigravity CLI. False when it cannot be opened here. */
+  googleInstall?: () => boolean;
 }
 
 /** The windows' WebSocket at /ws: what a new window is told first, and where each message goes. */
@@ -77,6 +80,10 @@ export function attachSockets(server: http.Server, deps: SocketDeps): void {
       if (msg.type === "welcomeFolder" || msg.type === "welcomeStep") return void welcome.handle(msg);
       if (msg.type === "googleSignIn") {
         if (!deps.googleSignIn?.()) table.tell("The sign-in window could not be opened here. Open a terminal and type: agy login");
+        return;
+      }
+      if (msg.type === "googleInstall") {
+        if (!deps.googleInstall?.()) table.tell(`The install window could not be opened here. Get Google's Antigravity CLI from ${AGY_DOWNLOAD}, then press "Check again".`);
         return;
       }
       if (msg.type === "claudeSignIn") {

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "preact/hooks";
 import type { AccountLine, AccountsInfo, AddonInfo, BackupInfo, ClientMsg, KeyService, SignInInfo } from "../../shared/protocol.ts";
+import { AllowanceList } from "./Allowance.tsx";
 import { ClaudeSignInBox, PRIVACY_TEXT } from "./WelcomeScreen.tsx";
 
 const STATE_WORD: Record<AccountLine["state"], string> = { ok: "Ready", missing: "Not set up", bad: "Problem", unknown: "Not checked" };
@@ -97,6 +98,8 @@ export function AccountsPanel({ accounts, addons, signIn, logNote, backups, back
   const [cf, setCf] = useState({ accountId: "", token: "" });
   const [az, setAz] = useState({ key: "", region: "" });
   const [removing, setRemoving] = useState<KeyService | null>(null);
+  /** A window for installing Google's CLI or signing in to Google was opened on this PC; the page checks again when it closes. */
+  const [googleWindow, setGoogleWindow] = useState<"install" | "signIn" | null>(null);
   /** Copy log was pressed; its answer arrives as a note on the page behind this panel. */
   const [logAsked, setLogAsked] = useState(false);
   /** The answer that was there before this click: only a newer one is shown. */
@@ -120,6 +123,7 @@ export function AccountsPanel({ accounts, addons, signIn, logNote, backups, back
   useEffect(() => {
     if (!accounts || accounts === before.current) return;
     setWaiting(false);
+    setGoogleWindow(null);
     if (accounts.said?.ok) {
       setCf({ accountId: "", token: "" });
       setAz({ key: "", region: "" });
@@ -215,19 +219,34 @@ export function AccountsPanel({ accounts, addons, signIn, logNote, backups, back
               <Status line={line("google")} />
             </div>
             <p>{detail("google")}</p>
+            {!waiting && shown?.google?.allowance?.length ? <AllowanceList allowance={shown.google.allowance} plan="Google AI plan" /> : null}
             <p class="account-how">
-              Google plays the GM through Google's Antigravity CLI on this PC, signed in with your Google account (a Google AI plan or the free one); no
-              developer key is used, and the plan's own limits apply. Choose a Google model in the "GM" menu under Settings. After signing in, press "Check again".
+              Google plays the GM through Google's Antigravity CLI on this PC (not the Antigravity app), signed in with your Google account: a Google AI plan or
+              the free one. No developer key is used; the plan's own limits apply, and what is left of them shows here. Choose a Google model in the "GM" menu
+              under Settings.
             </p>
             <div class="account-actions">
               {shown?.google?.installed === false ? (
-                <Link href="https://antigravity.google/download">Get the Antigravity CLI</Link>
+                <>
+                  <button type="button" class="btn btn-small" disabled={waiting || googleWindow !== null} onClick={() => send({ type: "googleInstall" }) && setGoogleWindow("install")}>
+                    Install the Antigravity CLI
+                  </button>
+                  <Link href="https://antigravity.google/download">Get it from Google</Link>
+                </>
               ) : (
-                <button type="button" class="btn btn-small" disabled={waiting} onClick={() => send({ type: "googleSignIn" })}>
+                <button type="button" class="btn btn-small" disabled={waiting || googleWindow !== null} onClick={() => send({ type: "googleSignIn" }) && setGoogleWindow("signIn")}>
                   Sign in to Google
                 </button>
               )}
             </div>
+            {googleWindow && (
+              <p class="account-how" role="status">
+                {googleWindow === "install"
+                  ? "A window opened in which winget, Windows' own installer, fetches Google's Antigravity CLI. Answer its questions there."
+                  : "A window opened in which you sign in with your Google account (it opens your browser)."}{" "}
+                When that window closes, this page checks again by itself.
+              </p>
+            )}
           </section>
         )}
 

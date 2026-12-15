@@ -121,6 +121,25 @@ test("a sign-in check that fails does not break the page", async () => {
   expect((await accounts.info()).claude).toEqual({ state: "unknown", detail: "Claude did not answer." });
 });
 
+test("the Google line keeps what is left of the plan; a Google check that fails does not break the page", async () => {
+  const allowance = [{ window: "week", left: 98, resets: "2026-12-21T11:09:00.000Z" }];
+  const page = (google: () => Promise<any>) =>
+    new Accounts({
+      cloudflareFile: cf,
+      azureFile: az,
+      claude: async () => ({ state: "ok", detail: "Signed in." }),
+      google,
+      chatgpt: async () => ({ state: "ok", detail: "Signed in." }),
+      azureUsage: () => ({ used: 0, limit: 450000 }),
+      thisPc: () => ({ pictures: false, speech: false }),
+    });
+  expect((await page(async () => ({ state: "ok", detail: "Signed in.", installed: true, allowance })).info()).google).toEqual({ state: "ok", detail: "Signed in.", installed: true, allowance });
+  const broken = await page(async () => {
+    throw new Error("boom");
+  }).info();
+  expect(broken.google).toEqual({ installed: true, state: "unknown", detail: "Google's Antigravity CLI did not answer." });
+});
+
 test("a key that looks wrong is not stored at all", async () => {
   fs.writeFileSync(cf, `CLOUDFLARE_ACCOUNT_ID=${ACCOUNT}\nCLOUDFLARE_API_TOKEN=${TOKEN}\n`);
   const info = await make().save({ type: "saveKey", service: "cloudflare", accountId: "nope", token: "x" });

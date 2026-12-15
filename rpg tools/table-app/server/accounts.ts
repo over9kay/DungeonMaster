@@ -114,7 +114,7 @@ export interface AccountsDeps {
   azureFile: string;
   claude: () => Promise<AccountLine>;
   /** Google's Antigravity CLI, for a Google Game Master. Absent: the page shows nothing of Google. */
-  google?: () => Promise<AccountLine & { installed: boolean }>;
+  google?: () => Promise<NonNullable<AccountsInfo["google"]>>;
   chatgpt: () => Promise<AccountLine>;
   azureUsage: () => { used: number; limit: number };
   thisPc: () => AccountsInfo["thisPc"];
@@ -135,7 +135,7 @@ export class Accounts {
   async info(said: AccountsInfo["said"] = null): Promise<AccountsInfo> {
     const { deps } = this;
     // A sign-in check that never answers must not leave the page waiting for ever.
-    const within = (check: Promise<AccountLine>, name: string) =>
+    const within = <T extends AccountLine>(check: Promise<T>, name: string): Promise<T | AccountLine> =>
       Promise.race([
         check.catch((): AccountLine => ({ state: "unknown", detail: `${name} did not answer.` })),
         new Promise<AccountLine>((resolve) => setTimeout(() => resolve({ state: "unknown", detail: `${name} did not answer in time. Press "Check again".` }), SIGN_IN_TIMEOUT_MS).unref?.()),
