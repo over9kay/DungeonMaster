@@ -28,7 +28,8 @@ beforeEach(() => {
 afterEach(() => {
   for (const gm of live.splice(0)) gm.close();
   delete process.env.FAKE_AGY_LOG;
-  fs.rmSync(root, { recursive: true, force: true });
+  // The CLI's process has just been ended and Windows keeps its folder a moment longer: try again for a while.
+  fs.rmSync(root, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 });
 });
 
 function opts(over: Partial<GmOptions> = {}): GmOptions {

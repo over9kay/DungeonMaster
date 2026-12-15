@@ -28,6 +28,9 @@ jobs:
       run:
         working-directory: rpg tools/table-app
     steps:
+      # Files as they are in the repository: the tests' records are held byte for byte, line ends included.
+      - run: git config --global core.autocrlf false
+        working-directory: .
       - uses: actions/checkout@v4
         with:
           # The skill-split check reads the old skill's text from the history.
