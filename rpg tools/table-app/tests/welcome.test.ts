@@ -5,8 +5,8 @@ import { beforeEach, expect, test, vi } from "vitest";
 import { readConfig, validateCampaignsFolder, writeConfig } from "../server/paths.ts";
 import { prepareCampaignsFolder, startupFolderPlan, Welcome, welcomeStart, type WelcomeDeps, type WelcomeStart } from "../server/saga/welcome.ts";
 import type { ServerMsg, WelcomeInfo } from "../shared/protocol.ts";
+import { fullPath } from "../server/pathRules.ts";
 
-const win = path.win32;
 const HOME = "C:\\Users\\Kay";
 const PROGRAM = "C:\\AIProjects\\BarbariansOfLemuria\\rpg tools\\table-app";
 const LEGACY = "C:\\AIProjects\\BarbariansOfLemuria";
@@ -134,7 +134,7 @@ test("missing parent refused, nothing created", () => {
 
 test("missing folder with parent created", () => {
   const dir = path.join(tmp, "Lemuria Table");
-  expect(prepareCampaignsFolder(dir, where)).toEqual({ dir: win.resolve(dir), sagas: [] });
+  expect(prepareCampaignsFolder(dir, where)).toEqual({ dir: fullPath(dir), sagas: [] });
   expect(fs.statSync(dir).isDirectory()).toBe(true);
   expect(fs.readdirSync(dir)).toEqual([]);
 });
@@ -174,14 +174,14 @@ test("tree byte-identical before/after, including a legacy campaign\\party.md", 
   fs.mkdirSync(path.join(tmp, "rpg tools", "undo-history"), { recursive: true });
   const before = tree(tmp);
   const result = prepareCampaignsFolder(tmp, where);
-  expect(result).toEqual({ dir: win.resolve(tmp), sagas: expect.arrayContaining(["campaign", "Ice and Iron"]) });
+  expect(result).toEqual({ dir: fullPath(tmp), sagas: expect.arrayContaining(["campaign", "Ice and Iron"]) });
   expect(tree(tmp)).toEqual(before);
 });
 
 test("surrounding quotes stripped", () => {
   saga(tmp, "Ice and Iron");
-  expect(prepareCampaignsFolder(`  "${tmp}"  `, where)).toEqual({ dir: win.resolve(tmp), sagas: ["Ice and Iron"] });
-  expect(prepareCampaignsFolder(`"${tmp}\\"`, where)).toEqual({ dir: win.resolve(tmp), sagas: ["Ice and Iron"] });
+  expect(prepareCampaignsFolder(`  "${tmp}"  `, where)).toEqual({ dir: fullPath(tmp), sagas: ["Ice and Iron"] });
+  expect(prepareCampaignsFolder(`"${tmp}${path.sep}"`, where)).toEqual({ dir: fullPath(tmp), sagas: ["Ice and Iron"] });
 });
 
 // ---- Welcome ----
@@ -241,23 +241,23 @@ test("writeConfig before setRoot (order spy); marker claude; snapshot broadcast"
   s.setRoot.mockImplementation((d: string) => {
     s.order.push("setRoot");
     // The pointer is saved before the Table switches over, so a crash in between resumes correctly.
-    expect(readConfig(s.configFile)).toEqual({ campaignsFolder: win.resolve(dir), welcome: "claude" });
+    expect(readConfig(s.configFile)).toEqual({ campaignsFolder: fullPath(dir), welcome: "claude" });
     return true;
   });
   await s.welcome.handle({ type: "welcomeFolder", choice: "suggested" });
-  expect(s.setRoot).toHaveBeenCalledWith(win.resolve(dir));
+  expect(s.setRoot).toHaveBeenCalledWith(fullPath(dir));
   expect(s.order).toEqual(["setRoot", "snapshot", "welcome"]);
   expect(s.announceSnapshot).toHaveBeenCalledTimes(1);
-  expect(s.welcome.info()).toMatchObject({ step: "folder", chosen: win.resolve(dir), sagas: [], problem: null, busy: false });
-  expect(s.welcomes().at(-1)).toMatchObject({ step: "folder", chosen: win.resolve(dir) });
-  expect(readConfig(s.configFile)).toEqual({ campaignsFolder: win.resolve(dir), welcome: "claude" });
+  expect(s.welcome.info()).toMatchObject({ step: "folder", chosen: fullPath(dir), sagas: [], problem: null, busy: false });
+  expect(s.welcomes().at(-1)).toMatchObject({ step: "folder", chosen: fullPath(dir) });
+  expect(readConfig(s.configFile)).toEqual({ campaignsFolder: fullPath(dir), welcome: "claude" });
 });
 
 test("a typed folder lists its sagas", async () => {
   saga(tmp, "Ice and Iron");
   const s = setup();
   await s.welcome.handle({ type: "welcomeFolder", choice: "typed", folder: `"${tmp}"` });
-  expect(s.welcome.info()).toMatchObject({ chosen: win.resolve(tmp), sagas: ["Ice and Iron"], problem: null });
+  expect(s.welcome.info()).toMatchObject({ chosen: fullPath(tmp), sagas: ["Ice and Iron"], problem: null });
 });
 
 test("a refused folder shows the problem and changes nothing", async () => {
@@ -315,7 +315,7 @@ test("second pick while busy ignored", async () => {
   answer(tmp);
   await first;
   expect(s.setRoot).toHaveBeenCalledTimes(1);
-  expect(s.welcome.info()).toMatchObject({ chosen: win.resolve(tmp), busy: false });
+  expect(s.welcome.info()).toMatchObject({ chosen: fullPath(tmp), busy: false });
 });
 
 test("pick without a dialog is ignored", async () => {
@@ -349,10 +349,10 @@ test("done removes marker, info null", async () => {
   await s.welcome.handle({ type: "welcomeStep", step: "addons" });
   expect(readConfig(s.configFile).welcome).toBe("addons");
   await s.welcome.handle({ type: "welcomeStep", step: "folder" });
-  expect(s.welcome.info()).toMatchObject({ step: "folder", chosen: win.resolve(path.join(tmp, "Lemuria Table")) });
+  expect(s.welcome.info()).toMatchObject({ step: "folder", chosen: fullPath(path.join(tmp, "Lemuria Table")) });
   await s.welcome.handle({ type: "welcomeStep", step: "addons" });
   await s.welcome.handle({ type: "welcomeStep", step: "done" });
-  expect(readConfig(s.configFile)).toEqual({ campaignsFolder: win.resolve(path.join(tmp, "Lemuria Table")) });
+  expect(readConfig(s.configFile)).toEqual({ campaignsFolder: fullPath(path.join(tmp, "Lemuria Table")) });
   expect(s.welcome.info()).toBeNull();
   expect(s.welcome.active).toBe(false);
   expect(s.welcomes().at(-1)).toBeNull();
@@ -383,17 +383,17 @@ test("repair retry with folder back → null, no marker", async () => {
   // The drive is plugged back in.
   saga(gone, "Ice and Iron");
   await s.welcome.handle({ type: "welcomeFolder", choice: "retry" });
-  expect(s.setRoot).toHaveBeenCalledWith(win.resolve(gone));
+  expect(s.setRoot).toHaveBeenCalledWith(fullPath(gone));
   expect(s.welcome.info()).toBeNull();
   expect(s.order.slice(-2)).toEqual(["snapshot", "welcome null"]);
-  expect(readConfig(s.configFile)).toEqual({ campaignsFolder: win.resolve(gone), migrated: "x" });
+  expect(readConfig(s.configFile)).toEqual({ campaignsFolder: fullPath(gone), migrated: "x" });
 });
 
 test("repair: choosing another folder ends the welcome without a marker", async () => {
   const s = setup({ start: { step: "folder", repair: true }, campaigns: path.join(tmp, "Gone") });
   await s.welcome.handle({ type: "welcomeFolder", choice: "suggested" });
   expect(s.welcome.info()).toBeNull();
-  expect(readConfig(s.configFile)).toEqual({ campaignsFolder: win.resolve(path.join(tmp, "Lemuria Table")) });
+  expect(readConfig(s.configFile)).toEqual({ campaignsFolder: fullPath(path.join(tmp, "Lemuria Table")) });
 });
 
 // ---- a chosen folder that keeps its sagas in a Campaigns folder ----
@@ -406,7 +406,7 @@ test("a folder with a Campaigns folder lists the sagas in it, not the folders be
   const before = tree(tmp);
   const result = prepareCampaignsFolder(tmp, where);
   // The folder chosen stays the GM's working folder; only the list of sagas comes from inside it.
-  expect(result).toEqual({ dir: win.resolve(tmp), sagas: expect.any(Array) });
+  expect(result).toEqual({ dir: fullPath(tmp), sagas: expect.any(Array) });
   expect("sagas" in result && [...result.sagas].sort()).toEqual(["Ice and Iron", "The Dreamwine of Urceb"]);
   expect(tree(tmp)).toEqual(before);
 });
@@ -422,9 +422,9 @@ test("the welcome shows the sagas of a typed folder that keeps them in Campaigns
   saga(path.join(tmp, "Campaigns"), "Ice and Iron");
   const s = setup();
   await s.welcome.handle({ type: "welcomeFolder", choice: "typed", folder: tmp });
-  expect(s.welcome.info()).toMatchObject({ chosen: win.resolve(tmp), sagas: ["Ice and Iron"], problem: null });
-  expect(s.setRoot).toHaveBeenCalledWith(win.resolve(tmp));
-  expect(readConfig(s.configFile).campaignsFolder).toBe(win.resolve(tmp));
+  expect(s.welcome.info()).toMatchObject({ chosen: fullPath(tmp), sagas: ["Ice and Iron"], problem: null });
+  expect(s.setRoot).toHaveBeenCalledWith(fullPath(tmp));
+  expect(readConfig(s.configFile).campaignsFolder).toBe(fullPath(tmp));
 });
 
 // ---- the sagas' own folder chosen instead of the folder around it ----
@@ -433,20 +433,20 @@ test("choosing the Campaigns folder of a project takes the project folder, so th
   saga(path.join(tmp, "Campaigns"), "Ice and Iron");
   fs.mkdirSync(path.join(tmp, "Rules", "Fate"), { recursive: true });
   const before = tree(tmp);
-  expect(prepareCampaignsFolder(path.join(tmp, "Campaigns"), where)).toEqual({ dir: win.resolve(tmp), sagas: ["Ice and Iron"] });
+  expect(prepareCampaignsFolder(path.join(tmp, "Campaigns"), where)).toEqual({ dir: fullPath(tmp), sagas: ["Ice and Iron"] });
   // Whatever its case, and with the Table's tools beside it instead of rulebooks.
-  expect(prepareCampaignsFolder(path.join(tmp, "campaigns"), where)).toEqual({ dir: win.resolve(tmp), sagas: ["Ice and Iron"] });
+  expect(prepareCampaignsFolder(path.join(tmp, "campaigns"), where)).toEqual({ dir: fullPath(tmp), sagas: ["Ice and Iron"] });
   expect(tree(tmp)).toEqual(before);
   const other = fs.mkdtempSync(path.join(os.tmpdir(), "lemuria-welcome-"));
   saga(path.join(other, "Campaigns"), "Ice and Iron");
   fs.mkdirSync(path.join(other, "rpg tools"));
-  expect(prepareCampaignsFolder(path.join(other, "Campaigns"), where)).toEqual({ dir: win.resolve(other), sagas: ["Ice and Iron"] });
+  expect(prepareCampaignsFolder(path.join(other, "Campaigns"), where)).toEqual({ dir: fullPath(other), sagas: ["Ice and Iron"] });
 });
 
 test("a folder that is only called Campaigns, with no project around it, is taken as it is", () => {
   const dir = path.join(tmp, "Campaigns");
   saga(dir, "Ice and Iron");
-  expect(prepareCampaignsFolder(dir, where)).toEqual({ dir: win.resolve(dir), sagas: ["Ice and Iron"] });
+  expect(prepareCampaignsFolder(dir, where)).toEqual({ dir: fullPath(dir), sagas: ["Ice and Iron"] });
   // A saga of that name, beside rulebooks: still one saga's folder, never the place for sagas.
   const other = fs.mkdtempSync(path.join(os.tmpdir(), "lemuria-welcome-"));
   saga(other, "Campaigns");
@@ -460,7 +460,7 @@ test("a Campaigns folder whose surrounding folder may not be used is not swapped
   const dir = path.join(home, "Campaigns");
   saga(dir, "Ice and Iron");
   fs.mkdirSync(path.join(home, "Rules"));
-  expect(prepareCampaignsFolder(dir, { ...where, home })).toEqual({ dir: win.resolve(dir), sagas: ["Ice and Iron"] });
+  expect(prepareCampaignsFolder(dir, { ...where, home })).toEqual({ dir: fullPath(dir), sagas: ["Ice and Iron"] });
 });
 
 test("sagas left beside the Campaigns folder are counted with the ones in it", () => {
@@ -475,19 +475,19 @@ test("the welcome, given a project's Campaigns folder, saves and plays from the 
   fs.mkdirSync(path.join(tmp, "Rules"));
   const s = setup();
   await s.welcome.handle({ type: "welcomeFolder", choice: "typed", folder: path.join(tmp, "Campaigns") });
-  expect(s.welcome.info()).toMatchObject({ chosen: win.resolve(tmp), sagas: ["Ice and Iron"], problem: null });
-  expect(s.setRoot).toHaveBeenCalledWith(win.resolve(tmp));
-  expect(readConfig(s.configFile).campaignsFolder).toBe(win.resolve(tmp));
+  expect(s.welcome.info()).toMatchObject({ chosen: fullPath(tmp), sagas: ["Ice and Iron"], problem: null });
+  expect(s.setRoot).toHaveBeenCalledWith(fullPath(tmp));
+  expect(readConfig(s.configFile).campaignsFolder).toBe(fullPath(tmp));
 });
 
 test("a Campaigns folder that does not exist yet, typed inside a project, is made there and the project folder is taken", () => {
   fs.mkdirSync(path.join(tmp, "Rules"));
   const dir = path.join(tmp, "Campaigns");
-  expect(prepareCampaignsFolder(dir, where)).toEqual({ dir: win.resolve(tmp), sagas: [] });
+  expect(prepareCampaignsFolder(dir, where)).toEqual({ dir: fullPath(tmp), sagas: [] });
   // The folder asked for exists, so new sagas go into it and not beside the rulebooks.
   expect(fs.statSync(dir).isDirectory()).toBe(true);
   // The same answer once it exists: the outcome does not depend on that.
-  expect(prepareCampaignsFolder(dir, where)).toEqual({ dir: win.resolve(tmp), sagas: [] });
+  expect(prepareCampaignsFolder(dir, where)).toEqual({ dir: fullPath(tmp), sagas: [] });
 });
 
 test("the folder is back: a working folder called Campaigns stays the working folder, whatever lies beside it", async () => {
@@ -498,15 +498,18 @@ test("the folder is back: a working folder called Campaigns stays the working fo
   writeConfig(s.configFile, { campaignsFolder: work });
   saga(work, "Ice and Iron");
   await s.welcome.handle({ type: "welcomeFolder", choice: "retry" });
-  expect(s.setRoot).toHaveBeenCalledWith(win.resolve(work));
-  expect(readConfig(s.configFile).campaignsFolder).toBe(win.resolve(work));
-  expect(prepareCampaignsFolder(work, { ...where, create: false })).toEqual({ dir: win.resolve(work), sagas: ["Ice and Iron"] });
+  expect(s.setRoot).toHaveBeenCalledWith(fullPath(work));
+  expect(readConfig(s.configFile).campaignsFolder).toBe(fullPath(work));
+  expect(prepareCampaignsFolder(work, { ...where, create: false })).toEqual({ dir: fullPath(work), sagas: ["Ice and Iron"] });
 });
 
 test("a second folder with the name of a saga in the campaigns folder is named as that, not as the same saga twice", () => {
   saga(path.join(tmp, "Campaigns"), "Ice and Iron");
   saga(tmp, "Ice and Iron");
   saga(tmp, "Left Behind");
+  // The one played last comes first; said outright, since two files made in the same instant can carry one time.
+  const earlier = new Date(Date.now() - 60_000);
+  fs.utimesSync(path.join(tmp, "Ice and Iron", "party.md"), earlier, earlier);
   const result = prepareCampaignsFolder(tmp, where);
   expect("sagas" in result && result.sagas).toEqual(["Ice and Iron", "Left Behind", "Ice and Iron (a second folder, outside Campaigns)"]);
 });

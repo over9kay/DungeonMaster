@@ -1,9 +1,7 @@
 import fs from "node:fs";
-import path from "node:path";
+import { joinPath } from "../pathRules.ts";
 import type { AddonLicence } from "../../shared/protocol.ts";
 import { CODE_FOLDER, MARKER, addonDir, type AddonId } from "./locate.ts";
-
-const win = path.win32;
 
 export interface AddonSpec {
   id: AddonId;
@@ -86,7 +84,7 @@ export interface InstallDeps {
 
 /** True when this PC has an NVIDIA graphics card (its driver puts nvidia-smi.exe into System32). */
 export function hasNvidia(exists: (p: string) => boolean = fs.existsSync, systemRoot = process.env.SystemRoot || "C:\\Windows"): boolean {
-  return exists(win.join(systemRoot, "System32", "nvidia-smi.exe"));
+  return exists(joinPath(systemRoot, "System32", "nvidia-smi.exe"));
 }
 
 /**
@@ -97,13 +95,13 @@ export async function installAddon(id: AddonId, deps: InstallDeps): Promise<void
   const exists = deps.exists ?? fs.existsSync;
   if (!exists(deps.uv)) throw new InstallError("The installer tool (uv.exe) is missing from the Table's program folder.");
   const dir = addonDir(deps.addons, id);
-  const venv = win.join(dir, "venv");
-  const python = win.join(venv, "Scripts", "python.exe");
-  const codeDir = win.join(deps.program, CODE_FOLDER[id]);
+  const venv = joinPath(dir, "venv");
+  const python = joinPath(venv, "Scripts", "python.exe");
+  const codeDir = joinPath(deps.program, CODE_FOLDER[id]);
   // uv keeps its own Python and its download cache beside the add-ons, never anywhere else.
   const env = {
-    UV_PYTHON_INSTALL_DIR: win.join(deps.addons, "python"),
-    UV_CACHE_DIR: win.join(deps.addons, "cache"),
+    UV_PYTHON_INSTALL_DIR: joinPath(deps.addons, "python"),
+    UV_CACHE_DIR: joinPath(deps.addons, "cache"),
     UV_PYTHON_PREFERENCE: "only-managed",
     UV_NO_CONFIG: "1",
   };
@@ -112,7 +110,7 @@ export async function installAddon(id: AddonId, deps: InstallDeps): Promise<void
     ["Getting Python", () => uv(["python", "install", PYTHON])],
     ["Making the add-on's own place", () => uv(["venv", venv, "--python", PYTHON])],
     ...(id === "pictures" ? [["Installing PyTorch for the graphics card (the biggest part)", () => uv(["pip", "install", "--python", python, ...TORCH])] as [string, () => Promise<void>]] : []),
-    ["Installing the software", () => uv(["pip", "install", "--python", python, "-r", win.join(codeDir, "requirements.txt")])],
+    ["Installing the software", () => uv(["pip", "install", "--python", python, "-r", joinPath(codeDir, "requirements.txt")])],
     ...(id === "speech" ? [["Downloading the two standard voices", downloadVoices] as [string, () => Promise<void>]] : []),
   ];
 
@@ -124,12 +122,12 @@ export async function installAddon(id: AddonId, deps: InstallDeps): Promise<void
     }
   }
   async function downloadVoices(): Promise<void> {
-    const voices = win.join(dir, "voices");
+    const voices = joinPath(dir, "voices");
     fs.mkdirSync(voices, { recursive: true });
     for (const name of DEFAULT_VOICES) {
-      await deps.download(voiceUrl(name), win.join(voices, `${name}.onnx`));
+      await deps.download(voiceUrl(name), joinPath(voices, `${name}.onnx`));
       // The small description of each voice comes with the program.
-      fs.copyFileSync(win.join(codeDir, "voices", `${name}.onnx.json`), win.join(voices, `${name}.onnx.json`));
+      fs.copyFileSync(joinPath(codeDir, "voices", `${name}.onnx.json`), joinPath(voices, `${name}.onnx.json`));
     }
   }
 
@@ -145,5 +143,5 @@ export async function installAddon(id: AddonId, deps: InstallDeps): Promise<void
       throw new InstallError(`${text} did not work. Check the internet connection and try again; details are in the Table's log.`);
     }
   }
-  fs.writeFileSync(win.join(dir, MARKER), JSON.stringify({ installed: new Date().toISOString(), python: PYTHON }, null, 2) + "\n");
+  fs.writeFileSync(joinPath(dir, MARKER), JSON.stringify({ installed: new Date().toISOString(), python: PYTHON }, null, 2) + "\n");
 }

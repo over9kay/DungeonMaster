@@ -51,11 +51,11 @@ function deps(over: Partial<InstallDeps> = {}): InstallDeps {
 
 test("speech: Python, its own place, the software, the two voices, then the marker", async () => {
   await installAddon("speech", deps());
-  const py = path.win32.join(addons, "speech", "venv", "Scripts", "python.exe");
+  const py = path.join(addons, "speech", "venv", "Scripts", "python.exe");
   expect(runs).toEqual([
     ["python", "install", "3.12"],
-    ["venv", path.win32.join(addons, "speech", "venv"), "--python", "3.12"],
-    ["pip", "install", "--python", py, "-r", path.win32.join(program, "speech", "requirements.txt")],
+    ["venv", path.join(addons, "speech", "venv"), "--python", "3.12"],
+    ["pip", "install", "--python", py, "-r", path.join(program, "speech", "requirements.txt")],
   ]);
   expect(downloads).toEqual([
     "https://huggingface.co/rhasspy/piper-voices/resolve/main/de/de_DE/karlsson/low/de_DE-karlsson-low.onnx",
@@ -68,9 +68,9 @@ test("speech: Python, its own place, the software, the two voices, then the mark
 
 test("pictures: PyTorch for the graphics card comes first, and no voices", async () => {
   await installAddon("pictures", deps());
-  const py = path.win32.join(addons, "pictures", "venv", "Scripts", "python.exe");
+  const py = path.join(addons, "pictures", "venv", "Scripts", "python.exe");
   expect(runs[2]).toEqual(["pip", "install", "--python", py, "torch==2.6.0", "--index-url", "https://download.pytorch.org/whl/cu124"]);
-  expect(runs[3]).toEqual(["pip", "install", "--python", py, "-r", path.win32.join(program, "pictures-local", "requirements.txt")]);
+  expect(runs[3]).toEqual(["pip", "install", "--python", py, "-r", path.join(program, "pictures-local", "requirements.txt")]);
   expect(downloads).toEqual([]);
   expect(locateAddon("pictures", { addons, program })?.where).toBe("addon");
 });
@@ -79,8 +79,8 @@ test("uv keeps its Python and cache beside the add-ons and never uses a Python o
   let env: Record<string, string> = {};
   await installAddon("speech", deps({ run: async (cmd, args, e) => ((env = e), deps().run(cmd, args, e)) }));
   expect(env).toEqual({
-    UV_PYTHON_INSTALL_DIR: path.win32.join(addons, "python"),
-    UV_CACHE_DIR: path.win32.join(addons, "cache"),
+    UV_PYTHON_INSTALL_DIR: path.join(addons, "python"),
+    UV_CACHE_DIR: path.join(addons, "cache"),
     UV_PYTHON_PREFERENCE: "only-managed",
     UV_NO_CONFIG: "1",
   });

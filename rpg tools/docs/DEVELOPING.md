@@ -34,14 +34,15 @@ Old plans and records: `archive\` (history only).
 | Folder | What is in it |
 |---|---|
 | `server\` | The program behind the page. At the top only what everything shares: `index.ts` and `app.ts` (the start), `table.ts` (one evening at the Table), `config.ts`, `paths.ts`, `accounts.ts`, and small helpers (`jsonFile.ts`, `envFile.ts`, `wholeFile.ts`, `instance.ts`, `logTail.ts`, `origin.ts`, `language.ts`). |
-| `server\gm\` | The Game Master and the AIs that play it: Claude (`gm.ts`, `claudeSignIn.ts`), Google (`agy.ts`, `agyGm.ts`, `acp.ts`), which one (`gmProvider.ts`, `models.ts`), its instructions (`skill.ts`) and what it may touch (`permissions.ts`). |
+| `server\startup\` | The parts of the start, which `app.ts` ties together in the order they must happen: the folders and the lock that keeps a second Table out (`folders.ts`), backups (`backups.ts`), pictures and voices and their add-ons (`speechAndPictures.ts`), which AI plays the GM (`gmChoice.ts`), watching the campaign's `party.md` and `world.md` (`watchFiles.ts`). |
+| `server\gm\` | The Game Master and the AIs that play it: Claude (`gm.ts`, `claudeSignIn.ts`), Google (`agy.ts`, `agyGm.ts`, `acp.ts`), ChatGPT (`codex.ts`, `codexGm.ts`), what finding their programs and opening their windows share (`programs.ts`), which one (`gmProvider.ts`, `models.ts`), its instructions (`skill.ts`) and what it may touch (`permissions.ts`). |
 | `server\table\` | The parts of an evening that `table.ts` uses: its start (`start.ts`), talking to the GM (`gmTalk.ts`: its replies, the players' rounds, a lost memory), the start page's lists (`startPage.ts`), voices (`voices.ts`), the words of a round (`round.ts`), dice, fights (`fight.ts`, and the board itself: `fightBoard.ts` with its parts in `fightBoard\`), pictures, going back, what the GM has not been told yet (`untold.ts`). Each part is plain functions that are handed the Table's `host` (`TableHost` in `evening.ts` and what extends it), never the Table itself. |
-| `server\tools\` | The tools the GM is given: dice, fights, the Table's own tools, the file tools and the loopback MCP server for a Google GM. |
+| `server\tools\` | The tools the GM is given: dice, fights, the Table's own tools, the file tools and the loopback MCP server for a Google or ChatGPT GM. |
 | `server\saga\` | A saga's files and folders: the list of sagas, the saved evening, the party file, go-back copies, export and import, backups, the welcome on a new PC. |
 | `server\sheet\`, `server\systems\` | Reading and changing character sheets; the games' packs and `campaign.json`. |
 | `server\voice\` | Speech: the local speech service, Azure voices, the voices list, each saga's cast, and what is kept out of the GM's voice. |
 | `server\pictures\`, `server\rulebooks\`, `server\addons\`, `server\routes\` | The painters and the gallery; the rulebooks as text; installing speech and pictures; the web addresses and the socket. |
-| `web\` | The page (Preact): `components\`, `themes\`, the sounds in `public\ambience\`. |
+| `web\` | The page (Preact): `components\` (the start page's parts in `components\setup\`), `themes\`, the sounds in `public\ambience\`. |
 | `shared\` | What the server and the page both use: the messages between them (`protocol.ts`) and the schemas of a pack. |
 | `electron\` | The window. |
 | `tests\` | One `*.test.ts` per subject; what several tests share is in `tests\helpers\`, recorded data and made-up packs in `tests\fixtures\`. |
@@ -84,12 +85,20 @@ saga (`AGENT_NAMES`): files one of the AIs would take for its own instructions.
 **Which AI plays the GM** (`server\gm\gmProvider.ts`): the setting `model` says it. `null` or a Claude model id is
 Claude (`server\gm\gm.ts` `GmSession`, the Agent SDK on the PC's Claude sign-in). `"google"` (the usual model) or
 `"google:<id>"` is Google, through Google's official **Antigravity CLI** (`agy`, on the PC's Google sign-in, so a
-Google AI plan; the Gemini CLI stopped serving those plans in June 2026): `server\gm\agyGm.ts` `AgyGmSession`. Both are
-a `GmRunner` (`server\gm\gm.ts`); `makeGm` in `server\app.ts` picks one by `providerOf(model)`.
-- `server\gm\agy.ts` finds `agy.exe` (`LEMURIA_AGY`, else absolute `PATH` entries, else the usual install places),
-  asks it for its models (`agy models`, which also tells whether it is signed in) and opens its sign-in
-  (`agy login` in a window of its own). Keys that would be billed per use (`GEMINI_API_KEY`, `GOOGLE_API_KEY`, the
-  Vertex and Cloud ones) are taken out of its environment.
+Google AI plan; the Gemini CLI stopped serving those plans in June 2026): `server\gm\agyGm.ts` `AgyGmSession`.
+`"chatgpt"` (the usual model) or `"chatgpt:<id>"` is ChatGPT, through OpenAI's official **Codex** (`codex app-server`,
+on the PC's ChatGPT sign-in, so a ChatGPT plan): `server\gm\codexGm.ts` `CodexGmSession`. All three are a `GmRunner`
+(`server\gm\gm.ts`); `makeGm` in `server\startup\gmChoice.ts` picks one by `providerOf(model)`.
+- `server\gm\agy.ts` finds `agy.exe`: `LEMURIA_AGY`, else absolute `PATH` entries, else the usual install places
+  (Google's installer's `%LOCALAPPDATA%\agy\bin`, winget's `Links` and `Packages\Google.AntigravityCLI_*`), and last
+  the `PATH` Windows has stored by now (read from the registry, `storedWindowsPath` in `server\gm\programs.ts`), so
+  **Check again** finds a CLI installed after the Table started. It asks the CLI for its models (`agy models`, which
+  also tells whether it is signed in) and for what is left of the plan (`agy usage --json`, shown under Accounts &
+  keys), and opens its sign-in (`agy login`) or its install (`winget install --id Google.AntigravityCLI`) in a
+  window of its own (`openConsole` in `programs.ts`); when that window closes, every window's Accounts & keys page
+  is checked again (`thenRecheck` in `app.ts`). Only the Antigravity app (`%LOCALAPPDATA%\Programs\antigravity`)
+  and no CLI is said as such. Keys that would be billed per use (`GEMINI_API_KEY`, `GOOGLE_API_KEY`, the Vertex and
+  Cloud ones) are taken out of its environment.
 - `AgyGmSession` runs `agy acp --stdio` (the Agent Client Protocol: JSON-RPC 2.0, one message per line,
   `server\gm\acp.ts`), one process per evening, in an **empty folder of the Table's own** per saga
   (`%APPDATA%\Lemuria Table\google-gm\<hash>`, `agyWorkFolder`), never the saga's folder: the CLI may read its
@@ -105,9 +114,35 @@ a `GmRunner` (`server\gm\gm.ts`); `makeGm` in `server\app.ts` picks one by `prov
   points, and owes a recap (`server\table\goBack.ts`). Changing to the other AI during an evening does the same
   and clears the points (`changeGm` in `server\table.ts`); the saved evening keeps which AI its conversation belongs
   to (`gmProvider` in `table-state.json`), so a resume on the other AI starts with a recap too.
-- A Google GM needs the Table's own instructions: with a skill installed for Claude the evening refuses to start.
-- The GM menu groups the options by AI (`server\gm\models.ts`, `group` on each option); Google's part says when the
-  CLI is missing or signed out. Tests drive a stand-in CLI, `tests\fixtures\fake-agy.mjs`.
+- `server\gm\codex.ts` finds Codex: `LEMURIA_CODEX`, else the Table's own copy (`node_modules\@openai\codex`, only in
+  the dev tree), absolute `PATH` entries (`codex.exe`, or Codex's own script beside npm's batch file: a batch file
+  is never run), OpenAI's installer's `%LOCALAPPDATA%\Programs\OpenAI\Codex\bin`, npm's global folder, winget's
+  `Links`, and last the stored `PATH`. Its script runs on the Table's own Node (`ELECTRON_RUN_AS_NODE` in the window).
+  `codexStatus` asks `codex app-server` for the sign-in, the models and what is left of the plan (`account/read`,
+  `model/list`, `account/rateLimits/read`; no model is called). Sign-in is `codex login` in a window of its own,
+  the install OpenAI's own `install.ps1` in one. Keys that would bill a developer account (`OPENAI_API_KEY`,
+  `CODEX_API_KEY`, `OPENAI_BASE_URL` and the like) are taken out of its environment. The ChatGPT painter uses the
+  same Codex (`codexBin` in `server\startup\speechAndPictures.ts`; the painter's answer is kept 30 seconds).
+- `CodexGmSession` runs `codex app-server` (one JSON message per line, as ACP but without the `jsonrpc` field:
+  `acp.ts` with `jsonrpc: false`), one process per evening, in an empty folder of the Table's own per saga
+  (`%APPDATA%\Lemuria Table\chatgpt-gm\<hash>`). A new conversation (`thread/start`) gets `codexToolsNote` as its base
+  instructions, in place of Codex's own instructions for programming, and the Table's note as developer
+  instructions. A resumed one (`thread/resume`) keeps the notes it began with, so tonight's are added as a developer
+  message when they changed (`thread/inject_items`; `notes.json` in the work folder remembers which notes each
+  conversation has). Its settings for the conversation switch off the owner's own MCP servers and Codex's commands,
+  web search, image generation, plugins, apps, skills and memories, and add the Table's loopback MCP server with its
+  tools approved; anything Codex still asks approval for is declined. A thinking effort of high or more from the
+  owner's own Codex settings is turned down to medium for the table.
+- It can cut its memory back (`rewinds: true`): the point to go back to is Codex's turn id, and before the next
+  reply the turns after it are taken out (`thread/turns/list`, `thread/revert`); a point it does not have counts as
+  a lost memory (a recap). Stop is `turn/interrupt`; a Codex that has not stopped after 20 seconds is ended.
+- A Google or ChatGPT GM needs the Table's own instructions: with a skill installed for Claude the evening refuses
+  to start.
+- The GM menu groups the options by AI (`server\gm\models.ts`, `group` on each option); Google's and ChatGPT's parts
+  say when the program is missing or signed out. Tests drive stand-ins, `tests\fixtures\fake-agy.mjs` and
+  `tests\fixtures\fake-codex.mjs`. The real Codex (0.172) was driven once in a cloud session with a stand-in for
+  OpenAI's model service (2026-12-15): a reply, a dice roll through the Table's tool, Stop, going back, resuming
+  with the same and with new notes, a conversation it does not have.
 
 **A saved evening whose memory is gone:** Claude keeps a conversation for a limited time (30 days unless its
 settings say otherwise) and only on the PC and under the working folder where it was played. When a resume finds
@@ -172,13 +207,28 @@ Run these in `rpg tools\table-app`:
    - check-dist refuses the build if anything private got in (keys, settings, sagas), if a needed part is missing,
      or if a pack as it was packed cannot be used.
    - **Each build downloads Electron's packaged program again (about 110 MB).** Ask the owner before building.
+   - The builder is electron-builder 27, a prerelease (`27.0.0-alpha.17`, pinned exactly in `package.json`), since
+     version 2.2.0: version 26 brought 17 known weaknesses (`npm audit`) that only 27 is free of. 27 wants the file
+     list under `fileOptions:` in `electron-builder.yml` (`npx electron-builder migrate-schema --dry-run` says what
+     else a newer one would change). `publish: null` there keeps it from writing an updater file: the Table has no
+     automatic updates. `overrides` in `package.json` pin three packages to their fixed versions (`node-gyp`, under
+     the builder; `node-html-parser`, under the Preact plugin of the page's build; `semver` everywhere, since the
+     builder asks for 7.7, which an advisory of 2026-12-16 counts as weak: a pin under the builder alone was undone
+     by npm's next install and refused by `npm ci`). It also builds on Linux (a cloud session) without Wine; only
+     `claude.exe` is then missing, as npm installs Windows' packages only on Windows, so check-dist refuses such a
+     build.
+   - Newer npm (from 11.17; the owner's PC has 11.20, with Node 26) runs a package's install script only where
+     `allowScripts` in `package.json` allows it, and otherwise skips it with a warning. On 2026-12-16 it skipped
+     esbuild's, and the Setup still built and passed its check.
 3. electron-builder writes `dist-installer\The Table Setup <version>.exe` (before 2.0.0: "The Lemuria Table Setup"; the
    shortcut is "The Table"; `productName` and `appId` stayed, so a new Setup installs over an old one). The last step,
    `scripts\copy-setup.mjs`, copies it into `C:\AIProjects\BarbariansOfLemuria\Installer\`, removes older Setup
    versions there and clears the build leftovers in `dist-installer\` (about 800 MB). If that step is missing from
    the `dist` script, do the same by hand.
 
-The installed copy leaves out the ChatGPT painter (Codex, `node_modules\@openai`); see `electron-builder.yml`.
+The installed copy leaves out the Table's own copy of Codex (`node_modules\@openai`, about 500 MB); see
+`electron-builder.yml`. There ChatGPT (pictures and GM) uses a Codex installed on the PC: Accounts & keys installs it
+with OpenAI's own installer.
 Uninstalling keeps sagas, settings and keys, and asks whether to remove speech and pictures.
 
 ## The GM skill and the games' packs
@@ -307,7 +357,8 @@ folder to its `systems`, point `LEMURIA_SKILL` there and start a campaign whose 
 
 **Dice from the pack** (`dice` in `system.json`, format 3; `shared\dice.ts` has the schema and the types,
 `server\tools\diceEngines.ts` the three kinds of dice, `server\tools\dice.ts` the players' rolls and the GM's dice
-tool, `web\dice.ts` and `web\components\DiceTray.tsx`, `RollCard.tsx` what is drawn). The Table no longer knows
+tool, `web\dice.ts` and `web\components\DiceTray.tsx` (the tray), `LaneDice.tsx` and `LaneRolls.tsx` (a player's
+dice and waiting rolls in the box), `RollCard.tsx` what is drawn). The Table no longer knows
 what a "Task Roll" is: the pack lists its rolls, and the dice tray, the roll cards, the lines the GM reads
 (`[Table dice: ...]`) and the GM's own dice tool are made from that list. The Table only rolls and shows. It never
 compares a roll with a target: the GM reads the result.
@@ -576,7 +627,9 @@ picture tools, `describe_hero`, `draw_inventory`, the map, the fight tools and t
 takes `words.character` and `characters` too (stage 5; Lemuria's is "hero", so its text is unchanged). Tool and
 argument names (`describe_hero`, `heroes`, the token kind `hero`) stay as they are.
 
-**The start page** (`web\components\SetupScreen.tsx`, the rules of what may be started in `web\setupRules.ts`):
+**The start page** (`web\components\SetupScreen.tsx` with its parts in `web\components\setup\`: the top bar, a
+campaign's card, the import card, who sits down, the new campaign's steps; the rules of what may be started in
+`web\setupRules.ts`):
 a card for each campaign (badge and look of its game, its characters, when it was last played: `played` in the
 list of campaigns is the newer of `chronicle.md` and the saved evening), with Resume, New evening and Export on
 the card and Look and Delete behind its menu. New evening opens "Who is playing tonight?". New campaign has three
@@ -587,7 +640,7 @@ nothing is created), who is playing (characters may be brought along only from a
 volume, picture source, the model and the campaign's look are behind Settings; Keys and How to play behind Help
 (`web\components\OptionsBar.tsx`). The guide (`web\guide.ts`) names no game in its body; a short part at its top
 is made from the packs' `about`, `dice` and words. The dice tray opens beside the player's box (`TrayBeside` in
-`web\components\DiceTray.tsx`: fixed beside the box in a wide window, inside the box under 60rem; Esc or a press
+`web\components\LaneDice.tsx`: fixed beside the box in a wide window, inside the box under 60rem; Esc or a press
 elsewhere closes it).
 
 **A crowded box** (a game that puts many numbers on it; `isCrowded` in `web\sheet.ts`, the class `is-many`): the
@@ -680,6 +733,7 @@ else and point `LEMURIA_SKILL` at the copy (below).
 | `LEMURIA_SKILL` | Use another GM skill folder (a `SKILL.md` and `systems\`) instead of `rpg tools\GMSkill`, to try a changed skill or pack on throwaway folders |
 | `LEMURIA_TRACE=1` | Print into the black window, with every reply, which tools, skills and commands the GM is really offered |
 | `LEMURIA_AGY` | Use this `agy.exe` (Google's Antigravity CLI) for a Google GM instead of looking for it |
+| `LEMURIA_CODEX` | Use this Codex (`codex.exe`, or Codex's `codex.js`) for ChatGPT, as GM and painter, instead of looking for it |
 
 See `server\paths.ts` and `server\saga\welcome.ts`.
 

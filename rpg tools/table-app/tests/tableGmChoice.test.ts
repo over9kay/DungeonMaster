@@ -7,7 +7,7 @@ import { Table } from "../server/table.ts";
 import type { ClientMsg } from "../shared/protocol.ts";
 import { FakeGm, gms, last, resetTable, root, SAGA, sent, start, SYSTEMS_DIR } from "./helpers/tableHelpers.ts";
 
-// Choosing which AI plays the Game Master: Claude or Google, also in the middle of an evening.
+// Choosing which AI plays the Game Master: Claude, Google or ChatGPT, also in the middle of an evening.
 
 beforeEach(resetTable);
 
@@ -206,6 +206,70 @@ test("the whole way round: a Google GM on the stand-in CLI plays at the Table, a
     await table.handle({ type: "endEvening" });
     for (const gm of live) gm.close();
   }
+});
+
+test("the whole way round: a ChatGPT GM on the stand-in Codex plays at the Table, shows its dice, and goes back", async () => {
+  const { CodexGmSession } = await import("../server/gm/codexGm.ts");
+  const FAKE = path.join(import.meta.dirname, "fixtures", "fake-codex.mjs");
+  const logFile = path.join(root, "fake-codex.log");
+  process.env.FAKE_CODEX_LOG = logFile;
+  const models = new GmModels({ chosen: "chatgpt" });
+  models.setChatgpt({ installed: true, ready: true, models: [] });
+  const live: InstanceType<typeof CodexGmSession>[] = [];
+  const table = new Table({
+    root,
+    undoDir: path.join(root, "rpg tools", "undo-history"),
+    deletedDir: path.join(root, "rpg tools", "deleted campaigns"),
+    skillsDir: "C:\\skills",
+    systemsDir: SYSTEMS_DIR,
+    settings: { model: null, sendImmediately: false },
+    gmSkill: () => ({ from: "backup", text: "THE SKILL" }),
+    makeGm: (opts) => {
+      const gm = new CodexGmSession(opts, { bin: () => FAKE, workBase: path.join(root, "chatgpt-gm"), onModels: (m) => models.setOtherModels("chatgpt", m) });
+      live.push(gm);
+      return gm;
+    },
+    broadcast: (msg) => sent.push(structuredClone(msg)),
+    models,
+  });
+  const logged = () => fs.readFileSync(logFile, "utf8").trim().split("\n").map((l) => JSON.parse(l));
+  try {
+    await table.handle(start());
+    const opening = readState().chat.filter((c: { kind: string }) => c.kind === "gm");
+    expect(opening.map((c: { text: string }) => c.text)).toEqual(["Hello adventurers.", "The gate opens."]);
+    expect(readState()).toMatchObject({ gmProvider: "chatgpt", sessionId: expect.stringMatching(/^[0-9a-f-]{36}$/) });
+    // The GM was given the Table's notes (with the skill) as its instructions for the conversation.
+    expect(logged().find((l) => l.method === "thread/start").params.developerInstructions).toContain("THE SKILL");
+    // The models Codex named are on the menu now.
+    expect(models.info().options.filter((o) => o.group === "ChatGPT").map((o) => o.id)).toEqual(["chatgpt", "chatgpt:gpt-test-large", "chatgpt:gpt-test-small"]);
+    await table.handle(round("ROLL for the orc"));
+    expect(sent.some((m) => m.type === "notice" && m.item.kind === "roll")).toBe(true);
+    const said = sent.flatMap((m) => (m.type === "gmDone" ? [m.text] : []));
+    expect(said.at(-1)).toMatch(/^The dice: .*2d6/);
+    const rollTurn = logged().filter((l) => l.turn !== undefined).at(-1).turnId;
+
+    // Back to the end of the opening: Codex's memory is cut back there too, before its next reply.
+    await table.handle({ type: "goBack", itemId: opening.at(-1).id });
+    await table.handle(round("We go in."));
+    expect(logged().filter((l) => l.method === "thread/revert").map((l) => l.params.beforeTurnId)).toEqual([rollTurn]);
+    expect(logged().filter((l) => l.turn !== undefined).at(-1).turns).toHaveLength(2);
+  } finally {
+    await table.handle({ type: "endEvening" });
+    for (const gm of live) gm.close();
+    delete process.env.FAKE_CODEX_LOG;
+  }
+});
+
+test("when Claude's limit is reached, the players are told which other AI can play on (ChatGPT too)", async () => {
+  const { table, models } = makeTable();
+  models.setChatgpt({ installed: true, ready: true, models: [{ id: "gpt-test-large", name: "GPT Test Large" }] });
+  await table.handle(start());
+  gms[0].emit("error", "The Claude usage limit is reached. Everything is saved; continue when the limit resets.");
+  expect(notices().at(-1)).toBe("The Claude usage limit is reached. Everything is saved; continue when the limit resets. Or choose a Google model or a ChatGPT model in the GM menu under Settings to play on now; it starts with a short recap.");
+  // With only ChatGPT ready, only ChatGPT is named.
+  models.setGoogle({ installed: false, ready: false, models: [] });
+  gms[0].emit("error", "The Claude usage limit is reached. Everything is saved; continue when the limit resets.");
+  expect(notices().at(-1)).toMatch(/Or choose a ChatGPT model in the GM menu/);
 });
 
 test("when Claude's limit is reached and Google is ready, the players are told they can play on with Google", async () => {

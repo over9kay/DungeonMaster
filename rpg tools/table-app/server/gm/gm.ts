@@ -1,15 +1,14 @@
 import { randomUUID } from "node:crypto";
 import { EventEmitter } from "node:events";
 import { query } from "@anthropic-ai/claude-agent-sdk";
-import path from "node:path";
 import { ALLOWED_TOOLS, BUILTIN_TOOLS, makeCanUseTool, makePreToolUseHook, type GmAccess } from "./permissions.ts";
 import { LEGACY_SKILL } from "./skill.ts";
 import { makeTableToolServer, type PictureHooks } from "../tools/tableTools.ts";
 import type { GmProvider } from "./gmProvider.ts";
+import { joinPath } from "../pathRules.ts";
 
 export type QueryFn = typeof query;
 
-const win = path.win32;
 /** Stands in for the campaign folder when none was given: a name no folder can have, so nothing matches it. */
 const NO_CAMPAIGN = "<no campaign>";
 
@@ -192,7 +191,7 @@ export class GmSession extends EventEmitter<GmEvents> implements GmRunner {
     const access: GmAccess = {
       workFolder: this.opts.projectRoot,
       // Without a campaign nothing in the working folder is open.
-      campaignDir: this.opts.campaignDir ?? win.join(this.opts.projectRoot, NO_CAMPAIGN),
+      campaignDir: this.opts.campaignDir ?? joinPath(this.opts.projectRoot, NO_CAMPAIGN),
       skillsDir: this.opts.skillsDir,
       noSkills: this.opts.noSkills === true,
       readOnlyDirs: this.opts.readOnlyDirs ?? [],

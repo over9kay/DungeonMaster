@@ -30,13 +30,15 @@ const OUT_FILE = "picture.png";
  * ChatGPT plan's own limits. No developer key is used and nothing is billed.
  */
 export class CodexPainter {
-  private readonly bin: string;
+  /** Where Codex is: the Table's own copy, or one installed on this PC (looked for afresh for each picture). */
+  private readonly bin: () => string | null;
   private readonly deps: CodexDeps;
 
-  constructor(opts: { bin: string; deps?: Partial<CodexDeps> }) {
-    this.bin = opts.bin;
+  constructor(opts: { bin: string | (() => string | null); deps?: Partial<CodexDeps> }) {
+    const bin = opts.bin;
+    this.bin = typeof bin === "string" ? () => bin : bin;
     this.deps = {
-      run: (args, cwd, timeoutMs) => runCodex(opts.bin, args, { cwd, timeoutMs, maxOutput: 200_000 }),
+      run: (args, cwd, timeoutMs) => runCodex(this.bin() ?? "", args, { cwd, timeoutMs, maxOutput: 200_000 }),
       exists: (f) => fs.existsSync(f),
       makeTemp: () => fs.mkdtempSync(path.join(os.tmpdir(), "lemuria-picture-")),
       removeTemp: (dir) => fs.rmSync(dir, { recursive: true, force: true }),
@@ -45,7 +47,8 @@ export class CodexPainter {
   }
 
   get installed(): boolean {
-    return this.deps.exists(this.bin);
+    const bin = this.bin();
+    return bin !== null && this.deps.exists(bin);
   }
 
   async generate(req: PictureRequest): Promise<Buffer> {

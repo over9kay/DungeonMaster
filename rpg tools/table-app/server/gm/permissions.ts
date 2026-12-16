@@ -1,5 +1,4 @@
 import fs from "node:fs";
-import path from "node:path";
 import type { CanUseTool, HookCallback } from "@anthropic-ai/claude-agent-sdk";
 import { CLAUDE_NAMES } from "../saga/campaigns.ts";
 import { INSTALLER_FOLDER, TOOLS_FOLDER } from "../config.ts";
@@ -7,6 +6,7 @@ import { UNDONE_FILE } from "../saga/history.ts";
 import { FIGHT_FILE } from "../table/fightBoard.ts";
 import { CAST_FILE } from "../voice/cast.ts";
 import { CAMPAIGN_FILE } from "../systems/campaignFile.ts";
+import { joinPath, resolveFrom, rulesOf } from "../pathRules.ts";
 
 /** Built-in tools the GM may use. */
 export const BUILTIN_TOOLS = ["Skill", "Read", "Write", "Edit", "Glob", "Grep"];
@@ -28,7 +28,7 @@ const AGENT_NAMES = [...CLAUDE_NAMES, "agents.md", "gemini.md", ".agents", ".gem
 const searchNeedsFolder = (access: GmAccess) =>
   `Not available at the table. Search inside one folder: pass \`path\` set to the campaign folder${access.noSkills ? "" : " (or the skill's folder)"}${access.readOnlyDirs?.length ? " (or a rulebook's folder)" : ""}, and keep the pattern inside it.`;
 
-const win = path.win32;
+// Paths follow Windows' rules (pathRules.ts): on Windows, path.win32 for every path.
 
 /**
  * What the GM may touch during one evening. It works in `workFolder` (where relative paths start), but that
@@ -59,7 +59,10 @@ const plainFold = (s: string) => s.replace(/[A-Z]/g, (c) => c.toLowerCase());
 const sameName = (a: string, b: string) => plainFold(a) === plainFold(b);
 const maybeSameName = (a: string, b: string) => a.toLowerCase() === b.toLowerCase() || a.toUpperCase() === b.toUpperCase();
 
-const segments = (p: string) => win.resolve(p).split("\\").filter((name) => name !== "");
+const segments = (p: string) => {
+  const rules = rulesOf(p);
+  return rules.resolve(p).split(rules.sep).filter((name) => name !== "");
+};
 function under(child: string, parent: string, same: (a: string, b: string) => boolean): boolean {
   const c = segments(child);
   const p = segments(parent);
@@ -77,22 +80,23 @@ function mayBeInside(child: string, parent: string): boolean {
 }
 
 /** True when the file's own name might be this one to Windows (the name is given in lower case). */
-const mayBeNamed = (p: string, name: string) => maybeSameName(win.basename(p), name);
+const mayBeNamed = (p: string, name: string) => maybeSameName(rulesOf(p).basename(p), name);
 
 /**
  * The path as the disk really knows it: links, junctions and 8.3 short names resolved for the
  * part that exists, with the not-yet-existing rest appended.
  */
 function canonical(p: string): string {
+  const rules = rulesOf(p);
   let existing = p;
   const rest: string[] = [];
   for (;;) {
     try {
-      return win.join(fs.realpathSync.native(existing), ...rest);
+      return joinPath(fs.realpathSync.native(existing), ...rest);
     } catch {
-      const parent = win.dirname(existing);
+      const parent = rules.dirname(existing);
       if (parent === existing) return p;
-      rest.unshift(win.basename(existing));
+      rest.unshift(rules.basename(existing));
       existing = parent;
     }
   }
@@ -101,27 +105,28 @@ function canonical(p: string): string {
 /** Inside `dir` and in none of the folders that are always closed. */
 function insideOpen(p: string, dir: string, workFolder: string, privateDirs: string[]): boolean {
   if (!isInside(p, dir)) return false;
-  if (PRIVATE_FOLDERS.some((name) => mayBeInside(p, win.join(workFolder, name)))) return false;
+  if (PRIVATE_FOLDERS.some((name) => mayBeInside(p, joinPath(workFolder, name)))) return false;
   if (privateDirs.some((d) => mayBeInside(p, d))) return false;
   // An 8.3 short name (RPGTOO~1) is another spelling of a folder; never trust one.
-  return !win.relative(dir, p).split(/[\\/]/).some((segment) => /~\d/.test(segment));
+  return !rulesOf(dir).relative(dir, p).split(/[\\/]/).some((segment) => /~\d/.test(segment));
 }
 
 export function isPathAllowed(toolName: string, filePath: string, access: GmAccess): boolean {
   // No network shares or device paths.
   if (/^[\\/]{2}/.test(filePath)) return false;
   const privateDirs = access.privateDirs ?? [];
-  const resolved = win.resolve(access.workFolder, filePath);
+  const rules = rulesOf(access.workFolder);
+  const resolved = resolveFrom(access.workFolder, filePath);
   // Windows opens `name.` and `name ` as `name`, and `name:stream` as a part of `name`: other spellings of a file
   // or folder that the checks below know by its name. None of them is ever needed.
-  const afterDrive = resolved.slice(win.parse(resolved).root.length);
+  const afterDrive = resolved.slice(rules.parse(resolved).root.length);
   if (afterDrive.includes(":") || afterDrive.split(/[\\/]/).some((segment) => /[. ]$/.test(segment))) return false;
   const real = canonical(resolved);
   // Both the path as written and the path as the disk resolves it must be allowed.
   // What the players undid did not happen: the GM may neither read nor change that record.
   // A file of the Table's own is closed under its name, and so is any path that runs through that name inside the
   // campaign: a folder made where the file belongs would stand in its way for good.
-  const below = [win.relative(access.campaignDir, resolved), win.relative(canonical(access.campaignDir), real)];
+  const below = [rules.relative(access.campaignDir, resolved), rules.relative(canonical(access.campaignDir), real)];
   const tableFile = (name: string) => [resolved, real].some((p) => mayBeNamed(p, name)) || below.some((rel) => rel.split(/[\\/]/).some((segment) => maybeSameName(segment, name)));
   if ((FILE_TOOLS.has(toolName) || SEARCH_TOOLS.has(toolName)) && tableFile(UNDONE_FILE)) return false;
   // The fight on screen is changed only through the fight tools, which check every change; the GM may read it.
@@ -175,7 +180,7 @@ export function denyReason(toolName: string, input: Record<string, unknown>, acc
     if (!isPathAllowed(toolName, target, access)) {
       // The working folder, or a folder around the campaign (the sagas' own folder) or around a rulebook's pages:
       // the GM meant well and only named too much. It is told which folder to name; anything else gets the plain refusal.
-      const named = win.resolve(access.workFolder, target);
+      const named = resolveFrom(access.workFolder, target);
       const around = [named, canonical(named)].some((p) => mayBeInside(access.campaignDir, p) || (access.readOnlyDirs ?? []).some((d) => mayBeInside(d, p)));
       return around ? searchNeedsFolder(access) : DENIED;
     }

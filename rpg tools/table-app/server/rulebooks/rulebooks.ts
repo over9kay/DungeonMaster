@@ -101,6 +101,14 @@ interface Stamp {
   made: string;
 }
 
+/**
+ * A PDF is kept by its path inside the rulebooks folder, as Windows writes it ("Fate\Core.pdf"). Where the Table runs
+ * on another system (the tests in a cloud session) the backslashes are that system's separators when the disk is asked.
+ */
+const onDisk = (rel: string): string => (path.sep === "/" ? rel.replace(/\\/g, "/") : rel);
+/** A path inside the rulebooks folder as the Table keeps it: with Windows' backslashes. */
+const asKept = (rel: string): string => (path.sep === "/" ? rel.replace(/\//g, "\\") : rel);
+
 /** True when `child` lies inside `parent` (and is not `parent` itself). */
 function inside(child: string, parent: string): boolean {
   const rel = path.relative(parent, child);
@@ -113,7 +121,7 @@ function inside(child: string, parent: string): boolean {
  */
 export function sourceFile(rules: string, rel: unknown): string | null {
   if (typeof rel !== "string" || !rel.trim() || path.isAbsolute(rel) || /^[\\/]/.test(rel)) return null;
-  const full = path.resolve(rules, rel);
+  const full = path.resolve(rules, onDisk(rel));
   if (!inside(full, rules) || !/\.pdf$/i.test(full)) return null;
   if (path.relative(rules, full).split(/[\\/]/).some((name) => name.startsWith("."))) return null;
   try {
@@ -271,7 +279,7 @@ export class Rulebooks {
   /** What a failed reading holds for: this file as it is now, and the book's page count and numbering as the pack gives them now. */
   private mark(rules: string, book: Book, file: string): string {
     try {
-      const stat = fs.statSync(path.resolve(rules, file));
+      const stat = fs.statSync(path.resolve(rules, onDisk(file)));
       return JSON.stringify([file.toLowerCase(), stat.size, stat.mtimeMs, book.filePages, book.pages]);
     } catch {
       return "";
@@ -389,8 +397,8 @@ export class Rulebooks {
     if (!found) return { ok: false, text: "That book is not one a rules pack on this PC names." };
     const { pack, book } = found;
     if (typeof file !== "string" || !sourceFile(rules, file)) return { ok: false, text: "That file is not a PDF in the rulebooks folder." };
-    const rel = path.relative(rules, path.resolve(rules, file));
-    const name = path.basename(rel);
+    const rel = asKept(path.relative(rules, path.resolve(rules, onDisk(file))));
+    const name = path.basename(onDisk(rel));
     const put = (to: string | null) => this.deps.save(withChosen(this.deps.chosen(), pack.id, book.id, to));
     /** The file this book had before the choice. Looked up once: until this choice is done only it changes the book's entry. */
     let had: string | null | undefined;
@@ -511,7 +519,7 @@ export class Rulebooks {
    */
   private async makeNow(rules: string, pack: Pack, book: Book, rel: string, choice?: Choice): Promise<Made> {
     const source = sourceFile(rules, rel);
-    const name = path.basename(rel);
+    const name = path.basename(onDisk(rel));
     if (!source) return { text: `The file "${rel}" is no longer in the rulebooks folder.` };
     const stat = fs.statSync(source);
     let pdf: OpenPdf;

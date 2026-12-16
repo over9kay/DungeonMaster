@@ -2,7 +2,8 @@ import { spawn, type ChildProcess, type SpawnOptions } from "node:child_process"
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import type { AccountLine } from "../../shared/protocol.ts";
+import type { AccountLine, PlanAllowance } from "../../shared/protocol.ts";
+import { allowanceWindow, entries, isFile, openConsole, pathFolders, storedWindowsPath } from "./programs.ts";
 
 // Google's official Antigravity CLI (`agy`): the program through which a Google sign-in (a Google AI plan, also the
 // free one) plays the Game Master. The Table never sees the sign-in itself: it only starts the unmodified program, as
@@ -27,47 +28,67 @@ export function agyEnv(base: NodeJS.ProcessEnv = process.env): NodeJS.ProcessEnv
   return env;
 }
 
-/** The places Antigravity's installer puts `agy`, besides the PATH. */
-function usualPlaces(env: NodeJS.ProcessEnv, home: string, win: boolean): string[] {
+/** The Antigravity CLI's name in winget, Windows' own installer, with which the window can install it. */
+export const WINGET_ID = "Google.AntigravityCLI";
+
+/** The places the installers put `agy`, besides the PATH: Google's own installer, and winget's. */
+function usualPlaces(env: NodeJS.ProcessEnv, home: string, win: boolean, list: (dir: string) => string[]): string[] {
   if (!win) return [path.posix.join(home, ".local", "bin", "agy"), "/usr/local/bin/agy", "/opt/homebrew/bin/agy"];
   const p = path.win32;
   const local = env.LOCALAPPDATA || p.join(home, "AppData", "Local");
+  const winget = p.join(local, "Microsoft", "WinGet");
+  // winget keeps the program in a folder of its own (named after the package and where it came from), and puts a
+  // link to it in Links, which it adds to the PATH: a program that started earlier does not see that PATH yet.
+  const packages = list(p.join(winget, "Packages"))
+    .filter((d) => d.toLowerCase().startsWith(`${WINGET_ID.toLowerCase()}_`))
+    .flatMap((d) => [p.join(winget, "Packages", d, "agy.exe"), p.join(winget, "Packages", d, "cli_windows_x64.exe")]);
   return [
     p.join(local, "agy", "bin", "agy.exe"),
     p.join(local, "Programs", "agy", "agy.exe"),
     p.join(local, "Programs", "agy", "bin", "agy.exe"),
     p.join(home, ".local", "bin", "agy.exe"),
+    p.join(winget, "Links", "agy.exe"),
+    ...packages,
   ];
 }
 
 /**
  * Where `agy` is on this PC, or null. `LEMURIA_AGY` names it outright (the tests' stand-in, or an unusual place).
+ * Then the Table's PATH, the installers' usual places, and the PATH Windows has stored by now (see storedWindowsPath:
+ * read only on Windows, and only when no surroundings are given, as the tests give).
  * Only a real program is taken (agy.exe on Windows), never a batch file: nothing is ever run through a shell.
  */
-export function findAgy(opts: { env?: NodeJS.ProcessEnv; home?: string; platform?: NodeJS.Platform; exists?: (p: string) => boolean } = {}): string | null {
+export function findAgy(
+  opts: { env?: NodeJS.ProcessEnv; home?: string; platform?: NodeJS.Platform; exists?: (p: string) => boolean; stored?: () => string; list?: (dir: string) => string[] } = {},
+): string | null {
   const env = opts.env ?? process.env;
   const win = (opts.platform ?? process.platform) === "win32";
-  const exists = opts.exists ?? ((p: string) => {
-    try {
-      return fs.statSync(p).isFile();
-    } catch {
-      return false;
-    }
-  });
+  const exists = opts.exists ?? isFile;
   const named = env.LEMURIA_AGY?.trim();
   if (named) return exists(named) ? named : null;
   const name = win ? "agy.exe" : "agy";
   const P = win ? path.win32 : path.posix;
-  const pathVar = env.PATH ?? env.Path ?? "";
-  for (const dir of pathVar.split(win ? ";" : ":")) {
-    const d = dir.trim().replace(/^"(.*)"$/, "$1");
-    // A relative entry would find a program in whatever folder the Table happens to run in.
-    if (!d || !P.isAbsolute(d) || (win && !/^[A-Za-z]:[\\/]/.test(d))) continue;
+  for (const d of pathFolders(env.PATH ?? env.Path ?? "", win)) {
     const p = P.join(d, name);
     if (exists(p)) return p;
   }
-  for (const p of usualPlaces(env, opts.home ?? os.homedir(), win)) if (exists(p)) return p;
+  for (const p of usualPlaces(env, opts.home ?? os.homedir(), win, opts.list ?? entries)) if (exists(p)) return p;
+  const stored = opts.stored ?? (win && !opts.env ? () => storedWindowsPath(env) : null);
+  for (const d of stored ? pathFolders(stored(), win) : []) {
+    const p = P.join(d, name);
+    if (exists(p)) return p;
+  }
   return null;
+}
+
+/** Google's Antigravity app (the desktop program, not the CLI) is on this PC: then the window says which of the two the Table needs. */
+export function antigravityAppInstalled(env: NodeJS.ProcessEnv = process.env, home = os.homedir(), exists: (p: string) => boolean = fs.existsSync): boolean {
+  if (process.platform !== "win32" && !env.LOCALAPPDATA) return false;
+  const p = path.win32;
+  const local = env.LOCALAPPDATA || p.join(home, "AppData", "Local");
+  const places = [p.join(local, "Programs", "antigravity", "Antigravity.exe"), p.join(local, "Programs", "Antigravity", "Antigravity.exe")];
+  if (env.ProgramFiles) places.push(p.join(env.ProgramFiles, "Antigravity", "Antigravity.exe"));
+  return places.some((f) => exists(f));
 }
 
 /** Starts `agy` with these arguments. A stand-in written in JavaScript (the tests) runs on the Table's own Node. */
@@ -138,47 +159,123 @@ export interface AgyStatus {
   /** True when `agy` is installed and signed in, so a Google Game Master can be offered. */
   ready: boolean;
   installed: boolean;
+  /** What is left of the plan's included use, as `agy usage` tells it; empty when it could not be read. */
+  allowance: PlanAllowance[];
 }
 
-const INSTALL = `Install Google's Antigravity CLI from ${AGY_DOWNLOAD} and sign in to it once with your Google account; then press "Check again".`;
+const GET_IT = `Press "Install the Antigravity CLI" (or get it from ${AGY_DOWNLOAD}), sign in to it once with your Google account, then press "Check again".`;
+const APP_ONLY =
+  "Google's Antigravity app is installed, but the Table needs Google's command-line tool, the Antigravity CLI (agy), which is a separate install.";
 
-/** Asks `agy` which models this PC's Google sign-in offers. That is also the test of whether it is signed in. */
-export async function agyStatus(bin: string | null, run = runAgy): Promise<AgyStatus> {
-  if (!bin) return { installed: false, ready: false, models: [], line: { state: "missing", detail: `Not installed. ${INSTALL}` } };
-  const got = await run(bin, ["models"]);
-  if (got.code === null && !got.timedOut) return { installed: false, ready: false, models: [], line: { state: "missing", detail: `The Antigravity CLI could not be started. ${INSTALL}` } };
-  if (got.timedOut) return { installed: true, ready: false, models: [], line: { state: "unknown", detail: "The Antigravity CLI did not answer in time. Is this PC online? Press \"Check again\"." } };
+/**
+ * Asks `agy` which models this PC's Google sign-in offers (that is also the test of whether it is signed in), and how
+ * much of the plan's allowance is left. `more.app`: Google's Antigravity app is on this PC, so a missing CLI is
+ * explained in those words.
+ */
+export async function agyStatus(bin: string | null, run = runAgy, more: { app?: boolean } = {}): Promise<AgyStatus> {
+  const none = { installed: false, ready: false, models: [], allowance: [] };
+  if (!bin) return { ...none, line: { state: "missing", detail: more.app ? `${APP_ONLY} ${GET_IT}` : `Not installed. ${GET_IT}` } };
+  const [got, usage] = await Promise.all([run(bin, ["models"]), run(bin, ["usage", "--json"])]);
+  if (got.code === null && !got.timedOut) return { ...none, line: { state: "missing", detail: `The Antigravity CLI could not be started. ${GET_IT}` } };
+  const signedOut = { ...none, installed: true };
+  if (got.timedOut) return { ...signedOut, line: { state: "unknown", detail: "The Antigravity CLI did not answer in time. Is this PC online? Press \"Check again\"." } };
   const models = parseAgyModels(got.out);
   if (got.code === 0) {
     const how = models.length ? `${models.length} model${models.length === 1 ? "" : "s"} on offer.` : "Its usual model plays.";
-    return { installed: true, ready: true, models, line: { state: "ok", detail: `Signed in. Google can play the Game Master on your Google AI plan's own limits; nothing is billed per reply. ${how}` } };
+    const allowance = usage.code === 0 ? parseAgyUsage(usage.out) : [];
+    return { installed: true, ready: true, models, allowance, line: { state: "ok", detail: `Signed in. Google can play the Game Master on your Google AI plan's own limits; nothing is billed per reply. ${how}` } };
   }
   if (SIGNED_OUT.test(`${got.out}\n${got.err}`)) {
-    return { installed: true, ready: false, models: [], line: { state: "missing", detail: "Installed, but not signed in. Press \"Sign in to Google\" (or run agy login in a terminal) and sign in with your Google account." } };
+    return { ...signedOut, line: { state: "missing", detail: "Installed, but not signed in. Press \"Sign in to Google\" (or run agy login in a terminal) and sign in with your Google account." } };
   }
-  return { installed: true, ready: false, models: [], line: { state: "unknown", detail: "The Antigravity CLI did not say whether it is signed in. Press \"Sign in to Google\", then \"Check again\"." } };
+  return { ...signedOut, line: { state: "unknown", detail: "The Antigravity CLI did not say whether it is signed in. Press \"Sign in to Google\", then \"Check again\"." } };
+}
+
+const text = (v: unknown) => (typeof v === "string" ? v.trim() : "");
+
+/** A time worth showing: a real date after 2001 (the program gives 1970 where it has none). */
+function realTime(v: unknown): string | undefined {
+  const s = text(v);
+  if (!s) return undefined;
+  const t = Date.parse(s);
+  return Number.isFinite(t) && t > Date.UTC(2001, 0, 1) ? new Date(t).toISOString() : undefined;
+}
+
+/** The list of groups somewhere in what `agy usage --json` printed (at most a few levels down), or null. */
+function findGroups(data: unknown, depth = 0): unknown[] | null {
+  if (!data || typeof data !== "object" || depth > 4) return null;
+  if (Array.isArray(data)) return null;
+  const o = data as Record<string, unknown>;
+  if (Array.isArray(o.groups)) return o.groups;
+  if (Array.isArray(o.buckets)) return [o];
+  for (const v of Object.values(o)) {
+    const found = findGroups(v, depth + 1);
+    if (found) return found;
+  }
+  return null;
+}
+
+/**
+ * What `agy usage --json` prints, as lines for the window: for each group of models, each window of its allowance
+ * (the weekly one, the one of a few hours) with how much is left. It reads only what it knows and passes over the
+ * rest, so a newer Antigravity CLI that says more does not break it. A share of nothing is not printed at all, so a
+ * window without a share but with a coming refill counts as used up.
+ */
+export function parseAgyUsage(out: string): PlanAllowance[] {
+  let data: unknown;
+  try {
+    data = JSON.parse(out);
+  } catch {
+    const at = out.indexOf("{");
+    try {
+      data = at < 0 ? null : JSON.parse(out.slice(at));
+    } catch {
+      return [];
+    }
+  }
+  const lines: PlanAllowance[] = [];
+  for (const g of findGroups(data) ?? []) {
+    if (!g || typeof g !== "object") continue;
+    const group = g as Record<string, unknown>;
+    const name = (text(group.display_name) || text(group.displayName) || text(group.name) || text(group.description)).slice(0, 40);
+    for (const b of Array.isArray(group.buckets) ? group.buckets : []) {
+      if (!b || typeof b !== "object") continue;
+      const bucket = b as Record<string, unknown>;
+      if (bucket.disabled === true || bucket.enabled === false) continue;
+      const window = text(bucket.window) || text(bucket.refresh_window_label) || text(bucket.display_name) || text(bucket.id);
+      if (!window) continue;
+      const resets = realTime(bucket.reset_time ?? bucket.resetTime);
+      let share = typeof bucket.remaining_fraction === "number" ? bucket.remaining_fraction : typeof bucket.remainingFraction === "number" ? bucket.remainingFraction : undefined;
+      if (share === undefined) {
+        if (!resets) continue;
+        share = 0;
+      }
+      if (!Number.isFinite(share)) continue;
+      if (share > 1 && share <= 100) share /= 100;
+      const left = Math.round(Math.min(1, Math.max(0, share)) * 100);
+      lines.push({ ...(name ? { group: name } : {}), window: allowanceWindow(window), left, ...(resets ? { resets } : {}) });
+      if (lines.length >= 8) break;
+    }
+    if (lines.length >= 8) break;
+  }
+  // A group's name helps only where there is more than one group.
+  if (new Set(lines.map((l) => l.group ?? "")).size > 1) return lines;
+  return lines.map(({ group: _, ...rest }) => rest);
 }
 
 /**
  * Opens a console window in which `agy login` runs, so the owner can sign in with their Google account (Antigravity
- * then opens the browser). Windows only; the Table never sees what is typed there.
+ * then opens the browser). Windows only; the Table never sees what is typed there. onClosed: the window has closed.
  */
-export function openAgySignIn(bin: string): boolean {
-  if (process.platform !== "win32" || !/\.exe$/i.test(bin) || /["%^&|<>]/.test(bin)) return false;
-  try {
-    const comspec = process.env.ComSpec || "C:\\Windows\\System32\\cmd.exe";
-    // start "<title>" "<program>" login: a window of its own, which stays open until the sign-in is done.
-    const child = spawn(comspec, ["/d", "/c", `start "Sign in to Google for The Table" "${bin}" login`], {
-      windowsVerbatimArguments: true,
-      windowsHide: true,
-      detached: true,
-      stdio: "ignore",
-      env: agyEnv(),
-    });
-    child.on("error", () => {});
-    child.unref();
-    return true;
-  } catch {
-    return false;
-  }
+export function openAgySignIn(bin: string, onClosed?: () => void): boolean {
+  if (!/\.exe$/i.test(bin)) return false;
+  return openConsole("Sign in to Google for The Table", bin, ["login"], { env: agyEnv(), onClosed });
+}
+
+/**
+ * Opens a console window in which winget, Windows' own installer, installs Google's Antigravity CLI. Whatever winget
+ * asks (its terms, for one) is answered there by the owner. Windows only. onClosed: the window has closed.
+ */
+export function openAgyInstall(onClosed?: () => void): boolean {
+  return openConsole("Install Google's Antigravity CLI for The Table", "winget", ["install", "--id", WINGET_ID, "--exact", "--source", "winget"], { onClosed });
 }

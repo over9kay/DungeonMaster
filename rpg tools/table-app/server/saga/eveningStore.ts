@@ -29,7 +29,7 @@ export interface EveningState {
    * Which AI the conversation in `sessionId` belongs to, when it is not Claude's (absent: Claude, as in every file
    * from before there was a choice). Another AI cannot continue it: the evening then starts its memory afresh.
    */
-  gmProvider?: "google";
+  gmProvider?: "google" | "chatgpt";
   lanes: Lane[];
   chat: ChatItem[];
   /** Relative to the campaign folder, with forward slashes. */
@@ -158,7 +158,7 @@ export class EveningStore {
       if (!raw || !Array.isArray(raw.chat) || !Array.isArray(raw.lanes)) throw new Error("not an evening");
       return {
         sessionId: typeof raw.sessionId === "string" ? raw.sessionId : null,
-        ...(raw.gmProvider === "google" ? { gmProvider: "google" as const } : {}),
+        ...(raw.gmProvider === "google" || raw.gmProvider === "chatgpt" ? { gmProvider: raw.gmProvider as "google" | "chatgpt" } : {}),
         lanes: raw.lanes,
         chat: raw.chat,
         transcriptFile: String(raw.transcriptFile ?? ""),
@@ -244,7 +244,7 @@ export class EveningStore {
   }
 
   /** The GM's conversation, and which AI holds it (Claude when not said). */
-  setSession(id: string, provider: "claude" | "google" = "claude"): void {
+  setSession(id: string, provider: "claude" | "google" | "chatgpt" = "claude"): void {
     if (!this.state) return;
     this.state.sessionId = id;
     if (provider === "claude") delete this.state.gmProvider;

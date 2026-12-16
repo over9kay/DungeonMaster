@@ -50,7 +50,11 @@ test("every role the page uses is one the looks fill in", () => {
   // Sizes the page sets on itself (the dividers' widths and such) are not roles of a look.
   const own = new Set<string>();
   for (const [, css] of pageCss) for (const m of css.matchAll(/(?<![a-z0-9-])--([a-z0-9-]+)\s*:/g)) own.add(m[1]);
-  const inline = fs.readdirSync(path.join(WEB, "components")).map((f) => fs.readFileSync(path.join(WEB, "components", f), "utf8")).join("\n");
+  const inline = fs
+    .readdirSync(path.join(WEB, "components"), { recursive: true, encoding: "utf8" })
+    .filter((f) => /\.tsx?$/.test(f))
+    .map((f) => fs.readFileSync(path.join(WEB, "components", f), "utf8"))
+    .join("\n");
   for (const m of inline.matchAll(/"--([a-z0-9-]+)"/g)) own.add(m[1]);
   const missing = new Set<string>();
   // (A role with a fallback written beside it need not be filled in.)

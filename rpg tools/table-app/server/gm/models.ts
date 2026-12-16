@@ -1,6 +1,6 @@
 import type { GmModelInfo, GmModelOption } from "../../shared/protocol.ts";
 import type { AgyModel } from "./agy.ts";
-import { GOOGLE, googleId, googleModel, providerOf } from "./gmProvider.ts";
+import { CHATGPT, GOOGLE, chatgptId, chatgptModel, googleId, googleModel, providerOf } from "./gmProvider.ts";
 
 const USUAL = "default";
 const USUAL_NOTE = "The model this PC normally uses.";
@@ -35,25 +35,55 @@ export function modelOptions(list: unknown): (GmModelOption & { resolved?: strin
   return out.length > 1 ? out : FALLBACK_MODELS;
 }
 
-/** At most this many of Google's models are offered (Antigravity lists one per thinking level). */
-const MAX_GOOGLE = 16;
-const GROUP_GOOGLE = "Google";
-const GOOGLE_NOTE = "On your Google AI plan, through Google's Antigravity CLI. Nothing is billed per reply.";
+/** At most this many of another AI's models are offered (Antigravity lists one per thinking level). */
+const MAX_OTHER = 16;
 
-/** What is known of Google on this PC: whether its CLI is there and signed in, and the models it offers. */
-export interface GoogleState {
+/** What is known of another AI on this PC: whether its program is there and signed in, and the models it offers. */
+export interface OtherAiState {
   installed: boolean;
   ready: boolean;
-  models: AgyModel[];
+  models: { id: string; name: string }[];
 }
+export type GoogleState = OtherAiState;
 
-/** Remembers which model plays the Game Master, of Claude's or Google's. It can be changed while playing. */
+type Other = "google" | "chatgpt";
+/** The other AIs, in the menu's order, and how the menu speaks of them. */
+const OTHERS: Record<Other, { usual: string; group: string; note: string; usualNote: string; notInstalled: string; notReady: string; unavailable: string; idOf: (m: string) => string; modelOf: (id: string) => string | null }> = {
+  google: {
+    usual: GOOGLE,
+    group: "Google",
+    note: "On your Google AI plan, through Google's Antigravity CLI. Nothing is billed per reply.",
+    usualNote: "Antigravity's usual model.",
+    notInstalled: "Install Google's Antigravity CLI to let Google play the Game Master.",
+    notReady: "Sign in to Google's Antigravity CLI to let Google play the Game Master.",
+    unavailable: "Google's Antigravity CLI is not installed or not signed in on this PC.",
+    idOf: googleId,
+    modelOf: googleModel,
+  },
+  chatgpt: {
+    usual: CHATGPT,
+    group: "ChatGPT",
+    note: "On your ChatGPT plan, through OpenAI's Codex. Nothing is billed per reply.",
+    usualNote: "Codex's usual model.",
+    notInstalled: "Install OpenAI's Codex to let ChatGPT play the Game Master.",
+    notReady: "Sign in to Codex with your ChatGPT account to let ChatGPT play the Game Master.",
+    unavailable: "OpenAI's Codex is not installed or not signed in on this PC.",
+    idOf: chatgptId,
+    modelOf: chatgptModel,
+  },
+};
+const otherOf = (id: string | null): Other | null => {
+  const p = providerOf(id);
+  return p === "claude" ? null : p;
+};
+
+/** Remembers which model plays the Game Master, of Claude's, Google's or ChatGPT's. It can be changed while playing. */
 export class GmModels {
   private options: (GmModelOption & { resolved?: string })[] = FALLBACK_MODELS;
   private usual = "";
-  /** Null until Google has been looked for: then nothing of Google is shown. */
-  private google: GoogleState | null = null;
-  private googleUsual = "";
+  /** Null until the AI has been looked for: then nothing of it is shown. */
+  private others: Record<Other, OtherAiState | null> = { google: null, chatgpt: null };
+  private othersUsual: Record<Other, string> = { google: "", chatgpt: "" };
   private chosen: string | null;
   private readonly onChange?: (model: string | null) => void;
 
@@ -67,19 +97,42 @@ export class GmModels {
     this.options = modelOptions(list);
   }
 
+  /** What was found of another AI on this PC. True when the menu changed. */
+  setOther(ai: Other, state: OtherAiState): boolean {
+    const before = this.others[ai];
+    const models = state.ready && state.models.length ? state.models : state.ready ? (before?.models ?? []) : [];
+    const next: OtherAiState = {
+      installed: state.installed,
+      ready: state.ready,
+      models: models
+        .filter((m) => SAFE_ID.test(m.id))
+        .slice(0, MAX_OTHER)
+        .map((m) => ({ id: m.id, name: m.name })),
+    };
+    if (JSON.stringify(next) === JSON.stringify(before)) return false;
+    this.others[ai] = next;
+    return true;
+  }
+
+  /** The AI named the models of its sign-in when a conversation was opened. True when the menu changed. */
+  setOtherModels(ai: Other, models: { id: string; name: string }[]): boolean {
+    if (!models.length) return false;
+    return this.setOther(ai, { installed: true, ready: true, models });
+  }
+
   /** What was found of Google on this PC. True when the menu changed. */
   setGoogle(state: GoogleState): boolean {
-    const models = state.ready && state.models.length ? state.models : state.ready ? (this.google?.models ?? []) : [];
-    const next: GoogleState = { installed: state.installed, ready: state.ready, models: models.filter((m) => SAFE_ID.test(m.id)).slice(0, MAX_GOOGLE) };
-    if (JSON.stringify(next) === JSON.stringify(this.google)) return false;
-    this.google = next;
-    return true;
+    return this.setOther("google", state);
   }
 
   /** Google named the models of its sign-in when a conversation was opened. True when the menu changed. */
   setGoogleModels(models: AgyModel[]): boolean {
-    if (!models.length) return false;
-    return this.setGoogle({ installed: true, ready: true, models });
+    return this.setOtherModels("google", models);
+  }
+
+  /** What was found of ChatGPT (OpenAI's Codex) on this PC. True when the menu changed. */
+  setChatgpt(state: OtherAiState): boolean {
+    return this.setOther("chatgpt", state);
   }
 
   /**
@@ -88,11 +141,13 @@ export class GmModels {
    */
   noteUsual(model: string): boolean {
     if (typeof model !== "string") return false;
-    if (providerOf(model) === "google") {
-      const id = googleModel(model);
-      if (!id || !SAFE_ID.test(id) || id === this.googleUsual) return false;
-      this.googleUsual = id;
-      return this.chosen === GOOGLE;
+    const ai = otherOf(model);
+    if (ai) {
+      // Only while its usual one is chosen does the model that answers say which that is.
+      const id = OTHERS[ai].modelOf(model);
+      if (this.chosen !== OTHERS[ai].usual || !id || !SAFE_ID.test(id) || id === this.othersUsual[ai]) return false;
+      this.othersUsual[ai] = id;
+      return true;
     }
     if (this.chosen !== null || !SAFE_ID.test(model) || model === this.usual) return false;
     this.usual = model;
@@ -112,34 +167,37 @@ export class GmModels {
       label: o.id === USUAL && usualName ? `Usual (${usualName})` : o.label,
       note: o.note,
     }));
-    options.push(...this.googleOptions());
+    for (const ai of Object.keys(OTHERS) as Other[]) options.push(...this.otherOptions(ai));
     if (!options.some((o) => o.id === chosen)) {
+      const ai = otherOf(chosen);
       options.push(
-        providerOf(chosen) === "google"
-          ? { id: chosen, label: `${googleModel(chosen) ?? "Usual"} (not available now)`, note: "Google's Antigravity CLI is not installed or not signed in on this PC.", group: GROUP_GOOGLE }
+        ai
+          ? { id: chosen, label: `${OTHERS[ai].modelOf(chosen) ?? "Usual"} (not available now)`, note: OTHERS[ai].unavailable, group: OTHERS[ai].group }
           : { id: chosen, label: chosen, note: "Set in settings.json." },
       );
     }
     return { options, chosen };
   }
 
-  /** Google's part of the menu: its models when its CLI is ready, else one line that says what is missing. */
-  private googleOptions(): GmModelOption[] {
-    const g = this.google;
+  /** Another AI's part of the menu: its models when its program is ready, else one line that says what is missing. */
+  private otherOptions(ai: Other): GmModelOption[] {
+    const g = this.others[ai];
+    const o = OTHERS[ai];
     if (!g) return [];
-    if (!g.installed) return [{ id: `${GOOGLE}:-`, label: "Not installed (see Accounts & keys)", note: "Install Google's Antigravity CLI to let Google play the Game Master.", group: GROUP_GOOGLE, disabled: true }];
-    if (!g.ready) return [{ id: `${GOOGLE}:-`, label: "Not signed in (see Accounts & keys)", note: "Sign in to Google's Antigravity CLI to let Google play the Game Master.", group: GROUP_GOOGLE, disabled: true }];
-    const usualName = this.googleUsual ? (g.models.find((m) => m.id === this.googleUsual)?.name ?? this.googleUsual) : "";
+    if (!g.installed) return [{ id: `${o.usual}:-`, label: "Not installed (see Accounts & keys)", note: o.notInstalled, group: o.group, disabled: true }];
+    if (!g.ready) return [{ id: `${o.usual}:-`, label: "Not signed in (see Accounts & keys)", note: o.notReady, group: o.group, disabled: true }];
+    const usualId = this.othersUsual[ai];
+    const usualName = usualId ? (g.models.find((m) => m.id === usualId)?.name ?? usualId) : "";
     return [
-      { id: GOOGLE, label: usualName ? `Usual (${usualName})` : "Usual", note: `Antigravity's usual model. ${GOOGLE_NOTE}`, group: GROUP_GOOGLE },
-      ...g.models.map((m) => ({ id: googleId(m.id), label: m.name, note: GOOGLE_NOTE, group: GROUP_GOOGLE })),
+      { id: o.usual, label: usualName ? `Usual (${usualName})` : "Usual", note: `${o.usualNote} ${o.note}`, group: o.group },
+      ...g.models.map((m) => ({ id: o.idOf(m.id), label: m.name, note: o.note, group: o.group })),
     ];
   }
 
   choose(id: unknown): boolean {
     if (typeof id !== "string") return false;
-    const google = providerOf(id) === "google";
-    if (google ? !this.googleOptions().some((o) => o.id === id && !o.disabled) : !this.options.some((o) => o.id === id)) return false;
+    const ai = otherOf(id);
+    if (ai ? !this.otherOptions(ai).some((o) => o.id === id && !o.disabled) : !this.options.some((o) => o.id === id)) return false;
     this.chosen = id === USUAL ? null : id;
     this.onChange?.(this.chosen);
     return true;

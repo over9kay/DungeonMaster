@@ -2,6 +2,7 @@ import type { Readable, Writable } from "node:stream";
 
 // The Agent Client Protocol (ACP): JSON-RPC 2.0, one message a line, over a program's stdin and stdout. Google's
 // Antigravity CLI speaks it as `agy acp --stdio`; the Table is the client. Only what the Table needs is here.
+// OpenAI's Codex app-server (`codex app-server`) speaks the same, one message a line, only without the "jsonrpc" field.
 
 export class AcpError extends Error {
   constructor(
@@ -17,8 +18,17 @@ type Pending = { resolve: (v: unknown) => void; reject: (e: Error) => void; time
 /** Lines longer than this are not JSON-RPC from the program: they are dropped, so memory cannot run away. */
 const MAX_LINE = 32 * 1024 * 1024;
 
+export interface ConnectionOptions {
+  /** The program's name in sentences ("The Antigravity CLI"). */
+  program?: string;
+  /** False: messages go out without the "jsonrpc" field (Codex's app-server). */
+  jsonrpc?: boolean;
+}
+
 export class AcpConnection {
   private nextId = 1;
+  private readonly program: string;
+  private readonly version: { jsonrpc?: "2.0" };
   private buffer = "";
   private closedWith: Error | null = null;
   private readonly pending = new Map<number, Pending>();
@@ -28,9 +38,12 @@ export class AcpConnection {
   constructor(
     input: Readable,
     private readonly output: Writable,
+    opts: ConnectionOptions = {},
   ) {
+    this.program = opts.program ?? "The Antigravity CLI";
+    this.version = opts.jsonrpc === false ? {} : { jsonrpc: "2.0" };
     input.on("data", (chunk: Buffer | string) => this.take(typeof chunk === "string" ? chunk : chunk.toString("utf8")));
-    input.on("close", () => this.close(new AcpError("The Antigravity CLI ended.")));
+    input.on("close", () => this.close(new AcpError(`${this.program} ended.`)));
     input.on("error", (e: Error) => this.close(e));
     output.on("error", (e: Error) => this.close(e));
   }
@@ -57,17 +70,17 @@ export class AcpConnection {
       if (timeoutMs) {
         entry.timer = setTimeout(() => {
           this.pending.delete(id);
-          reject(new AcpError(`The Antigravity CLI did not answer ${method} in time.`));
+          reject(new AcpError(`${this.program} did not answer ${method} in time.`));
         }, timeoutMs);
         entry.timer.unref?.();
       }
       this.pending.set(id, entry);
-      this.write({ jsonrpc: "2.0", id, method, params });
+      this.write({ ...this.version, id, method, params });
     });
   }
 
   notify(method: string, params: unknown): void {
-    if (!this.closedWith) this.write({ jsonrpc: "2.0", method, params });
+    if (!this.closedWith) this.write({ ...this.version, method, params });
   }
 
   close(reason: Error = new AcpError("closed")): void {
@@ -123,19 +136,19 @@ export class AcpConnection {
       try {
         this.notes.get(msg.method)?.(msg.params);
       } catch (e) {
-        console.error(`Handling ${msg.method} from the Antigravity CLI failed:`, e);
+        console.error(`Handling ${msg.method} from ${this.program} failed:`, e);
       }
     }
   }
 
   private async answer(id: number | string, method: string, params: unknown): Promise<void> {
     const fn = this.asks.get(method);
-    if (!fn) return this.write({ jsonrpc: "2.0", id, error: { code: -32601, message: `Method not found: ${method}` } });
+    if (!fn) return this.write({ ...this.version, id, error: { code: -32601, message: `Method not found: ${method}` } });
     try {
       const result = await fn(params);
-      if (!this.closedWith) this.write({ jsonrpc: "2.0", id, result: result ?? null });
+      if (!this.closedWith) this.write({ ...this.version, id, result: result ?? null });
     } catch (e) {
-      if (!this.closedWith) this.write({ jsonrpc: "2.0", id, error: { code: -32000, message: e instanceof Error ? e.message : String(e) } });
+      if (!this.closedWith) this.write({ ...this.version, id, error: { code: -32000, message: e instanceof Error ? e.message : String(e) } });
     }
   }
 }

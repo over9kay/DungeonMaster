@@ -1,13 +1,13 @@
 import fs from "node:fs";
-import path from "node:path";
 import type { ClientMsg, ServerMsg, WelcomeInfo } from "../../shared/protocol.ts";
 import { listCampaigns } from "./campaigns.ts";
 import { TOOLS_FOLDER } from "../config.ts";
 import { CAMPAIGNS_FOLDER, RULEBOOKS_FOLDER, campaignsPlace, readConfig, readConfigStatus, validateCampaignsFolder, writeConfig, type TableConfig } from "../paths.ts";
+import { fullPath, joinPath, onDiskAnyCase, rulesOf } from "../pathRules.ts";
 
 // The welcome on a new PC: where the sagas are kept, signing in to Claude, and the add-ons.
 // Nothing here ever moves, renames or deletes a player's file; only the pointer in config.json changes.
-const win = path.win32;
+// Paths follow Windows' rules (pathRules.ts).
 
 export interface WelcomeStart {
   step: "folder" | "claude" | "addons";
@@ -52,7 +52,7 @@ export function welcomeStart(o: {
   if (o.env.LEMURIA_WELCOME === "1") return { step: "folder", repair: false };
   const folder = o.config.campaignsFolder;
   if (folder === undefined || validateCampaignsFolder(folder, o) !== null) return { step: "folder", repair: false };
-  if (!o.exists(win.resolve(folder))) {
+  if (!o.exists(fullPath(folder))) {
     // Chosen in a welcome left half-way and gone since: choose again, and carry on with the welcome.
     if (o.config.welcome) return { step: "folder", repair: false };
     // Chosen before but gone (an unplugged drive): ask, instead of making an empty folder there.
@@ -71,7 +71,7 @@ export function startupFolderPlan(start: WelcomeStart | null): { mkdir: boolean 
 
 /** Writes a small file and deletes it again; throws when the folder cannot be written. */
 function writeProbe(dir: string): void {
-  const file = win.join(dir, ".lemuria-write-test");
+  const file = joinPath(dir, ".lemuria-write-test");
   try {
     fs.writeFileSync(file, "");
   } finally {
@@ -93,27 +93,28 @@ export function prepareCampaignsFolder(
   const cleaned = folder.trim().replace(/^"+|"+$/g, "").trim();
   const refused = validateCampaignsFolder(cleaned, o);
   if (refused) return { problem: refused };
-  const dir = win.resolve(cleaned);
+  const rules = rulesOf(cleaned);
+  const dir = rules.resolve(cleaned);
   // The sagas' own folder inside a project was chosen (Campaigns, beside the rulebooks or the Table's tools): the
   // folder around it is the one meant. Taking Campaigns itself would cut the Game Master off from the rulebooks
   // and from its memory of every evening played so far.
   // Only when a folder is being chosen: "the folder is back" (create: false) keeps the folder the Table was already
   // playing from, whatever it is called, since Claude's memory of those evenings is filed under it.
-  const around = win.dirname(dir);
+  const around = rules.dirname(dir);
   const insideProject =
     o.create !== false &&
-    win.basename(dir).toLowerCase() === CAMPAIGNS_FOLDER.toLowerCase() &&
+    rules.basename(dir).toLowerCase() === CAMPAIGNS_FOLDER.toLowerCase() &&
     // Also when it does not exist yet: it is made inside the project, the outcome must not depend on that.
     (isFolder(dir) || !fs.existsSync(dir)) &&
-    !fs.existsSync(win.join(dir, "party.md")) &&
-    [RULEBOOKS_FOLDER, TOOLS_FOLDER].some((name) => isFolder(win.join(around, name)));
+    !fs.existsSync(joinPath(dir, "party.md")) &&
+    [RULEBOOKS_FOLDER, TOOLS_FOLDER].some((name) => isFolder(joinPath(around, name)));
   if (insideProject && validateCampaignsFolder(around, o) === null) {
     const project = prepareCampaignsFolder(around, o);
     // A project folder that cannot be used after all (not writable, say): the choice stands as it was made.
     if (!("problem" in project)) {
       try {
         // The sagas' folder that was asked for exists from now on, so new sagas go into it.
-        if (!fs.existsSync(dir)) fs.mkdirSync(dir);
+        if (!onDiskAnyCase(dir)) fs.mkdirSync(dir);
         return { dir: project.dir, sagas: sagasIn(project.dir) };
       } catch {
         return { problem: CANNOT_WRITE };
@@ -123,11 +124,11 @@ export function prepareCampaignsFolder(
 
   if (!fs.existsSync(dir)) {
     if (o.create === false) return { problem: STILL_MISSING };
-    const parent = win.dirname(dir);
+    const parent = rules.dirname(dir);
     if (!fs.existsSync(parent)) return { problem: NO_PARENT };
     // The folder around it may itself be a link into a place the GM must never roam.
     try {
-      const refusedParent = validateCampaignsFolder(win.join(realpath(parent), win.basename(dir)), o, true);
+      const refusedParent = validateCampaignsFolder(joinPath(realpath(parent), rules.basename(dir)), o, true);
       if (refusedParent) return { problem: refusedParent };
       fs.mkdirSync(dir);
     } catch {
@@ -145,7 +146,7 @@ export function prepareCampaignsFolder(
   const refusedReal = validateCampaignsFolder(real, o, true);
   if (refusedReal) return { problem: refusedReal };
 
-  if (fs.existsSync(win.join(dir, "party.md"))) return { problem: SAGA_FOLDER };
+  if (fs.existsSync(joinPath(dir, "party.md"))) return { problem: SAGA_FOLDER };
   try {
     probe(dir);
     return { dir, sagas: sagasIn(dir) };

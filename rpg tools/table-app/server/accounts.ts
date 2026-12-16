@@ -86,27 +86,12 @@ export async function checkClaude(ask: () => Promise<unknown>): Promise<AccountL
   if (byKey && !plan) {
     return { state: "bad", detail: "Claude on this PC is set up with a developer key, which is billed per use. Sign in with your Claude subscription instead." };
   }
-  if (plan || info?.email || info?.tokenSource || info?.loggedIn === true) {
+  // With no one signed in, the SDK says so as a token source of "none".
+  const tokenSource = typeof info?.tokenSource === "string" ? info.tokenSource.trim().toLowerCase() : "";
+  if (plan || info?.email || (tokenSource && tokenSource !== "none") || info?.loggedIn === true) {
     return { state: "ok", detail: `Signed in${plan ? ` on the ${plan[0].toUpperCase()}${plan.slice(1)} plan` : ""}. The GM plays on this sign-in; nothing is billed per reply.` };
   }
   return missing;
-}
-
-/** What Codex says about the ChatGPT sign-in. `status` returns the words of "codex login status". */
-export async function checkChatgpt(installed: boolean, status: () => Promise<string>): Promise<AccountLine> {
-  if (!installed) return { state: "missing", detail: "The ChatGPT painter is not installed on this PC." };
-  let said: string;
-  try {
-    said = (await status()).toLowerCase();
-  } catch {
-    return { state: "unknown", detail: "The ChatGPT painter did not answer." };
-  }
-  if (/api key/.test(said) && /logged in/.test(said) && !/not logged in/.test(said)) {
-    return { state: "bad", detail: "The ChatGPT painter is signed in with a developer key, which is billed per picture. Sign in with your ChatGPT account instead." };
-  }
-  if (/not logged in/.test(said)) return { state: "missing", detail: "Not signed in. Open the Codex app and sign in with your ChatGPT account." };
-  if (/logged in/.test(said)) return { state: "ok", detail: "Signed in with ChatGPT. Pictures count against your plan's own limits; nothing is billed per picture." };
-  return { state: "unknown", detail: "The ChatGPT painter did not say whether it is signed in." };
 }
 
 export interface AccountsDeps {
@@ -114,8 +99,9 @@ export interface AccountsDeps {
   azureFile: string;
   claude: () => Promise<AccountLine>;
   /** Google's Antigravity CLI, for a Google Game Master. Absent: the page shows nothing of Google. */
-  google?: () => Promise<AccountLine & { installed: boolean }>;
-  chatgpt: () => Promise<AccountLine>;
+  google?: () => Promise<NonNullable<AccountsInfo["google"]>>;
+  /** OpenAI's Codex, for ChatGPT as Game Master and painter (gm/codex.ts). */
+  chatgpt: () => Promise<AccountsInfo["chatgpt"]>;
   azureUsage: () => { used: number; limit: number };
   thisPc: () => AccountsInfo["thisPc"];
   /** A key was stored or removed: whatever depends on it should look again. */
@@ -135,7 +121,7 @@ export class Accounts {
   async info(said: AccountsInfo["said"] = null): Promise<AccountsInfo> {
     const { deps } = this;
     // A sign-in check that never answers must not leave the page waiting for ever.
-    const within = (check: Promise<AccountLine>, name: string) =>
+    const within = <T extends AccountLine>(check: Promise<T>, name: string): Promise<T | AccountLine> =>
       Promise.race([
         check.catch((): AccountLine => ({ state: "unknown", detail: `${name} did not answer.` })),
         new Promise<AccountLine>((resolve) => setTimeout(() => resolve({ state: "unknown", detail: `${name} did not answer in time. Press "Check again".` }), SIGN_IN_TIMEOUT_MS).unref?.()),
@@ -143,7 +129,7 @@ export class Accounts {
     const [claude, google, chatgpt, cloudflare, azure] = await Promise.all([
       within(deps.claude(), "Claude"),
       deps.google ? within(deps.google(), "Google's Antigravity CLI").then((line) => ({ installed: true, ...line })) : Promise.resolve(null),
-      within(deps.chatgpt(), "The ChatGPT painter"),
+      within(deps.chatgpt(), "OpenAI's Codex"),
       checkCloudflare(readKey(deps.cloudflareFile), deps.fetch),
       checkAzure(readAzureKey(deps.azureFile), deps.azureUsage(), deps.fetch),
     ]);

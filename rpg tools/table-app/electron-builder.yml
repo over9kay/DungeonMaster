@@ -7,21 +7,24 @@ directories:
 # Plain files, not an archive: claude.exe, uv.exe and the Python helpers must be real files on disk.
 asar: false
 # An allow-list: only these files of the program go into the installer (plus the packages it needs, minus Codex).
-files:
-  - package.json
-  - build/*.mjs
-  - dist/**/*
-  - gm-skill/SKILL.md
-  - gm-skill/systems/**/*
-  - THIRD-PARTY-NOTICES.txt
-  - tools/uv.exe
-  - speech/service.py
-  - speech/speech.py
-  - speech/requirements.txt
-  - speech/voices/*.onnx.json
-  - pictures-local/*.py
-  - pictures-local/requirements.txt
-  - "!node_modules/@openai/**"
+fileOptions:
+  files:
+    - package.json
+    - build/*.mjs
+    - dist/**/*
+    - gm-skill/SKILL.md
+    - gm-skill/systems/**/*
+    - THIRD-PARTY-NOTICES.txt
+    - tools/uv.exe
+    - speech/service.py
+    - speech/speech.py
+    - speech/requirements.txt
+    - speech/voices/*.onnx.json
+    - pictures-local/*.py
+    - pictures-local/requirements.txt
+    - "!node_modules/@openai/**"
+# The Table has no automatic updates: a new Setup is installed over the old one. Nothing is published.
+publish: null
 win:
   target:
     - target: nsis

@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { BOOKS_FORMAT, booksSchema, type Book } from "../../shared/books.ts";
 import { SYSTEM_FORMAT, SYSTEM_ID, systemSchema, type System } from "../../shared/system.ts";
+import { onDiskAnyCase } from "../pathRules.ts";
 
 // The packs: one folder per game in the skill folder's "systems". Each is read and checked whenever it is asked
 // for, so a corrected pack needs no restart. A pack with a mistake is never half used: it is reported in one plain
@@ -51,6 +52,12 @@ function readText(file: string): string {
   return fs.readFileSync(file, "utf8").replace(/^﻿/, "").replace(/\r\n/g, "\n");
 }
 
+/** A file of the pack, read as Windows opens it: whatever capitals its name has on disk. */
+function readPackFile(dir: string, name: string): string {
+  const file = path.join(dir, name);
+  return readText(onDiskAnyCase(file) ?? file);
+}
+
 /** The passages under the "## " headings of a table.md. */
 export function tablePassages(text: string): Map<string, string> {
   const out = new Map<string, string>();
@@ -88,7 +95,7 @@ function mistake(raw: unknown): string | null {
 function readBooks(dir: string): { books: Book[] } | { wrong: string } {
   let raw: unknown;
   try {
-    raw = JSON.parse(readText(path.join(dir, BOOKS_FILE)));
+    raw = JSON.parse(readPackFile(dir, BOOKS_FILE));
   } catch (err) {
     if ((err as NodeJS.ErrnoException).code === "ENOENT") return { books: [] };
     return { wrong: `its ${BOOKS_FILE} cannot be read (it is not valid JSON)` };
@@ -107,7 +114,7 @@ export function loadPack(dir: string): PackState {
   const fail = (what: string): PackState => ({ ok: false, id, problem: `The rules pack "${id}" cannot be used: ${what}.` });
   let raw: unknown;
   try {
-    raw = JSON.parse(readText(path.join(dir, SYSTEM_FILE)));
+    raw = JSON.parse(readPackFile(dir, SYSTEM_FILE));
   } catch (err) {
     return fail((err as NodeJS.ErrnoException).code === "ENOENT" ? `it has no ${SYSTEM_FILE}` : `its ${SYSTEM_FILE} cannot be read (it is not valid JSON)`);
   }
@@ -119,13 +126,13 @@ export function loadPack(dir: string): PackState {
   for (const name of new Set([...system.prose.start, TABLE_FILE])) {
     let text: string;
     try {
-      text = readText(path.join(dir, name));
+      text = readPackFile(dir, name);
     } catch {
       return fail(`its file ${name} is missing`);
     }
     if (!text.trim()) return fail(`its file ${name} is empty`);
   }
-  const passages = tablePassages(readText(path.join(dir, TABLE_FILE)));
+  const passages = tablePassages(readPackFile(dir, TABLE_FILE));
   const table = {} as TablePassages;
   for (const key of Object.keys(TABLE_HEADINGS) as (keyof TablePassages)[]) {
     const text = passages.get(TABLE_HEADINGS[key]);
@@ -164,7 +171,7 @@ export function packFor(systemsDir: string, id: string): PackState {
  * skill's pointers ("read the pack's characters.md") lead somewhere. Read fresh, at the start of an evening.
  */
 export function startProse(pack: Pack): string {
-  return pack.system.prose.start.map((name) => `(The pack's file \`${name}\`:)\n\n${readText(path.join(pack.dir, name)).trim()}`).join("\n\n");
+  return pack.system.prose.start.map((name) => `(The pack's file \`${name}\`:)\n\n${readPackFile(pack.dir, name).trim()}`).join("\n\n");
 }
 
 /**

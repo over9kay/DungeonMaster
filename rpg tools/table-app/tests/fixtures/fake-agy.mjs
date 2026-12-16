@@ -1,4 +1,4 @@
-// A stand-in for Google's Antigravity CLI (`agy`), for the tests: `models` and `acp --stdio` (the Agent Client
+// A stand-in for Google's Antigravity CLI (`agy`), for the tests: `models`, `usage --json` and `acp --stdio` (the Agent Client
 // Protocol, one JSON-RPC message a line). What it does on a prompt depends on words in the prompt (see below).
 // Everything it is sent is written to FAKE_AGY_LOG (one JSON object a line) for the tests to look at.
 import fs from "node:fs";
@@ -15,6 +15,19 @@ if (args[0] === "models") {
     process.exit(1);
   }
   process.stdout.write("gemini-4-neon\tGemini 4 Neon\ngemini-4-flash\tGemini 4 Flash\n");
+  process.exit(0);
+}
+// What is left of the plan, as Antigravity CLI 1.5 prints it: a share of nothing is left out, and 1970 means no time.
+if (args[0] === "usage" && args[1] === "--json") {
+  if (process.env.FAKE_AGY_SIGNED_OUT === "1") {
+    process.stdout.write("You are not signed in. Run agy login first.\n");
+    process.exit(1);
+  }
+  const buckets = [
+    { id: "gemini-weekly", window: "weekly", remaining_fraction: 0.983, reset_time: "2026-12-21T11:09:00Z" },
+    { id: "gemini-5h", window: "5h", remaining_fraction: 1, reset_time: "1970-01-01T00:00:00Z" },
+  ];
+  process.stdout.write(`${JSON.stringify({ command: { name: "usage", data: { groups: [{ name: "Gemini models", buckets }] } } })}\n`);
   process.exit(0);
 }
 if (args[0] !== "acp") process.exit(2);

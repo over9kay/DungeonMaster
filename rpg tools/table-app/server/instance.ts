@@ -1,11 +1,14 @@
 import { createHash } from "node:crypto";
 import type http from "node:http";
 import net from "node:net";
-import path from "node:path";
+import { fullPath } from "./pathRules.ts";
+
+/** Thrown when another Table is already running on this PC. */
+export class AlreadyRunning extends Error {}
 
 /** The name of the pipe that marks a running Table for this data folder. */
 export function instancePipe(appData: string): string {
-  const id = createHash("sha1").update(path.resolve(appData).toLowerCase()).digest("hex").slice(0, 16);
+  const id = createHash("sha1").update(fullPath(appData).toLowerCase()).digest("hex").slice(0, 16);
   return `\\\\.\\pipe\\lemuria-table-${id}`;
 }
 
