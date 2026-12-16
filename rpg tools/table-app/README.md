@@ -1,7 +1,7 @@
 # The Table
 
 A window for playing tabletop roleplaying games (*Barbarians of Lemuria*, *Fate Core* and *Shadowrun*) with
-Claude (or Google's Gemini) as Game Master, for 1 to 6 players at one screen and one keyboard. Inside, the program is still called
+Claude (or Google's Gemini, or ChatGPT) as Game Master, for 1 to 6 players at one screen and one keyboard. Inside, the program is still called
 "Lemuria Table" in places (its data folder `%APPDATA%\Lemuria Table`, the `.lemuria` campaign files).
 
 ## Start and stop
@@ -68,6 +68,9 @@ Start menu or the desktop icon (a Setup before 2.0.0 called it *The Lemuria Tabl
    - **Google**: the Gemini models your Google AI plan offers, once Google's Antigravity CLI
      is installed and signed in on this PC (see *Accounts & keys*). Until then the part
      shows a greyed-out line that says what is missing.
+   - **ChatGPT**: the models your ChatGPT plan offers, once OpenAI's Codex is installed on
+     this PC and signed in with your ChatGPT account (see *Accounts & keys*). Until then the
+     part shows a greyed-out line that says what is missing.
 
    *Usual* is the model this PC normally uses for that AI (the menu names it after the GM's
    first reply). You can change it at any time while playing; the change counts from the
@@ -116,8 +119,8 @@ The button asks once more before it acts, and it waits while the GM is answering
 **Stop** first). Going back undoes three things together: the chat, the GM's memory (it
 truly no longer knows what came after) and the campaign's files (`party.md`, the
 chronicle, the GM's notes, the looks, the current map) as they were at that point.
-Google cannot cut its memory back to a point, so when Google plays the GM it starts afresh
-after going back, with a short recap of the story up to that point.
+Claude and ChatGPT cut their memory back to that point. Google cannot, so when Google plays
+the GM it starts afresh after going back, with a short recap of the story up to that point.
 
 - **What was undone is kept.** Each time, an entry is added to `undone.md` in the campaign
   folder: when, back to which message, and the full text of everything taken back. The GM
@@ -239,18 +242,27 @@ in a Setup. You can delete `Rules\.text` at any time: choosing the book again ma
 **Accounts & keys**, at the top right of the start page, shows every sign-in and key the
 Table uses and whether each one works right now:
 
-- **Claude** (the Game Master) and **ChatGPT** (the best pictures) run on the sign-ins of
-  this PC. The page shows whether they are signed in and on which Claude plan, and has a
-  button to each one's own settings page, where the subscription is managed. No developer
-  key is used for either; if the page ever finds one (which would be billed per use), it
-  says so.
+- **Claude** (the Game Master) runs on the Claude sign-in of this PC. The page shows whether
+  it is signed in and on which plan, and has a button to Claude's own settings page, where
+  the subscription is managed. No developer key is used; if the page ever finds one (which
+  would be billed per use), it says so.
 - **Google** (the Game Master, if you choose it) runs on Google's Antigravity CLI and the
   Google account signed in there, so a Google AI plan (Plus, Pro or Ultra) is used, never a
-  key billed per use. The page says whether the CLI is installed and signed in. Not
-  installed: **Get the Antigravity CLI** opens Google's download page; install it, then press
-  **Check again**. Not signed in: **Sign in to Google** opens a window where the CLI signs
-  in through the browser; afterwards press **Check again**. (The older Gemini CLI no longer
-  works with Google AI plans, so the Table does not use it.)
+  key billed per use. The page says whether the CLI is installed and signed in, and how much
+  of the plan's included use is left and when it is full again (Google AI Plus includes only
+  a small weekly amount). Not installed: **Install the Antigravity CLI** opens a window in
+  which winget, Windows' own installer, fetches it (or **Get it from Google** opens Google's
+  download page). Not signed in: **Sign in to Google** opens a window where the CLI signs in
+  through the browser. When that window closes, the page checks again by itself. (The older
+  Gemini CLI no longer works with Google AI plans, so the Table does not use it.)
+- **ChatGPT** (the Game Master, if you choose it, and the best pictures) runs on OpenAI's
+  Codex and the ChatGPT account signed in there, so your ChatGPT plan is used, never a key
+  billed per use. The page says whether Codex is installed and signed in, on which plan, and
+  how much of the plan is left in its windows (a few hours, and the week). Not installed:
+  **Install Codex** opens a window in which OpenAI's own installer fetches it (or **Get it
+  from OpenAI** opens its page). Not signed in: **Sign in to ChatGPT** opens a window where
+  Codex signs in through the browser. When that window closes, the page checks again by
+  itself.
 - **Cloudflare** (quick pictures) and **Microsoft Azure** (natural narrator voices) need a
   key. Type it in and press **Store key**: it is checked first and stored only if the
   service accepts it, so a mistyped key never replaces one that works. It is used from
@@ -306,9 +318,9 @@ moment by itself now and then.
     the scene, but each takes a minute or two (the chat says so while you wait). It counts
     against your ChatGPT plan's own limits; nothing is billed. When ChatGPT cannot paint
     (limit reached, not signed in), a quick painter takes over and the chat says so. Hero
-    portraits are still painted by the quick painters. Needs the Codex app signed in with
-    your ChatGPT account on this PC. Only on this PC: the installed copy of the Table (the
-    Setup) does not include the ChatGPT painter.
+    portraits are still painted by the quick painters. Needs OpenAI's Codex on this PC,
+    signed in with your ChatGPT account (see *Accounts & keys*). The installed copy of the
+    Table (the Setup) does not bring Codex along: install it there from Accounts & keys.
   - *This PC*: simpler pictures made on your own graphics card, about 4 seconds each (the
     first one of an evening takes about 20 seconds while it loads), no limit and no filter.
     Heroes are painted from their written looks only, so they look different each time.
@@ -491,8 +503,9 @@ English) shows up in the *Voices* menu after a restart.
 ## Settings (`settings.json` in `%APPDATA%\Lemuria Table`)
 
 - `"model"`: the GM's AI and model. It is set by the **GM** menu in the window; `null` means
-  the Claude model this PC normally uses, `"google"` the usual Google model, and
-  `"google:<model>"` one Google model.
+  the Claude model this PC normally uses, `"google"` the usual Google model,
+  `"google:<model>"` one Google model, `"chatgpt"` the usual ChatGPT model, and
+  `"chatgpt:<model>"` one ChatGPT model.
 - `"sendImmediately"`: `false` collects everybody's line and sends the round together.
   `true` sends each player's line the moment they press Enter.
 - `"pictures"`: where pictures come from (`auto`, `cloudflare`, `cloudflareFine`, `local`,
@@ -504,9 +517,9 @@ Restart the Table after changing settings.
 
 ## Good to know
 
-- The GM runs on the Claude login (or the Google sign-in) of this PC and counts against that
-  plan's usage limits. If the limit is reached, the Table says so; continue when the limit
-  resets, or switch the GM to the other AI under Settings and play on.
+- The GM runs on the Claude login (or the Google or ChatGPT sign-in) of this PC and counts
+  against that plan's usage limits. If the limit is reached, the Table says so; continue when
+  the limit resets, or switch the GM to another AI under Settings and play on.
 - The GM can only read and write inside the saga being played (no other saga, not `rpg tools`, nor the Table's
   data folder), can read its game's pack and the text of the rulebooks chosen for that game, and has no other
   access to the PC.

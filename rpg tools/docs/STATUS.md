@@ -56,6 +56,9 @@ own branch and pull request, merged on the owner's word; the record is `archive\
 | 2026-12-15 | Code tidy-up, no change in behaviour: the server's files sorted into folders by topic (`server\gm`, `saga`, `voice`, `rulebooks`, `table`, `pictures`), the tests' helpers in `tests\helpers`, one helper for writing a file whole, a short `HANDOFF.md` (the overhaul's long one is in `archive\`), and GitHub runs the type check and the tests on Windows for every pull request |
 | 2026-12-15 | The two longest files split, no change in behaviour: `server\table.ts` keeps the Table and what the windows send it, with the start of an evening, talking to the GM, the start page's lists and voices in files of their own in `server\table`; the fight board is seven parts in `server\table\fightBoard`. And the −/+ beside a player's numbers can now be reached with Tab and by a tap, not only with the mouse |
 | 2026-12-15 | Docs brought up to date: the player's guide (`table-app\README.md`) now covers dice, fights, background sound and the looks and names all three packs; the version numbers and the Setup's name follow 2.1.0; open items that were done are gone from this file |
+| 2026-12-15 | **The Table 2.2.0: ChatGPT can play the Game Master** too. The GM menu has a ChatGPT part once OpenAI's Codex is installed and signed in with a ChatGPT account (the owner's own plan, never a developer key). It gets the same notes and tools as Claude, cuts its memory back when the table goes back (as Claude does), and keeps its conversation across restarts. Accounts & keys: the ChatGPT line says whether Codex is installed and signed in, shows what is left of the plan, and has **Install Codex** and **Sign in to ChatGPT**; the ChatGPT painter uses whichever Codex is on the PC, so an installed copy can paint with ChatGPT too. When Claude's limit is reached, the notice names each other AI that can play on. |
+| 2026-12-15 | 2.2.0, Google: **Check again** finds a CLI installed after the Table started (winget's places, and the `PATH` Windows has stored by now); **Install the Antigravity CLI** (winget) beside the sign-in; the page checks again by itself when such a window closes; the Google line shows how much of the plan is left and when it is full again |
+| 2026-12-15 | 2.2.0, housekeeping: all tests pass on Linux too; the start of the program (`server\app.ts`), the start page and the dice tray split into parts; the Setup's build tools have no known weaknesses (electron-builder 27); Accounts & keys no longer calls Claude ready on a PC where no one is signed in to Claude |
 
 ## Decisions in force
 
@@ -66,6 +69,9 @@ own branch and pull request, merged on the owner's word; the record is `archive\
 - **Google as GM runs on the PC's own Google sign-in** through Google's official Antigravity CLI (decided
   2026-12-15, the owner has Google AI Plus), never an API key; billed keys are kept from the CLI. The unmodified CLI
   is run as a tool from the Table, as Google's terms allow; its sign-in is never read or reused by the Table.
+- **ChatGPT as GM runs on the PC's own ChatGPT sign-in** through OpenAI's official Codex (`codex app-server`; added
+  2026-12-15 on the owner's request), never an API key; billed keys are kept from Codex. The Table only starts the
+  unmodified program; Codex's sign-in is never read or reused by the Table.
 - **No publishing** (decided 2026-11-28). The Table is only for this PC and a friend's PC, installed with Setup.exe.
   The sharing plans in `archive\` (approval request, open source, GitHub Releases, signing) are dropped.
 - **The standard Piper voices stay** (`de_DE-karlsson-low`, `en_GB-alan-medium`), although their licence terms are
@@ -73,7 +79,8 @@ own branch and pull request, merged on the owner's word; the record is `archive\
 - **Local pictures removed from this PC** on 2026-11-29 (the hand-made `pictures-local\.venv`, about 4.9 GB). They can
   be installed again from Accounts & keys.
 - **Seven extra Piper voices removed from this PC** on 2026-11-29. Only the two standard voices stay.
-- **The ChatGPT painter (Codex) stays** in the dev tree. The installed copy does not include it.
+- **The Table's own copy of Codex stays** in the dev tree (the ChatGPT painter and GM). The installed copy does not
+  include it (about 500 MB); there a Codex installed on the PC is used, and Accounts & keys installs one.
 - **The GM skill is never edited without the owner's go-ahead.** Since stage 1 that covers the whole folder
   `rpg tools\GMSkill`: the core (`SKILL.md`) and the games' packs.
 - **The Table plays on the core and the game's pack since 2026-12-06.** The owner had been shown both (Claude Doc
@@ -168,6 +175,14 @@ own branch and pull request, merged on the owner's word; the record is `archive\
   scrollbar (not measured on `main`, but the box's markup and style rules are the same there).
 - **Character voices (2026-11-29):** in a throwaway saga the GM marked its characters' lines and voice hints unasked;
   a German test scene was listened to as a file.
+- **Version 2.2.0 (2026-12-15):** type check and 1929 tests passed on Linux (a cloud session). The ChatGPT GM was
+  driven against the real Codex 0.172 with a stand-in for OpenAI's model service: a streamed reply, a dice roll
+  through the Table's own tool, Stop, going back (the later turns were gone from what the model saw), resuming in a
+  new process with the same and with new notes, and a conversation Codex does not have (a recap, no error). The
+  built Table was looked at in a browser on throwaway folders: Accounts & keys with Codex missing, signed out, and a
+  stand-in signed in (its plan and allowance bars), the GM menu's ChatGPT part, and an evening's opening played with
+  ChatGPT chosen (on the stand-in). Not tried: a real ChatGPT reply on the owner's sign-in, and the install and
+  sign-in windows (they open on Windows only).
 - **Background sound (2026-11-29):** in a throwaway saga (at 1 % volume) the GM set the campfire sound for its
   opening and switched to the storm when the ship sailed into one, never mentioning it in the story. A players'
   choice crossfaded, and the sound came back after a reload and after Leave table and Resume. The fades and the
@@ -175,13 +190,21 @@ own branch and pull request, merged on the owner's word; the record is `archive\
 
 ## Open items
 
-- **Google as GM, not tried for real yet (2026-12-15):** built and tested against a stand-in CLI that follows the
-  Agent Client Protocol as `agy acp` documents it; never run with the real `agy` and a Google sign-in. To check on
-  the PC: install the CLI, sign in from Accounts & keys, choose a Google model, play a throwaway saga (a roll, a
-  picture, a sheet change, Stop, go back, resume). Known limits: Google AI Plus has a small weekly quota; going back
-  restarts Google's memory with a recap; switching AI clears the points to go back to; a Google GM needs the
-  Table's own GM instructions (refused with a skill installed for Claude); the GM menu learns Google's models when
-  the Table starts or Accounts & keys is opened.
+- **Google as GM works with the real `agy`** on the owner's PC (the owner said so on 2026-12-15). Right after
+  installing the CLI, **Check again** did not find it until the owner had closed their browser (most likely the
+  Table's process still had the `PATH` from before the install); 2.2.0 reads the `PATH` Windows has stored and
+  winget's places too, and has an Install button. Known
+  limits: Google AI Plus has a small weekly quota (shown under Accounts & keys since 2.2.0); going back restarts
+  Google's memory with a recap; switching AI clears the points to go back to; a Google GM needs the Table's own GM
+  instructions (refused with a skill installed for Claude); the GM menu learns Google's models when the Table starts
+  or Accounts & keys is opened.
+- **ChatGPT as GM, not tried with a real ChatGPT sign-in yet (2026-12-15):** tested against a stand-in Codex, and the
+  real Codex with a stand-in model service (see "What was verified"). To check on the PC: Accounts & keys shows
+  ChatGPT ready; choose a ChatGPT model in the GM menu; play a throwaway saga (a roll, a picture, a sheet change,
+  Stop, go back, resume after a restart). Known limits: switching AI clears the points to go back to; a ChatGPT GM
+  needs the Table's own GM instructions; its limits are those of the owner's ChatGPT plan, shared with any other use
+  of Codex; with *Usual* chosen, the model set in Codex's own settings answers (a thinking effort above medium is
+  turned down at the table).
 
 - **Waiting for the owner (2026-12-06):** removing the plugin copy of the old Lemuria skill in the Claude app,
   which ordinary chats would otherwise still offer beside the new skill (the Table is not touched by it).
@@ -231,4 +254,5 @@ own branch and pull request, merged on the owner's word; the record is `archive\
   holds it too).
 - **Not seen yet:** Windows SmartScreen's warning on the unsigned Setup.
 - **Not tried yet:** installing and playing on a second PC (the friend's PC), including a saga round trip.
-- **Not tested:** how the installed copy behaves when *ChatGPT* is chosen, since Codex is left out there.
+- **Not tried:** the installed copy with ChatGPT (as GM or painter). It uses a Codex installed on that PC, which
+  Accounts & keys installs with OpenAI's own installer.

@@ -12,8 +12,13 @@ not a developer: explain in plain words.
   what the reviews changed is in `archive\2026-12-07-overhaul-handoff.md` (history; the files it names have partly
   moved since).
 - **The fight has its own tab** (pull request 17, merged).
-- **Google can play the GM** (pull request 18, merged): built against a stand-in CLI, not yet tried with the real `agy` on
-  the owner's PC. How to try it is the first open item in `STATUS.md`.
+- **Google can play the GM** (pull request 18, merged); the owner played with the real `agy` on 2026-12-15.
+- **Version 2.2.0** (branch `claude/project-thread-dfjuc2`): **ChatGPT can play the GM** too, through OpenAI's Codex
+  (`codex app-server`) on the owner's ChatGPT plan; Google's **Check again** finds a CLI installed after the Table
+  started, with an Install button and the plan's allowance on Accounts & keys; all tests pass on Linux; the start
+  of the program, the start page and the dice tray split into parts; no known weaknesses in the Setup's build tools
+  (electron-builder 27). ChatGPT as GM has not yet played with a real ChatGPT sign-in: how to try it is an open item
+  in `STATUS.md`.
 - **The code was sorted into folders on 2026-12-15** (pull requests 19 and 20, merged): the server's files
   lie in `server\gm`, `saga`, `voice`, `rulebooks`, `table` and `pictures`, the tests' shared helpers in
   `tests\helpers`. The table in `DEVELOPING.md`, "How the program's code is laid out", says what is where. No

@@ -1,6 +1,6 @@
 {
   "name": "lemuria-table",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "description": "Play tabletop roleplaying games (Barbarians of Lemuria, Fate Core, Shadowrun) with Claude as the Game Master, at one shared screen.",
   "main": "build/electron-main.mjs",
   "scripts": {

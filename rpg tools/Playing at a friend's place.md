@@ -5,7 +5,7 @@ plays the same games, by the same rules, as the PC the Setup was made on.
 
 ## What to put on the USB stick (at home)
 
-1. **The installer:** copy the Setup file (`The Table Setup 2.1.0.exe`, about 300 MB) from
+1. **The installer:** copy the Setup file (`The Table Setup 2.2.0.exe`, about 300 MB) from
    `C:\AIProjects\BarbariansOfLemuria\Installer\` onto the stick. You need it the first time, and again whenever the
    Table at home got a newer Setup (see "When a campaign is refused" below).
 2. **The campaign:** start the Table at home. On the start page, press **Export** on the campaign's card and save the
@@ -28,8 +28,11 @@ plays the same games, by the same rules, as the PC the Setup was made on.
      pictures on that PC aren't offered.
 5. **Optional keys:** if you want Cloudflare pictures or the Azure voices there, open **Accounts & keys** and
    enter the same keys as at home. Otherwise pick *GM's own drawings* under Pictures; they need no key.
-   The *ChatGPT* pictures choice is not available on the installed copy; it works only at home.
-6. **Bring in the campaign:** on the start page, under **Import a campaign**, choose the `.lemuria` file on the
+6. **Optional, another AI as GM:** to play on your Google AI or ChatGPT plan there instead of Claude, open
+   **Accounts & keys** and press **Install the Antigravity CLI** (Google) or **Install Codex** (ChatGPT), then sign
+   in there with your own account and choose the model in the **GM** menu under **Settings**. ChatGPT's pictures
+   need Codex too.
+7. **Bring in the campaign:** on the start page, under **Import a campaign**, choose the `.lemuria` file on the
    stick. It stays the game it was.
 
 ## Playing there
@@ -42,7 +45,7 @@ plays the same games, by the same rules, as the PC the Setup was made on.
   play; the GM just cannot look up a page of the book.
 - **Help** in the top bar has **How to play** (the keys and buttons).
 - **Which version?** The bottom line of the start page shows the Table's version and the version of each game's
-  rules, for example `The Table 2.1.0 · Lemuria 1.8.0 · Fate 1.2.0 · Shadowrun 2.0.0` (Help shows the same on the
+  rules, for example `The Table 2.2.0 · Lemuria 1.8.0 · Fate 1.2.0 · Shadowrun 2.0.0` (Help shows the same on the
   start page; during an evening it shows only the game being played). When both start pages show the same line,
   the two PCs play by the same rules.
 
