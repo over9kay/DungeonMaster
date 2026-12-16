@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Table</title>
+<meta name="description" content="The Table: tabletop roleplaying with an AI Game Master, for one to six players at one screen.">
+<!-- The page is for friends who got its address: search engines are asked not to list it. -->
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+  /* The torchlit look of the Table itself (table-app/web/themes/torchlit.css). */
+  :root {
+    color-scheme: dark;
+    --ground-0: #0f0c09; --ground-1: #17120d; --ground-2: #211a13; --ground-glow: #241b12; --edge: #46382a;
+    --text: #ecdfc6; --text-dim: #b8a88c; --text-strong: #fff3dc;
+    --accent: #c9953f; --accent-bright: #e8b964;
+    --primary: #b23a2a; --primary-bright: #e0563f; --on-primary: #fff3e6;
+    --calm-bright: #a9d6cc;
+    --font-story: "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+    --font-ui: "Segoe UI", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { font-size: 19px; }
+  body {
+    margin: 0; min-height: 100vh;
+    background: radial-gradient(120% 60rem at 50% 0%, var(--ground-glow) 0%, var(--ground-0) 70%) var(--ground-0);
+    color: var(--text); font-family: var(--font-story); line-height: 1.55;
+  }
+  main { max-width: 44rem; margin: 0 auto; padding: 3rem 1.25rem 4rem; }
+  h1, h2, h3 { margin: 0; font-weight: 600; text-wrap: balance; }
+  p { margin: 0 0 0.8rem; }
+  a { color: var(--accent-bright); }
+  a:hover { color: var(--text-strong); }
+  :focus-visible { outline: 3px solid var(--accent-bright); outline-offset: 2px; }
+  strong { color: var(--text-strong); font-weight: 600; }
+
+  header { text-align: center; margin-bottom: 2.5rem; }
+  header img { width: 7rem; height: 7rem; }
+  header h1 { font-size: 3rem; color: var(--accent-bright); font-variant: small-caps; letter-spacing: 0.06em; line-height: 1.1; margin-top: 0.6rem; }
+  .lead { color: var(--text-dim); font-style: italic; font-size: 1.15rem; max-width: 32rem; margin: 0.6rem auto 0; }
+  .games { margin-top: 1rem; font-family: var(--font-ui); font-size: 0.7rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); }
+
+  .download { text-align: center; margin: 0 0 2.5rem; }
+  .btn {
+    display: inline-block; padding: 0.7em 1.6em; border-radius: 4px; text-decoration: none;
+    font-family: var(--font-ui); font-weight: 600; font-size: 1.05rem; letter-spacing: 0.02em;
+    background: var(--primary); border: 1px solid var(--primary-bright); color: var(--on-primary);
+  }
+  .btn:hover { background: var(--primary-bright); color: #fff; }
+  .download small { display: block; margin-top: 0.6rem; font-family: var(--font-ui); font-size: 0.75rem; color: var(--text-dim); }
+
+  section { background: var(--ground-1); border: 1px solid var(--edge); border-radius: 6px; padding: 1.2rem 1.4rem 0.9rem; margin-bottom: 1.25rem; }
+  section h2 { font-family: var(--font-ui); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.14em; color: var(--accent); margin-bottom: 0.8rem; }
+  section h3 { font-size: 1.05rem; color: var(--text-strong); margin: 0.9rem 0 0.2rem; }
+  ol, ul { margin: 0 0 0.8rem; padding-left: 1.4rem; }
+  li { margin-bottom: 0.45rem; }
+  li::marker { color: var(--accent); }
+  .note { color: var(--text-dim); font-size: 0.92rem; }
+  footer { text-align: center; color: var(--text-dim); font-family: var(--font-ui); font-size: 0.72rem; margin-top: 2rem; }
+  @media (max-width: 30rem) { html { font-size: 17px; } header h1 { font-size: 2.4rem; } section { padding-inline: 1rem; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <img src="icon.svg" alt="">
+    <h1>The Table</h1>
+    <p class="lead">Tabletop roleplaying with an AI Game Master, for one to six players at one screen.</p>
+    <p class="games">Barbarians of Lemuria · Fate Core · Shadowrun</p>
+  </header>
+
+  <div class="download">
+    <!-- SETUP: the version and the address of the Setup file. Change both here for a new Setup. -->
+    <a class="btn" id="download" href="#">Download The Table 2.2.0</a>
+    <small>Windows 10 or 11 · about 300 MB · free</small>
+  </div>
+
+  <section>
+    <h2>What it is</h2>
+    <p>The Table is a window for your game night. An AI tells the story and runs the rules as Game Master; the
+      players each have a box to type or speak into, with live character sheets, dice, maps, pictures, voices and
+      background sound.</p>
+    <p>You play on <strong>your own AI plan</strong>: Claude, Google AI or ChatGPT. The Table needs no key and
+      costs nothing by itself.</p>
+  </section>
+
+  <section>
+    <h2>What you need</h2>
+    <ul>
+      <li>A PC with Windows 10 or 11.</li>
+      <li>One of these, signed in with your own account: a <strong>Claude</strong> plan, a
+        <strong>Google AI</strong> plan, or <strong>ChatGPT</strong> (any plan).</li>
+      <li>For speech: 1–3 GB of free space. For pictures made on your own PC: an NVIDIA graphics card. Both are
+        optional.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Install</h2>
+    <ol>
+      <li><strong>Download</strong> the Setup with the button above and double-click it.</li>
+      <li>Windows may say <strong>“Windows protected your PC”</strong>. Click <em>More info</em>, then
+        <em>Run anyway</em>. The Table installs for your Windows user only (no admin needed) and opens.</li>
+      <li><strong>Campaigns folder:</strong> take the suggested folder, <em>Documents\Lemuria Table</em>.</li>
+      <li><strong>Sign in to an AI:</strong> see below.</li>
+      <li><strong>Speech and pictures:</strong> press <em>Install</em> under <em>Listening and the standard
+        voices</em> if you want to talk to the GM and hear it. It takes 5–10 minutes; you can already play by
+        typing meanwhile.</li>
+    </ol>
+    <p class="note">A newer Setup installs over the old one. Your campaigns and settings stay.</p>
+  </section>
+
+  <section>
+    <h2>Sign in to your AI</h2>
+    <p>One is enough. You choose who plays the Game Master in the <em>GM</em> menu under <em>Settings</em>.</p>
+    <h3>Claude</h3>
+    <p>Comes with the Table. In the welcome steps, press <strong>Sign in to Claude</strong>: a Claude page opens
+      in your browser, you sign in and come back.</p>
+    <h3>Google AI</h3>
+    <p>Open <strong>Accounts &amp; keys</strong> and press <strong>Install the Antigravity CLI</strong>
+      (Google’s own program), then sign in there with your Google account.</p>
+    <h3>ChatGPT</h3>
+    <p>Open <strong>Accounts &amp; keys</strong> and press <strong>Install Codex</strong> (OpenAI’s own program),
+      then sign in there with your ChatGPT account.</p>
+  </section>
+
+  <section>
+    <h2>Bring a campaign along</h2>
+    <p>On the start page, <strong>Export</strong> saves a campaign as one <em>.lemuria</em> file, and
+      <strong>Import a campaign</strong> on another PC brings it in, with its heroes, chronicle, pictures and
+      maps. If the other PC refuses the file, install the newest Setup there first.</p>
+  </section>
+
+  <section>
+    <h2>If something goes wrong</h2>
+    <p>Open <strong>Accounts &amp; keys</strong>, then <strong>Help</strong>, then <strong>Copy log</strong>, and
+      send the log to whoever gave you this page. <strong>Help</strong> in the top bar also has
+      <em>How to play</em>.</p>
+  </section>
+
+  <footer>The Table 2.2.0 · The rulebooks are not included; the Table plays from its own short rules summaries.</footer>
+</main>
+</body>
+</html>

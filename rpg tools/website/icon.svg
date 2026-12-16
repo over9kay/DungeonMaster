@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <!-- The Lemuria Table: a bronze sword over a crescent moon on a dark stone disc. Original artwork. -->
+  <defs>
+    <radialGradient id="stone" cx="50%" cy="40%" r="65%">
+      <stop offset="0" stop-color="#3a2f26"/>
+      <stop offset="1" stop-color="#17120e"/>
+    </radialGradient>
+    <linearGradient id="bronze" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f0c27a"/>
+      <stop offset="0.55" stop-color="#c08a3e"/>
+      <stop offset="1" stop-color="#7a4f1d"/>
+    </linearGradient>
+    <linearGradient id="blade" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#e9e4d8"/>
+      <stop offset="0.5" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#a9a396"/>
+    </linearGradient>
+  </defs>
+  <circle cx="256" cy="256" r="244" fill="url(#stone)" stroke="url(#bronze)" stroke-width="16"/>
+  <circle cx="256" cy="256" r="214" fill="none" stroke="#c08a3e" stroke-opacity="0.35" stroke-width="3"/>
+  <!-- crescent moon -->
+  <path d="M 330 120 A 150 150 0 1 0 330 392 A 150 150 0 0 1 330 120 Z" fill="#b3412f" fill-opacity="0.85"/>
+  <!-- sword -->
+  <g transform="rotate(-18 256 256)">
+    <path d="M 256 70 L 278 110 L 270 330 L 242 330 L 234 110 Z" fill="url(#blade)" stroke="#5e5a52" stroke-width="3"/>
+    <line x1="256" y1="96" x2="256" y2="322" stroke="#8f8a7f" stroke-width="3"/>
+    <rect x="186" y="330" width="140" height="22" rx="10" fill="url(#bronze)" stroke="#5a3a14" stroke-width="3"/>
+    <rect x="244" y="352" width="24" height="70" rx="6" fill="#4b2e17" stroke="#2c1a0c" stroke-width="3"/>
+    <circle cx="256" cy="436" r="20" fill="url(#bronze)" stroke="#5a3a14" stroke-width="3"/>
+  </g>
+</svg>
