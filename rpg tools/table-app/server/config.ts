@@ -40,6 +40,8 @@ export interface Settings {
   characterVoices: boolean;
   /** Which PDF in the rulebooks folder is which book of a game (see server/rulebooks/rulebooks.ts). */
   books: ChosenBooks;
+  /** "Invite friends": the email addresses last invited (server/invite.ts). */
+  inviteEmails: string[];
 }
 
 /** Changes one or more settings in settings.json and leaves the rest of the file as it is. False when nothing was written. */
@@ -58,7 +60,7 @@ export function saveSettings(change: Partial<Settings>, file: string): boolean {
 
 export function loadSettings(file: string): Settings {
   const defaultVoices = { de: "piper:de_DE-karlsson-low", en: "piper:en_GB-alan-medium" };
-  const defaults: Settings = { model: null, sendImmediately: false, pictures: "auto", voices: defaultVoices, characterVoices: true, books: {} };
+  const defaults: Settings = { model: null, sendImmediately: false, pictures: "auto", voices: defaultVoices, characterVoices: true, books: {}, inviteEmails: [] };
   // Missing, unreadable or not an object: the defaults.
   const read = readJsonObject(file);
   if (read.status !== "ok") return defaults;
@@ -73,5 +75,6 @@ export function loadSettings(file: string): Settings {
     },
     characterVoices: raw.characterVoices !== false,
     books: readChosen(raw.books),
+    inviteEmails: Array.isArray(raw.inviteEmails) ? raw.inviteEmails.filter((e: unknown): e is string => typeof e === "string").slice(0, 30) : [],
   };
 }

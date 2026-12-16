@@ -1,4 +1,5 @@
 import type { ComponentChildren } from "preact";
+import { InviteFriends } from "./InvitePanel.tsx";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { isLook, LOOK_IDS, lookInfo } from "../../shared/looks.ts";
 import { gameWords } from "../words.ts";
@@ -133,6 +134,7 @@ export function OptionsBar({ state, send, speech, ambience, onKeys, children }: 
         </>
       )}
       {!state.guest && !speech.ready && state.speech.status !== "off" && <span class="leave-note">{speech.reason}</span>}
+      {!state.guest && <InviteFriends state={state} send={send} onOpen={() => (setSettingsOpen(false), setHelpOpen(false), setChoosingVoices(false))} />}
       <button
         type="button"
         class={`btn btn-small btn-toggle ${settingsOpen ? "is-on" : ""}`}

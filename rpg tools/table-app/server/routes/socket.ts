@@ -10,6 +10,7 @@ import type { ClaudeSignIn } from "../gm/claudeSignIn.ts";
 import { copyLog } from "../logTail.ts";
 import { forGuest, guestMaySend, ownOrigin, type Caller, type Door } from "../door.ts";
 import type { Seats } from "../seats.ts";
+import { guestNameFrom, type Invite } from "../invite.ts";
 import type { AppPaths, readConfigStatus } from "../paths.ts";
 import { EVENING_FIRST, answerRulebooks, type Rulebooks } from "../rulebooks/rulebooks.ts";
 import type { Table } from "../table.ts";
@@ -20,6 +21,10 @@ export interface SocketDeps {
   sockets: Set<WebSocket>;
   /** The windows of guests, with their emails; the caller's broadcast tells them less. */
   guests: WeakMap<WebSocket, string>;
+  /** The pages of guests who came by an invitation; the caller closes them when the invitation ends. */
+  invited: Set<WebSocket>;
+  /** "Invite friends", or null on a Table with an address of its own. */
+  invite: () => Invite | null;
   /** Which character each guest plays this evening, and what they said that waits for the host. */
   seats: Seats;
   /** True when the host has "send immediately" switched on: a guest's words then go to the GM at once. */
@@ -92,16 +97,25 @@ export function attachSockets(server: http.Server, deps: SocketDeps): void {
   wss.on("connection", (ws: WebSocket, _req: http.IncomingMessage, caller: Caller) => {
     if (caller.role === "guest") {
       // A guest is told who they are and is shown the evening, or that none is being played. Nothing of the host's pages.
-      deps.guests.set(ws, caller.email);
-      sockets.add(ws);
-      console.log(`A guest joined through the door: ${caller.email}`);
-      const email = caller.email;
-      // Who they are comes first, so the host's start page never flashes on a guest's screen.
-      tellGuest(email);
-      const first = forGuest(table.snapshot());
-      if (first) ws.send(JSON.stringify(first));
-      tell(ws, { type: "seats", seats: seats.list() });
-      ws.on("close", () => sockets.delete(ws));
+      // Who came through Cloudflare Access is known by their email. Who came by an invitation says a name first; until
+      // then their page is told nothing (it is not among the windows the Table speaks to).
+      let email = caller.email ?? "";
+      const join = (who: string) => {
+        email = who;
+        guests.set(ws, who);
+        sockets.add(ws);
+        console.log(`A guest joined through the door: ${who}`);
+        // Who they are comes first, so the host's start page never flashes on a guest's screen.
+        tellGuest(who);
+        const first = forGuest(table.snapshot());
+        if (first) ws.send(JSON.stringify(first));
+        tell(ws, { type: "seats", seats: seats.list() });
+      };
+      if (caller.email === null) {
+        deps.invited.add(ws);
+        tell(ws, { type: "you", guest: "", askName: true });
+      } else join(caller.email);
+      ws.on("close", () => (sockets.delete(ws), deps.invited.delete(ws)));
       ws.on("message", (data) => {
         let msg: ClientMsg;
         try {
@@ -110,6 +124,12 @@ export function attachSockets(server: http.Server, deps: SocketDeps): void {
           return;
         }
         if (!msg || typeof msg.type !== "string" || !guestMaySend(msg.type)) return;
+        if (!email) {
+          // Nothing but a name is taken from a guest who has none yet. (A name has no @, so it is never someone's email.)
+          const name = msg.type === "name" ? guestNameFrom(msg.name) : null;
+          return void (name ? join(name) : tell(ws, { type: "you", guest: "", askName: true }));
+        }
+        if (msg.type === "name") return;
         // A guest's "hello" is answered to that guest alone.
         if (msg.type === "hello") {
           tellGuest(email);
@@ -158,6 +178,7 @@ export function attachSockets(server: http.Server, deps: SocketDeps): void {
     }
     ws.send(JSON.stringify({ type: "addons", addons: addons.info() } satisfies ServerMsg));
     ws.send(JSON.stringify({ type: "backups", backups: backupInfo() } satisfies ServerMsg));
+    tell(ws, { type: "invite", invite: deps.invite()?.info() ?? null });
     // Who of the guests plays whom, and what they have said for this round so far.
     tell(ws, { type: "seats", seats: seats.list() });
     for (const line of seats.held()) tell(ws, { type: "guestLine", ...line });
@@ -224,6 +245,15 @@ export function attachSockets(server: http.Server, deps: SocketDeps): void {
       // No saga starts before the campaigns folder is settled.
       if (msg.type === "startEvening" && welcome.active) return void table.tell("Finish the welcome first.");
       // A reply can take minutes; sending a round must not block later messages such as "stop".
+      // "Invite friends": the host's alone, and answered to the host's windows.
+      if (msg.type === "invite") {
+        const invite = deps.invite();
+        if (!invite) return void tell(ws, { type: "invite", invite: null });
+        if (msg.action === "start") return void invite.start(typeof msg.emails === "string" ? msg.emails.slice(0, 4000) : "").catch((e) => console.error("invite error:", e));
+        if (msg.action === "stop") return void invite.stop();
+        if (msg.action === "install" && !invite.install()) table.tell("The install window could not be opened here. Open a terminal and type: winget install Cloudflare.cloudflared");
+        return void tell(ws, { type: "invite", invite: invite.info() });
+      }
       // The host takes a character back from a guest (who can choose again, that one or another).
       if (msg.type === "unseat") {
         const guest = seats.free(Number(msg.laneId));

@@ -15,6 +15,37 @@ import "./themes/lantern.css";
 import "./themes/neon.css";
 import "./styles.css";
 
+/** A guest who came by an invitation says what they are called: the name the host and the other players see. */
+function NameStep({ send }: { send: (msg: ClientMsg) => boolean }) {
+  const [name, setName] = useState(() => localStorage.getItem("table.guestName") ?? "");
+  const say = (value: string) => {
+    const said = value.trim();
+    if (!said) return;
+    localStorage.setItem("table.guestName", said);
+    send({ type: "name", name: said });
+  };
+  // A page that comes back (a phone that slept) says the name it said before.
+  useEffect(() => say(name), []);
+  return (
+    <form
+      class="connecting name-step"
+      onSubmit={(e) => {
+        e.preventDefault();
+        say(name);
+      }}
+    >
+      <h1>The Table</h1>
+      <label>
+        What are you called at the table?
+        <input type="text" value={name} maxLength={24} autoFocus autocomplete="given-name" onInput={(e) => setName((e.target as HTMLInputElement).value)} />
+      </label>
+      <button type="submit" class="btn btn-primary" disabled={!name.trim()}>
+        Join the table
+      </button>
+    </form>
+  );
+}
+
 function App() {
   const [state, setState] = useState<UiState>(initialState);
   const [online, setOnline] = useState(false);
@@ -54,7 +85,8 @@ function App() {
           {state.guest ? "Lost contact with the Table. Your host's PC may be off, or the Table closed. Trying again…" : "Lost contact with the Table. Is the black window still open? Trying again…"}
         </div>
       )}
-      {state.screen === "connecting" && (
+      {state.askName && <NameStep send={send} />}
+      {state.screen === "connecting" && !state.askName && (
         <div class="connecting">
           <h1>The Table</h1>
           <p>Setting the table…</p>

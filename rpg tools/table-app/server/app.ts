@@ -12,6 +12,7 @@ import { fetchAccount } from "./gm/models.ts";
 import { findGmSkill } from "./gm/skill.ts";
 import { AccessKeys, accessKeysUrl, checkPass, forGuest, ownOrigin, readDoor, whoKnocks, type Caller } from "./door.ts";
 import { Seats } from "./seats.ts";
+import { Invite } from "./invite.ts";
 import { Said, SpokenCache } from "./voice/said.ts";
 import { findCloudflared, runTunnel, type DoorTunnel } from "./doorTunnel.ts";
 import { listenOnPort } from "./instance.ts";
@@ -148,6 +149,8 @@ export async function startTable(opts: StartOptions): Promise<RunningTable> {
   const guests = new WeakMap<WebSocket, string>();
   // Which character each guest plays this evening (seats.ts).
   const seats = new Seats();
+  // The pages of guests who came by an invitation, named or not yet.
+  const invited = new Set<WebSocket>();
   const said = new Said();
   const spoken = new SpokenCache();
   function broadcast(msg: ServerMsg): void {
@@ -217,7 +220,15 @@ export async function startTable(opts: StartOptions): Promise<RunningTable> {
   const door = readDoor(path.join(paths.appData, "door.json"));
   // LEMURIA_DOOR_KEYS names another place for Access's keys: the tests' stand-in for Cloudflare.
   const accessKeys = door ? new AccessKeys(process.env.LEMURIA_DOOR_KEYS?.trim() || accessKeysUrl(door.team)) : null;
-  const knock = (headers: http.IncomingHttpHeaders): Promise<Caller | null> => whoKnocks(headers, port, door, async (token) => (door && accessKeys ? checkPass(token, door, accessKeys) : null));
+  // "Invite friends" (invite.ts): the door of a Table without an address of its own. Made further down; shut until the host opens it.
+  let invite: Invite | null = null;
+  const knock = async (headers: http.IncomingHttpHeaders): Promise<Caller | null> => {
+    const known = await whoKnocks(headers, port, door, async (token) => (door && accessKeys ? checkPass(token, door, accessKeys) : null));
+    if (known) return known;
+    // Whoever reaches the invitation's address got past Cloudflare's check of their email; the address is this run's alone.
+    const invited = invite?.hostname;
+    return invited && headers.host === invited ? { role: "guest", email: null, host: invited } : null;
+  };
   if (door) console.log(`The door is open: friends on your Cloudflare Access list reach this Table at https://${door.hostname}`);
   app.use((req, res, next) => {
     knock(req.headers).then((caller) => {
@@ -228,7 +239,7 @@ export async function startTable(opts: StartOptions): Promise<RunningTable> {
         // One thing more: the sound of what the Game Master's voice said (routes\speech.ts checks that it is nothing else).
         const hears = req.method === "POST" && req.path === "/api/speak" && ownOrigin(caller, req.headers.origin, port, door);
         if (!reads && !hears) return void res.status(403).end();
-        res.locals.guest = caller.email;
+        res.locals.guest = caller.email ?? "invited";
       }
       next();
     }, next);
@@ -258,6 +269,8 @@ export async function startTable(opts: StartOptions): Promise<RunningTable> {
   attachSockets(server, {
     sockets,
     guests,
+    invited,
+    invite: () => invite,
     seats,
     sendAtOnce: () => settings.sendImmediately,
     knock,
@@ -279,6 +292,27 @@ export async function startTable(opts: StartOptions): Promise<RunningTable> {
     chatgptSignIn: thenRecheck(gm.openChatgptSignIn),
     chatgptInstall: thenRecheck(gm.installChatgpt),
   });
+
+  // A Table with an address of its own (door.json) has its door already; the others can invite friends from the page.
+  if (!door) {
+    invite = new Invite({
+      port: () => port,
+      remembered: () => settings.inviteEmails,
+      remember: (emails) => {
+        settings.inviteEmails = emails;
+        save({ inviteEmails: emails });
+      },
+      onChange: (info) => {
+        const data = JSON.stringify({ type: "invite", invite: info } satisfies ServerMsg);
+        for (const s of sockets) if (!guests.has(s) && s.readyState === WebSocket.OPEN) s.send(data);
+      },
+      // The invitation ended: its guests' pages are let go (they say that the host has closed the Table).
+      onClosed: () => {
+        for (const page of invited) page.close();
+      },
+    });
+  }
+  process.on("exit", () => invite?.stop());
 
   const stopWatching = watchCampaignFiles(table);
 
@@ -311,6 +345,7 @@ export async function startTable(opts: StartOptions): Promise<RunningTable> {
       closed = true;
       // The door shuts first: no guest arrives while the Table closes.
       tunnel?.stop();
+      invite?.stop();
       // The evening is saved before anything ends.
       table.close();
       signIn.stop();
