@@ -8,6 +8,8 @@ import { GROUP_LANE, type CampaignInfo, type ChatItem, type Lane, type Party, ty
 
 export interface UiState {
   screen: "connecting" | "setup" | "table" | "closed";
+  /** Set when this page came through the door: the guest's email. A guest plays in the evening and has none of the host's pages. */
+  guest: string | null;
   campaigns: CampaignInfo[];
   /** The games' packs on this PC; one with a `problem` cannot be played until it is put right. */
   systems: SystemInfo[];
@@ -91,6 +93,7 @@ export interface UiState {
 
 export const initialState: UiState = {
   screen: "connecting",
+  guest: null,
   campaigns: [],
   systems: [],
   version: null,
@@ -158,6 +161,7 @@ export function applyServer(state: UiState, msg: ServerMsg): UiState {
       return {
         ...initialState,
         screen: "setup",
+        guest: state.guest,
         campaigns: msg.campaigns,
         systems: msg.systems,
         version: typeof msg.version === "string" ? msg.version : null,
@@ -251,7 +255,9 @@ export function applyServer(state: UiState, msg: ServerMsg): UiState {
       return { ...state, round };
     }
     case "bye":
-      return { ...initialState, screen: "closed" };
+      return { ...initialState, screen: "closed", guest: state.guest };
+    case "you":
+      return { ...state, guest: typeof msg.guest === "string" ? msg.guest : null };
     case "accounts":
       return { ...state, accounts: msg.accounts };
     case "addons":

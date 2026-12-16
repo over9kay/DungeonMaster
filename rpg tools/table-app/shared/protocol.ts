@@ -571,6 +571,8 @@ export type ServerMsg =
       world?: string | null;
     }
   /** The campaign's world.md changed (the Game Master wrote it), or came, or went. */
+  /** Said first to a window that came through the door: it is a guest's, with the email Cloudflare Access checked. */
+  | { type: "you"; guest: string }
   | { type: "world"; world: string | null }
   /** The look of the evening changed (the campaign chose another). */
   | { type: "look"; look: LookId; own: boolean }

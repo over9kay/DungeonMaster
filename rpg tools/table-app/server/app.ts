@@ -10,8 +10,8 @@ import { PORT, PROGRAM, SKILLS_DIR, VERSION, loadSettings, saveSettings, type Se
 import { ClaudeSignIn, claudeAuthStatus, claudeExe } from "./gm/claudeSignIn.ts";
 import { fetchAccount } from "./gm/models.ts";
 import { findGmSkill } from "./gm/skill.ts";
+import { AccessKeys, accessKeysUrl, checkPass, forGuest, readDoor, whoKnocks, type Caller } from "./door.ts";
 import { listenOnPort } from "./instance.ts";
-import { isLocalHost } from "./origin.ts";
 import { RULEBOOKS_FOLDER, placesOf, rulebooksPlace, type AppPaths } from "./paths.ts";
 import { apiRouter } from "./routes/api.ts";
 import { addPageRoutes } from "./routes/pages.ts";
@@ -141,9 +141,17 @@ export async function startTable(opts: StartOptions): Promise<RunningTable> {
   // A book whose PDF, or whose page count or page numbering in the pack, changed while the Table was closed is read again now.
   // (Here and not sooner: the rulebooks ask the table whether an evening is being played.)
   rulebooks.refresh().catch((err) => console.error("Could not look after the rulebooks:", err));
+  // The windows of guests (friends who came through the door), with their emails. They are told less: see door.ts.
+  const guests = new WeakMap<WebSocket, string>();
   function broadcast(msg: ServerMsg): void {
     const data = JSON.stringify(msg);
-    for (const s of sockets) if (s.readyState === WebSocket.OPEN) s.send(data);
+    const guestMsg = forGuest(msg);
+    const guestData = guestMsg === msg ? data : guestMsg ? JSON.stringify(guestMsg) : null;
+    for (const s of sockets) {
+      if (s.readyState !== WebSocket.OPEN) continue;
+      if (!guests.has(s)) s.send(data);
+      else if (guestData) s.send(guestData);
+    }
   }
   gm.askClaudeModels();
   gm.lookForGoogle();
@@ -191,9 +199,19 @@ export async function startTable(opts: StartOptions): Promise<RunningTable> {
   const app = express();
   // The port is known once the server listens; requests only arrive after that.
   let port = PORT;
+  // The door for friends (door.ts): shut unless door.json in the data folder describes it.
+  const door = readDoor(path.join(paths.appData, "door.json"));
+  // LEMURIA_DOOR_KEYS names another place for Access's keys: the tests' stand-in for Cloudflare.
+  const accessKeys = door ? new AccessKeys(process.env.LEMURIA_DOOR_KEYS?.trim() || accessKeysUrl(door.team)) : null;
+  const knock = (headers: http.IncomingHttpHeaders): Promise<Caller | null> => whoKnocks(headers, port, door, async (token) => (door && accessKeys ? checkPass(token, door, accessKeys) : null));
+  if (door) console.log(`The door is open: friends on your Cloudflare Access list reach this Table at https://${door.hostname}`);
   app.use((req, res, next) => {
-    if (!isLocalHost(req.headers.host, port)) return void res.status(403).end();
-    next();
+    knock(req.headers).then((caller) => {
+      if (!caller) return void res.status(403).end();
+      // A guest's page only ever reads: the page itself and the evening's pictures. Everything it does goes through the socket, which has its own list.
+      if (caller.role === "guest" && ((req.method !== "GET" && req.method !== "HEAD") || req.path.startsWith("/api"))) return void res.status(403).end();
+      next();
+    }, next);
   });
   startSpeech(helpers, table);
   const addons = addonManager(helpers, { paths, table, broadcast });
@@ -219,6 +237,9 @@ export async function startTable(opts: StartOptions): Promise<RunningTable> {
   const server = http.createServer(app);
   attachSockets(server, {
     sockets,
+    guests,
+    knock,
+    door,
     port: () => port,
     paths,
     configStatus,

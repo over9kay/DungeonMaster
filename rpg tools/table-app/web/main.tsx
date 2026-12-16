@@ -35,8 +35,8 @@ function App() {
 
   // Quit: the tab closes itself where the browser allows that; otherwise the goodbye page stays.
   useEffect(() => {
-    if (state.screen === "closed") window.close();
-  }, [state.screen]);
+    if (state.screen === "closed" && !state.guest) window.close();
+  }, [state.screen, state.guest]);
 
   // The look of a running evening. Before one, the start page sets the look of the campaign that is picked.
   useEffect(() => {
@@ -51,7 +51,7 @@ function App() {
     <>
       {!online && state.screen !== "connecting" && state.screen !== "closed" && (
         <div class="offline" role="status">
-          Lost contact with the Table. Is the black window still open? Trying again…
+          {state.guest ? "Lost contact with the Table. Your host's PC may be off, or the Table closed. Trying again…" : "Lost contact with the Table. Is the black window still open? Trying again…"}
         </div>
       )}
       {state.screen === "connecting" && (
@@ -63,11 +63,19 @@ function App() {
       {state.screen === "closed" && (
         <div class="connecting">
           <h1>The Table</h1>
-          <p>The Table is closed. You can close this tab.</p>
+          <p>{state.guest ? "Your host has closed the Table. This page comes back by itself when it opens again." : "The Table is closed. You can close this tab."}</p>
         </div>
       )}
       {/* A new PC (or a campaigns folder that cannot be found) gets the welcome before the start page. */}
-      {state.screen === "setup" && (state.welcome ? <WelcomeScreen state={state} send={send} /> : <SetupScreen state={state} send={send} speech={speech} online={online} />)}
+      {/* A guest never sees the host's start page: only that no evening is being played yet. */}
+      {state.screen === "setup" && state.guest && (
+        <div class="connecting">
+          <h1>The Table</h1>
+          <p>No evening is being played yet. This page fills by itself as soon as your host starts one.</p>
+          <p class="guest-who">You are here as {state.guest}.</p>
+        </div>
+      )}
+      {state.screen === "setup" && !state.guest && (state.welcome ? <WelcomeScreen state={state} send={send} /> : <SetupScreen state={state} send={send} speech={speech} online={online} />)}
       {state.screen === "table" && <TableScreen state={state} setState={setState} send={send} speech={speech} ambience={ambience} />}
       {state.screen === "table" && state.openSheet !== null && <SheetModal state={state} setState={setState} send={send} />}
     </>

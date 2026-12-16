@@ -151,7 +151,9 @@ export function TableScreen({ state, setState, send, speech, ambience }: Props) 
             </button>
           )}
           {keysOpen && <KeysPanel micOn={speech.micOn} character={gameWords(state).character} onClose={() => setKeysOpen(false)} />}
-          {leaving ? (
+          {/* Ending the evening is the host's. */}
+          {!state.guest &&
+            (leaving ? (
             <>
               <span class="leave-note">Saved. You can resume later.</span>
               <button type="button" class="btn btn-small btn-primary" onClick={() => send({ type: "endEvening" })}>
@@ -165,7 +167,7 @@ export function TableScreen({ state, setState, send, speech, ambience }: Props) 
             <button type="button" class="btn btn-small" onClick={() => setLeaving(true)}>
               Leave table
             </button>
-          )}
+          ))}
         </OptionsBar>
       </header>
 
@@ -177,7 +179,7 @@ export function TableScreen({ state, setState, send, speech, ambience }: Props) 
         </div>
         <div class="round">
           <div class="round-actions">
-            {state.busy && (
+            {state.busy && !state.guest && (
               <button type="button" class="btn btn-small" onClick={() => send({ type: "stopGm" })}>
                 Stop
               </button>

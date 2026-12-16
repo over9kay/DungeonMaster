@@ -39,7 +39,8 @@ export function Chat({
   /** The message whose "go back?" question is showing. */
   const [asking, setAsking] = useState<string | null>(null);
   const backFor = (item: ChatItem) =>
-    pointFor(state.chat, state.points, item.id) === null ? null : (
+    // Going back is the host's.
+    state.guest || pointFor(state.chat, state.points, item.id) === null ? null : (
       <GoBack
         asking={asking === item.id}
         players={item.kind === "players"}

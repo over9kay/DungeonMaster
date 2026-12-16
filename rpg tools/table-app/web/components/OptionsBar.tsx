@@ -70,6 +70,9 @@ export function OptionsBar({ state, send, speech, ambience, onKeys, children }: 
   const pictures = state.pictures;
   return (
     <div class="topbar-actions">
+      {/* The microphone and the voice run on the host's PC: a guest's page has neither. */}
+      {!state.guest && (
+        <>
       <button
         type="button"
         class={`btn btn-small btn-toggle ${speech.micOn ? "is-on" : ""}`}
@@ -90,6 +93,8 @@ export function OptionsBar({ state, send, speech, ambience, onKeys, children }: 
       >
         GM voice: {speech.voiceOn ? "on" : "off"}
       </button>
+        </>
+      )}
       {ambience && state.screen === "table" && (
         <button
           type="button"
@@ -105,7 +110,7 @@ export function OptionsBar({ state, send, speech, ambience, onKeys, children }: 
           Sound: {ambience.on ? "on" : "off"}
         </button>
       )}
-      {ambience && ambience.on && state.screen === "table" && (
+      {ambience && ambience.on && state.screen === "table" && !state.guest && (
         <>
           <label class="picture-source" title="Background sound for the scene. The GM sets it; you can change it here.">
             Scene
@@ -127,7 +132,7 @@ export function OptionsBar({ state, send, speech, ambience, onKeys, children }: 
           </label>
         </>
       )}
-      {!speech.ready && state.speech.status !== "off" && <span class="leave-note">{speech.reason}</span>}
+      {!state.guest && !speech.ready && state.speech.status !== "off" && <span class="leave-note">{speech.reason}</span>}
       <button
         type="button"
         class={`btn btn-small btn-toggle ${settingsOpen ? "is-on" : ""}`}
@@ -254,7 +259,7 @@ export function OptionsBar({ state, send, speech, ambience, onKeys, children }: 
           </select>
         </label>
       )}
-      {state.screen === "table" && state.look && (
+      {state.screen === "table" && state.look && !state.guest && (
         <label class="picture-source" title={`The look of this ${words.campaign}. It is kept with the ${words.campaign}; "As the game has it" follows the game's own look.`}>
           Look
           <select
