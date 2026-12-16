@@ -61,10 +61,16 @@ export function LaneBox({ lane, index, state, setState, speech, send }: { lane: 
           >
             {lane.label}
           </button>
-          {playedBy && state.seat !== lane.id && (
+          {playedBy && state.guest && state.seat !== lane.id && (
             <span class="lane-guest" title={`Played by ${playedBy}, from their own screen`}>
               {playedBy}
             </span>
+          )}
+          {/* The host can take the character back: for a friend who left, or one who sat down in the wrong chair. */}
+          {playedBy && !state.guest && (
+            <button type="button" class="lane-guest is-button" title={`Played by ${playedBy}, from their own screen. Press to take ${lane.label} back.`} aria-label={`Take ${lane.label} back from ${playedBy}`} onClick={() => send({ type: "unseat", laneId: lane.id })}>
+              {playedBy} ✕
+            </button>
           )}
         </h3>
         <LaneStats lane={lane} hero={hero} state={state} send={send} />

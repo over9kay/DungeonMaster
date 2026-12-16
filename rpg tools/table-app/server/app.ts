@@ -10,8 +10,9 @@ import { PORT, PROGRAM, SKILLS_DIR, VERSION, loadSettings, saveSettings, type Se
 import { ClaudeSignIn, claudeAuthStatus, claudeExe } from "./gm/claudeSignIn.ts";
 import { fetchAccount } from "./gm/models.ts";
 import { findGmSkill } from "./gm/skill.ts";
-import { AccessKeys, accessKeysUrl, checkPass, forGuest, readDoor, whoKnocks, type Caller } from "./door.ts";
+import { AccessKeys, accessKeysUrl, checkPass, forGuest, ownOrigin, readDoor, whoKnocks, type Caller } from "./door.ts";
 import { Seats } from "./seats.ts";
+import { Said, SpokenCache } from "./voice/said.ts";
 import { findCloudflared, runTunnel, type DoorTunnel } from "./doorTunnel.ts";
 import { listenOnPort } from "./instance.ts";
 import { RULEBOOKS_FOLDER, placesOf, rulebooksPlace, type AppPaths } from "./paths.ts";
@@ -147,9 +148,16 @@ export async function startTable(opts: StartOptions): Promise<RunningTable> {
   const guests = new WeakMap<WebSocket, string>();
   // Which character each guest plays this evening (seats.ts).
   const seats = new Seats();
+  const said = new Said();
+  const spoken = new SpokenCache();
   function broadcast(msg: ServerMsg): void {
     // Another evening, or none: every seat is free again. The windows forget theirs when they hear the same message.
     seats.follow(msg);
+    // What the voice says is remembered: a guest's page may ask for the sound of that, and of nothing else.
+    if (msg.type === "say") said.add(msg);
+    else if (msg.type === "campaigns") said.clear();
+    // Another narrator or another character's voice: sentences made before no longer sound right.
+    if (msg.type === "voices") spoken.clear();
     const data = JSON.stringify(msg);
     const guestMsg = forGuest(msg);
     const guestData = guestMsg === msg ? data : guestMsg ? JSON.stringify(guestMsg) : null;
@@ -214,8 +222,14 @@ export async function startTable(opts: StartOptions): Promise<RunningTable> {
   app.use((req, res, next) => {
     knock(req.headers).then((caller) => {
       if (!caller) return void res.status(403).end();
-      // A guest's page only ever reads: the page itself and the evening's pictures. Everything it does goes through the socket, which has its own list.
-      if (caller.role === "guest" && ((req.method !== "GET" && req.method !== "HEAD") || req.path.startsWith("/api"))) return void res.status(403).end();
+      if (caller.role === "guest") {
+        // A guest's page reads: the page itself and the evening's pictures. What it does goes through the socket, which has its own list.
+        const reads = (req.method === "GET" || req.method === "HEAD") && !req.path.startsWith("/api");
+        // One thing more: the sound of what the Game Master's voice said (routes\speech.ts checks that it is nothing else).
+        const hears = req.method === "POST" && req.path === "/api/speak" && ownOrigin(caller, req.headers.origin, port, door);
+        if (!reads && !hears) return void res.status(403).end();
+        res.locals.guest = caller.email;
+      }
       next();
     }, next);
   });
@@ -224,7 +238,7 @@ export async function startTable(opts: StartOptions): Promise<RunningTable> {
   table.setSpeech({ status: speech.status, reason: speech.reason });
   process.on("exit", helpers.stop);
 
-  app.use("/api", apiRouter({ port: () => port, speech, voiceRouter, table, paths, welcome, broadcast }));
+  app.use("/api", apiRouter({ port: () => port, speech, voiceRouter, table, paths, welcome, broadcast, said, spoken }));
   addPageRoutes(app, { table, program: PROGRAM });
 
   // A window for signing in to Google or ChatGPT, or for installing their programs: once it has closed (or could not be opened), every

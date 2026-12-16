@@ -45,6 +45,14 @@ export class Seats {
     return true;
   }
 
+  /** The host takes a character back: its guest stands up, and what they said for it is gone. Returns that guest, or null. */
+  free(laneId: number): string | null {
+    const guest = this.guestsOf([laneId])[0] ?? null;
+    if (guest) this.byGuest.delete(guest);
+    this.said.delete(laneId);
+    return guest;
+  }
+
   /** The taken seats, in lane order. */
   list(): Seat[] {
     return [...this.byGuest].map(([email, laneId]) => ({ laneId, name: guestName(email) })).sort((a, b) => a.laneId - b.laneId);

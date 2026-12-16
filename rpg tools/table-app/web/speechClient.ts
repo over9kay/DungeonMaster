@@ -2,6 +2,9 @@
 // the decisions live in voiceQueue.ts and talkKeys.ts.
 import { shouldFetch, type Say, type VoiceState } from "./voiceQueue.ts";
 
+/** A wav file of a hundredth of a second of silence. */
+const SILENCE = "data:audio/wav;base64,UklGRkQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YSAAAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==";
+
 /** Plays the sentence the voice state says is playing, and loads the next ones ahead of time. */
 export class VoicePlayer {
   private readonly audio = new Audio();
@@ -9,6 +12,7 @@ export class VoicePlayer {
   private readonly cache = new Map<number, Promise<string | null>>();
   private currentSeq: number | null = null;
   private held = false;
+  private unlocked = false;
   private speed = 1;
   private readonly onEnded: (seq: number) => void;
 
@@ -17,6 +21,20 @@ export class VoicePlayer {
     this.audio.preservesPitch = true;
     this.audio.addEventListener("ended", () => this.finished());
     this.audio.addEventListener("error", () => this.finished());
+  }
+
+  /**
+   * Phones let a page make sound only once a finger has started some: called from a press, this plays a moment of
+   * silence, and the sentences that come later may sound. Nothing happens while a sentence is playing.
+   */
+  unlock(): void {
+    if (this.unlocked || this.currentSeq !== null) return;
+    this.unlocked = true;
+    this.audio.src = SILENCE;
+    void this.audio.play().then(
+      () => this.currentSeq === null && this.audio.pause(),
+      () => (this.unlocked = false),
+    );
   }
 
   /** The current sentence is over: it ended, failed, or the browser refused to play it. */

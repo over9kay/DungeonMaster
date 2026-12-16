@@ -70,9 +70,8 @@ export function OptionsBar({ state, send, speech, ambience, onKeys, children }: 
   const pictures = state.pictures;
   return (
     <div class="topbar-actions">
-      {/* The microphone and the voice run on the host's PC: a guest's page has neither. */}
+      {/* The microphone is the host's: a guest listens, and types. */}
       {!state.guest && (
-        <>
       <button
         type="button"
         class={`btn btn-small btn-toggle ${speech.micOn ? "is-on" : ""}`}
@@ -83,6 +82,8 @@ export function OptionsBar({ state, send, speech, ambience, onKeys, children }: 
       >
         Mic: {speech.micOn ? "on" : "off"}
       </button>
+      )}
+      {(!state.guest || state.screen === "table") && (
       <button
         type="button"
         class={`btn btn-small btn-toggle ${speech.voiceOn ? "is-on" : ""}`}
@@ -93,7 +94,6 @@ export function OptionsBar({ state, send, speech, ambience, onKeys, children }: 
       >
         GM voice: {speech.voiceOn ? "on" : "off"}
       </button>
-        </>
       )}
       {ambience && state.screen === "table" && (
         <button
