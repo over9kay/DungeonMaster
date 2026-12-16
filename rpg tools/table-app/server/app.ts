@@ -11,6 +11,7 @@ import { ClaudeSignIn, claudeAuthStatus, claudeExe } from "./gm/claudeSignIn.ts"
 import { fetchAccount } from "./gm/models.ts";
 import { findGmSkill } from "./gm/skill.ts";
 import { AccessKeys, accessKeysUrl, checkPass, forGuest, readDoor, whoKnocks, type Caller } from "./door.ts";
+import { findCloudflared, runTunnel, type DoorTunnel } from "./doorTunnel.ts";
 import { listenOnPort } from "./instance.ts";
 import { RULEBOOKS_FOLDER, placesOf, rulebooksPlace, type AppPaths } from "./paths.ts";
 import { apiRouter } from "./routes/api.ts";
@@ -270,6 +271,16 @@ export async function startTable(opts: StartOptions): Promise<RunningTable> {
   const url = `http://localhost:${port}`;
   console.log(`The Table is running at ${url}`);
 
+  // The tunnel to the door runs for as long as the Table does (doorTunnel.ts). It is set to reach the usual port only.
+  let tunnel: DoorTunnel | null = null;
+  if (door?.tunnel) {
+    const cloudflared = findCloudflared();
+    if (port !== PORT) console.log(`The door stays shut this time: the Table runs on port ${port}, and the tunnel leads to ${PORT}.`);
+    else if (!cloudflared) console.log("The door stays shut: Cloudflare's tunnel program (cloudflared) was not found on this PC.");
+    else tunnel = runTunnel({ name: door.tunnel, program: cloudflared });
+  }
+  process.on("exit", () => tunnel?.stop());
+
   let closed = false;
   return {
     url,
@@ -277,6 +288,8 @@ export async function startTable(opts: StartOptions): Promise<RunningTable> {
     shutdown: async () => {
       if (closed) return;
       closed = true;
+      // The door shuts first: no guest arrives while the Table closes.
+      tunnel?.stop();
       // The evening is saved before anything ends.
       table.close();
       signIn.stop();
