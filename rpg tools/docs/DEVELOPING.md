@@ -217,9 +217,9 @@ Run these in `rpg tools\table-app`:
      by npm's next install and refused by `npm ci`). It also builds on Linux (a cloud session) without Wine; only
      `claude.exe` is then missing, as npm installs Windows' packages only on Windows, so check-dist refuses such a
      build.
-   - npm 12 (it comes with Node 26, as on the owner's PC) runs a package's install script only where `allowScripts`
-     in `package.json` allows it, and otherwise skips it with a warning. On 2026-12-16 it skipped esbuild's, and the
-     Setup still built and passed its check.
+   - Newer npm (from 11.17; the owner's PC has 11.20, with Node 26) runs a package's install script only where
+     `allowScripts` in `package.json` allows it, and otherwise skips it with a warning. On 2026-12-16 it skipped
+     esbuild's, and the Setup still built and passed its check.
 3. electron-builder writes `dist-installer\The Table Setup <version>.exe` (before 2.0.0: "The Lemuria Table Setup"; the
    shortcut is "The Table"; `productName` and `appId` stayed, so a new Setup installs over an old one). The last step,
    `scripts\copy-setup.mjs`, copies it into `C:\AIProjects\BarbariansOfLemuria\Installer\`, removes older Setup
