@@ -1,7 +1,7 @@
 import type http from "node:http";
 import path from "node:path";
 import { WebSocket, WebSocketServer } from "ws";
-import type { ClientMsg, RulebooksInfo, ServerMsg } from "../../shared/protocol.ts";
+import type { ClientMsg, Lane, RulebooksInfo, ServerMsg } from "../../shared/protocol.ts";
 import type { AddonManager } from "../addons/manager.ts";
 import type { BackupResult } from "../saga/backup.ts";
 import { AGY_DOWNLOAD } from "../gm/agy.ts";
@@ -9,6 +9,7 @@ import { CODEX_DOWNLOAD } from "../gm/codex.ts";
 import type { ClaudeSignIn } from "../gm/claudeSignIn.ts";
 import { copyLog } from "../logTail.ts";
 import { forGuest, guestMaySend, ownOrigin, type Caller, type Door } from "../door.ts";
+import type { Seats } from "../seats.ts";
 import type { AppPaths, readConfigStatus } from "../paths.ts";
 import { EVENING_FIRST, answerRulebooks, type Rulebooks } from "../rulebooks/rulebooks.ts";
 import type { Table } from "../table.ts";
@@ -19,6 +20,10 @@ export interface SocketDeps {
   sockets: Set<WebSocket>;
   /** The windows of guests, with their emails; the caller's broadcast tells them less. */
   guests: WeakMap<WebSocket, string>;
+  /** Which character each guest plays this evening, and what they said that waits for the host. */
+  seats: Seats;
+  /** True when the host has "send immediately" switched on: a guest's words then go to the GM at once. */
+  sendAtOnce: () => boolean;
   /** Who a request comes from: the host, a guest, or nobody the Table lets in. */
   knock: (headers: http.IncomingHttpHeaders) => Promise<Caller | null>;
   /** The door for friends, or null while it is shut. */
@@ -65,15 +70,37 @@ export function attachSockets(server: http.Server, deps: SocketDeps): void {
 
   // Messages are handled one at a time so two quick clicks cannot overlap.
   let queue: Promise<void> = Promise.resolve();
+
+  const { guests, seats } = deps;
+  const tell = (ws: WebSocket, msg: ServerMsg) => ws.readyState === WebSocket.OPEN && ws.send(JSON.stringify(msg));
+  /** The open pages of one guest (a phone and a laptop, say). */
+  const pagesOf = (email: string) => [...sockets].filter((s) => guests.get(s) === email && s.readyState === WebSocket.OPEN);
+  /** The characters at the table now; none while no evening is played. */
+  const lanesNow = (): Lane[] => {
+    const now = table.snapshot();
+    return now.type === "evening" ? now.lanes : [];
+  };
+  /** Tells a guest's pages who they are: their character, and whether their words still wait for the host. */
+  const tellGuest = (email: string) => {
+    const lane = seats.of(email);
+    for (const page of pagesOf(email)) tell(page, { type: "you", guest: email, lane, waiting: seats.waiting(lane) });
+  };
+  /** To the host's windows only. */
+  const tellHosts = (msg: ServerMsg) => {
+    for (const s of sockets) if (!guests.has(s)) tell(s, msg);
+  };
   wss.on("connection", (ws: WebSocket, _req: http.IncomingMessage, caller: Caller) => {
     if (caller.role === "guest") {
       // A guest is told who they are and is shown the evening, or that none is being played. Nothing of the host's pages.
       deps.guests.set(ws, caller.email);
       sockets.add(ws);
       console.log(`A guest joined through the door: ${caller.email}`);
-      ws.send(JSON.stringify({ type: "you", guest: caller.email } satisfies ServerMsg));
+      const email = caller.email;
+      // Who they are comes first, so the host's start page never flashes on a guest's screen.
+      tellGuest(email);
       const first = forGuest(table.snapshot());
       if (first) ws.send(JSON.stringify(first));
+      tell(ws, { type: "seats", seats: seats.list() });
       ws.on("close", () => sockets.delete(ws));
       ws.on("message", (data) => {
         let msg: ClientMsg;
@@ -85,11 +112,38 @@ export function attachSockets(server: http.Server, deps: SocketDeps): void {
         if (!msg || typeof msg.type !== "string" || !guestMaySend(msg.type)) return;
         // A guest's "hello" is answered to that guest alone.
         if (msg.type === "hello") {
+          tellGuest(email);
           const now = forGuest(table.snapshot());
-          return void (now && ws.readyState === WebSocket.OPEN && ws.send(JSON.stringify(now)));
+          if (now) tell(ws, now);
+          return void tell(ws, { type: "seats", seats: seats.list() });
         }
-        if (msg.type === "sendRound") void table.handle(msg).catch((e) => console.error("table error:", e));
-        else queue = queue.then(() => table.handle(msg)).catch((e) => console.error("table error:", e));
+        if (msg.type === "sit") {
+          const laneId = msg.laneId === null ? null : Number(msg.laneId);
+          const had = seats.of(email);
+          const ok = seats.sit(email, laneId, lanesNow(), (other) => pagesOf(other).length > 0);
+          tellGuest(email);
+          if (!ok) return;
+          // The host's box of a character that was left keeps no words of a guest who is gone from it.
+          if (had !== null && had !== laneId) tellHosts({ type: "guestLine", laneId: had, text: "" });
+          return void broadcast({ type: "seats", seats: seats.list() });
+        }
+        // From here on a guest plays: only as the character they sat down as.
+        const lane = seats.of(email);
+        if (lane === null || !lanesNow().some((l) => l.id === lane)) return;
+        if (msg.type === "sendRound") {
+          const mine = (Array.isArray(msg.entries) ? msg.entries : []).find((entry) => entry?.laneId === lane);
+          const text = typeof mine?.text === "string" ? mine.text.trim().slice(0, 4000) : "";
+          // The host decides when the round goes to the GM, unless they chose that every line goes at once.
+          if (deps.sendAtOnce()) {
+            return void table.handle({ type: "sendRound", entries: [{ laneId: lane, label: "", text }], only: true }).catch((e) => console.error("table error:", e));
+          }
+          seats.hold(lane, text);
+          tellHosts({ type: "guestLine", laneId: lane, text });
+          return void tellGuest(email);
+        }
+        // Dice and live numbers: their own character's. (The fight board is the whole table's.)
+        if (msg.type !== "fightClick" && (msg as { laneId?: unknown }).laneId !== lane) return;
+        queue = queue.then(() => table.handle(msg)).catch((e) => console.error("table error:", e));
       });
       return;
     }
@@ -104,6 +158,9 @@ export function attachSockets(server: http.Server, deps: SocketDeps): void {
     }
     ws.send(JSON.stringify({ type: "addons", addons: addons.info() } satisfies ServerMsg));
     ws.send(JSON.stringify({ type: "backups", backups: backupInfo() } satisfies ServerMsg));
+    // Who of the guests plays whom, and what they have said for this round so far.
+    tell(ws, { type: "seats", seats: seats.list() });
+    for (const line of seats.held()) tell(ws, { type: "guestLine", ...line });
     ws.on("close", () => sockets.delete(ws));
     ws.on("message", (data) => {
       let msg: ClientMsg;
@@ -167,6 +224,11 @@ export function attachSockets(server: http.Server, deps: SocketDeps): void {
       // No saga starts before the campaigns folder is settled.
       if (msg.type === "startEvening" && welcome.active) return void table.tell("Finish the welcome first.");
       // A reply can take minutes; sending a round must not block later messages such as "stop".
+      // The round goes to the GM: the guests whose words are in it are told that they wait no longer.
+      if (msg.type === "sendRound" && Array.isArray(msg.entries)) {
+        const gone = seats.sent(msg.entries.map((entry) => Number(entry?.laneId)));
+        for (const guest of seats.guestsOf(gone)) tellGuest(guest);
+      }
       if (msg.type === "sendRound" || msg.type === "startEvening" || msg.type === "getAccounts" || msg.type === "saveKey" || msg.type === "removeKey") {
         void table.handle(msg).catch((e) => console.error("table error:", e));
       } else {

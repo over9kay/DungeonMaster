@@ -712,3 +712,44 @@ section.lane .lane-stats.is-many .ftick { width: 16px; height: 16px; }
 .game-about { color: var(--text-dim); }
 .game-line b { margin-right: 0.4em; font-size: 0.62rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--accent); }
 .game-stat { display: inline-block; margin-right: 0.3em; padding: 0 0.45em; border: 1px solid var(--edge); border-radius: 4px; font-family: var(--font-mono); font-size: 0.72rem; color: var(--text); }
+
+/* ---------- guests: one character each ---------- */
+/* Whom a guest plays: asked once per evening, above the characters. */
+.seat-picker { padding: 0.7rem 0.8rem; display: grid; gap: 0.5rem; border-bottom: 1px solid var(--edge); background: var(--ground-2); }
+.seat-picker h2 { font-family: var(--font-story); font-size: 1.1rem; text-transform: none; letter-spacing: 0.02em; color: var(--accent-bright); margin: 0; }
+.seat-choices { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.seat-choices .btn { min-height: 2.4rem; }
+.seat-taken { font-weight: 400; }
+.seat-note { font-family: var(--font-ui); font-size: 0.75rem; line-height: 1.4; color: var(--text-dim); margin: 0; }
+/* The guest who plays a character, beside its name. */
+.lane-guest { display: inline-block; margin-left: 0.5em; padding: 0.05em 0.5em; border: 1px solid var(--edge); border-radius: 999px; font-family: var(--font-ui); font-size: 0.6rem; font-variant: normal; letter-spacing: 0.04em; color: var(--text-dim); vertical-align: middle; }
+/* The other characters on a guest's page: name and numbers, nothing to press. */
+.players .lane.is-others { flex: 0 0 auto; min-height: 0; }
+.lane.is-others .lane-stats { pointer-events: none; }
+.guest-waiting { font-family: var(--font-ui); font-size: 0.75rem; line-height: 1.4; color: var(--text-dim); margin: 0; overflow-wrap: anywhere; }
+/* A guest's table has no box for the whole table: the story and the pictures take that room. */
+.table.is-guest { grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "top top top top top" "players split-players chat split-side side"; }
+@media (max-width: 60rem) {
+  .table.is-guest { grid-template-rows: auto minmax(0, 1fr) auto; grid-template-areas: "top" "chat" "players"; }
+}
+
+/* ---------- a phone in the hand ---------- */
+/* The page is as tall as what the browser really shows: its address bar and the keyboard take their share. */
+@supports (height: 100dvh) {
+  body, #app { height: 100dvh; }
+}
+@media (max-width: 30rem) {
+  /* The top bar in one line: the game's badge gives its place to the campaign's name, and the buttons shrink. */
+  .table .game-badge { display: none; }
+  .table .topbar { padding-block: 0.35rem; }
+  .table .saga-title { font-size: 1.05rem; flex: 1 1 100%; }
+  .table .topbar-actions { justify-content: flex-start; gap: 0.3rem; }
+  .table .topbar-actions .btn-small { padding: 0.45em 0.7em; }
+  /* The story reads at a book's size, edge to edge. */
+  .chat { padding-inline: 0.8rem; }
+  /* Things to press are a thumb wide. */
+  .players .btn, .players .lane-input { min-height: 2.2rem; }
+  .players .round { padding: 0.4rem 0.6rem 0.5rem; }
+  .players { max-height: 46dvh; }
+  .seat-choices .btn { flex: 1 1 100%; min-height: 2.6rem; }
+}

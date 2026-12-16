@@ -11,6 +11,7 @@ import { ClaudeSignIn, claudeAuthStatus, claudeExe } from "./gm/claudeSignIn.ts"
 import { fetchAccount } from "./gm/models.ts";
 import { findGmSkill } from "./gm/skill.ts";
 import { AccessKeys, accessKeysUrl, checkPass, forGuest, readDoor, whoKnocks, type Caller } from "./door.ts";
+import { Seats } from "./seats.ts";
 import { findCloudflared, runTunnel, type DoorTunnel } from "./doorTunnel.ts";
 import { listenOnPort } from "./instance.ts";
 import { RULEBOOKS_FOLDER, placesOf, rulebooksPlace, type AppPaths } from "./paths.ts";
@@ -144,7 +145,11 @@ export async function startTable(opts: StartOptions): Promise<RunningTable> {
   rulebooks.refresh().catch((err) => console.error("Could not look after the rulebooks:", err));
   // The windows of guests (friends who came through the door), with their emails. They are told less: see door.ts.
   const guests = new WeakMap<WebSocket, string>();
+  // Which character each guest plays this evening (seats.ts).
+  const seats = new Seats();
   function broadcast(msg: ServerMsg): void {
+    // Another evening, or none: every seat is free again. The windows forget theirs when they hear the same message.
+    seats.follow(msg);
     const data = JSON.stringify(msg);
     const guestMsg = forGuest(msg);
     const guestData = guestMsg === msg ? data : guestMsg ? JSON.stringify(guestMsg) : null;
@@ -239,6 +244,8 @@ export async function startTable(opts: StartOptions): Promise<RunningTable> {
   attachSockets(server, {
     sockets,
     guests,
+    seats,
+    sendAtOnce: () => settings.sendImmediately,
     knock,
     door,
     port: () => port,

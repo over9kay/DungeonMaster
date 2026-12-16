@@ -168,14 +168,14 @@ export function ownOrigin(caller: Caller, origin: string | undefined, port: numb
  * What a guest may ask of the Table: to be shown the evening, and to play in it. Nothing is allowed by not being
  * listed: starting or ending an evening, going back, settings, accounts, keys, campaigns, add-ons and Quit are the host's.
  */
-const GUEST_MAY_SEND: ReadonlySet<ClientMsg["type"]> = new Set(["hello", "sendRound", "roll", "dropRoll", "rollAfter", "tracker", "fightClick"]);
+const GUEST_MAY_SEND: ReadonlySet<ClientMsg["type"]> = new Set(["hello", "sit", "sendRound", "roll", "dropRoll", "rollAfter", "tracker", "fightClick"]);
 
 export function guestMaySend(type: string): boolean {
   return GUEST_MAY_SEND.has(type as ClientMsg["type"]);
 }
 
 /** What a guest is told as it is: the story and the table's state. */
-const GUEST_HEARS: ReadonlySet<ServerMsg["type"]> = new Set(["world", "look", "points", "roundText", "bye", "gmDelta", "gmDone", "busy", "party", "itemUpdate", "notice", "pendingRolls", "board", "scene"]);
+const GUEST_HEARS: ReadonlySet<ServerMsg["type"]> = new Set(["world", "look", "points", "roundText", "bye", "gmDelta", "gmDone", "busy", "party", "itemUpdate", "notice", "pendingRolls", "board", "scene", "seats"]);
 
 /** The voice and the microphone run on the host's PC and plans; a guest's page has neither (yet). */
 const NO_SPEECH = { status: "off", reason: "The voice plays at the host's table." } as const;
