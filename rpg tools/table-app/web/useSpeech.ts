@@ -58,8 +58,10 @@ export function useSpeech(state: UiState, setState: SetState, send: (msg: Client
   });
   const [voice, setVoice] = useState<VoiceState>(initialVoice);
 
-  const latest = useRef({ state, micOn: micWanted && ready });
-  latest.current = { state, micOn: micWanted && ready };
+  // A guest listens; the microphone is the host's (the Table takes no recording from a guest).
+  const micOn = micWanted && ready && !state.guest;
+  const latest = useRef({ state, micOn });
+  latest.current = { state, micOn };
 
   const player = useMemo(() => new VoicePlayer(() => setVoice(next)), []);
   const recorder = useMemo(() => new Recorder(), []);
@@ -76,6 +78,14 @@ export function useSpeech(state: UiState, setState: SetState, send: (msg: Client
       return new Promise<void>(() => {});
     });
   }, []);
+
+  // A page opened again with the voice still switched on: a phone lets it sound only after the first touch.
+  useEffect(() => {
+    if (!voiceWanted) return;
+    const touched = () => player.unlock();
+    window.addEventListener("pointerdown", touched, { once: true });
+    return () => window.removeEventListener("pointerdown", touched);
+  }, [voiceWanted]);
 
   // The voice is on only while it is wanted and speech works; it comes back by itself.
   useEffect(() => setVoice((v) => setEnabled(v, voiceWanted && ready && speaker)), [voiceWanted, ready, speaker]);
@@ -211,6 +221,8 @@ export function useSpeech(state: UiState, setState: SetState, send: (msg: Client
     reason: state.speech.reason,
     voiceOn: voiceWanted && ready,
     setVoiceOn: (on) => {
+      // Pressed by a finger: the moment a phone lets a page make sound from then on.
+      if (on) player.unlock();
       setVoiceWanted(on);
       remember("table.voice", on ? "1" : "0");
     },
@@ -220,7 +232,7 @@ export function useSpeech(state: UiState, setState: SetState, send: (msg: Client
       setSpeedState(clamped);
       remember("table.voiceSpeed", String(clamped));
     },
-    micOn: micWanted && ready,
+    micOn,
     setMicOn,
     startTalk: (laneId) => void startTalk(laneId),
     stopTalk: () => void stopTalk(),

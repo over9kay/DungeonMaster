@@ -121,10 +121,10 @@ test("a guest hears the story and nothing of the host's pages", () => {
   expect(told).toEqual({ type: "campaigns", campaigns: [], systems: [], settings: { sendImmediately: false }, speech: { status: "off", reason: "The voice plays at the host's table." }, pictures: null, voices: null, model: null });
   expect(JSON.stringify(told)).not.toMatch(/Secret|Users|Other/);
   const evening = forGuest({ type: "evening", saga: "Tonight", chat: [], speech, pictures: { source: "auto" }, voices: { options: [] }, model: { chosen: "x", options: [] } } as unknown as ServerMsg) as Record<string, unknown>;
-  expect(evening).toMatchObject({ type: "evening", saga: "Tonight", pictures: null, voices: null, model: null, speech: { status: "off" } });
+  expect(evening).toMatchObject({ type: "evening", saga: "Tonight", pictures: null, voices: null, model: null, speech: { status: "ready" } });
   const busy: ServerMsg = { type: "busy", busy: true };
   expect(forGuest(busy)).toBe(busy);
-  for (const type of ["accounts", "addons", "welcome", "signIn", "logCopied", "backups", "backupDone", "rulebooks", "model", "pictures", "voices", "speech", "say", "you"]) {
+  for (const type of ["accounts", "addons", "welcome", "signIn", "logCopied", "backups", "backupDone", "rulebooks", "model", "pictures", "voices", "you", "guestLine"]) {
     expect(forGuest({ type } as unknown as ServerMsg)).toBeNull();
   }
 });

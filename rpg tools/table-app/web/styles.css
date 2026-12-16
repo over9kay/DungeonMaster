@@ -753,3 +753,5 @@ section.lane .lane-stats.is-many .ftick { width: 16px; height: 16px; }
   .players { max-height: 46dvh; }
   .seat-choices .btn { flex: 1 1 100%; min-height: 2.6rem; }
 }
+.lane-guest.is-button { background: none; cursor: pointer; }
+.lane-guest.is-button:hover, .lane-guest.is-button:focus-visible { border-color: var(--accent); color: var(--accent-bright); }

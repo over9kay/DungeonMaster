@@ -224,6 +224,14 @@ export function attachSockets(server: http.Server, deps: SocketDeps): void {
       // No saga starts before the campaigns folder is settled.
       if (msg.type === "startEvening" && welcome.active) return void table.tell("Finish the welcome first.");
       // A reply can take minutes; sending a round must not block later messages such as "stop".
+      // The host takes a character back from a guest (who can choose again, that one or another).
+      if (msg.type === "unseat") {
+        const guest = seats.free(Number(msg.laneId));
+        if (!guest) return;
+        tellGuest(guest);
+        tellHosts({ type: "guestLine", laneId: Number(msg.laneId), text: "" });
+        return void broadcast({ type: "seats", seats: seats.list() });
+      }
       // The round goes to the GM: the guests whose words are in it are told that they wait no longer.
       if (msg.type === "sendRound" && Array.isArray(msg.entries)) {
         const gone = seats.sent(msg.entries.map((entry) => Number(entry?.laneId)));

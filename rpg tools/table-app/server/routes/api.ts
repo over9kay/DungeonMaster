@@ -13,7 +13,8 @@ export function apiRouter(deps: ApiDeps): express.Router {
   const api = express.Router();
   api.use((req, res, next) => {
     // Only the Table's own page may use speech.
-    if (!isLocalOrigin(req.headers.origin, deps.port())) return void res.status(403).json({ error: "local only" });
+    // (A guest's request got this far only as the one thing a guest may ask for, from the door's own page: app.ts.)
+    if (!res.locals.guest && !isLocalOrigin(req.headers.origin, deps.port())) return void res.status(403).json({ error: "local only" });
     next();
   });
   addSpeechRoutes(api, deps);

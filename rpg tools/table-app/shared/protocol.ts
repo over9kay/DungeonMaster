@@ -381,7 +381,9 @@ export type ClientMsg =
   /** A click on the fight overview. */
   | { type: "fightClick"; click: FightClick }
   /** A guest sits down as one of the evening's characters, or (null) stands up to choose again. Guests only. */
-  | { type: "sit"; laneId: number | null };
+  | { type: "sit"; laneId: number | null }
+  /** The host takes a character back from the guest who plays it: the seat is free again. The host only. */
+  | { type: "unseat"; laneId: number };
 
 /**
  * Where pictures come from: Cloudflare, this PC, ChatGPT, Cloudflare first with the others as

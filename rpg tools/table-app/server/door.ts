@@ -1,6 +1,6 @@
 import crypto from "node:crypto";
 import type { IncomingHttpHeaders } from "node:http";
-import type { ClientMsg, ServerMsg } from "../shared/protocol.ts";
+import type { ClientMsg, ServerMsg, SpeechInfo } from "../shared/protocol.ts";
 import { readJsonObject } from "./jsonFile.ts";
 import { isLocalHost, isLocalOrigin } from "./origin.ts";
 
@@ -175,10 +175,12 @@ export function guestMaySend(type: string): boolean {
 }
 
 /** What a guest is told as it is: the story and the table's state. */
-const GUEST_HEARS: ReadonlySet<ServerMsg["type"]> = new Set(["world", "look", "points", "roundText", "bye", "gmDelta", "gmDone", "busy", "party", "itemUpdate", "notice", "pendingRolls", "board", "scene", "seats"]);
+const GUEST_HEARS: ReadonlySet<ServerMsg["type"]> = new Set(["world", "look", "points", "roundText", "bye", "gmDelta", "gmDone", "busy", "party", "itemUpdate", "notice", "pendingRolls", "board", "scene", "seats", "say"]);
 
-/** The voice and the microphone run on the host's PC and plans; a guest's page has neither (yet). */
+/** Before an evening a guest's page has nothing to say or hear. */
 const NO_SPEECH = { status: "off", reason: "The voice plays at the host's table." } as const;
+/** In an evening a guest hears the Game Master's voice when the host's PC can make it. (The microphone stays the host's: the page has none for a guest.) */
+const guestSpeech = (speech: SpeechInfo): SpeechInfo => (speech.status === "ready" ? speech : { status: "off", reason: "The Game Master's voice is not available at your host's table right now." });
 
 /**
  * A message as a guest gets it, or null when it is not for guests. The campaigns on this PC, its folders, the
@@ -188,6 +190,7 @@ export function forGuest(msg: ServerMsg): ServerMsg | null {
   if (msg.type === "campaigns") {
     return { type: "campaigns", campaigns: [], systems: [], ...(msg.version ? { version: msg.version } : {}), settings: { sendImmediately: false }, speech: NO_SPEECH, pictures: null, voices: null, model: null };
   }
-  if (msg.type === "evening") return { ...msg, speech: NO_SPEECH, pictures: null, voices: null, model: null };
+  if (msg.type === "evening") return { ...msg, speech: guestSpeech(msg.speech), pictures: null, voices: null, model: null };
+  if (msg.type === "speech") return { ...msg, speech: guestSpeech(msg.speech) };
   return GUEST_HEARS.has(msg.type) ? msg : null;
 }
