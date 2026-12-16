@@ -42,7 +42,8 @@
   },
   "overrides": {
     "node-gyp": "^13.2.0",
-    "node-html-parser": "^9.0.22"
+    "node-html-parser": "^9.0.22",
+    "semver": "^7.8.6"
   },
   "productName": "The Lemuria Table"
 }

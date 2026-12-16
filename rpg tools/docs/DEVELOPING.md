@@ -211,10 +211,15 @@ Run these in `rpg tools\table-app`:
      version 2.2.0: version 26 brought 17 known weaknesses (`npm audit`) that only 27 is free of. 27 wants the file
      list under `fileOptions:` in `electron-builder.yml` (`npx electron-builder migrate-schema --dry-run` says what
      else a newer one would change). `publish: null` there keeps it from writing an updater file: the Table has no
-     automatic updates. `overrides` in `package.json` pin two packages to their fixed versions (`node-gyp`, under
-     the builder; `node-html-parser`, under the Preact plugin of the page's build). It also builds on Linux (a
-     cloud session) without Wine; only `claude.exe` is then missing, as npm installs Windows' packages only on
-     Windows, so check-dist refuses such a build.
+     automatic updates. `overrides` in `package.json` pin three packages to their fixed versions (`node-gyp`, under
+     the builder; `node-html-parser`, under the Preact plugin of the page's build; `semver` everywhere, since the
+     builder asks for 7.7, which an advisory of 2026-12-16 counts as weak: a pin under the builder alone was undone
+     by npm's next install and refused by `npm ci`). It also builds on Linux (a cloud session) without Wine; only
+     `claude.exe` is then missing, as npm installs Windows' packages only on Windows, so check-dist refuses such a
+     build.
+   - npm 12 (it comes with Node 26, as on the owner's PC) runs a package's install script only where `allowScripts`
+     in `package.json` allows it, and otherwise skips it with a warning. On 2026-12-16 it skipped esbuild's, and the
+     Setup still built and passed its check.
 3. electron-builder writes `dist-installer\The Table Setup <version>.exe` (before 2.0.0: "The Lemuria Table Setup"; the
    shortcut is "The Table"; `productName` and `appId` stayed, so a new Setup installs over an old one). The last step,
    `scripts\copy-setup.mjs`, copies it into `C:\AIProjects\BarbariansOfLemuria\Installer\`, removes older Setup
