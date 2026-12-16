@@ -115,6 +115,12 @@ export type SystemInfo =
     }
   | { id: string; problem: string };
 
+/** A character played by a guest (a friend who came through the door), and the guest's name at the table. */
+export interface Seat {
+  laneId: number;
+  name: string;
+}
+
 export interface RoundEntry {
   laneId: number;
   label: string;
@@ -373,7 +379,9 @@ export type ClientMsg =
   /** A click on one of a character's live numbers: one step up or down, or one box ticked or cleared. It changes that number in party.md. `tracker` is the id the pack gives it: "lifeblood". */
   | { type: "tracker"; laneId: number; tracker: string; change: TrackerChange }
   /** A click on the fight overview. */
-  | { type: "fightClick"; click: FightClick };
+  | { type: "fightClick"; click: FightClick }
+  /** A guest sits down as one of the evening's characters, or (null) stands up to choose again. Guests only. */
+  | { type: "sit"; laneId: number | null };
 
 /**
  * Where pictures come from: Cloudflare, this PC, ChatGPT, Cloudflare first with the others as
@@ -572,7 +580,12 @@ export type ServerMsg =
     }
   /** The campaign's world.md changed (the Game Master wrote it), or came, or went. */
   /** Said first to a window that came through the door: it is a guest's, with the email Cloudflare Access checked. */
-  | { type: "you"; guest: string }
+  /** `lane`: the character this guest plays, once chosen. `waiting`: what they said that the host has not sent to the GM yet. */
+  | { type: "you"; guest: string; lane?: number | null; waiting?: string | null }
+  /** Which characters guests play, after every change. */
+  | { type: "seats"; seats: Seat[] }
+  /** To the host's windows only: what a guest said for their character. It goes into that character's box, and to the GM with the round. */
+  | { type: "guestLine"; laneId: number; text: string }
   | { type: "world"; world: string | null }
   /** The look of the evening changed (the campaign chose another). */
   | { type: "look"; look: LookId; own: boolean }

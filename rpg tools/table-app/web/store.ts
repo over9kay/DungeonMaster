@@ -4,12 +4,18 @@ import type { DiceDef } from "../shared/dice.ts";
 import type { GameNow } from "../shared/protocol.ts";
 import type { ScenePage } from "../shared/scene.ts";
 import { isSceneId, type SceneId } from "../shared/ambience.ts";
-import { GROUP_LANE, type CampaignInfo, type ChatItem, type Lane, type Party, type Tracker, type RoundEntry, type PicturesInfo, type ServerMsg, type SpeechInfo, type VoicesInfo, type GmModelInfo, type AccountsInfo, type GalleryItem, type AddonInfo, type WelcomeInfo, type SignInInfo, type BackupInfo, type Board, type TableRoll, type StraySagas, type SystemInfo, type RulebooksInfo } from "../shared/protocol.ts";
+import { GROUP_LANE, type CampaignInfo, type ChatItem, type Lane, type Party, type Tracker, type RoundEntry, type Seat, type PicturesInfo, type ServerMsg, type SpeechInfo, type VoicesInfo, type GmModelInfo, type AccountsInfo, type GalleryItem, type AddonInfo, type WelcomeInfo, type SignInInfo, type BackupInfo, type Board, type TableRoll, type StraySagas, type SystemInfo, type RulebooksInfo } from "../shared/protocol.ts";
 
 export interface UiState {
   screen: "connecting" | "setup" | "table" | "closed";
   /** Set when this page came through the door: the guest's email. A guest plays in the evening and has none of the host's pages. */
   guest: string | null;
+  /** A guest's own character (its lane), once they have chosen one this evening. */
+  seat: number | null;
+  /** What this guest said for their character that the host has not sent to the GM yet. */
+  waiting: string | null;
+  /** Which characters guests play, and the guests' names. */
+  seats: Seat[];
   campaigns: CampaignInfo[];
   /** The games' packs on this PC; one with a `problem` cannot be played until it is put right. */
   systems: SystemInfo[];
@@ -94,6 +100,9 @@ export interface UiState {
 export const initialState: UiState = {
   screen: "connecting",
   guest: null,
+  seat: null,
+  waiting: null,
+  seats: [],
   campaigns: [],
   systems: [],
   version: null,
@@ -257,7 +266,12 @@ export function applyServer(state: UiState, msg: ServerMsg): UiState {
     case "bye":
       return { ...initialState, screen: "closed", guest: state.guest };
     case "you":
-      return { ...state, guest: typeof msg.guest === "string" ? msg.guest : null };
+      return { ...state, guest: typeof msg.guest === "string" ? msg.guest : null, seat: Number.isInteger(msg.lane) ? (msg.lane as number) : null, waiting: typeof msg.waiting === "string" ? msg.waiting : null };
+    case "seats":
+      return { ...state, seats: Array.isArray(msg.seats) ? msg.seats : [] };
+    case "guestLine":
+      // A guest's words for their character go into that character's box, where the host sees them and can send them.
+      return Number.isInteger(msg.laneId) && typeof msg.text === "string" ? setRoundText(state, msg.laneId, msg.text) : state;
     case "accounts":
       return { ...state, accounts: msg.accounts };
     case "addons":
@@ -346,7 +360,9 @@ export function setRoundText(state: UiState, laneId: number, text: string): UiSt
 export function roundEntries(state: UiState): RoundEntry[] {
   const rolled = new Set(state.pendingRolls.filter(isNews).map((r) => r.laneId));
   // What the whole table said comes first, then each hero's own line.
-  return [GROUP_LANE, ...state.lanes]
+  // A guest sends their own character's line, nobody else's.
+  const lanes = state.guest ? state.lanes.filter((lane) => lane.id === state.seat) : [GROUP_LANE, ...state.lanes];
+  return lanes
     .map((lane) => ({ laneId: lane.id, label: lane.label, text: (state.round[lane.id] ?? "").trim() }))
     .filter((e) => e.text.length > 0 || (e.laneId !== GROUP_LANE.id && rolled.has(e.laneId)));
 }

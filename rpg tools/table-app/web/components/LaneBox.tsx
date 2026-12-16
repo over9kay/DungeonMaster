@@ -16,6 +16,10 @@ type SetState = (update: (s: UiState) => UiState) => void;
  * The name opens the hero's sheet.
  */
 export function LaneBox({ lane, index, state, setState, speech, send }: { lane: Lane; index: number; state: UiState; setState: SetState; speech: Speech; send: (m: ClientMsg) => boolean }) {
+  // On a guest's page only their own character's box can be played in; the others show name and numbers.
+  const others = state.guest !== null && state.seat !== lane.id;
+  /** The guest who plays this character, as the host and the other guests see it. */
+  const playedBy = state.seats.find((seat) => seat.laneId === lane.id)?.name ?? null;
   const hero = heroForLane(lane, state.party);
   const talking = state.talk?.laneId === lane.id ? state.talk.phase : null;
   const note = state.talkNote?.laneId === lane.id ? state.talkNote.text : null;
@@ -27,9 +31,9 @@ export function LaneBox({ lane, index, state, setState, speech, send }: { lane: 
     if (talking === "listening") box.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
   }, [talking]);
   return (
-    <section ref={box} class={`lane ${talking ? "is-talking" : ""}`}>
+    <section ref={box} class={`lane ${talking ? "is-talking" : ""} ${others ? "is-others" : ""}`}>
       <header class="lane-head">
-        <button
+        {!state.guest && <button
           type="button"
           class="lane-key"
           disabled={!speech.micOn}
@@ -44,7 +48,7 @@ export function LaneBox({ lane, index, state, setState, speech, send }: { lane: 
           onPointerCancel={() => speech.stopTalk()}
         >
           {lane.id}
-        </button>
+        </button>}
         <h3>
           <button
             type="button"
@@ -57,10 +61,15 @@ export function LaneBox({ lane, index, state, setState, speech, send }: { lane: 
           >
             {lane.label}
           </button>
+          {playedBy && state.seat !== lane.id && (
+            <span class="lane-guest" title={`Played by ${playedBy}, from their own screen`}>
+              {playedBy}
+            </span>
+          )}
         </h3>
         <LaneStats lane={lane} hero={hero} state={state} send={send} />
       </header>
-      <div class="lane-tools">
+      {!others && <div class="lane-tools">
         <LaneDice lane={lane} hero={hero} state={state} send={send} dropped={dropped} />
         <LaneConditions lane={lane} hero={hero} state={state} send={send} />
         <LaneTurn lane={lane} hero={hero} state={state} />
@@ -68,8 +77,8 @@ export function LaneBox({ lane, index, state, setState, speech, send }: { lane: 
           {talking === "listening" ? "Listening…" : talking === "working" ? "Working it out…" : (note ?? "")}
         </span>
         <LaneRolls lane={lane} state={state} send={send} dropped={dropped} />
-      </div>
-      <textarea
+      </div>}
+      {!others && <textarea
         class="lane-input"
         data-lane-index={index}
         data-lane-id={lane.id}
@@ -87,7 +96,7 @@ export function LaneBox({ lane, index, state, setState, speech, send }: { lane: 
           if (e.key === "Escape") (e.target as HTMLTextAreaElement).blur();
           tabToNextBox(e);
         }}
-      />
+      />}
     </section>
   );
 }

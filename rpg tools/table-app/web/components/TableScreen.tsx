@@ -17,6 +17,28 @@ import { SideColumn } from "./SideColumn.tsx";
 import { Splitter } from "./Splitter.tsx";
 
 type SetState = (update: (s: UiState) => UiState) => void;
+
+/** A guest's first step in an evening: whom they play. A character another guest plays is not offered. */
+function SeatPicker({ state, send }: { state: UiState; send: (msg: ClientMsg) => boolean }) {
+  return (
+    <div class="seat-picker">
+      <h2>Who are you playing?</h2>
+      <div class="seat-choices">
+        {state.lanes.map((lane) => {
+          const taken = state.seats.find((seat) => seat.laneId === lane.id);
+          return (
+            <button type="button" class="btn" disabled={!!taken} onClick={() => send({ type: "sit", laneId: lane.id })} key={lane.id}>
+              {lane.label}
+              {taken && <span class="seat-taken"> (played by {taken.name})</span>}
+            </button>
+          );
+        })}
+      </div>
+      <p class="seat-note">You can follow the story without choosing. To say what your character does, and to roll for them, choose one.</p>
+    </div>
+  );
+}
+
 interface Props {
   state: UiState;
   setState: SetState;
@@ -133,7 +155,7 @@ export function TableScreen({ state, setState, send, speech, ambience }: Props) 
   }, []);
 
   return (
-    <div class="table" ref={tableEl} style={{ "--players-w": `${widths.players}px`, "--side-w": `${widths.side}px`, "--group-h": `${groupHeight}px` } as any}>
+    <div class={`table ${state.guest ? "is-guest" : ""}`} ref={tableEl} style={{ "--players-w": `${widths.players}px`, "--side-w": `${widths.side}px`, "--group-h": `${groupHeight}px` } as any}>
       <header class="topbar">
         <div class="brand">
           <span class="brand-name">The Table</span>
@@ -151,6 +173,12 @@ export function TableScreen({ state, setState, send, speech, ambience }: Props) 
             </button>
           )}
           {keysOpen && <KeysPanel micOn={speech.micOn} character={gameWords(state).character} onClose={() => setKeysOpen(false)} />}
+          {/* A guest can give their character back and choose another. */}
+          {state.guest && state.seat !== null && (
+            <button type="button" class="btn btn-small" title="Choose another character" onClick={() => send({ type: "sit", laneId: null })}>
+              Change character
+            </button>
+          )}
           {/* Ending the evening is the host's. */}
           {!state.guest &&
             (leaving ? (
@@ -172,10 +200,14 @@ export function TableScreen({ state, setState, send, speech, ambience }: Props) 
       </header>
 
       <section class="players" aria-label="The players">
+        {state.guest && state.seat === null && <SeatPicker state={state} send={send} />}
         <div class="lanes">
-          {state.lanes.map((lane, index) => (
-            <LaneBox lane={lane} index={index} state={state} setState={setState} speech={speech} send={send} key={lane.id} />
-          ))}
+          {/* A guest's own character comes first: on a phone it is the box under the thumb. */}
+          {[...state.lanes]
+            .sort((a, b) => Number(b.id === state.seat) - Number(a.id === state.seat))
+            .map((lane, index) => (
+              <LaneBox lane={lane} index={index} state={state} setState={setState} speech={speech} send={send} key={lane.id} />
+            ))}
         </div>
         <div class="round">
           <div class="round-actions">
@@ -184,10 +216,18 @@ export function TableScreen({ state, setState, send, speech, ambience }: Props) 
                 Stop
               </button>
             )}
-            <button type="button" class="btn btn-primary" ref={sendButton} disabled={!canSend(state)} title="Enter" onClick={() => sendRound()}>
-              {state.busy ? "The GM is answering…" : "Send to GM"}
-            </button>
+            {(!state.guest || state.seat !== null) && (
+              <button type="button" class="btn btn-primary" ref={sendButton} disabled={!canSend(state)} title="Enter" onClick={() => sendRound()}>
+                {state.busy ? "The GM is answering…" : state.guest ? "Send to the table" : "Send to GM"}
+              </button>
+            )}
           </div>
+          {/* The host sends the round: until then a guest sees what they said, and can say it again differently. */}
+          {state.guest && state.waiting && (
+            <p class="guest-waiting" role="status">
+              You said: “{state.waiting}” Your host sends it to the GM with the round.
+            </p>
+          )}
         </div>
       </section>
       <Splitter name="players" axis="x" label="Between the players and the story" onDrag={onDragWidth("players")} onDone={saveSizes} onReset={resetSizes} />
@@ -196,8 +236,9 @@ export function TableScreen({ state, setState, send, speech, ambience }: Props) 
 
       <Splitter name="side" axis="x" label="Between the story and the pictures" onDrag={onDragWidth("side")} onDone={saveSizes} onReset={resetSizes} />
       <SideColumn state={state} send={send} history={history} shown={shown} onChoose={choose} onZoom={setZoomed} />
-      <Splitter name="group" axis="y" label="Above the whole table's box" onDrag={onDragGroup} onDone={saveSizes} onReset={resetSizes} />
-      <GroupBox state={state} setState={setState} speech={speech} />
+      {!state.guest && <Splitter name="group" axis="y" label="Above the whole table's box" onDrag={onDragGroup} onDone={saveSizes} onReset={resetSizes} />}
+      {/* The box of the whole table is the host's: it speaks for everyone in the room. */}
+      {!state.guest && <GroupBox state={state} setState={setState} speech={speech} />}
       {large && <Lightbox history={history} id={large} onMove={setZoomed} onClose={() => setZoomed(null)} />}
     </div>
   );

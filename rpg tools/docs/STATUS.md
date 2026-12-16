@@ -60,6 +60,7 @@ own branch and pull request, merged on the owner's word; the record is `archive\
 | 2026-12-15 | 2.2.0, Google: **Check again** finds a CLI installed after the Table started (winget's places, and the `PATH` Windows has stored by now); **Install the Antigravity CLI** (winget) beside the sign-in; the page checks again by itself when such a window closes; the Google line shows how much of the plan is left and when it is full again |
 | 2026-12-15 | 2.2.0, housekeeping: all tests pass on Linux too; the start of the program (`server\app.ts`), the start page and the dice tray split into parts; the Setup's build tools have no known weaknesses (electron-builder 27, and `semver` pinned after an advisory of 2026-12-16); Accounts & keys no longer calls Claude ready on a PC where no one is signed in to Claude |
 | 2026-12-16 | **The door for friends (not in a Setup yet, shut unless set up):** friends can open the running Table from their own browser through a Cloudflare Tunnel on this PC, behind Cloudflare Access. The Table still listens on this PC only and checks Access's signed pass on every request itself (`server\door.ts`). Who comes through the door is a **guest**: sees the evening, types, rolls, changes the live numbers and the fight board; cannot start or end an evening, go back, stop the GM, open Settings' choices, Accounts & keys, campaigns, rulebooks or add-ons, bring a campaign in or out, or quit. A guest's page has no voice and no microphone. The door is described by `door.json` in the data folder (`hostname`, `team`, `aud`); without it nothing changes. With `"tunnel": "<name>"` there as well, the Table starts that Cloudflare Tunnel itself (`cloudflared tunnel run <name>`, `server\doorTunnel.ts`) and ends it when the Table closes, so the door is open exactly while the Table runs; a tunnel that ends by itself is started again after a minute. |
+| 2026-12-16 | **Guests: one character each, and a phone layout (not in a Setup yet):** a guest first chooses whom they play ("Who are you playing?"; a character another guest plays is not offered, and "Change character" gives it back). From then on their page has one box to play in, their own; the other characters show name and numbers only, and the Table refuses a guest's dice, numbers or words for any other character (`server\seats.ts`, `server\routes\socket.ts`). What a guest sends goes into that character's box on the host's screen and to the GM when the host sends the round; with *send immediately* on it goes at once. The host's boxes show who plays whom. Other guests see a name (the part of the email before the @), never the address. On a phone the story is on top and the guest's own box sits above the Send button; the page follows the browser's real height. |
 
 ## Decisions in force
 
@@ -194,10 +195,10 @@ own branch and pull request, merged on the owner's word; the record is `archive\
 
 ## Open items
 
-- **The door for friends, next pieces:** each friend picking their own hero and getting only that hero's box (today
-  a guest can type into every box), the host deciding when the round is sent, a phone layout, and the GM's voice on
-  a guest's device. Checked so far only on Linux with a stand-in for Cloudflare (2026-12-16), not yet through a
-  real tunnel.
+- **The door for friends:** in use on the owner's PC through a real tunnel since 2026-12-16 (the Table starts the
+  tunnel; no pass and a made-up pass are refused). Guests choosing a character and the phone layout were checked
+  on Linux only, with a stand-in for Cloudflare, a laptop-sized and a phone-sized window; not yet on a real phone.
+  Next pieces: the GM's voice on a guest's device, and the host taking a seat back from a guest.
 - **Google as GM has not run on the owner's PC yet.** On 2026-12-15 the owner installed Google's Antigravity app,
   and **Check again** found no Google. On 2026-12-16 the PC had the app (2.41.1) but no Antigravity CLI (`agy`, which
   the Table needs) anywhere on its disk. 2.2.0 says just that on Accounts & keys and has an Install button (winget,
