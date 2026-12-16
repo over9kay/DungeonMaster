@@ -19,6 +19,8 @@ export interface Door {
   team: string;
   /** The tag of the Access application that guards the address; a pass for any other application is refused. */
   aud: string;
+  /** The name of the Cloudflare Tunnel the Table runs itself while it is open (doorTunnel.ts). Absent: the owner runs the tunnel. */
+  tunnel?: string;
 }
 
 /** Who a request comes from: the host at this PC, or a guest whose email Cloudflare Access has checked. */
@@ -35,7 +37,8 @@ export function readDoor(file: string): Door | null {
   if (!/^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$/.test(hostname)) return null;
   if (!/^[a-z0-9]([a-z0-9-]*[a-z0-9])?$/.test(team)) return null;
   if (!/^[a-f0-9]{32,128}$/.test(aud)) return null;
-  return { hostname, team, aud };
+  const tunnel = typeof raw.tunnel === "string" && /^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/.test(raw.tunnel) ? raw.tunnel : null;
+  return { hostname, team, aud, ...(tunnel ? { tunnel } : {}) };
 }
 
 type FetchKeys = (url: string) => Promise<unknown>;
