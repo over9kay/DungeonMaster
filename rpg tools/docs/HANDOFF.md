@@ -14,7 +14,7 @@ not a developer: explain in plain words.
 - **The fight has its own tab** (pull request 17, merged).
 - **Google can play the GM** (pull request 18, merged) once Google's Antigravity CLI (`agy`) is installed. The
   owner's PC has only Google's Antigravity app so far (checked 2026-12-16), so it has not played there yet.
-- **Version 2.2.0** (pull request 23, branch `claude/project-thread-dfjuc2`): **ChatGPT can play the GM** too,
+- **Version 2.2.0** (pull request 23, merged 2026-12-16): **ChatGPT can play the GM** too,
   through OpenAI's Codex (`codex app-server`) on the owner's ChatGPT plan; Google's **Check again** finds a CLI installed after the Table
   started, with an Install button and the plan's allowance on Accounts & keys; all tests pass on Linux; the start
   of the program, the start page and the dice tray split into parts; no known weaknesses in the Setup's build tools
@@ -36,9 +36,6 @@ uv, speech or picture add-ons, models).
 
 ## Things to know before going on
 
-- **The owner's folder is on the work branch `claude/project-thread-dfjuc2`** since 2026-12-16 (the 2.2.0 Setup was
-  built there), so the owner plays 2.2.0. Once pull request 23 is merged, switch the folder back to `main`
-  (`git switch main`, then `git pull --ff-only`) and run `npm ci` in `table-app`.
 - **`Start the Table.cmd` builds and runs the checked-out code; the shortcut runs the last build** (`build\`,
   `dist\`). After changing code or checking out another branch, run `npm run build`, or the shortcut still runs the
   older build. The build and the packs go together: a pack of an older `format` is refused.
