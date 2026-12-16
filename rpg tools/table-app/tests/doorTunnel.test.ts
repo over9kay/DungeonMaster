@@ -20,13 +20,18 @@ afterEach(() => {
 });
 
 test("cloudflared is found where it was named, or on the PATH", () => {
+  // The PC's own kind of paths: a Windows temp folder cannot be read as a Linux PATH, nor the other way round.
+  const win = process.platform === "win32";
+  const program = win ? "cloudflared.exe" : "cloudflared";
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "table-cf-"));
-  expect(findCloudflared({ PATH: dir }, false)).toBeNull();
-  fs.writeFileSync(path.join(dir, "cloudflared"), "");
-  expect(findCloudflared({ PATH: `/nowhere:${dir}` }, false)).toBe(path.join(dir, "cloudflared"));
-  expect(findCloudflared({ LEMURIA_CLOUDFLARED: fake, PATH: "" }, false)).toBe(fake);
+  const nowhere = path.join(dir, "nowhere");
+  // On Windows the PATH the PC has stored is read as well, and a real cloudflared may be installed there.
+  if (!win) expect(findCloudflared({ PATH: dir }, win)).toBeNull();
+  fs.writeFileSync(path.join(dir, program), "");
+  expect(findCloudflared({ PATH: [nowhere, dir].join(path.delimiter) }, win)).toBe(path.join(dir, program));
+  expect(findCloudflared({ LEMURIA_CLOUDFLARED: fake, PATH: "" }, win)).toBe(fake);
   // A named program that is not there is not replaced by another one.
-  expect(findCloudflared({ LEMURIA_CLOUDFLARED: path.join(dir, "missing"), PATH: dir }, false)).toBeNull();
+  expect(findCloudflared({ LEMURIA_CLOUDFLARED: path.join(dir, "missing"), PATH: dir }, win)).toBeNull();
 });
 
 test("the tunnel runs under its name, says when it is connected, and ends with the Table", async () => {
