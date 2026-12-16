@@ -8,7 +8,7 @@ import { AGY_DOWNLOAD } from "../gm/agy.ts";
 import { CODEX_DOWNLOAD } from "../gm/codex.ts";
 import type { ClaudeSignIn } from "../gm/claudeSignIn.ts";
 import { copyLog } from "../logTail.ts";
-import { isLocalHost, isLocalOrigin } from "../origin.ts";
+import { forGuest, guestMaySend, ownOrigin, type Caller, type Door } from "../door.ts";
 import type { AppPaths, readConfigStatus } from "../paths.ts";
 import { EVENING_FIRST, answerRulebooks, type Rulebooks } from "../rulebooks/rulebooks.ts";
 import type { Table } from "../table.ts";
@@ -17,6 +17,12 @@ import { damagedConfigNotice, type Welcome } from "../saga/welcome.ts";
 export interface SocketDeps {
   /** The open windows; owned by the caller, which broadcasts to them and closes them at shutdown. */
   sockets: Set<WebSocket>;
+  /** The windows of guests, with their emails; the caller's broadcast tells them less. */
+  guests: WeakMap<WebSocket, string>;
+  /** Who a request comes from: the host, a guest, or nobody the Table lets in. */
+  knock: (headers: http.IncomingHttpHeaders) => Promise<Caller | null>;
+  /** The door for friends, or null while it is shut. */
+  door: Door | null;
   /** The port the server listens on; known only once it listens. */
   port: () => number;
   /** An object, because the welcome may still change `paths.campaigns`. */
@@ -47,14 +53,46 @@ export function attachSockets(server: http.Server, deps: SocketDeps): void {
   const { sockets, port, paths, configStatus, welcome, signIn, table, addons, backupInfo, runBackup, rulebooks, broadcast, copyText } = deps;
   const wss = new WebSocketServer({ noServer: true });
   server.on("upgrade", (req, socket, head) => {
-    const ok = req.url === "/ws" && isLocalHost(req.headers.host, port()) && isLocalOrigin(req.headers.origin, port());
-    if (!ok) return void socket.destroy();
-    wss.handleUpgrade(req, socket, head, (ws) => wss.emit("connection", ws, req));
+    if (req.url !== "/ws") return void socket.destroy();
+    deps.knock(req.headers).then(
+      (caller) => {
+        if (!caller || !ownOrigin(caller, req.headers.origin, port(), deps.door)) return void socket.destroy();
+        wss.handleUpgrade(req, socket, head, (ws) => wss.emit("connection", ws, req, caller));
+      },
+      () => socket.destroy(),
+    );
   });
 
   // Messages are handled one at a time so two quick clicks cannot overlap.
   let queue: Promise<void> = Promise.resolve();
-  wss.on("connection", (ws) => {
+  wss.on("connection", (ws: WebSocket, _req: http.IncomingMessage, caller: Caller) => {
+    if (caller.role === "guest") {
+      // A guest is told who they are and is shown the evening, or that none is being played. Nothing of the host's pages.
+      deps.guests.set(ws, caller.email);
+      sockets.add(ws);
+      console.log(`A guest joined through the door: ${caller.email}`);
+      ws.send(JSON.stringify({ type: "you", guest: caller.email } satisfies ServerMsg));
+      const first = forGuest(table.snapshot());
+      if (first) ws.send(JSON.stringify(first));
+      ws.on("close", () => sockets.delete(ws));
+      ws.on("message", (data) => {
+        let msg: ClientMsg;
+        try {
+          msg = JSON.parse(String(data));
+        } catch {
+          return;
+        }
+        if (!msg || typeof msg.type !== "string" || !guestMaySend(msg.type)) return;
+        // A guest's "hello" is answered to that guest alone.
+        if (msg.type === "hello") {
+          const now = forGuest(table.snapshot());
+          return void (now && ws.readyState === WebSocket.OPEN && ws.send(JSON.stringify(now)));
+        }
+        if (msg.type === "sendRound") void table.handle(msg).catch((e) => console.error("table error:", e));
+        else queue = queue.then(() => table.handle(msg)).catch((e) => console.error("table error:", e));
+      });
+      return;
+    }
     sockets.add(ws);
     // The welcome comes first, so the start page never flashes before it.
     ws.send(JSON.stringify({ type: "welcome", welcome: welcome.info() } satisfies ServerMsg));

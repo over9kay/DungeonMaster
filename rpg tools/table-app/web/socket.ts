@@ -5,7 +5,8 @@ export function connect(onMessage: (msg: ServerMsg) => void, onStatus: (online: 
   let ws: WebSocket | null = null;
 
   const open = () => {
-    ws = new WebSocket(`ws://${location.host}/ws`);
+    // A guest's page comes over https through the door, and so must its socket.
+    ws = new WebSocket(`${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/ws`);
     ws.onopen = () => onStatus(true);
     ws.onmessage = (ev) => {
       try {
