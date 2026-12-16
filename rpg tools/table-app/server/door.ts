@@ -24,7 +24,8 @@ export interface Door {
 }
 
 /** Who a request comes from: the host at this PC, or a guest whose email Cloudflare Access has checked. */
-export type Caller = { role: "host" } | { role: "guest"; email: string };
+/** A guest without an email came by an invitation (invite.ts): Cloudflare checked their address at its own door, and `host` is the invitation's address. */
+export type Caller = { role: "host" } | { role: "guest"; email: string } | { role: "guest"; email: null; host: string };
 
 /** The door as door.json describes it, or null: without that file, or with one that is not complete, the door stays shut. */
 export function readDoor(file: string): Door | null {
@@ -161,6 +162,7 @@ export async function whoKnocks(headers: IncomingHttpHeaders, port: number, door
 /** True when the page that sent the request is the Table's own, as this caller reaches it. */
 export function ownOrigin(caller: Caller, origin: string | undefined, port: number, door: Door | null): boolean {
   if (caller.role === "host") return isLocalOrigin(origin, port);
+  if (caller.email === null) return origin === `https://${caller.host}`;
   return !!door && origin === `https://${door.hostname}`;
 }
 
@@ -168,7 +170,7 @@ export function ownOrigin(caller: Caller, origin: string | undefined, port: numb
  * What a guest may ask of the Table: to be shown the evening, and to play in it. Nothing is allowed by not being
  * listed: starting or ending an evening, going back, settings, accounts, keys, campaigns, add-ons and Quit are the host's.
  */
-const GUEST_MAY_SEND: ReadonlySet<ClientMsg["type"]> = new Set(["hello", "sit", "sendRound", "roll", "dropRoll", "rollAfter", "tracker", "fightClick"]);
+const GUEST_MAY_SEND: ReadonlySet<ClientMsg["type"]> = new Set(["hello", "name", "sit", "sendRound", "roll", "dropRoll", "rollAfter", "tracker", "fightClick"]);
 
 export function guestMaySend(type: string): boolean {
   return GUEST_MAY_SEND.has(type as ClientMsg["type"]);

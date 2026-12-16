@@ -755,3 +755,17 @@ section.lane .lane-stats.is-many .ftick { width: 16px; height: 16px; }
 }
 .lane-guest.is-button { background: none; cursor: pointer; }
 .lane-guest.is-button:hover, .lane-guest.is-button:focus-visible { border-color: var(--accent); color: var(--accent-bright); }
+
+/* ---------- invite friends ---------- */
+.invite-panel { display: grid; gap: 0.6rem; text-align: left; }
+.invite-text { font-family: var(--font-ui); font-size: 0.8rem; line-height: 1.5; color: var(--text); margin: 0; }
+.invite-small { font-family: var(--font-ui); font-size: 0.72rem; line-height: 1.45; color: var(--text-dim); margin: 0; }
+.invite-emails { display: grid; gap: 0.3rem; font-family: var(--font-ui); font-size: 0.75rem; color: var(--text-dim); }
+.invite-emails textarea { width: 100%; font-family: var(--font-mono); font-size: 0.8rem; resize: vertical; }
+.invite-link { display: flex; gap: 0.5rem; align-items: center; }
+.invite-link .welcome-path { flex: 1; min-width: 0; font-size: 0.75rem; user-select: all; }
+.invite-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+/* A guest's first step after an invitation: their name. */
+.name-step { display: grid; gap: 0.9rem; justify-items: center; }
+.name-step label { display: grid; gap: 0.4rem; font-family: var(--font-ui); font-size: 0.9rem; color: var(--text-dim); text-align: center; }
+.name-step input { font-size: 1.1rem; padding: 0.4em 0.6em; width: min(16rem, 80vw); text-align: center; }

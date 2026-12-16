@@ -4,7 +4,7 @@ import type { DiceDef } from "../shared/dice.ts";
 import type { GameNow } from "../shared/protocol.ts";
 import type { ScenePage } from "../shared/scene.ts";
 import { isSceneId, type SceneId } from "../shared/ambience.ts";
-import { GROUP_LANE, type CampaignInfo, type ChatItem, type Lane, type Party, type Tracker, type RoundEntry, type Seat, type PicturesInfo, type ServerMsg, type SpeechInfo, type VoicesInfo, type GmModelInfo, type AccountsInfo, type GalleryItem, type AddonInfo, type WelcomeInfo, type SignInInfo, type BackupInfo, type Board, type TableRoll, type StraySagas, type SystemInfo, type RulebooksInfo } from "../shared/protocol.ts";
+import { GROUP_LANE, type CampaignInfo, type ChatItem, type Lane, type Party, type Tracker, type RoundEntry, type Seat, type InviteInfo, type PicturesInfo, type ServerMsg, type SpeechInfo, type VoicesInfo, type GmModelInfo, type AccountsInfo, type GalleryItem, type AddonInfo, type WelcomeInfo, type SignInInfo, type BackupInfo, type Board, type TableRoll, type StraySagas, type SystemInfo, type RulebooksInfo } from "../shared/protocol.ts";
 
 export interface UiState {
   screen: "connecting" | "setup" | "table" | "closed";
@@ -16,6 +16,10 @@ export interface UiState {
   waiting: string | null;
   /** Which characters guests play, and the guests' names. */
   seats: Seat[];
+  /** This page came by an invitation and its guest has not said a name yet: only the name step is shown. */
+  askName: boolean;
+  /** "Invite friends" on this Table; null where it is not offered (a guest's page, or a Table with an address of its own). */
+  invite: InviteInfo | null;
   campaigns: CampaignInfo[];
   /** The games' packs on this PC; one with a `problem` cannot be played until it is put right. */
   systems: SystemInfo[];
@@ -103,6 +107,8 @@ export const initialState: UiState = {
   seat: null,
   waiting: null,
   seats: [],
+  askName: false,
+  invite: null,
   campaigns: [],
   systems: [],
   version: null,
@@ -171,6 +177,7 @@ export function applyServer(state: UiState, msg: ServerMsg): UiState {
         ...initialState,
         screen: "setup",
         guest: state.guest,
+        invite: state.invite,
         campaigns: msg.campaigns,
         systems: msg.systems,
         version: typeof msg.version === "string" ? msg.version : null,
@@ -266,7 +273,9 @@ export function applyServer(state: UiState, msg: ServerMsg): UiState {
     case "bye":
       return { ...initialState, screen: "closed", guest: state.guest };
     case "you":
-      return { ...state, guest: typeof msg.guest === "string" ? msg.guest : null, seat: Number.isInteger(msg.lane) ? (msg.lane as number) : null, waiting: typeof msg.waiting === "string" ? msg.waiting : null };
+      return { ...state, askName: msg.askName === true, guest: typeof msg.guest === "string" && msg.guest ? msg.guest : null, seat: Number.isInteger(msg.lane) ? (msg.lane as number) : null, waiting: typeof msg.waiting === "string" ? msg.waiting : null };
+    case "invite":
+      return { ...state, invite: msg.invite ?? null };
     case "seats":
       return { ...state, seats: Array.isArray(msg.seats) ? msg.seats : [] };
     case "guestLine":

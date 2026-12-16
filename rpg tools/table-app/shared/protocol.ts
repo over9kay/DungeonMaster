@@ -121,6 +121,19 @@ export interface Seat {
   name: string;
 }
 
+/** "Invite friends": the Table's own door for an owner without an address of their own (server/invite.ts). */
+export interface InviteInfo {
+  status: "off" | "starting" | "on" | "failed";
+  /** Whether Cloudflare's tunnel program is on this PC. */
+  installed: boolean;
+  /** The friends who may come in (their email addresses), as last typed. */
+  emails: string[];
+  /** The address to send to the friends, while the invitation is open. */
+  link?: string;
+  /** Why it is not open, in plain words. */
+  problem?: string;
+}
+
 export interface RoundEntry {
   laneId: number;
   label: string;
@@ -383,7 +396,12 @@ export type ClientMsg =
   /** A guest sits down as one of the evening's characters, or (null) stands up to choose again. Guests only. */
   | { type: "sit"; laneId: number | null }
   /** The host takes a character back from the guest who plays it: the seat is free again. The host only. */
-  | { type: "unseat"; laneId: number };
+  | { type: "unseat"; laneId: number }
+  /** A guest who came by an invitation says what they are called at the table. Guests only. */
+  | { type: "name"; name: string }
+  /** "Invite friends": asks how it stands, opens it for these addresses (as typed), ends it, or installs Cloudflare's tunnel program. The host only. */
+  | { type: "invite"; action: "get" | "stop" | "install" }
+  | { type: "invite"; action: "start"; emails: string };
 
 /**
  * Where pictures come from: Cloudflare, this PC, ChatGPT, Cloudflare first with the others as
@@ -583,7 +601,10 @@ export type ServerMsg =
   /** The campaign's world.md changed (the Game Master wrote it), or came, or went. */
   /** Said first to a window that came through the door: it is a guest's, with the email Cloudflare Access checked. */
   /** `lane`: the character this guest plays, once chosen. `waiting`: what they said that the host has not sent to the GM yet. */
-  | { type: "you"; guest: string; lane?: number | null; waiting?: string | null }
+  /** `askName`: this guest came by an invitation and has not said what they are called yet (`guest` is empty until then). */
+  | { type: "you"; guest: string; lane?: number | null; waiting?: string | null; askName?: boolean }
+  /** To the host's windows: how "Invite friends" stands. Null on a Table that has an address of its own. */
+  | { type: "invite"; invite: InviteInfo | null }
   /** Which characters guests play, after every change. */
   | { type: "seats"; seats: Seat[] }
   /** To the host's windows only: what a guest said for their character. It goes into that character's box, and to the GM with the round. */
