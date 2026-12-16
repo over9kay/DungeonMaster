@@ -1,4 +1,4 @@
-# Handoff (2026-12-15)
+# Handoff (2026-12-16)
 
 For the next Claude session. Read `rpg tools\CLAUDE.md` first (the rules, and the git rules), then this, then
 `STATUS.md` (what is built, what is open) and `DEVELOPING.md` (where things are, how to build and test). The owner is
@@ -12,21 +12,21 @@ not a developer: explain in plain words.
   what the reviews changed is in `archive\2026-12-07-overhaul-handoff.md` (history; the files it names have partly
   moved since).
 - **The fight has its own tab** (pull request 17, merged).
-- **Google can play the GM** (pull request 18, merged); the owner played with the real `agy` on 2026-12-15.
-- **Version 2.2.0** (branch `claude/project-thread-dfjuc2`): **ChatGPT can play the GM** too, through OpenAI's Codex
-  (`codex app-server`) on the owner's ChatGPT plan; Google's **Check again** finds a CLI installed after the Table
+- **Google can play the GM** (pull request 18, merged) once Google's Antigravity CLI (`agy`) is installed. The
+  owner's PC has only Google's Antigravity app so far (checked 2026-12-16), so it has not played there yet.
+- **Version 2.2.0** (pull request 23, branch `claude/project-thread-dfjuc2`): **ChatGPT can play the GM** too,
+  through OpenAI's Codex (`codex app-server`) on the owner's ChatGPT plan; Google's **Check again** finds a CLI installed after the Table
   started, with an Install button and the plan's allowance on Accounts & keys; all tests pass on Linux; the start
   of the program, the start page and the dice tray split into parts; no known weaknesses in the Setup's build tools
-  (electron-builder 27). ChatGPT as GM has not yet played with a real ChatGPT sign-in: how to try it is an open item
-  in `STATUS.md`.
+  (electron-builder 27). ChatGPT answered once for real on the owner's PC (2026-12-16); a whole evening is still to
+  be played (an open item in `STATUS.md`). The Setup in `Installer\` is 2.2.0, built on 2026-12-16.
 - **The code was sorted into folders on 2026-12-15** (pull requests 19 and 20, merged): the server's files
   lie in `server\gm`, `saga`, `voice`, `rulebooks`, `table` and `pictures`, the tests' shared helpers in
   `tests\helpers`. The table in `DEVELOPING.md`, "How the program's code is laid out", says what is where. No
   behaviour changed. The two files of over 1000 lines were split the same day: `server\table.ts` into parts in
   `server\table` (`start.ts`, `gmTalk.ts`, `startPage.ts`, `voices.ts`), the fight board into `server\table\fightBoard\`.
 - **The docs were brought up to date on 2026-12-15:** the player's guide (`table-app\README.md`) covers dice,
-  fights, background sound and the looks and names all three packs; `STATUS.md` lost the open items that were done
-  and says that the Setup in `Installer\` is 2.1.0 and lacks what came after it (the fight tab, Google as GM).
+  fights, background sound and the looks and names all three packs; `STATUS.md` lost the open items that were done.
 
 ## What needs the owner's word
 
@@ -36,6 +36,9 @@ uv, speech or picture add-ons, models).
 
 ## Things to know before going on
 
+- **The owner's folder is on the work branch `claude/project-thread-dfjuc2`** since 2026-12-16 (the 2.2.0 Setup was
+  built there), so the owner plays 2.2.0. Once pull request 23 is merged, switch the folder back to `main`
+  (`git switch main`, then `git pull --ff-only`) and run `npm ci` in `table-app`.
 - **`Start the Table.cmd` builds and runs the checked-out code; the shortcut runs the last build** (`build\`,
   `dist\`). After changing code or checking out another branch, run `npm run build`, or the shortcut still runs the
   older build. The build and the packs go together: a pack of an older `format` is refused.

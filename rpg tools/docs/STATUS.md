@@ -58,7 +58,7 @@ own branch and pull request, merged on the owner's word; the record is `archive\
 | 2026-12-15 | Docs brought up to date: the player's guide (`table-app\README.md`) now covers dice, fights, background sound and the looks and names all three packs; the version numbers and the Setup's name follow 2.1.0; open items that were done are gone from this file |
 | 2026-12-15 | **The Table 2.2.0: ChatGPT can play the Game Master** too. The GM menu has a ChatGPT part once OpenAI's Codex is installed and signed in with a ChatGPT account (the owner's own plan, never a developer key). It gets the same notes and tools as Claude, cuts its memory back when the table goes back (as Claude does), and keeps its conversation across restarts. Accounts & keys: the ChatGPT line says whether Codex is installed and signed in, shows what is left of the plan, and has **Install Codex** and **Sign in to ChatGPT**; the ChatGPT painter uses whichever Codex is on the PC, so an installed copy can paint with ChatGPT too. When Claude's limit is reached, the notice names each other AI that can play on. |
 | 2026-12-15 | 2.2.0, Google: **Check again** finds a CLI installed after the Table started (winget's places, and the `PATH` Windows has stored by now); **Install the Antigravity CLI** (winget) beside the sign-in; the page checks again by itself when such a window closes; the Google line shows how much of the plan is left and when it is full again |
-| 2026-12-15 | 2.2.0, housekeeping: all tests pass on Linux too; the start of the program (`server\app.ts`), the start page and the dice tray split into parts; the Setup's build tools have no known weaknesses (electron-builder 27); Accounts & keys no longer calls Claude ready on a PC where no one is signed in to Claude |
+| 2026-12-15 | 2.2.0, housekeeping: all tests pass on Linux too; the start of the program (`server\app.ts`), the start page and the dice tray split into parts; the Setup's build tools have no known weaknesses (electron-builder 27, and `semver` pinned after an advisory of 2026-12-16); Accounts & keys no longer calls Claude ready on a PC where no one is signed in to Claude |
 
 ## Decisions in force
 
@@ -181,8 +181,11 @@ own branch and pull request, merged on the owner's word; the record is `archive\
   new process with the same and with new notes, and a conversation Codex does not have (a recap, no error). The
   built Table was looked at in a browser on throwaway folders: Accounts & keys with Codex missing, signed out, and a
   stand-in signed in (its plan and allowance bars), the GM menu's ChatGPT part, and an evening's opening played with
-  ChatGPT chosen (on the stand-in). Not tried: a real ChatGPT reply on the owner's sign-in, and the install and
-  sign-in windows (they open on Windows only).
+  ChatGPT chosen (on the stand-in). On the owner's PC (2026-12-16): the Setup built and passed its check (296 MB);
+  ChatGPT answered as GM on the owner's own sign-in (the Table's own Codex 0.172, model gpt-6.3-astra), one reply in
+  about 10 seconds with a 2d6 roll through the Table's dice tool; the `PATH` Windows has stored was read as
+  PowerShell reads it (the same 28 folders). Type check and tests also pass on Windows (GitHub, pull request 23).
+  Not tried: the install and sign-in windows, a whole evening with ChatGPT, and the installed copy.
 - **Background sound (2026-11-29):** in a throwaway saga (at 1 % volume) the GM set the campfire sound for its
   opening and switched to the storm when the ship sailed into one, never mentioning it in the story. A players'
   choice crossfaded, and the sound came back after a reload and after Leave table and Resume. The fades and the
@@ -190,18 +193,19 @@ own branch and pull request, merged on the owner's word; the record is `archive\
 
 ## Open items
 
-- **Google as GM works with the real `agy`** on the owner's PC (the owner said so on 2026-12-15). Right after
-  installing the CLI, **Check again** did not find it until the owner had closed their browser (most likely the
-  Table's process still had the `PATH` from before the install); 2.2.0 reads the `PATH` Windows has stored and
-  winget's places too, and has an Install button. Known
+- **Google as GM has not run on the owner's PC yet.** On 2026-12-15 the owner installed Google's Antigravity app,
+  and **Check again** found no Google. On 2026-12-16 the PC had the app (2.41.1) but no Antigravity CLI (`agy`, which
+  the Table needs) anywhere on its disk. 2.2.0 says just that on Accounts & keys and has an Install button (winget,
+  `Google.AntigravityCLI`); it also reads the `PATH` Windows has stored (checked on the owner's PC) and winget's
+  places, so Check again finds a CLI installed after the Table started. Known
   limits: Google AI Plus has a small weekly quota (shown under Accounts & keys since 2.2.0); going back restarts
   Google's memory with a recap; switching AI clears the points to go back to; a Google GM needs the Table's own GM
   instructions (refused with a skill installed for Claude); the GM menu learns Google's models when the Table starts
   or Accounts & keys is opened.
-- **ChatGPT as GM, not tried with a real ChatGPT sign-in yet (2026-12-15):** tested against a stand-in Codex, and the
-  real Codex with a stand-in model service (see "What was verified"). To check on the PC: Accounts & keys shows
-  ChatGPT ready; choose a ChatGPT model in the GM menu; play a throwaway saga (a roll, a picture, a sheet change,
-  Stop, go back, resume after a restart). Known limits: switching AI clears the points to go back to; a ChatGPT GM
+- **ChatGPT as GM, one real reply so far (2026-12-16):** on the owner's sign-in it answered and rolled through the
+  Table (see "What was verified"). Still to see on the PC: Accounts & keys showing ChatGPT ready, a ChatGPT model
+  chosen in the GM menu, and a throwaway saga played (a picture, a sheet change, Stop, go back, resume after a
+  restart). Known limits: switching AI clears the points to go back to; a ChatGPT GM
   needs the Table's own GM instructions; its limits are those of the owner's ChatGPT plan, shared with any other use
   of Codex; with *Usual* chosen, the model set in Codex's own settings answers (a thinking effort above medium is
   turned down at the table).
@@ -213,9 +217,11 @@ own branch and pull request, merged on the owner's word; the record is `archive\
   Lemuria pack (a default for sex and gore, ending on a cliffhanger, hooks from the characters' back-stories) have
   no general form in the core yet. Both are changes to the skill, so the owner's word comes first.
 
-- **The Setup in `Installer\` is 2.1.0 (2026-12-07).** It does not have what came after it: the fight's own tab,
-  Google as GM, the −/+ reached by Tab and by a tap. A new Setup (`npm run dist`) downloads about 110 MB; ask the
-  owner first.
+- **The Setup in `Installer\` is 2.2.0** (built on the owner's PC on 2026-12-16 from pull request 23's branch; 296 MB;
+  its check passed). It brings the fight's own tab, Google and ChatGPT as GM, and the −/+ reached by Tab and by a
+  tap. It carries neither Google's CLI nor Codex: on another PC, Accounts & keys installs them (Install buttons).
+  The 2.1.0 Setup was kept in `C:\AIProjects\Lemuria-Table-old-Setups\2026-12-16\` (outside the project; it may be
+  deleted). A new Setup (`npm run dist`) may download about 110 MB; ask the owner first.
 - **Compact player boxes, known limits:** six players, or several boxes with rolls waiting, still scroll a little. In a
   narrow window (under 60rem) the players' area is still capped at 40% of the height (an older choice, unchanged). The
   −/+ next to the numbers can be reached with Tab and by a tap since 2026-12-15 (checked in a browser with a made-up
@@ -255,4 +261,6 @@ own branch and pull request, merged on the owner's word; the record is `archive\
 - **Not seen yet:** Windows SmartScreen's warning on the unsigned Setup.
 - **Not tried yet:** installing and playing on a second PC (the friend's PC), including a saga round trip.
 - **Not tried:** the installed copy with ChatGPT (as GM or painter). It uses a Codex installed on that PC, which
-  Accounts & keys installs with OpenAI's own installer.
+  Accounts & keys installs with OpenAI's own installer. OpenAI's Codex app from the Microsoft Store (the owner has
+  it) keeps its own `codex.exe` in its protected app folder, which the Table does not look in: such a PC still needs
+  the Install button.
