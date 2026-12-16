@@ -195,6 +195,8 @@ test("the sign-ins are told apart from developer keys", async () => {
   expect((await checkClaude(async () => ({}))).state).toBe("missing");
   expect((await checkClaude(async () => { throw new Error("x"); })).state).toBe("unknown");
   expect((await checkClaude(async () => ({ tokenSource: "oauth" }))).state).toBe("ok");
+  // What the SDK answers on a PC where no one is signed in to Claude.
+  expect((await checkClaude(async () => ({ tokenSource: "none", apiProvider: "firstParty" }))).state).toBe("missing");
 });
 
 test("claude auth status: not signed in → missing", async () => {

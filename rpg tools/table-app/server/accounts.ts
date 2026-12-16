@@ -86,7 +86,9 @@ export async function checkClaude(ask: () => Promise<unknown>): Promise<AccountL
   if (byKey && !plan) {
     return { state: "bad", detail: "Claude on this PC is set up with a developer key, which is billed per use. Sign in with your Claude subscription instead." };
   }
-  if (plan || info?.email || info?.tokenSource || info?.loggedIn === true) {
+  // With no one signed in, the SDK says so as a token source of "none".
+  const tokenSource = typeof info?.tokenSource === "string" ? info.tokenSource.trim().toLowerCase() : "";
+  if (plan || info?.email || (tokenSource && tokenSource !== "none") || info?.loggedIn === true) {
     return { state: "ok", detail: `Signed in${plan ? ` on the ${plan[0].toUpperCase()}${plan.slice(1)} plan` : ""}. The GM plays on this sign-in; nothing is billed per reply.` };
   }
   return missing;
