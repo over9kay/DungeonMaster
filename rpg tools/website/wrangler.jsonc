@@ -1,0 +1,12 @@
+{
+  // The Table's download page: a Cloudflare Worker that only serves the files in site/.
+  // Publish with `npx wrangler deploy` from this folder (see README.md).
+  "name": "the-table",
+  "compatibility_date": "2026-11-01",
+  "assets": { "directory": "./site" },
+  // The page's address. Cloudflare creates the DNS entry and the certificate for it.
+  "routes": [{ "pattern": "thetable.liquidbrain.games", "custom_domain": true }],
+  // No second address on workers.dev and no preview addresses.
+  "workers_dev": false,
+  "preview_urls": false
+}
