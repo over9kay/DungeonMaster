@@ -36,7 +36,7 @@ function NameStep({ send }: { send: (msg: ClientMsg) => boolean }) {
     >
       <h1>The Table</h1>
       <label>
-        What are you called at the table?
+        Your own name, not your hero's. You choose a hero once the evening starts.
         <input type="text" value={name} maxLength={24} autoFocus autocomplete="given-name" onInput={(e) => setName((e.target as HTMLInputElement).value)} />
       </label>
       <button type="submit" class="btn btn-primary" disabled={!name.trim()}>
