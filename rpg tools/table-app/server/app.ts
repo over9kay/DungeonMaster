@@ -297,6 +297,7 @@ export async function startTable(opts: StartOptions): Promise<RunningTable> {
   if (!door) {
     invite = new Invite({
       port: () => port,
+      settingsFile: () => path.join(paths.appData, "invite-tunnel.yml"),
       remembered: () => settings.inviteEmails,
       remember: (emails) => {
         settings.inviteEmails = emails;

@@ -4,7 +4,7 @@ import path from "node:path";
 import { afterEach, expect, test } from "vitest";
 import type { InviteInfo } from "../shared/protocol.ts";
 import { ownOrigin, guestMaySend, forGuest } from "../server/door.ts";
-import { Invite, guestNameFrom, newEnough, readEmails, tunnelAddress } from "../server/invite.ts";
+import { Invite, OWN_SETTINGS, guestNameFrom, newEnough, readEmails, tunnelAddress } from "../server/invite.ts";
 
 const fake = path.resolve(import.meta.dirname, "fixtures", "fake-cloudflared.mjs");
 const until = async (ok: () => boolean, ms = 5000) => {
@@ -13,6 +13,7 @@ const until = async (ok: () => boolean, ms = 5000) => {
   return ok();
 };
 let invite: Invite | null = null;
+const settingsFile = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "table-invite-settings-")), "data", "invite-tunnel.yml");
 afterEach(() => {
   invite?.stop();
   invite = null;
@@ -23,6 +24,7 @@ const make = (over: { find?: () => string | null; remembered?: string[] } = {}) 
   const state = { closed: 0, remembered: over.remembered ?? [], said: [] as string[] };
   invite = new Invite({
     port: () => 4747,
+    settingsFile: () => settingsFile,
     remembered: () => state.remembered,
     remember: (emails) => (state.remembered = emails),
     onChange: (info) => seen.push(info),
@@ -70,7 +72,10 @@ test("an invitation opens for the listed friends only, gives the link, and ends 
   expect(await until(() => invite.info().status === "on")).toBe(true);
   expect(invite.hostname).toBe("calm-river-toast.trycloudflare.com");
   expect(invite.info()).toEqual({ status: "on", installed: true, emails: ["anna@example.com", "ben@example.com"], link: "https://calm-river-toast.trycloudflare.com/" });
-  expect(fs.readFileSync(log, "utf8")).toBe("tunnel --no-autoupdate --url http://127.0.0.1:4747 --allowed-mail anna@example.com --allowed-mail ben@example.com\n");
+  // Its own settings file, so a PC's .cloudflared\config.yml (another tunnel's rules) is never read.
+  expect(fs.readFileSync(log, "utf8")).toBe(`tunnel --config ${settingsFile} --no-autoupdate --url http://127.0.0.1:4747 --allowed-mail anna@example.com --allowed-mail ben@example.com\n`);
+  expect(fs.readFileSync(settingsFile, "utf8")).toBe(OWN_SETTINGS);
+  expect(OWN_SETTINGS).not.toMatch(/^(tunnel|ingress|credentials-file|url):/m);
   expect(state.remembered).toEqual(["anna@example.com", "ben@example.com"]);
   expect(seen.map((i) => i.status)).toEqual(["starting", "on"]);
   // The line in the Table's window says how many, not who.

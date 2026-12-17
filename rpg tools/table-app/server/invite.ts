@@ -1,4 +1,6 @@
 import { execFile, spawn, type ChildProcess } from "node:child_process";
+import fs from "node:fs";
+import path from "node:path";
 import type { InviteInfo } from "../shared/protocol.ts";
 import { findCloudflared } from "./doorTunnel.ts";
 import { openConsole } from "./gm/programs.ts";
@@ -57,6 +59,8 @@ export function guestNameFrom(typed: unknown): string | null {
 export interface InviteDeps {
   /** The port the Table listens on. */
   port: () => number;
+  /** Where this tunnel's own settings file goes (in the Table's data folder). */
+  settingsFile: () => string;
   /** The friends' addresses remembered from last time. */
   remembered: () => string[];
   remember: (emails: string[]) => void;
@@ -76,6 +80,14 @@ const askVersion = (program: string) =>
     const isScript = /\.[cm]?js$/i.test(program);
     execFile(isScript ? process.execPath : program, [...(isScript ? [program] : []), "--version"], { windowsHide: true, timeout: 10_000 }, (_err, out, err) => resolve(`${out}${err}`));
   });
+
+/**
+ * The invitation's tunnel gets a settings file of its own. Without one, cloudflared reads the PC's usual one
+ * (`.cloudflared\config.yml`), and a PC that has a named tunnel has one there: its rules then send every address
+ * but that tunnel's to "404", so invited friends signed in and saw an empty page (found on the owner's PC, 2026-12-17).
+ * Cloudflare's docs say the same: Quick Tunnels do not work while that file is there.
+ */
+export const OWN_SETTINGS = "# The Table's \"Invite friends\" tunnel. Its own settings, so that .cloudflared\\config.yml (another tunnel's) is not read.\nno-autoupdate: true\n";
 
 export class Invite {
   private child: ChildProcess | null = null;
@@ -132,9 +144,16 @@ export class Invite {
       return this.set("failed", `Cloudflare's tunnel program on this PC is too old to check email addresses (it needs ${NEEDS_VERSION.join(".")} or newer). Press Install to update it.`);
     }
     if (this.status !== "starting" || this.child) return;
+    const settings = this.deps.settingsFile();
+    try {
+      fs.mkdirSync(path.dirname(settings), { recursive: true });
+      fs.writeFileSync(settings, OWN_SETTINGS);
+    } catch (e) {
+      return this.set("failed", `The tunnel's settings could not be written: ${(e as Error).message}`);
+    }
     const isScript = /\.[cm]?js$/i.test(program);
     // Each address is a word of its own, and only plain addresses get here (readEmails): none can be read as an option.
-    const args = ["tunnel", "--no-autoupdate", "--url", `http://127.0.0.1:${this.deps.port()}`, ...emails.flatMap((email) => ["--allowed-mail", email])];
+    const args = ["tunnel", "--config", settings, "--no-autoupdate", "--url", `http://127.0.0.1:${this.deps.port()}`, ...emails.flatMap((email) => ["--allowed-mail", email])];
     const proc = spawn(isScript ? process.execPath : program, [...(isScript ? [program] : []), ...args], { windowsHide: true, stdio: ["ignore", "ignore", "pipe"] });
     this.child = proc;
     let heard = "";
