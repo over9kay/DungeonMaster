@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "preact/hooks";
-import type { AccountLine, AccountsInfo, AddonInfo, BackupInfo, ClientMsg, KeyService, SignInInfo } from "../../shared/protocol.ts";
+import type { AccountLine, AccountsInfo, AddonInfo, ClientMsg, KeyService, SignInInfo } from "../../shared/protocol.ts";
 import { AllowanceList } from "./Allowance.tsx";
 import { ClaudeSignInBox, PRIVACY_TEXT } from "./WelcomeScreen.tsx";
 
@@ -93,7 +93,7 @@ export function AddonRow({ a, others, send }: { a: AddonInfo; others: boolean; s
  * The page for every sign-in and key the Table uses. Keys can be typed in and stored here;
  * a stored key is never shown again, only whether it works.
  */
-export function AccountsPanel({ accounts, addons, signIn, logNote, backups, backupNote, send, onClose }: { accounts: AccountsInfo | null; addons: AddonInfo[] | null; signIn: SignInInfo | null; logNote?: { text: string; seq: number } | null; backups?: BackupInfo | null; backupNote?: { text: string; seq: number } | null; send: (msg: ClientMsg) => boolean; onClose: () => void }) {
+export function AccountsPanel({ accounts, addons, signIn, logNote, send, onClose }: { accounts: AccountsInfo | null; addons: AddonInfo[] | null; signIn: SignInInfo | null; logNote?: { text: string; seq: number } | null; send: (msg: ClientMsg) => boolean; onClose: () => void }) {
   const [waiting, setWaiting] = useState(true);
   const [cf, setCf] = useState({ accountId: "", token: "" });
   const [az, setAz] = useState({ key: "", region: "" });
@@ -106,10 +106,6 @@ export function AccountsPanel({ accounts, addons, signIn, logNote, backups, back
   const [logAsked, setLogAsked] = useState(false);
   /** The answer that was there before this click: only a newer one is shown. */
   const logBefore = useRef(logNote);
-  /** Back up now was pressed: the answer that was there before this click is not shown, only a newer one. */
-  const [backupAsked, setBackupAsked] = useState(false);
-  const backupBefore = useRef(backupNote);
-  const backupWaiting = backupAsked && backupNote?.seq === backupBefore.current?.seq;
   const closeButton = useRef<HTMLButtonElement>(null);
   /** What was known before this visit: not shown, it may be long out of date. */
   const before = useRef(accounts);
@@ -387,21 +383,6 @@ export function AccountsPanel({ accounts, addons, signIn, logNote, backups, back
           </div>
           {/* Each answer is new (its number grows), so pressing again shows the answer again. */}
           {logAsked && logNote && logNote.seq !== logBefore.current?.seq && <p class="accounts-said">{logNote.text}</p>}
-          {backups && (
-            <p class="account-how">
-              Backups go to {backups.folder}. Last backup: {backups.last ? new Date(backups.last).toLocaleString() : "none yet"}.
-            </p>
-          )}
-          <div class="account-actions">
-            <button type="button" class="btn btn-small" disabled={backupWaiting} onClick={() => {
-                backupBefore.current = backupNote ?? null;
-                setBackupAsked(send({ type: "backupNow" }));
-              }}
-            >
-              {backupWaiting ? "Backing up…" : "Back up now"}
-            </button>
-          </div>
-          {backupAsked && backupNote && backupNote.seq !== backupBefore.current?.seq && <p class="accounts-said">{backupNote.text}</p>}
         </section>
       </div>
     </div>

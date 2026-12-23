@@ -4,7 +4,7 @@ import type { DiceDef } from "../shared/dice.ts";
 import type { GameNow } from "../shared/protocol.ts";
 import type { ScenePage } from "../shared/scene.ts";
 import { isSceneId, type SceneId } from "../shared/ambience.ts";
-import { GROUP_LANE, type CampaignInfo, type ChatItem, type Lane, type Party, type Tracker, type RoundEntry, type Seat, type InviteInfo, type PicturesInfo, type ServerMsg, type SpeechInfo, type VoicesInfo, type GmModelInfo, type AccountsInfo, type GalleryItem, type AddonInfo, type WelcomeInfo, type SignInInfo, type BackupInfo, type Board, type TableRoll, type StraySagas, type SystemInfo, type RulebooksInfo } from "../shared/protocol.ts";
+import { GROUP_LANE, type CampaignInfo, type ChatItem, type Lane, type Party, type Tracker, type RoundEntry, type Seat, type InviteInfo, type PicturesInfo, type ServerMsg, type SpeechInfo, type VoicesInfo, type GmModelInfo, type AccountsInfo, type GalleryItem, type AddonInfo, type WelcomeInfo, type SignInInfo, type Board, type TableRoll, type StraySagas, type SystemInfo, type RulebooksInfo } from "../shared/protocol.ts";
 
 export interface UiState {
   screen: "connecting" | "setup" | "table" | "closed";
@@ -39,10 +39,6 @@ export interface UiState {
   addons: AddonInfo[] | null;
   /** What the Table said about the last "Copy log". */
   logNote: { text: string; seq: number } | null;
-  /** Where backups go and when the last one was made; null until the server says. */
-  backups: BackupInfo | null;
-  /** What the Table said about the last "Back up now". */
-  backupNote: { text: string; seq: number } | null;
   /** What the Rulebooks page shows; null until it was asked for. */
   rulebooks: RulebooksInfo | null;
   /** The answer to the last choice on the Rulebooks page; seq counts up so the same answer twice still shows as new. */
@@ -120,8 +116,6 @@ export const initialState: UiState = {
   accounts: null,
   addons: null,
   logNote: null,
-  backups: null,
-  backupNote: null,
   rulebooks: null,
   rulebooksSaid: null,
   welcome: null,
@@ -193,8 +187,6 @@ export function applyServer(state: UiState, msg: ServerMsg): UiState {
         welcome: state.welcome,
         signIn: state.signIn,
         // What the Accounts panel was told is not the snapshot's to forget.
-        backups: state.backups,
-        backupNote: state.backupNote,
         logNote: state.logNote,
         rulebooks: state.rulebooks,
         rulebooksSaid: state.rulebooksSaid,
@@ -289,10 +281,6 @@ export function applyServer(state: UiState, msg: ServerMsg): UiState {
       return { ...state, logNote: { text: msg.text, seq: (state.logNote?.seq ?? 0) + 1 } };
     case "rulebooks":
       return { ...state, rulebooks: msg.rulebooks, rulebooksSaid: msg.said ? { ...msg.said, seq: ++rulebooksAnswers } : state.rulebooksSaid };
-    case "backups":
-      return { ...state, backups: msg.backups };
-    case "backupDone":
-      return { ...state, backupNote: { text: msg.text, seq: (state.backupNote?.seq ?? 0) + 1 } };
     case "welcome":
       return { ...state, welcome: msg.welcome };
     case "signIn":
@@ -339,14 +327,14 @@ export function straysText(strays: StraySagas): string {
   if (free.length) {
     const one = free.length === 1;
     parts.push(
-      `${one ? "A campaign lies" : "Campaigns lie"} outside the campaigns folder and ${one ? "is" : "are"} not shown here: ${free.join(", ")}. To play ${one ? "it" : "them"}, close the Table and move ${one ? "that folder" : "those folders"} into ${strays.moveTo}. Until then ${one ? "it is" : "they are"} still part of every backup.`,
+      `${one ? "A campaign lies" : "Campaigns lie"} outside the campaigns folder and ${one ? "is" : "are"} not shown here: ${free.join(", ")}. To play ${one ? "it" : "them"}, close the Table and move ${one ? "that folder" : "those folders"} into ${strays.moveTo}.`,
     );
   }
   if (copies.length) {
     // A folder of that name is already in the campaigns folder: moving this one there would mix the two.
     const one = copies.length === 1;
     parts.push(
-      `${one ? "A second folder" : "Second folders"} named ${copies.join(", ")} ${one ? "lies" : "lie"} outside the campaigns folder (${strays.moveTo}). The ${one ? "campaign" : "campaigns"} shown here ${one ? "is the one" : "are the ones"} inside it. Do not move the other ${one ? "folder" : "folders"} in on top: rename or remove ${one ? "it" : "them"} when you are sure which is which. ${one ? "It is" : "They are"} still part of every backup.`,
+      `${one ? "A second folder" : "Second folders"} named ${copies.join(", ")} ${one ? "lies" : "lie"} outside the campaigns folder (${strays.moveTo}). The ${one ? "campaign" : "campaigns"} shown here ${one ? "is the one" : "are the ones"} inside it. Do not move the other ${one ? "folder" : "folders"} in on top: rename or remove ${one ? "it" : "them"} when you are sure which is which.`,
     );
   }
   return parts.join(" ");

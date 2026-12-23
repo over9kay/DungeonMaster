@@ -21,7 +21,7 @@ if (!app.requestSingleInstanceLock()) {
 } else {
   logToFile(path.join(dataDir, "logs"));
   app.on("second-instance", () => {
-    // Started again while this one is finishing its backup after the window closed: it opens again once it has quit.
+    // Started again while this one is still closing after the window closed: it opens again once it has quit.
     if (!win) {
       if (stopped) relaunchAfterQuit = true;
       return;

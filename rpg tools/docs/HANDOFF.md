@@ -42,10 +42,8 @@ uv, speech or picture add-ons, models).
 - **Never check out a commit from before the sagas moved into `Campaigns\`** (`b4a397b` or older): it would move
   them back out.
 - **Never judge the Table's real settings from inside a Claude session in the desktop app.** The session sees a
-  private, stale copy of `%APPDATA%\Lemuria Table`. The owner's real backups are in
-  `Documents\Lemuria Table Backups`.
-- **A test Table needs its own backup folder** (see "Testing safely" in `DEVELOPING.md`).
-- **Backups are about 190 MB each**, because the project's history holds the sagas' pictures.
+  private, stale copy of `%APPDATA%\Lemuria Table`.
+- **The Table makes no backups** (removed on 2026-12-24, on the owner's word). GitHub is the only copy.
 - **Claude's 30 days** were left alone; the recap is the way out.
 - **All tests pass on Linux too** (a cloud session), since version 2.2.0: Windows-looking paths in the tests keep
   Windows' rules, and real temporary folders there follow that system's own (`server\pathRules.ts`). Only the three

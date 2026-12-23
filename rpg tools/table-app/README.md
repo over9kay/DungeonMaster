@@ -190,7 +190,7 @@ Everything the Table and the GM know about one game is that game's **pack**: a f
 - A saga says which game it is in a small file in its own folder, `campaign.json`. A new saga
   gets it when it is made. Your sagas from before the packs have no such file and are played
   as Barbarians of Lemuria, exactly as before; nothing is written into their folders.
-- The file travels with the saga when you export it or when a backup is made.
+- The file travels with the saga when you export it.
 - When a saga cannot be played, the start page says why in one line under its name, and the
   Start button stays off: its `campaign.json` is damaged, or it belongs to a game whose pack
   is not on this PC. You can still export or delete it. Nothing is guessed: a saga whose file
@@ -215,7 +215,7 @@ wording, a creature's numbers, a table. It then names the page ("rulebook p. 67"
 What happens: the Table writes the book's text into a folder of its own inside your rulebooks
 folder, `Rules\.text\<game>\<book>`, one small text file per page, named by the printed page
 number (`p0067.txt` is page 67). The GM reads and searches those files. Nothing leaves this
-PC, nothing is installed, and your PDF is never changed. The text is not in backups and not
+PC, nothing is installed, and your PDF is never changed. The text is not in git and not
 in a Setup. You can delete `Rules\.text` at any time: choosing the book again makes it anew.
 
 - **Only the edition the pack knows is taken.** The pack's page numbers must match the book.

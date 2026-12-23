@@ -22,7 +22,6 @@ import { addPageRoutes } from "./routes/pages.ts";
 import { attachSockets } from "./routes/socket.ts";
 import { EVENING_FIRST, Rulebooks } from "./rulebooks/rulebooks.ts";
 import { Welcome } from "./saga/welcome.ts";
-import { tableBackups } from "./startup/backups.ts";
 import { openFolders } from "./startup/folders.ts";
 import { gmChoice } from "./startup/gmChoice.ts";
 import { addonManager, codexBin, speechAndPictures, startSpeech } from "./startup/speechAndPictures.ts";
@@ -64,7 +63,6 @@ export async function startTable(opts: StartOptions): Promise<RunningTable> {
   // Where everything is, and the lock that keeps a second Table out (startup\folders.ts).
   const { paths, releaseLock, configStatus, start } = await openFolders();
   const save = (change: Partial<Settings>) => saveSettings(change, paths.settingsFile);
-  const backups = tableBackups({ paths, documentsDir: opts.documentsDir, broadcast });
 
   const settings = loadSettings(paths.settingsFile);
   // Pictures and voices, and what of them runs on this PC (startup\speechAndPictures.ts).
@@ -282,8 +280,6 @@ export async function startTable(opts: StartOptions): Promise<RunningTable> {
     signIn,
     table,
     addons,
-    backupInfo: backups.info,
-    runBackup: backups.run,
     rulebooks,
     broadcast,
     copyText: opts.copyText,
@@ -354,8 +350,6 @@ export async function startTable(opts: StartOptions): Promise<RunningTable> {
       helpers.stop();
       for (const s of sockets) s.terminate();
       await new Promise<void>((resolve) => server.close(() => resolve()));
-      // A backup, at most once an hour, after the evening is saved and before another Table may start.
-      if (!welcome.active) await backups.atClosing();
       releaseLock();
     },
   };

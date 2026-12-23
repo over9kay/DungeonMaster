@@ -53,13 +53,13 @@ settings.json.tmp
 /.claude/launch.json
 
 # ---------------------------------------------------------------------------
-# Runtime leftovers and automatic backups
+# Runtime leftovers
 # ---------------------------------------------------------------------------
 quit.flag
 table-state.previous-*.json
 *.tmp
 *.bak
-# Code-history bundles made by the Table's backups
+# Code-history bundles (the Table's old backups made them)
 *.bundle
 *.log
 npm-debug.log*

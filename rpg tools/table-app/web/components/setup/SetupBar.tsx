@@ -48,7 +48,7 @@ export function SetupBar({ state, send, speech, online, accountsOpen, setAccount
         </OptionsBar>
       </header>
       {rulebooksOpen && <RulebooksPanel rulebooks={state.rulebooks} said={state.rulebooksSaid} online={online} send={send} onClose={() => setRulebooksOpen(false)} />}
-      {accountsOpen && <AccountsPanel accounts={state.accounts} addons={state.addons} signIn={state.signIn} logNote={state.logNote} backups={state.backups} backupNote={state.backupNote} send={send} onClose={() => setAccountsOpen(false)} />}
+      {accountsOpen && <AccountsPanel accounts={state.accounts} addons={state.addons} signIn={state.signIn} logNote={state.logNote} send={send} onClose={() => setAccountsOpen(false)} />}
     </>
   );
 }
