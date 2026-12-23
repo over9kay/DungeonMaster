@@ -3,7 +3,6 @@ import path from "node:path";
 import { WebSocket, WebSocketServer } from "ws";
 import type { ClientMsg, Lane, RulebooksInfo, ServerMsg } from "../../shared/protocol.ts";
 import type { AddonManager } from "../addons/manager.ts";
-import type { BackupResult } from "../saga/backup.ts";
 import { AGY_DOWNLOAD } from "../gm/agy.ts";
 import { CODEX_DOWNLOAD } from "../gm/codex.ts";
 import type { ClaudeSignIn } from "../gm/claudeSignIn.ts";
@@ -42,8 +41,6 @@ export interface SocketDeps {
   signIn: ClaudeSignIn;
   table: Table;
   addons: AddonManager;
-  backupInfo: () => { folder: string; last: string | null };
-  runBackup: (force: boolean) => Promise<BackupResult>;
   /** The rulebooks as text; without it the Rulebooks page is not answered. */
   rulebooks?: Rulebooks;
   broadcast: (msg: ServerMsg) => void;
@@ -60,7 +57,7 @@ export interface SocketDeps {
 
 /** The windows' WebSocket at /ws: what a new window is told first, and where each message goes. */
 export function attachSockets(server: http.Server, deps: SocketDeps): void {
-  const { sockets, port, paths, configStatus, welcome, signIn, table, addons, backupInfo, runBackup, rulebooks, broadcast, copyText } = deps;
+  const { sockets, port, paths, configStatus, welcome, signIn, table, addons, rulebooks, broadcast, copyText } = deps;
   const wss = new WebSocketServer({ noServer: true });
   server.on("upgrade", (req, socket, head) => {
     if (req.url !== "/ws") return void socket.destroy();
@@ -177,7 +174,6 @@ export function attachSockets(server: http.Server, deps: SocketDeps): void {
       ws.send(JSON.stringify({ type: "notice", item: { kind: "notice", id: `damaged-${Date.now()}`, level: "error", text: damagedConfigNotice(paths.campaigns) } } satisfies ServerMsg));
     }
     ws.send(JSON.stringify({ type: "addons", addons: addons.info() } satisfies ServerMsg));
-    ws.send(JSON.stringify({ type: "backups", backups: backupInfo() } satisfies ServerMsg));
     tell(ws, { type: "invite", invite: deps.invite()?.info() ?? null });
     // Who of the guests plays whom, and what they have said for this round so far.
     tell(ws, { type: "seats", seats: seats.list() });
@@ -225,12 +221,6 @@ export function attachSockets(server: http.Server, deps: SocketDeps): void {
       // The log stays on this PC; this button is the only way it leaves, by the player's own paste.
       // The answer goes only to the window that asked, and is shown in the Accounts page where the button is.
       if (msg.type === "copyLog") return void ws.send(JSON.stringify({ type: "logCopied", text: copyLog(path.join(paths.appData, "logs", "table.log"), copyText) } satisfies ServerMsg));
-      // "Back up now": answered to this window only, like Copy log. Not before the campaigns folder is settled.
-      if (msg.type === "backupNow") {
-        const answer = (text: string) => ws.readyState === WebSocket.OPEN && ws.send(JSON.stringify({ type: "backupDone", text } satisfies ServerMsg));
-        if (welcome.active) return void answer("Finish the welcome first, then make a backup.");
-        return void runBackup(true).then((r) => answer(r.text));
-      }
       // The Rulebooks page: answered to this window only. Reading a book takes a moment and never blocks the table.
       if (msg.type === "getRulebooks" || msg.type === "chooseBook" || msg.type === "removeBook") {
         if (!rulebooks) return;

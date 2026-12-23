@@ -238,14 +238,13 @@ test("looking again keeps what the start page and the Accounts panel were told, 
   let s = applyServer(initialState, snapshot(["Saga"]));
   s = applyServer(s, { type: "notice", item: { kind: "notice", id: "n1", level: "error", text: "Too many" } });
   s = applyServer(s, { type: "notice", item: { kind: "notice", id: "n2", level: "info", text: "Getting ready" } });
-  s = applyServer(s, { type: "backupDone", text: "Backed up." });
   s = applyServer(s, { type: "logCopied", text: "Saved." });
-  const told = { setupError: "Too many", setupErrorId: "n1", setupNote: "Getting ready", backupNote: { text: "Backed up.", seq: 1 }, logNote: { text: "Saved.", seq: 1 } };
+  const told = { setupError: "Too many", setupErrorId: "n1", setupNote: "Getting ready", logNote: { text: "Saved.", seq: 1 } };
   expect(s).toMatchObject(told);
   // The same campaigns and packs again (a return to the window, "Look again"): nothing is forgotten.
   expect(applyServer(s, snapshot(["Saga"]))).toMatchObject(told);
   // Other campaigns: the refusal may have been put right, so it goes. What the Accounts panel was told stays.
-  expect(applyServer(s, snapshot(["Saga", "Other"]))).toMatchObject({ setupError: null, setupErrorId: null, setupNote: null, backupNote: told.backupNote, logNote: told.logNote });
+  expect(applyServer(s, snapshot(["Saga", "Other"]))).toMatchObject({ setupError: null, setupErrorId: null, setupNote: null, logNote: told.logNote });
   // After an evening the start page begins afresh.
   expect(applyServer({ ...tableState, campaigns: s.campaigns, systems: s.systems, setupError: "Old" }, snapshot(["Saga"])).setupError).toBeNull();
 });
@@ -329,16 +328,6 @@ test("every answer on the Rulebooks page has a number of its own, also after the
   expect(s.rulebooksSaid).toBeNull();
   s = applyServer(s, { type: "rulebooks", rulebooks, said: { ok: true, text: "Yes." } });
   expect(s.rulebooksSaid!.seq).toBeGreaterThan(second);
-});
-
-test("the backup folder and last time are kept; every Back up now answer is a new one", () => {
-  let s = applyServer(initialState, { type: "backups", backups: { folder: "D:\Lemuria Table Backups", last: null } });
-  expect(s.backups).toEqual({ folder: "D:\Lemuria Table Backups", last: null });
-  s = applyServer(s, { type: "backupDone", text: "Saved." });
-  const first = s.backupNote;
-  s = applyServer(s, { type: "backupDone", text: "Saved." });
-  expect(s.backupNote?.text).toBe("Saved.");
-  expect(s.backupNote?.seq).toBeGreaterThan(first!.seq);
 });
 
 // ---- shared dice and the fight board ----
@@ -427,11 +416,11 @@ test("sagas outside the campaigns folder are kept for the start page as long as 
   expect(s.strays).toBeNull();
 });
 
-test("the line about stray sagas says which, where to move them, and that backups still hold them", () => {
+test("the line about stray sagas says which and where to move them", () => {
   const one = straysText({ sagas: ["Left Behind"], moveTo: "C:\\Project\\Campaigns" });
   expect(one).toContain("A campaign lies outside the campaigns folder and is not shown here: Left Behind.");
   expect(one).toContain("move that folder into C:\\Project\\Campaigns");
-  expect(one).toContain("it is still part of every backup");
+  expect(one).not.toContain("backup");
   const two = straysText({ sagas: ["Left Behind", "Ice and Iron"], moveTo: "C:\\Project\\Campaigns" });
   expect(two).toContain("Campaigns lie outside the campaigns folder and are not shown here: Left Behind, Ice and Iron.");
   expect(two).toContain("move those folders into");

@@ -11,7 +11,7 @@ Old plans and records: `archive\` (history only).
 | Project root, the GM's working folder (and the git repository) | `C:\AIProjects\BarbariansOfLemuria`. The GM's conversations are started here, so Claude files its memory of every evening under this folder's name. It must not change. |
 | The sagas (the campaigns place) | `C:\AIProjects\BarbariansOfLemuria\Campaigns\<saga>`. On a PC without a `Campaigns` folder (every installed copy so far) the sagas are subfolders of the working folder itself. |
 | The owner's rulebooks | `C:\AIProjects\BarbariansOfLemuria\Rules\<game>` (PDFs, copyrighted, not in git). The GM never opens them. |
-| The rulebooks as text | `Rules\.text\<game>\<book>` (made by the Table from a chosen PDF, one file per page; copyrighted, not in git, not in backups, not in a Setup). The GM may read the books of the game being played, never write. |
+| The rulebooks as text | `Rules\.text\<game>\<book>` (made by the Table from a chosen PDF, one file per page; copyrighted, not in git, not in a Setup). The GM may read the books of the game being played, never write. |
 | The program (dev tree) | `rpg tools\table-app` (TypeScript: `server\`, `web\`, `shared\`, `electron\`, `tests\`, `scripts\`) |
 | The GM skill folder, source | `rpg tools\GMSkill`: `SKILL.md` (the core for every game, named `tabletop-game-master`) and `systems\<game>` (one pack per game; `systems\bol` is Lemuria) |
 | The GM skill folder, build copy | `rpg tools\table-app\gm-skill` (`SKILL.md` and `systems\`; git-ignored, made by `npm run dist`) |
@@ -34,11 +34,11 @@ Old plans and records: `archive\` (history only).
 | Folder | What is in it |
 |---|---|
 | `server\` | The program behind the page. At the top only what everything shares: `index.ts` and `app.ts` (the start), `table.ts` (one evening at the Table), `config.ts`, `paths.ts`, `accounts.ts`, and small helpers (`jsonFile.ts`, `envFile.ts`, `wholeFile.ts`, `instance.ts`, `logTail.ts`, `origin.ts`, `language.ts`), and `door.ts` (who may come in: the host at this PC, or a guest through Cloudflare Access, and what a guest may do), `doorTunnel.ts` (the Cloudflare Tunnel the Table runs itself), `invite.ts` ("Invite friends": a Quick Tunnel for a Table without an address of its own) and `seats.ts` (which character each guest plays, and their words that wait for the host). |
-| `server\startup\` | The parts of the start, which `app.ts` ties together in the order they must happen: the folders and the lock that keeps a second Table out (`folders.ts`), backups (`backups.ts`), pictures and voices and their add-ons (`speechAndPictures.ts`), which AI plays the GM (`gmChoice.ts`), watching the campaign's `party.md` and `world.md` (`watchFiles.ts`). |
+| `server\startup\` | The parts of the start, which `app.ts` ties together in the order they must happen: the folders and the lock that keeps a second Table out (`folders.ts`), pictures and voices and their add-ons (`speechAndPictures.ts`), which AI plays the GM (`gmChoice.ts`), watching the campaign's `party.md` and `world.md` (`watchFiles.ts`). |
 | `server\gm\` | The Game Master and the AIs that play it: Claude (`gm.ts`, `claudeSignIn.ts`), Google (`agy.ts`, `agyGm.ts`, `acp.ts`), ChatGPT (`codex.ts`, `codexGm.ts`), what finding their programs and opening their windows share (`programs.ts`), which one (`gmProvider.ts`, `models.ts`), its instructions (`skill.ts`) and what it may touch (`permissions.ts`). |
 | `server\table\` | The parts of an evening that `table.ts` uses: its start (`start.ts`), talking to the GM (`gmTalk.ts`: its replies, the players' rounds, a lost memory), the start page's lists (`startPage.ts`), voices (`voices.ts`), the words of a round (`round.ts`), dice, fights (`fight.ts`, and the board itself: `fightBoard.ts` with its parts in `fightBoard\`), pictures, going back, what the GM has not been told yet (`untold.ts`). Each part is plain functions that are handed the Table's `host` (`TableHost` in `evening.ts` and what extends it), never the Table itself. |
 | `server\tools\` | The tools the GM is given: dice, fights, the Table's own tools, the file tools and the loopback MCP server for a Google or ChatGPT GM. |
-| `server\saga\` | A saga's files and folders: the list of sagas, the saved evening, the party file, go-back copies, export and import, backups, the welcome on a new PC. |
+| `server\saga\` | A saga's files and folders: the list of sagas, the saved evening, the party file, go-back copies, export and import, the welcome on a new PC. |
 | `server\sheet\`, `server\systems\` | Reading and changing character sheets; the games' packs and `campaign.json`. |
 | `server\voice\` | Speech: the local speech service, Azure voices, the voices list, each saga's cast, and what is kept out of the GM's voice. |
 | `server\pictures\`, `server\rulebooks\`, `server\addons\`, `server\routes\` | The painters and the gallery; the rulebooks as text; installing speech and pictures; the web addresses and the socket. |
@@ -60,7 +60,7 @@ in the program folder. This PC has no add-ons, so it runs speech from `table-app
 - The **campaigns place** is `Campaigns` inside it when that is a folder (and not itself a saga), otherwise the
   working folder. A saga lying directly in the working folder while a `Campaigns` folder exists is not listed; the
   start page says so and where to move it (it travels with the list of sagas, `strays` in the `campaigns`
-  message), and backups pack it all the same.
+  message).
 - The **rulebooks** are `Rules` inside the working folder, or nothing (also nothing when `Rules` is itself a saga).
   The GM is not given that folder: it gets the page folders of the books chosen for the game (below).
 - `placesOf(workFolder)` gives all three; the start and the welcome both use it. In the welcome, choosing a
@@ -70,7 +70,7 @@ in the program folder. This PC has no add-ons, so it runs speech from `table-app
 **What the GM may touch** (`server\gm\permissions.ts`, `GmAccess`): it reads and writes only inside the one saga being
 played, and reads its skill (or, on the Table's own instructions, the pack of the game being played) and the page
 folders of the rulebooks chosen for that game. Everything else is closed: the PDFs and other games' books, other sagas, the working folder itself,
-`rpg tools`, `.git`, `.claude`, the data folder, the backups. The GM is told the saga's folder as a path from the
+`rpg tools`, `.git`, `.claude`, the data folder. The GM is told the saga's folder as a path from the
 working folder (`Campaigns\<saga>`). Claude's automatic notes and its view of git are switched off for the GM
 (`server\gm\gm.ts`); without that it would be shown the branch and the names of changed files, which are saga files.
 
@@ -257,7 +257,7 @@ cannot be started and every other game goes on working.
 without the file is from before the packs and is Barbarians of Lemuria; nothing is ever written into such a folder.
 A file that is there and cannot be read never counts as any game: the campaign is listed with the reason and
 cannot be started. The GM may read the file and never write it, going back leaves it alone, and it travels with
-the saga in exports and backups.
+the saga in exports.
 
 **Where the GM's instructions come from** (`server\gm\skill.ts`, `findGmSkill`) depends on what `GMSkill\SKILL.md` is:
 
@@ -610,9 +610,9 @@ list of campaigns. Going back in time does not touch it (it is not part of an ev
 
 **The game's own words on the page.** The evening message carries `game` (name, badge, the words for a character,
 several characters and a campaign); `web\words.ts` (`gameWords`) hands them to the components. Sentences the Table
-says outside a game (the start page, import and export, backups, the welcome) say "campaign" and "character" and
+says outside a game (the start page, import and export, the welcome) say "campaign" and "character" and
 name no game. Names on disk did not change: the data folder is still `Lemuria Table`, a campaign file still ends
-in `.lemuria`, a backup still has a `sagas` folder.
+in `.lemuria`.
 
 **A campaign file** (`server\saga\sagaTransfer.ts`) is a zip with `lemuria-saga.json`: `format`, `saga`, `exported`,
 `app`, and since 2.0.0 `system`, `game` and `pack` (the pack's version). Lemuria's stays `format: 1` (a Table from
@@ -651,7 +651,7 @@ not crowded and is laid out as before.
 **Not built yet for looks:** choosing the look while creating a campaign (it is on the card's menu and in Settings
 afterwards), corners that differ by look, typefaces of their own for lantern and neon (all three use fonts every
 Windows has, so nothing is downloaded or licensed), paper sets for drawn pictures and map figures by look, per-game
-options on the new-campaign step, and "last backup" in the start page's footer.
+options on the new-campaign step.
 
 **A pack may name its rulebooks** in `books.json` (`shared\books.ts`, read by `server\systems\registry.ts`; a
 mistake in it refuses the whole pack, like any other mistake):
@@ -739,9 +739,6 @@ See `server\paths.ts` and `server\saga\welcome.ts`.
 
 ## Testing safely
 
-- **Give the throwaway data folder its own backup folder first:** write `{"backupFolder": "<throwaway>\\backups"}`
-  into `<LEMURIA_DATA>\config.json`. Otherwise the test Table saves a backup of the throwaway saga into the owner's
-  real `Documents\Lemuria Table Backups` when it closes.
 - `LEMURIA_CAMPAIGNS` names the working folder. To test the layout of this PC, make `Campaigns\<saga>\party.md`
   (and `Rules\`) inside it; without a `Campaigns` folder the sagas are its own subfolders.
 - Never test in a real saga, and never open the saga folders' contents. Use throwaway folders:
@@ -791,6 +788,5 @@ the docs, the GM skill and the sagas in `Campaigns\`; the rulebooks, the install
 ignored (`.gitignore` in the project root). Work on a branch; merge into `main` only when the owner says so. The
 handling rules (what never to run in this folder, and why) are in `rpg tools\CLAUDE.md`.
 
-The Table's backups add the repository's whole history as `code\project.bundle` (about 90 MB on this PC, since the
-sagas' pictures are in the history). The sagas go in as saga files from the campaigns place, and from the working
-folder too when sagas still lie there (`workFolder` in `makeBackup`).
+The Table makes no backups of its own (removed on 2026-12-24, on the owner's word): GitHub is the copy, so what is
+not committed and pushed exists only on this PC.

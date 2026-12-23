@@ -64,6 +64,7 @@ own branch and pull request, merged on the owner's word; the record is `archive\
 | 2026-12-16 | **Guests hear the GM's voice; the host can take a seat back (not in a Setup yet):** a guest's page has a **GM voice** button (no microphone). The sound is made on the host's PC as before; a guest's page may ask only for sentences the voice really said, in the voice they were said in (`server\voice\said.ts`, checked in `routes\speech.ts`), and each sentence is made once for all screens, so guests cost no extra online-voice letters. On a phone the first press on the button lets the page make sound. On the host's screen the guest's name on a character's box is a button: pressing it takes the character back, and the guest can choose again. |
 | 2026-12-17 | **Invite friends (not in a Setup yet):** any Table without an address of its own has an **Invite friends** button. The host types the friends' email addresses and starts the invitation; the Table runs Cloudflare's tunnel program as a Quick Tunnel (`cloudflared tunnel --url … --allowed-mail …`, no Cloudflare account, no domain; needs cloudflared 2026.9.2 or newer, with an Install button through winget) and shows the link to send. Cloudflare mails each listed friend a code; whoever gets through says a name and is a guest like any other (one character, the phone layout, the GM's voice). The address is new at every start and ends with the invitation or the Table. Only plain addresses are taken (no `*@…`), the list is remembered in `settings.json`, and a Table with `door.json` does not offer the button (`server\invite.ts`). |
 | 2026-12-17 | **The Table 2.3.0** carries the door for friends, one character per guest, the phone layout, guests hearing the GM, and Invite friends. Invite friends' tunnel now gets a settings file of its own (`invite-tunnel.yml` in the data folder, passed with `--config`): the first real try on the owner's PC showed that cloudflared otherwise reads `.cloudflared\config.yml`, whose rules (for the owner's named tunnel) answered every other address with 404. |
+| 2026-12-24 | **No more backups:** on the owner's word the Table makes no backups any more (none when it closes, no Back up now button in Accounts & keys, no `backupFolder` in `config.json`). The project is on GitHub; what has not been committed and pushed is not kept anywhere else. |
 
 ## Decisions in force
 
@@ -93,7 +94,7 @@ own branch and pull request, merged on the owner's word; the record is `archive\
   text stays in git (commit `b4a397b`). What was done: `archive\2026-12-07-overhaul-handoff.md`, "The switch".
 - **The GM reads a rulebook only as the Table's own text copy of a book the owner chose** (stage 6). It is never
   given the `Rules` folder or a PDF, and never the books of another game. The text copy is the owner's copyrighted
-  book: it stays in `Rules\.text` on this PC, and is not in git, not in backups and not in a Setup.
+  book: it stays in `Rules\.text` on this PC, and is not in git and not in a Setup.
 - **A campaign's game is never guessed.** No `campaign.json` means Barbarians of Lemuria (every saga from before the
   packs); a `campaign.json` that cannot be read means the campaign is not played until it is put right.
 - **The German narrator is Grant** (`de-DE-Grant:MAI-Voice-2.1-Flash`, chosen 2026-11-29). He is a Microsoft *preview*
@@ -269,9 +270,6 @@ own branch and pull request, merged on the owner's word; the record is `archive\
 - **Claude's 30 days:** Claude deletes a conversation's memory after 30 days unless its own settings say otherwise.
   The Table leaves that setting alone (it is the owner's Claude setting) and instead recovers with a recap. The
   oldest saved evenings are from 2026-11-25.
-- **Backups are bigger:** each one now also holds the project's history (about 90 MB on this PC), so a backup is
-  about 190 MB and twenty of them about 4 GB. If that is too much, the history part can be dropped again (GitHub
-  holds it too).
 - **Not seen yet:** Windows SmartScreen's warning on the unsigned Setup.
 - **Not tried yet:** installing and playing on a second PC (the friend's PC), including a saga round trip.
 - **Not tried:** the installed copy with ChatGPT (as GM or painter). It uses a Codex installed on that PC, which

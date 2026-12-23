@@ -374,8 +374,6 @@ export type ClientMsg =
   | { type: "claudeSignIn"; action: "code"; code: string }
   /** Puts the end of the Table's log on the clipboard (the window only), to send to whoever helps. */
   | { type: "copyLog" }
-  /** Makes a backup now, also when the last one is less than an hour old. Answered with backupDone to this window only. */
-  | { type: "backupNow" }
   /** Asks what the Rulebooks page shows. Answered with rulebooks to this window only. */
   | { type: "getRulebooks" }
   /** Says which PDF in the rulebooks folder is a book a pack names. The Table reads it and makes its text copy. */
@@ -641,10 +639,6 @@ export type ServerMsg =
   | { type: "signIn"; signIn: SignInInfo }
   /** The answer to "Copy log", for the window that asked. */
   | { type: "logCopied"; text: string }
-  /** Where backups go and when the last one was made: on connecting and after every backup. */
-  | { type: "backups"; backups: BackupInfo }
-  /** The answer to "Back up now", for the window that asked: where it went, or why not. */
-  | { type: "backupDone"; text: string }
   /** What the Rulebooks page shows, for the window that asked; `said` is the answer to choosing or removing a book. */
   | { type: "rulebooks"; rulebooks: RulebooksInfo; said?: { ok: boolean; text: string } }
   /** All lanes' rolls not yet sent, after every change. */
@@ -653,12 +647,6 @@ export type ServerMsg =
   | { type: "board"; board: Board }
   /** The background sound changed (set by the GM or the players); null for silence. */
   | { type: "scene"; scene: SceneId | null };
-
-/** The automatic backups: their folder, and the newest backup's time (ISO), or null when there is none yet. */
-export interface BackupInfo {
-  folder: string;
-  last: string | null;
-}
 
 /** The welcome shown on a new PC's first start (or when the campaigns folder cannot be found). */
 export interface WelcomeInfo {

@@ -46,7 +46,7 @@ export interface GmAccess {
   noSkills?: boolean;
   /** More folders the GM may read and never write: the page folders of the rulebooks at hand, and nothing else (a refused search names them as rulebooks). */
   readOnlyDirs?: string[];
-  /** Folders the GM may never touch even when they lie inside the campaign (the Table's program and data, the backups). */
+  /** Folders the GM may never touch even when they lie inside the campaign (the Table's program and data). */
   privateDirs?: string[];
 }
 
