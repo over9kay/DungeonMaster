@@ -232,9 +232,8 @@ own branch and pull request, merged on the owner's word; the record is `archive\
   Lemuria pack (a default for sex and gore, ending on a cliffhanger, hooks from the characters' back-stories) have
   no general form in the core yet. Both are changes to the skill, so the owner's word comes first.
 
-- **The Setup in `Installer\` is 2.2.0** (built on the owner's PC on 2026-12-16 from pull request 23's branch; 296 MB;
-  its check passed). It brings the fight's own tab, Google and ChatGPT as GM, and the −/+ reached by Tab and by a
-  tap. It carries neither Google's CLI nor Codex: on another PC, Accounts & keys installs them (Install buttons).
+- **The Setup in `Installer\` is 2.3.1** (built on the owner's PC on 2026-12-24 from main after pull requests 31 and
+  33; 296 MB; its check passed, and it holds no backup code). It is 2.3.0 without the backups. It carries neither Google's CLI nor Codex: on another PC, Accounts & keys installs them (Install buttons).
   Old Setups are not kept anywhere (the owner deleted `C:\AIProjects\Lemuria-Table-old-Setups` on 2026-12-24; don't
   make such a folder again). A new Setup (`npm run dist`) may download about 110 MB; ask the owner first.
 - **Compact player boxes, known limits:** six players, or several boxes with rolls waiting, still scroll a little. In a
