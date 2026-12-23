@@ -235,8 +235,8 @@ own branch and pull request, merged on the owner's word; the record is `archive\
 - **The Setup in `Installer\` is 2.2.0** (built on the owner's PC on 2026-12-16 from pull request 23's branch; 296 MB;
   its check passed). It brings the fight's own tab, Google and ChatGPT as GM, and the −/+ reached by Tab and by a
   tap. It carries neither Google's CLI nor Codex: on another PC, Accounts & keys installs them (Install buttons).
-  The 2.1.0 Setup was kept in `C:\AIProjects\Lemuria-Table-old-Setups\2026-12-16\` (outside the project; it may be
-  deleted). A new Setup (`npm run dist`) may download about 110 MB; ask the owner first.
+  Old Setups are not kept anywhere (the owner deleted `C:\AIProjects\Lemuria-Table-old-Setups` on 2026-12-24; don't
+  make such a folder again). A new Setup (`npm run dist`) may download about 110 MB; ask the owner first.
 - **Compact player boxes, known limits:** six players, or several boxes with rolls waiting, still scroll a little. In a
   narrow window (under 60rem) the players' area is still capped at 40% of the height (an older choice, unchanged). The
   −/+ next to the numbers can be reached with Tab and by a tap since 2026-12-15 (checked in a browser with a made-up
